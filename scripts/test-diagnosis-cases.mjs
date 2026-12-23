@@ -498,7 +498,7 @@ try {
   ];
 
   const failures = [];
-  const metrics = { top1: 0, top3: 0, top5: 0, singleLabelCases: 0, mixedCases: 0, negativeControls: 0, falseTop1: 0 };
+  const metrics = { top1: 0, top3: 0, top5: 0, singleLabelCases: 0, mixedCases: 0, cohortPatternChecks: 0, negativeControls: 0, falseTop1: 0 };
   for (const testCase of cases) {
     const result = runDifferentialDiagnosis(testCase.input);
     const rankedIds = result.results.map((item) => item.disease.id);
@@ -510,7 +510,8 @@ try {
       continue;
     }
     if (testCase.kind === 'cohort_pattern' || testCase.expected.length > 1) {
-      metrics.mixedCases++;
+      if (testCase.kind === 'cohort_pattern') metrics.cohortPatternChecks++;
+      else metrics.mixedCases++;
       const topFive = rankedIds.slice(0, 5);
       const visible = testCase.expected.filter((id) => topFive.includes(id));
       const passed = visible.length === testCase.expected.length;
@@ -550,7 +551,9 @@ try {
     top5Recall: pct(metrics.top5, metrics.singleLabelCases),
     top1WrongRate: pct(metrics.falseTop1, metrics.singleLabelCases),
     mixedCaseChecks: metrics.mixedCases,
+    cohortPatternChecks: metrics.cohortPatternChecks,
     negativeAbstentionControls: metrics.negativeControls,
+    totalScenarioRecords: cases.length,
     failedChecks: failures.length,
   }, null, 2));
   console.log('NOTE: cohort_pattern records use PCR-confirmed pathogen combinations but cohort-aggregated clinical findings; they are not independent flock-level clinical validation cases.');
