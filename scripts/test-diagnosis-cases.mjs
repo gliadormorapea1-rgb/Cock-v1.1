@@ -37,6 +37,42 @@ try {
 
   const { runDifferentialDiagnosis } = await import(pathToFileURL(engineOutput).href);
 
+  // Core engine invariants: unknown is not the same as examined-and-absent.
+  const empty = runDifferentialDiagnosis({
+    flockType: null, ageStage: null, mortality: null, selectedSigns: [],
+  });
+  assert.equal(empty.hasEvidence, false, 'empty case must not manufacture a diagnosis');
+
+  const positiveCast = runDifferentialDiagnosis({
+    flockType: null, ageStage: null, mortality: null,
+    selectedSigns: ['pm_trachea_blood_cast'],
+  });
+  const absentCast = runDifferentialDiagnosis({
+    flockType: null, ageStage: null, mortality: null,
+    selectedSigns: [], absentSigns: ['pm_trachea_blood_cast'],
+  });
+  const positiveIltScore = positiveCast.results.find((item) => item.disease.id === 'ilt')?.rawScore;
+  const absentIltScore = absentCast.results.find((item) => item.disease.id === 'ilt')?.rawScore;
+  assert.ok(Number.isFinite(positiveIltScore) && Number.isFinite(absentIltScore));
+  assert.ok(positiveIltScore > absentIltScore, 'a hallmark explicitly examined and absent should reduce support');
+
+  const duplicateState = runDifferentialDiagnosis({
+    flockType: null, ageStage: null, mortality: null,
+    selectedSigns: ['pm_trachea_blood_cast'], absentSigns: ['pm_trachea_blood_cast'],
+  });
+  assert.equal(
+    duplicateState.results.find((item) => item.disease.id === 'ilt')?.rawScore,
+    positiveIltScore,
+    'a finding cannot be both present and absent',
+  );
+
+  const unknownSign = runDifferentialDiagnosis({
+    flockType: null, ageStage: null, mortality: null,
+    selectedSigns: ['not-a-real-clinical-sign'],
+  });
+  assert.equal(unknownSign.hasEvidence, true);
+  assert.ok(unknownSign.results.length >= 0, 'unknown IDs must not crash the engine');
+
   // These are de-identified finding sets transcribed from published field reports.
   // They deliberately exclude laboratory results when testing the clinical ranking.
   const cases = [
