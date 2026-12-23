@@ -646,7 +646,7 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     incubation: '3–14 يوماً (قد يظهر عمر 15–21 يوماً عند الانتقال الرأسي)',
     flockTypes: ['broiler', 'layer', 'breeder'],
     ages: ['w2_4', 'w5_8'],
-    mortality: ['high_gradual', 'sudden_spike'],
+    mortality: ['moderate', 'high_gradual', 'sudden_spike'],
     summary: 'مسبّب التهاب الكبد ذو الأجسام الاحتوائية (IBH)، استسقاء غشاء التامور (HPS بسيروتيب 4C)، وتآكل جدار القانصة (AGE بسيروتيب 1 و8a و8b). يتميز بنفوق مفاجئ مع كبد شاحب هش وبقع نخرية أرجوانية.',
     signs: {
       pm_hydropericardium: 4,
