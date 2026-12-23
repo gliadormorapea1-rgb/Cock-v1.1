@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "extract": "python3 scripts/extract_encyclopedia.py",
-    "validate:diagnosis": "node scripts/validate-diagnosis-data.mjs"
+    "validate:diagnosis": "node scripts/validate-diagnosis-data.mjs",
+    "test:diagnosis-cases": "node scripts/test-diagnosis-cases.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",
