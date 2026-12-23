@@ -109,7 +109,7 @@ export function runDifferentialDiagnosis(input: DiagnosisInput): DifferentialAna
       if (weight > 0) {
         matchedSigns.push({ sign, weight });
         categoryCounts.set(sign.category, (categoryCounts.get(sign.category) || 0) + 1);
-        if (weight >= 4) hallmarkHits.push(sign);
+        if (weight >= 4 && sign.hallmark) hallmarkHits.push(sign);
       }
       const contradictionWeight = disease.contradicts?.[signId] || 0;
       if (contradictionWeight > 0) contradictions.push(sign);
