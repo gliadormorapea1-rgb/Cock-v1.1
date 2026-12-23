@@ -297,7 +297,7 @@ export const DiagnosisPage: React.FC = () => {
       lines.push(`   التطهير المقترح: ${r.disease.disinfection.protocol}`);
     });
     lines.push('');
-    lines.push('ملاحظة: هذه الأداة مساندة للفرز الميداني ويجب تأكيد التشخيص النهائي مخبرياً.');
+    lines.push('ملاحظة: هذه الأداة للفرز الميداني فقط؛ الدرجة مؤشر توافق وليست احتمالاً أو تشخيصاً، ويجب تأكيد الحالة مخبرياً وتفسيرها بواسطة طبيب بيطري.');
     return lines.join('\n');
   };
 
@@ -366,10 +366,10 @@ export const DiagnosisPage: React.FC = () => {
 
         <h1 className="hero-title">برنامج التشخيص التفريقي المتكامل لأمراض الدواجن</h1>
         <p className="hero-subtitle">
-          أداة تفاعلية دقيقة مبنية بالكامل على <strong>{formatNumber(51)} فصلاً علمياً</strong> و
+          أداة استرشادية تفاعلية مبنية على <strong>{formatNumber(51)} فصلاً علمياً</strong> و
           <strong>{formatNumber(10)} مراجع PDF مفرّغة</strong> — اختر بيانات القطيع والأعراض والآفات
           التشريحية لتحصل فوراً على ترتيب الاحتمالات، الأسئلة الفارقة، الفحص المخبري التأكيدي،
-          التحذيرات الدوائية، وبرنامج التطهير المناسب.
+          الفحوص التأكيدية، والتحذيرات، ومعلومات التطهير المرجعية.
         </p>
 
         <div className="hero-stats-grid library-stats-grid">
@@ -980,6 +980,7 @@ export const DiagnosisPage: React.FC = () => {
                                 <div className="dx-disinfect-box">
                                   <strong>{d.disinfection.label}:</strong>{' '}
                                   <span>{d.disinfection.protocol}</span>
+                                  <small>تحقق من ملصق المنتج وتركيزه ووقت التلامس والسطح المستهدف ومعدات الوقاية؛ لا تخلط المطهرات ولا تستخدمها على الطيور أو مع وجودها إلا إذا أجاز الملصق ذلك صراحةً.</small>
                                 </div>
 
                                 {/* Links to Site Chapters & Extracted Archive */}
@@ -1010,8 +1011,7 @@ export const DiagnosisPage: React.FC = () => {
                     <div className="dx-disclaimer-box">
                       <AlertTriangle size={16} />
                       <span>
-                        <strong>ملاحظة مهنية مهمة:</strong> التشخيص التفريقي التفاعلي يرتّب الاحتمالات
-                        بدقة وفق المراجع العلمية بالموقع لتسهيل الفرز الميداني، بينما{' '}
+                        <strong>ملاحظة مهنية مهمة:</strong> التشخيص التفريقي التفاعلي يعرض ترتيباً استرشادياً للأمراض وفق العلامات المدخلة، ولا يمثل احتمالاً إحصائياً أو تشخيصاً نهائياً، بينما{' '}
                         يُستكمل التقييم بالفحص المخبري المناسب للحالة (مثل PCR / ELISA / HI / العزل البكتيري واختبار الحساسية)، مع تفسير النتائج بواسطة طبيب بيطري مختص؛ فاختيار الاختبار وتوقيت أخذ العينة يؤثران في دقته.
                       </span>
                     </div>
