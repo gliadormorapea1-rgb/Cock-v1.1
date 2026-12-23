@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Camera, Network, Search, ShieldAlert, Stethoscope } from 'lucide-react';
+import { BookOpen, Camera, Network, Search, ShieldAlert } from 'lucide-react';
 import {
   DISEASE_FINDING_EDGES,
   KNOWLEDGE_DISEASES,
