@@ -5,13 +5,13 @@
   "stats": {
     "parts": 5,
     "chapters": 51,
-    "uniqueImages": 356,
-    "imageOccurrences": 381,
+    "uniqueImages": 358,
+    "imageOccurrences": 383,
     "tables": 53,
     "rawTables": 64,
     "words": 35530,
     "chars": 217258,
-    "blocks": 3230,
+    "blocks": 3238,
     "imagesSizeMB": 19.24
   },
   "parts": [
@@ -145,9 +145,9 @@
       "stats": {
         "words": 1647,
         "readingMinutes": 9,
-        "images": 23,
+        "images": 24,
         "tables": 1,
-        "blocks": 143
+        "blocks": 147
       },
       "prevSlug": "newcastle-disease",
       "nextSlug": "infectious-laryngotracheitis"
@@ -392,9 +392,9 @@
       "stats": {
         "words": 954,
         "readingMinutes": 5,
-        "images": 10,
+        "images": 11,
         "tables": 0,
-        "blocks": 77
+        "blocks": 81
       },
       "prevSlug": "digestive-intro",
       "nextSlug": "reovirus-infection"
