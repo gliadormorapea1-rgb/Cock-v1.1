@@ -136,7 +136,7 @@ export const SIGN_CATEGORIES: SignCategoryMeta[] = [
 
 export const CLINICAL_SIGNS: ClinicalSign[] = [
   // Respiratory & Face
-  { id: 'resp_rapid_sneeze', label: 'عطاس وصفير وخنفرة تنفسية تنتشر بسرعة داخل القطيع', category: 'respiratory', hint: 'شائعة في التهاب الشعب المعدي، لكنها ليست نوعية له؛ قد تظهر أيضاً مع النيوكاسل والميكوبلازما والميتابنيموفيروس والعدوى الثانوية.', hallmark: true },
+  { id: 'resp_rapid_sneeze', label: 'عطاس وصفير وخنفرة تنفسية تنتشر بسرعة داخل القطيع', category: 'respiratory', hint: 'شائعة في التهاب الشعب المعدي، لكنها ليست نوعية له؛ قد تظهر أيضاً مع النيوكاسل والميكوبلازما والميتابنيموفيروس والعدوى الثانوية.' },
   { id: 'resp_pump_handle', label: 'شهيق حاد مع مد الرقبة لأعلى والأمام (Pump-handle)', category: 'respiratory', hallmark: true },
   { id: 'resp_blood_cough', label: 'سعال دموي وتناثر بقع دم على الجدران أو الفرشة', category: 'respiratory', hallmark: true },
   { id: 'resp_rattling', label: 'حشرجة وخرخرة تنفسية حادة مع فتح الفم', category: 'respiratory' },
@@ -172,7 +172,7 @@ export const CLINICAL_SIGNS: ClinicalSign[] = [
   { id: 'bone_brittle_rickets', label: 'هشاشة وكسور سهلة بعظام الأرجل أو تنكرز رأس عظمة الفخذ', category: 'nervous_locomotor' },
 
   // Necropsy: Respiratory & Heart
-  { id: 'pm_trachea_caseous_plug', label: 'تجمعات مخاطية كثيفة أو سدادات صفراء/تجبنية عند تفرع القصبة الهوائية (Syrinx)', category: 'necropsy_respiratory_heart', hint: 'المخاط الكثيف قد يصاحب IB؛ أما السدادة التجبنية الصلبة فقد تشير إلى عدوى ثانوية أو تشخيص آخر، ولا تُعد علامة نوعية لفيروس IB وحده.', hallmark: true },
+  { id: 'pm_trachea_caseous_plug', label: 'تجمعات مخاطية كثيفة أو سدادات صفراء/تجبنية عند تفرع القصبة الهوائية (Syrinx)', category: 'necropsy_respiratory_heart', hint: 'المخاط الكثيف قد يصاحب IB؛ أما السدادة التجبنية الصلبة فقد تشير إلى عدوى ثانوية أو تشخيص آخر، ولا تُعد علامة نوعية لفيروس IB وحده.' },
   { id: 'pm_trachea_blood_cast', label: 'تجلطات دموية (Blood Cast) أو غشاء كاذب دامي بالقصبة', category: 'necropsy_respiratory_heart', hallmark: true },
   { id: 'pm_trachea_ring_hem', label: 'خطوط ونقاط نزفية حلقية على جدار القصبة دون انسداد دمي', category: 'necropsy_respiratory_heart', hallmark: true },
   { id: 'pm_airsac_thick', label: 'تضبب وعتمة وتجبن سميك في الأكياس الهوائية', category: 'necropsy_respiratory_heart' },
@@ -200,7 +200,7 @@ export const CLINICAL_SIGNS: ClinicalSign[] = [
   { id: 'pm_pancreas_atrophy', label: 'ضمور شديد أو نزف في البنكرياس', category: 'necropsy_digestive_liver', hallmark: true },
 
   // Necropsy: Renal, Immune & Blood
-  { id: 'pm_kidney_urates', label: 'تضخم وشحوب الكليتين وترسب بلورات اليورات البيضاء بالحالبين', category: 'necropsy_renal_immune_blood', hint: 'قد يدعم العترة الكلوية من IB عند توافق الصورة السريرية؛ لكنه ليس خاصاً بها، إذ قد يحدث مع الجفاف وأسباب كلوية أو غذائية أخرى.', hallmark: true },
+  { id: 'pm_kidney_urates', label: 'تضخم وشحوب الكليتين وترسب بلورات اليورات البيضاء بالحالبين', category: 'necropsy_renal_immune_blood', hint: 'قد يدعم العترة الكلوية من IB عند توافق الصورة السريرية؛ لكنه ليس خاصاً بها، إذ قد يحدث مع الجفاف وأسباب كلوية أو غذائية أخرى.' },
   { id: 'pm_bursa_lesion', label: 'تورم جيلاتيني/نزفي أو ضمور حاد في غدة فابريشيوس (البرسا)', category: 'necropsy_renal_immune_blood', hallmark: true },
   { id: 'pm_bone_marrow_fatty', label: 'نخاع عظم دهني أو مائي شاحب للغاية (فقر دم لاتنسجي)', category: 'necropsy_renal_immune_blood', hallmark: true },
   { id: 'pm_blue_wing_hem', label: 'أنزفة تحت جلد الأجنحة (الجناح الأزرق) وبعضلات الصدر والفخذ', category: 'necropsy_renal_immune_blood', hallmark: true },
@@ -257,7 +257,7 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     },
     contradicts: {},
     matrix: {
-      respiratory: 'شهيق مصحوب بفرقعة وحشرجة تنفسية حادة (دون سعال دموي)',
+      respiratory: 'قد تظهر حشرجة وضيق تنفس؛ وتختلف الصورة حسب العترة ومناعة القطيع، ولا يُستخدم غياب السعال الدموي وحده لاستبعاد المرض.',
       droppings: 'إسهال مائي أخضر زيتي مميز ملتصق بريش الذيل',
       keyLesions: 'أنزفة حلقية بالقصبة + نزف حلمات المعدة الغدية + تنكرز لوزتي الأعورين',
       synovialOrEgg: 'انخفاض حاد في إنتاج البيض وتشوه القشرة',
@@ -312,8 +312,8 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     },
     contradicts: {},
     matrix: {
-      respiratory: 'عطاس وصفير و«خنفة» خاطفة تشمل 100% من العنبر خلال 24 ساعة',
-      droppings: 'إسهال مائي أبيض غزير باليورات يسبب تبللاً كاملاً للفرشة (مع العترات الكلوية)',
+      respiratory: 'عطاس وسعال وحشرجة مع زيادة المخاط بالقصبة؛ وتختلف الشدة حسب العترة والعمر والعدوى المصاحبة.',
+      droppings: 'قد يظهر بلل زائد بالفرشة مع العترات الكلوية، لكنه ليس علامة منفردة كافية للتشخيص.',
       keyLesions: 'سدادة تجبنية عند تفرع القصبة (Syrinx) + كلى شاحبة متضخمة مليئة باليورات',
       synovialOrEgg: 'قشرة رقيقة/مجعدة، زلال مائي، أو متلازمة الدجاج المبيض المزيف (QX)',
     },
