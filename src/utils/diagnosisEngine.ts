@@ -182,7 +182,6 @@ export function runDifferentialDiagnosis(input: DiagnosisInput): DifferentialAna
     // Convert evidence balance to a bounded compatibility index. This is
     // intentionally not called probability or diagnostic certainty.
     const contextOnly = !hasSigns;
-    const balancedEvidence = evidenceFor - evidenceAgainst;
     let matchPercent = Math.round(100 / (1 + Math.exp(-(rawScore - (contextOnly ? 0.15 : 0.45)) * 0.78)));
     if (contextOnly) matchPercent = clamp(matchPercent, 8, 68);
     else {
