@@ -188,7 +188,7 @@ export const CLINICAL_SIGNS: ClinicalSign[] = [
   { id: 'pm_liver_focal_necrosis', label: 'نقاط بيضاء/صفراء متنكرزة على الكبد والطحال والكلية', category: 'necropsy_digestive_liver' },
   { id: 'pm_liver_caseous_surface', label: 'مواد أو كتل صفراء متجبنة ملتصقة بسطح الكبد (Caseous material)', category: 'necropsy_digestive_liver', hallmark: true, hint: 'تكون مادة كثيفة متماسكة على محفظة الكبد؛ قد تُشاهد مع التهاب الكبد/الغلاف الكبدي، ولا تكفي وحدها لتحديد المسبب.' },
   { id: 'pm_liver_fibrinous_coating', label: 'طبقة أو خيوط ترسبات فبرينية بيضاء/صفراء تغطي سطح الكبد (Fibrinous perihepatitis)', category: 'necropsy_digestive_liver', hallmark: true, hint: 'غالباً غشاء أو طبقة ليفية ملتصقة بمحفظة الكبد، وقد تترافق مع التهاب التامور والأكياس الهوائية.' },
-  { id: 'pm_liver_surface_blood_clots', label: 'كتل دم متجلطة حمراء داكنة فوق الكبد أو ملتصقة بسطحه', category: 'necropsy_digestive_liver', hallmark: true, hint: 'ميّزها عن الفبرين الأبيض/الأصفر؛ سجّل أيضاً وجود نزف داخل التجويف البطني أو تمزق/هشاشة بالكبد.' },
+  { id: 'pm_liver_surface_blood_clots', label: 'كتل دم متجلطة حمراء داكنة فوق الكبد أو ملتصقة بسطحه', category: 'necropsy_digestive_liver', hint: 'ميّزها عن الفبرين الأبيض/الأصفر؛ سجّل أيضاً وجود نزف داخل التجويف البطني أو تمزق/هشاشة بالكبد.' },
   { id: 'pm_liver_blackhead', label: 'بقع دائرية متنكرزة منخفضة في الكبد + تضخم وتجبن الأعورين', category: 'necropsy_digestive_liver', hallmark: true },
   { id: 'pm_liver_fatty_pale', label: 'كبد شاحب/دهني متضخم مع نزف أو هشاشة (سموم فطرية)', category: 'necropsy_digestive_liver' },
   { id: 'pm_cecal_tonsils', label: 'تنكرز وتقرح نزفي في لوزتي الأعورين وبقع باير', category: 'necropsy_digestive_liver', hallmark: true },
