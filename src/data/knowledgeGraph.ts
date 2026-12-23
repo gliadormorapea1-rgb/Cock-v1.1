@@ -215,7 +215,7 @@ export const KNOWLEDGE_IMAGES: KnowledgeImage[] = [
 ];
 
 export function getDiseaseFindings(diseaseId: string): Array<{ finding: KnowledgeFinding; edge: DiseaseFindingEdge }> {
-  const findingMap = new Map(KNOWLEDGE_FINDINGS.map((finding) => [finding.id, finding]));
+  const findingMap = new Map<string, KnowledgeFinding>(KNOWLEDGE_FINDINGS.map((finding) => [finding.id, finding] as const));
   return DISEASE_FINDING_EDGES
     .filter((edge) => edge.diseaseId === diseaseId)
     .map((edge) => ({ finding: findingMap.get(edge.findingId), edge }))
