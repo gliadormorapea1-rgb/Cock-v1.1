@@ -186,6 +186,9 @@ export const CLINICAL_SIGNS: ClinicalSign[] = [
   { id: 'pm_liver_ibh', label: 'تضخم وشحوب وهشاشة الكبد مع بقع نخرية أرجوانية/نزفية', category: 'necropsy_digestive_liver', hallmark: true },
   { id: 'pm_liver_bronze', label: 'تضخم الكبد وتحوله للون الأخضر البرونزي المميز', category: 'necropsy_digestive_liver', hallmark: true },
   { id: 'pm_liver_focal_necrosis', label: 'نقاط بيضاء/صفراء متنكرزة على الكبد والطحال والكلية', category: 'necropsy_digestive_liver' },
+  { id: 'pm_liver_caseous_surface', label: 'مواد أو كتل صفراء متجبنة ملتصقة بسطح الكبد (Caseous material)', category: 'necropsy_digestive_liver', hallmark: true, hint: 'تكون مادة كثيفة متماسكة على محفظة الكبد؛ قد تُشاهد مع التهاب الكبد/الغلاف الكبدي، ولا تكفي وحدها لتحديد المسبب.' },
+  { id: 'pm_liver_fibrinous_coating', label: 'طبقة أو خيوط ترسبات فبرينية بيضاء/صفراء تغطي سطح الكبد (Fibrinous perihepatitis)', category: 'necropsy_digestive_liver', hallmark: true, hint: 'غالباً غشاء أو طبقة ليفية ملتصقة بمحفظة الكبد، وقد تترافق مع التهاب التامور والأكياس الهوائية.' },
+  { id: 'pm_liver_surface_blood_clots', label: 'كتل دم متجلطة حمراء داكنة فوق الكبد أو ملتصقة بسطحه', category: 'necropsy_digestive_liver', hallmark: true, hint: 'ميّزها عن الفبرين الأبيض/الأصفر؛ سجّل أيضاً وجود نزف داخل التجويف البطني أو تمزق/هشاشة بالكبد.' },
   { id: 'pm_liver_blackhead', label: 'بقع دائرية متنكرزة منخفضة في الكبد + تضخم وتجبن الأعورين', category: 'necropsy_digestive_liver', hallmark: true },
   { id: 'pm_liver_fatty_pale', label: 'كبد شاحب/دهني متضخم مع نزف أو هشاشة (سموم فطرية)', category: 'necropsy_digestive_liver' },
   { id: 'pm_cecal_tonsils', label: 'تنكرز وتقرح نزفي في لوزتي الأعورين وبقع باير', category: 'necropsy_digestive_liver', hallmark: true },
@@ -653,6 +656,7 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     signs: {
       pm_hydropericardium: 4,
       pm_liver_ibh: 4,
+      pm_liver_surface_blood_clots: 2,
       pm_gizzard_erosion: 4,
       resp_eye_close: 3,
       gen_pale_anemia: 2,
@@ -865,6 +869,8 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     summary: 'أكثر عدوى بكتيرية شيوعاً؛ تسبب التهاب السرة وكيس المح بعمر الأسبوع الأول، وتسمم الدم والتهاب التامور والغلاف الكبدي والأكياس الهوائية، والتهاب المفاصل بسائل كريمي، والتهاب قناة البيض والصفاق البيضي.',
     signs: {
       pm_pericarditis_perihep: 4,
+      pm_liver_caseous_surface: 4,
+      pm_liver_fibrinous_coating: 4,
       pm_omphalitis: 4,
       joint_synovial_creamy: 4,
       pm_airsac_thick: 4,
@@ -1034,6 +1040,7 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
       gen_swollen_wattles: 4,
       joint_synovial_caseous: 4,
       pm_liver_focal_necrosis: 3,
+      pm_liver_caseous_surface: 2,
       pm_heart_hem: 3,
       drop_green_oily: 2,
       joint_swelling: 2,
@@ -1112,6 +1119,7 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     summary: 'يصيب الطيور النامية والبالغة مسبباً أنيميا وشحوباً، إسهالاً أخضر مائياً/مصفر، وتضخماً مميزاً للكبد وتحوله إلى اللون الأخضر البرونزي عند تعرضه للهواء.',
     signs: {
       pm_liver_bronze: 4,
+      pm_liver_caseous_surface: 1,
       gen_pale_anemia: 3,
       pm_liver_focal_necrosis: 2,
       drop_green_oily: 2,
@@ -1292,6 +1300,7 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     summary: 'نواتج أيضية لفطريات العلف المخزّن برطوبة؛ تسبب كبداً شاحباً دهنياً هشاً، تقرحات القانصة، تضخم الكلى، كبتاً مناعياً شديداً، وتراجعاً في النمو والإنتاج.',
     signs: {
       pm_liver_fatty_pale: 4,
+      pm_liver_surface_blood_clots: 2,
       gen_bad_feed_mold: 4,
       pm_gizzard_erosion: 3,
       pm_kidney_urates: 2,
