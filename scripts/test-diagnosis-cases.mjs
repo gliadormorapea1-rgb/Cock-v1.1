@@ -70,8 +70,8 @@ try {
     flockType: null, ageStage: null, mortality: null,
     selectedSigns: ['not-a-real-clinical-sign'],
   });
-  assert.equal(unknownSign.hasEvidence, true);
-  assert.ok(unknownSign.results.length >= 0, 'unknown IDs must not crash the engine');
+  assert.equal(unknownSign.hasEvidence, false, 'unknown IDs must not manufacture evidence');
+  assert.equal(unknownSign.results.length, 0, 'unknown IDs alone must not rank diseases');
 
   // These are de-identified finding sets transcribed from published field reports.
   // They deliberately exclude laboratory results when testing the clinical ranking.
