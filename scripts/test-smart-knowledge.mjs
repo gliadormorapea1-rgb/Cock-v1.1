@@ -39,6 +39,10 @@ try {
 
   const graph = await import(pathToFileURL(graphPath).href);
   const engine = await import(pathToFileURL(enginePath).href);
+  const clinicalOnly = graph.clinicalOnlySummary('سعال دموي وآفات بالقصبة. يؤكد التشخيص بـ PCR أو الزرع.');
+  assert.match(clinicalOnly, /سعال دموي/);
+  assert.doesNotMatch(clinicalOnly, /PCR|زرع/i);
+
   const diseaseIds = new Set(graph.KNOWLEDGE_DISEASES.map((item) => item.id));
   const findingIds = new Set(graph.KNOWLEDGE_FINDINGS.map((item) => item.id));
   const sourceIds = new Set(graph.KNOWLEDGE_SOURCES.map((item) => item.id));
