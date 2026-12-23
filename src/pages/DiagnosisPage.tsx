@@ -173,6 +173,15 @@ export const DiagnosisPage: React.FC = () => {
     }
   }, [analysis.results, selectedSigns.length, absentSigns.length]);
 
+  const urgentIndicators = useMemo(() => {
+    const flags: string[] = [];
+    if (mortality === 'sudden_spike') flags.push('قفزة مفاجئة في النفوق');
+    if (selectedSigns.includes('resp_blood_cough')) flags.push('سعال أو إفرازات تنفسية دموية');
+    if (selectedSigns.includes('pm_trachea_blood_cast')) flags.push('تجلطات أو قوالب دموية داخل القصبة الهوائية');
+    if (selectedSigns.includes('gen_cyanosis_comb')) flags.push('ازرقاق أو احتقان شديد في العرف والداليات');
+    return flags;
+  }, [mortality, selectedSigns]);
+
   const normSignSearch = useMemo(() => normalizeArabic(signSearch), [signSearch]);
 
   const visibleSigns = useMemo(() => {
@@ -256,6 +265,10 @@ export const DiagnosisPage: React.FC = () => {
       '',
       'أعلى التشخيصات التفريقية المحتملة:',
     ];
+    if (urgentIndicators.length > 0) {
+      lines.push('إنذار ميداني عاجل: ' + urgentIndicators.join(' • '));
+      lines.push('الإجراء: تقليل حركة الطيور والأفراد والمعدات وطلب تقييم بيطري عاجل.');
+    }
 
     analysis.results.slice(0, 5).forEach((r, i) => {
       lines.push(
@@ -727,6 +740,17 @@ export const DiagnosisPage: React.FC = () => {
                   </div>
                 ) : (
                   <>
+                    {urgentIndicators.length > 0 && (
+                      <div className="dx-warning-box" role="alert" style={{ marginBottom: 14 }}>
+                        <AlertTriangle size={17} />
+                        <div>
+                          <strong>إنذار ميداني: الحالة تستلزم تقييماً بيطرياً عاجلاً</strong>
+                          <ul>{urgentIndicators.map((flag) => <li key={flag}>{flag}</li>)}</ul>
+                          <p>هذه علامات إنذار وليست تشخيصاً لمرض بعينه. قلّل حركة الطيور والأفراد والمعدات بين العنابر، واطلب تقييماً من طبيب بيطري فوراً. لا تبدأ علاجاً جماعياً اعتماداً على ترتيب الأداة وحده.</p>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Smart Next Questions */}
                     {analysis.suggestedQuestions.length > 0 && (
                       <div className="dx-next-questions">
