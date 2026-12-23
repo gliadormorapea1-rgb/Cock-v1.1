@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity, AlertCircle, ArrowLeft, ArrowRightLeft, BrainCircuit, ClipboardList,
-  Info, Network, RotateCcw, Search, ShieldCheck, Stethoscope
+  Network, RotateCcw, Search, ShieldCheck, Stethoscope
 } from 'lucide-react';
 import {
   AGE_STAGES, CLINICAL_SIGNS, DISEASE_PROFILES, FLOCK_TYPES, MORTALITY_PATTERNS,
