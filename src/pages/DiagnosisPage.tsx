@@ -774,6 +774,22 @@ export const DiagnosisPage: React.FC = () => {
                       </div>
                     )}
 
+                    <div className={`dx-next-questions dx-data-quality quality-${analysis.quality.level}`}>
+                      <div className="dx-next-q-title">
+                        <Activity size={15} />
+                        <strong>مدى اكتمال الفحص</strong>
+                      </div>
+                      <p>{analysis.quality.message}</p>
+                      <div className="dx-q-chip">
+                        <span>موجود: {formatNumber(analysis.quality.positiveFindings)}</span>
+                        <span>تم فحصه ولم يظهر: {formatNumber(analysis.quality.negativeFindings)}</span>
+                        <span>أجهزة/مجموعات مفحوصة: {formatNumber(analysis.quality.examinedCategories)}</span>
+                        {analysis.quality.topGap !== null && (
+                          <span>الفارق بين أول نتيجتين: {formatNumber(analysis.quality.topGap)}</span>
+                        )}
+                      </div>
+                    </div>
+
                     {/* Smart Next Questions */}
                     {analysis.suggestedQuestions.length > 0 && (
                       <div className="dx-next-questions">
