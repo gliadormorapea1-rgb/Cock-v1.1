@@ -60,6 +60,14 @@ export const SmartKnowledgeWorkbench: React.FC = () => {
   ), [term, kind]);
   const selectedDisease = KNOWLEDGE_DISEASES.find((disease) => disease.id === selectedDiseaseId) || null;
   const diseaseFindings = selectedDisease ? getDiseaseFindings(selectedDisease.id) : [];
+  const graphNodes = diseaseFindings.slice(0, 10).map((item, index, list) => {
+    const angle = -Math.PI / 2 + (2 * Math.PI * index) / Math.max(1, list.length);
+    return {
+      ...item,
+      x: 360 + 245 * Math.cos(angle),
+      y: 180 + 125 * Math.sin(angle),
+    };
+  });
   const selectedFinding = KNOWLEDGE_FINDINGS.find((finding) => finding.id === selectedFindingId) || null;
   const findingDiseases: Array<{ edge: (typeof DISEASE_FINDING_EDGES)[number]; disease: (typeof KNOWLEDGE_DISEASES)[number] }> = selectedFinding
     ? DISEASE_FINDING_EDGES.filter((edge) => edge.findingId === selectedFinding.id)
@@ -153,7 +161,25 @@ export const SmartKnowledgeWorkbench: React.FC = () => {
                 <div style={{ color: 'var(--text-muted)', fontSize: 11, marginTop: 3 }}>{selectedDisease.nameEn} · {selectedDisease.agent}</div>
                 <p style={{ color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.75, margin: '7px 0 0' }}>{clinicalOnlySummary(selectedDisease.summary)}</p>
               </div>
-              <strong style={{ fontSize: 12 }}>العلامات والآفات المرتبطة في قاعدة التفريق</strong>
+              <strong style={{ fontSize: 12 }}>خريطة العلاقات: المرض والعلامات المرتبطة</strong>
+              {graphNodes.length > 0 && <div style={{ width: '100%', overflowX: 'auto', borderRadius: 9, background: 'var(--bg-subtle)' }}>
+                <svg viewBox="0 0 720 360" role="img" aria-label={'خريطة علاقات ' + selectedDisease.name} style={{ display: 'block', width: '100%', minWidth: 540, height: 'auto' }}>
+                  {graphNodes.map(({ finding, edge, x, y }) => <line key={'line-' + edge.id} x1="360" y1="180" x2={x} y2={y} stroke="var(--primary)" strokeOpacity="0.42" strokeWidth={Math.max(1, edge.weight)} />)}
+                  <circle cx="360" cy="180" r="57" fill="var(--primary-soft)" stroke="var(--primary)" strokeWidth="2" />
+                  <text x="360" y="175" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="700">{selectedDisease.name.slice(0, 18)}</text>
+                  <text x="360" y="194" textAnchor="middle" fill="var(--text-muted)" fontSize="10">مرض</text>
+                  {graphNodes.map(({ finding, edge, x, y }) => <g key={'node-' + edge.id} role="button" tabIndex={0}
+                    onClick={() => { setSelectedFindingId(finding.id); setSelectedDiseaseId(''); }}
+                    onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedFindingId(finding.id); setSelectedDiseaseId(''); } }}
+                    style={{ cursor: 'pointer' }}>
+                    <title>{finding.label} — وزن العلاقة {edge.weight}/4</title>
+                    <circle cx={x} cy={y} r="37" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+                    <text x={x} y={y - 3} textAnchor="middle" fill="var(--text)" fontSize="9.5">{finding.label.slice(0, 19)}</text>
+                    <text x={x} y={y + 11} textAnchor="middle" fill="var(--primary)" fontSize="9">وزن {edge.weight}</text>
+                  </g>)}
+                </svg>
+              </div>}
+              <strong style={{ fontSize: 12 }}>تفاصيل العلاقات والعلامات</strong>
               {diseaseFindings.map(({ finding, edge }) => (
                 <div key={edge.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start', padding: 9, borderRadius: 8, background: 'var(--bg)' }}>
                   <div>
