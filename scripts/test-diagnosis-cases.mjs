@@ -201,6 +201,78 @@ try {
       evidenceNote: 'PCR-confirmed triple combination; cohort-level clinical signs only.',
     },
     {
+      id: 'egypt-ib-single-cohort',
+      kind: 'cohort_pattern',
+      expected: ['ib'],
+      input: { flockType: 'broiler', ageStage: 'w2_4', mortality: 'moderate',
+        selectedSigns: ['resp_rapid_sneeze', 'resp_rattling', 'pm_trachea_caseous_plug'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'PCR-confirmed IBV-only category; clinical findings are study-cohort aggregates.',
+    },
+    {
+      id: 'egypt-h9-single-cohort',
+      kind: 'cohort_pattern',
+      expected: ['ai_lpai'],
+      input: { flockType: 'broiler', ageStage: 'w2_4', mortality: 'moderate',
+        selectedSigns: ['resp_rapid_sneeze', 'resp_rattling', 'pm_trachea_caseous_plug'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'PCR-confirmed H9N2-only category; clinical findings are study-cohort aggregates.',
+    },
+    {
+      id: 'egypt-h5-single-cohort',
+      kind: 'cohort_pattern',
+      expected: ['ai_hpai'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'high_gradual',
+        selectedSigns: ['resp_rattling', 'pm_shank_foot_ecchymosis', 'gen_cyanosis_comb'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'PCR-confirmed H5N1-only category; clinical findings are study-cohort aggregates.',
+    },
+    {
+      id: 'egypt-nd-single-cohort',
+      kind: 'cohort_pattern',
+      expected: ['nd'],
+      input: { flockType: 'broiler', ageStage: 'w2_4', mortality: 'moderate',
+        selectedSigns: ['resp_rattling', 'neuro_torticollis', 'pm_provent_hem'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'PCR-confirmed virulent NDV-only category; clinical findings are study-cohort aggregates.',
+    },
+    {
+      id: 'egypt-ib-nd-mixed-cohort',
+      kind: 'cohort_pattern',
+      expected: ['ib', 'nd'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'moderate',
+        selectedSigns: ['resp_rapid_sneeze', 'resp_rattling', 'neuro_torticollis', 'pm_provent_hem'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'PCR-confirmed IBV + virulent NDV category; symptoms aggregated at cohort level.',
+    },
+    {
+      id: 'egypt-h9-h5-mixed-cohort',
+      kind: 'cohort_pattern',
+      expected: ['ai_lpai', 'ai_hpai'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'high_gradual',
+        selectedSigns: ['resp_rattling', 'pm_shank_foot_ecchymosis', 'gen_cyanosis_comb'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'PCR-confirmed H9N2 + H5N1 category; symptoms aggregated at cohort level.',
+    },
+    {
+      id: 'egypt-ib-h5-nd-mixed-cohort',
+      kind: 'cohort_pattern',
+      expected: ['ib', 'ai_hpai', 'nd'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'high_gradual',
+        selectedSigns: ['resp_rapid_sneeze', 'pm_shank_foot_ecchymosis', 'pm_provent_hem'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'PCR-confirmed IBV + H5N1 + virulent NDV category; symptoms aggregated at cohort level.',
+    },
+    {
+      id: 'egypt-ib-h9-h5-nd-mixed-cohort',
+      kind: 'cohort_pattern',
+      expected: ['ib', 'ai_lpai', 'ai_hpai', 'nd'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'high_gradual',
+        selectedSigns: ['resp_rapid_sneeze', 'resp_rattling', 'pm_shank_foot_ecchymosis', 'neuro_torticollis', 'pm_provent_hem'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'PCR-confirmed four-virus category; clinical signs are study-cohort aggregates.',
+    },
+    {
       id: 'malaysia-ib-with-e-coli-case',
       kind: 'published_mixed_case',
       expected: ['ib', 'ecoli'],
@@ -297,7 +369,7 @@ try {
       if (!passed) failures.push({ id: testCase.id, expected: [], rankedIds: rankedIds.slice(0, 5), source: testCase.source });
       continue;
     }
-    if (testCase.expected.length > 1) {
+    if (testCase.kind === 'cohort_pattern' || testCase.expected.length > 1) {
       metrics.mixedCases++;
       const topFive = rankedIds.slice(0, 5);
       const visible = testCase.expected.filter((id) => topFive.includes(id));
