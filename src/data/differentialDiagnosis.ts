@@ -408,6 +408,7 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     mortality: ['sudden_spike', 'high_gradual'],
     summary: 'وباء عابر للحدود ومشترك مع الإنسان (Zoonotic)؛ يسبب نفوقاً مفاجئاً مرتفعاً جداً مع احتقان وازرقاق العرف والداليات، وتورم الوجه، وأنزفة تحت جلد الأرجل وعضلات الصدر.',
     signs: {
+      pm_liver_surface_blood_clots: 2,
       gen_cyanosis_comb: 4,
       resp_facial_edema: 3,
       pm_heart_hem: 3,
@@ -1040,7 +1041,6 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
       gen_swollen_wattles: 4,
       joint_synovial_caseous: 4,
       pm_liver_focal_necrosis: 3,
-      pm_liver_caseous_surface: 2,
       pm_heart_hem: 3,
       drop_green_oily: 2,
       joint_swelling: 2,
@@ -1119,7 +1119,6 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     summary: 'يصيب الطيور النامية والبالغة مسبباً أنيميا وشحوباً، إسهالاً أخضر مائياً/مصفر، وتضخماً مميزاً للكبد وتحوله إلى اللون الأخضر البرونزي عند تعرضه للهواء.',
     signs: {
       pm_liver_bronze: 4,
-      pm_liver_caseous_surface: 1,
       gen_pale_anemia: 3,
       pm_liver_focal_necrosis: 2,
       drop_green_oily: 2,
