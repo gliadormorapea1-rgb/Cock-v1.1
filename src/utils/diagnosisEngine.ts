@@ -39,6 +39,14 @@ export interface DifferentialAnalysis {
   results: DiagnosisResult[];
   suggestedQuestions: ClinicalSign[];
   hasEvidence: boolean;
+  quality: {
+    positiveFindings: number;
+    negativeFindings: number;
+    examinedCategories: number;
+    level: 'limited' | 'developing' | 'broad';
+    topGap: number | null;
+    message: string;
+  };
 }
 
 const POSITIVE_LOG_EVIDENCE: Record<number, number> = {
@@ -88,7 +96,19 @@ export function runDifferentialDiagnosis(input: DiagnosisInput): DifferentialAna
   const hasEvidence = hasSigns || hasProfile;
 
   if (!hasEvidence) {
-    return { results: [], suggestedQuestions: [], hasEvidence: false };
+    return {
+      results: [],
+      suggestedQuestions: [],
+      hasEvidence: false,
+      quality: {
+        positiveFindings: 0,
+        negativeFindings: 0,
+        examinedCategories: 0,
+        level: 'limited',
+        topGap: null,
+        message: 'لم تُسجل بيانات كافية لبدء المقارنة. ابدأ ببيانات القطيع ثم العلامات التي فُحصت فعلياً.',
+      },
+    };
   }
 
   const scored: DiagnosisResult[] = DISEASE_PROFILES.map((disease) => {
@@ -274,7 +294,64 @@ export function runDifferentialDiagnosis(input: DiagnosisInput): DifferentialAna
   }
 
   questionScores.sort((a, b) => b.score - a.score);
-  const suggestedQuestions = questionScores.slice(0, 6).map((q) => q.sign);
+  // Prefer questions that distinguish the leading candidates while avoiding
+  // repeated questions from a category already heavily represented in the case.
+  const observedCategories = new Set(
+    [...selectedSet, ...absentSet]
+      .map((id) => SIGN_MAP[id]?.category)
+      .filter((category): category is NonNullable<typeof category> => Boolean(category))
+  );
+  const categoryCounts = new Map<string, number>();
+  [...selectedSet, ...absentSet].forEach((id) => {
+    const category = SIGN_MAP[id]?.category;
+    if (category) categoryCounts.set(category, (categoryCounts.get(category) || 0) + 1);
+  });
+  questionScores.forEach((item) => {
+    const alreadyExamined = categoryCounts.get(item.sign.category) || 0;
+    const categoryBalance = 1 / Math.sqrt(1 + alreadyExamined * 0.35);
+    item.score *= categoryBalance;
+  });
+  questionScores.sort((a, b) => b.score - a.score);
+  const suggestedQuestions = questionScores.slice(0, 4).map((q) => q.sign);
 
-  return { results, suggestedQuestions, hasEvidence };
+  // Data sufficiency is reported separately from disease ranking. It describes
+  // breadth of the examination, not diagnostic certainty.
+  const positiveFindings = selectedSet.size;
+  const negativeFindings = absentSet.size;
+  const examinedCategories = observedCategories.size;
+  const observedCount = positiveFindings + negativeFindings;
+  const topGap = results.length > 1
+    ? Number((results[0].rawScore - results[1].rawScore).toFixed(2))
+    : null;
+  const level: 'limited' | 'developing' | 'broad' =
+    observedCount >= 6 && examinedCategories >= 3
+      ? 'broad'
+      : observedCount >= 3 && examinedCategories >= 2
+        ? 'developing'
+        : 'limited';
+  const ambiguityNote = topGap !== null && topGap < 0.25
+    ? 'النتائج الأولى متقاربة؛ لا تعتبر المرض الأول تشخيصاً مؤكداً، وركّز على السؤال الفارق التالي.'
+    : '';
+  const qualityMessage = [
+    level === 'broad'
+      ? 'تم إدخال علامات من عدة أجهزة، لذلك أصبحت المقارنة أكثر اكتمالاً، لكنها تظل فرزاً استرشادياً.'
+      : level === 'developing'
+        ? 'المعلومات بدأت تكوّن صورة مبدئية. فحص علامات من أجهزة أخرى قد يغيّر ترتيب الأمراض.'
+        : 'المعلومات ما زالت محدودة. لا تعتمد على ترتيب الأمراض قبل فحص علامات إضافية وتسجيل الغائب منها عند التأكد.',
+    ambiguityNote,
+  ].filter(Boolean).join(' ');
+
+  return {
+    results,
+    suggestedQuestions,
+    hasEvidence,
+    quality: {
+      positiveFindings,
+      negativeFindings,
+      examinedCategories,
+      level,
+      topGap,
+      message: qualityMessage,
+    },
+  };
 }
