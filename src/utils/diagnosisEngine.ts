@@ -35,8 +35,17 @@ export interface DiagnosisResult {
   evidenceSummary: string;
 }
 
+export interface MixedInfectionHint {
+  firstDisease: DiseaseProfile;
+  secondDisease: DiseaseProfile;
+  firstIndependentFindings: ClinicalSign[];
+  secondIndependentFindings: ClinicalSign[];
+  note: string;
+}
+
 export interface DifferentialAnalysis {
   results: DiagnosisResult[];
+  mixedCandidates: MixedInfectionHint[];
   suggestedQuestions: ClinicalSign[];
   hasEvidence: boolean;
   quality: {
@@ -344,8 +353,44 @@ export function runDifferentialDiagnosis(input: DiagnosisInput): DifferentialAna
     ambiguityNote,
   ].filter(Boolean).join(' ');
 
+  // A mixed-infection signal is shown only when two ranked diseases each have
+  // at least one independently supportive observed finding. This is a prompt
+  // for further examination, never a claim that coinfection is confirmed.
+  const mixedCandidates: MixedInfectionHint[] = [];
+  if (selectedSet.size >= 3) {
+    const leading = results.slice(0, 6);
+    for (let i = 0; i < leading.length; i++) {
+      for (let j = i + 1; j < leading.length; j++) {
+        const first = leading[i];
+        const second = leading[j];
+        const firstIndependentFindings = first.matchedSigns
+          .filter(({ sign, weight }) => weight >= 2 && (second.disease.signs[sign.id] || 0) === 0)
+          .map(({ sign }) => sign);
+        const secondIndependentFindings = second.matchedSigns
+          .filter(({ sign, weight }) => weight >= 2 && (first.disease.signs[sign.id] || 0) === 0)
+          .map(({ sign }) => sign);
+        const evidenceBalance = Math.min(first.evidenceFor, second.evidenceFor) /
+          Math.max(first.evidenceFor, second.evidenceFor, 0.01);
+        if (
+          firstIndependentFindings.length > 0 &&
+          secondIndependentFindings.length > 0 &&
+          evidenceBalance >= 0.42
+        ) {
+          mixedCandidates.push({
+            firstDisease: first.disease,
+            secondDisease: second.disease,
+            firstIndependentFindings,
+            secondIndependentFindings,
+            note: 'توجد مجموعتان من العلامات المرصودة تدعمان احتمالين مختلفين بصورة مستقلة. افحص العلامات الفارقة وراجع الطبيب؛ هذا تنبيه لاحتمال عدوى مصاحبة وليس إثباتاً لها.',
+          });
+        }
+      }
+    }
+  }
+
   return {
     results,
+    mixedCandidates: mixedCandidates.slice(0, 3),
     suggestedQuestions,
     hasEvidence,
     quality: {
