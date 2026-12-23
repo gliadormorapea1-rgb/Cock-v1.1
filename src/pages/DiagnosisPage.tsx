@@ -187,7 +187,10 @@ export const DiagnosisPage: React.FC = () => {
   const visibleSigns = useMemo(() => {
     return CLINICAL_SIGNS.filter((sign) => {
       if (normSignSearch) {
-        return normalizeArabic(sign.label).includes(normSignSearch);
+        const searchableText = [sign.label, sign.hint || '', sign.id, ...(sign.searchTerms || [])]
+          .map((value) => normalizeArabic(value))
+          .join(' ');
+        return searchableText.includes(normSignSearch);
       }
       if (activeSignCat !== 'all' && sign.category !== activeSignCat) return false;
       return true;
@@ -204,6 +207,19 @@ export const DiagnosisPage: React.FC = () => {
   const markSignAbsent = (signId: string) => {
     setSelectedSigns((prev) => prev.filter((id) => id !== signId));
     setAbsentSigns((prev) => prev.includes(signId) ? prev : [...prev, signId]);
+  };
+
+  // Cycle directly from the finding card: not examined -> present -> absent -> not examined.
+  const cycleSignStatus = (signId: string) => {
+    if (selectedSigns.includes(signId)) {
+      markSignAbsent(signId);
+      return;
+    }
+    if (absentSigns.includes(signId)) {
+      setAbsentSigns((prev) => prev.filter((id) => id !== signId));
+      return;
+    }
+    toggleSign(signId);
   };
 
   const applyScenario = (sc: (typeof QUICK_SCENARIOS)[number]) => {
@@ -663,7 +679,9 @@ export const DiagnosisPage: React.FC = () => {
                         key={sign.id}
                         type="button"
                         className={`dx-sign-btn ${active ? 'selected' : ''} ${absentSigns.includes(sign.id) ? 'absent' : ''} ${sign.hallmark ? 'hallmark' : ''}`}
-                        onClick={() => toggleSign(sign.id)}
+                        onClick={() => cycleSignStatus(sign.id)}
+                        aria-label={`${sign.label}: ${active ? 'موجود' : absentSigns.includes(sign.id) ? 'غير موجود' : 'لم يُفحص'}. اضغط لتغيير الحالة`}
+                        title={active ? 'موجود — اضغط لتسجيل غير موجود' : absentSigns.includes(sign.id) ? 'غير موجود — اضغط لإلغاء التسجيل' : 'لم يُفحص — اضغط لتسجيل موجود'}
                       >
                         <span className="dx-sign-check" aria-hidden="true">
                           {active ? <Check size={13} /> : absentSigns.includes(sign.id) ? <X size={13} /> : null}
