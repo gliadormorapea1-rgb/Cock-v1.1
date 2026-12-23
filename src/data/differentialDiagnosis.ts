@@ -1546,6 +1546,7 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
       pm_liver_focal_necrosis: 3,
       drop_bloody: 2,
       pm_intestine_necrotic: 2,
+      pm_ceca_wall_thick_necrotic: 2,
       pm_ceca_blood_cores: 1,
     },
     matrix: {
