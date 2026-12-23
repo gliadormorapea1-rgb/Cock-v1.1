@@ -1,0 +1,1030 @@
+{
+  "title": "الموسوعة العلمية الشاملة في صحة وأمراض الدواجن",
+  "subtitle": "مرجع عربي متكامل للأمراض الفيروسية والبكتيرية والفطرية والطفيلية والاضطرابات غير المعدية واللقاحات",
+  "sourceFile": "hot-nilepdf (1).docx",
+  "stats": {
+    "parts": 5,
+    "chapters": 51,
+    "uniqueImages": 356,
+    "imageOccurrences": 381,
+    "tables": 53,
+    "rawTables": 64,
+    "words": 35530,
+    "chars": 217258,
+    "blocks": 3230,
+    "imagesSizeMB": 19.24
+  },
+  "parts": [
+    {
+      "id": "intro",
+      "order": 1,
+      "title": "المدخل العام واللقاحات والمناعة",
+      "subtitle": "منهجية الموسوعة، التقسيم السريع، المناعة، التحصينات، وفترة السحب",
+      "icon": "shield",
+      "color": "#0F766E"
+    },
+    {
+      "id": "respiratory",
+      "order": 2,
+      "title": "أمراض الجهاز التنفسي",
+      "subtitle": "الأمراض الفيروسية والبكتيرية والفطرية والمقارنات وجداول اللقاحات",
+      "icon": "wind",
+      "color": "#0369A1"
+    },
+    {
+      "id": "digestive",
+      "order": 3,
+      "title": "أمراض الجهاز الهضمي",
+      "subtitle": "الأمراض الفيروسية والبكتيرية والطفيلية والفطرية وتشريح القناة الهضمية",
+      "icon": "activity",
+      "color": "#B45309"
+    },
+    {
+      "id": "nervous",
+      "order": 4,
+      "title": "أمراض الجهاز العصبي",
+      "subtitle": "الأمراض الفيروسية والبكتيرية والاضطرابات الغذائية والسموم وأسباب الشلل",
+      "icon": "brain",
+      "color": "#6D28D9"
+    },
+    {
+      "id": "reproductive",
+      "order": 5,
+      "title": "أمراض الجهاز التناسلي وجودة البيض",
+      "subtitle": "التشريح وتكوين البيضة، الأمراض المعدية وغير المعدية، وأمراض الذكور وجودة البيض",
+      "icon": "egg",
+      "color": "#BE123C"
+    }
+  ],
+  "chapters": [
+    {
+      "order": 1,
+      "slug": "course-system-overview",
+      "partId": "intro",
+      "title": "نظام الكورس والتقسيم السريع للأمراض",
+      "titleEn": "Course Overview & Quick Classification",
+      "category": "core",
+      "description": "منهجية الموسوعة وتقسيم أمراض الدواجن حسب الجهاز المصاب والمسبب المرضي في جدول مرجعي سريع.",
+      "thumbnail": "./images/img-001.webp",
+      "stats": {
+        "words": 371,
+        "readingMinutes": 2,
+        "images": 2,
+        "tables": 3,
+        "blocks": 25
+      },
+      "prevSlug": null,
+      "nextSlug": "vaccines-immunity-withdrawal"
+    },
+    {
+      "order": 2,
+      "slug": "vaccines-immunity-withdrawal",
+      "partId": "intro",
+      "title": "مقدمة اللقاحات والمناعة وفترة السحب",
+      "titleEn": "Vaccines, Immunity & Withdrawal Period",
+      "category": "vaccine",
+      "description": "أنواع المناعة واللقاحات وطرق إعطائها، المناعة الأمية، اللقاحات التي لا تُخلط معاً، وقواعد فترة السحب.",
+      "thumbnail": "./images/img-013.webp",
+      "stats": {
+        "words": 1428,
+        "readingMinutes": 8,
+        "images": 21,
+        "tables": 5,
+        "blocks": 123
+      },
+      "prevSlug": "course-system-overview",
+      "nextSlug": "respiratory-intro"
+    },
+    {
+      "order": 3,
+      "slug": "respiratory-intro",
+      "partId": "respiratory",
+      "title": "مدخل أمراض الجهاز التنفسي",
+      "titleEn": "Respiratory System Diseases Overview",
+      "category": "core",
+      "description": "نظرة عامة على أمراض الجهاز التنفسي وتصنيفها الفيروسي والبكتيري والفطري.",
+      "thumbnail": "./images/img-024.webp",
+      "stats": {
+        "words": 208,
+        "readingMinutes": 1,
+        "images": 1,
+        "tables": 1,
+        "blocks": 11
+      },
+      "prevSlug": "vaccines-immunity-withdrawal",
+      "nextSlug": "newcastle-disease"
+    },
+    {
+      "order": 4,
+      "slug": "newcastle-disease",
+      "partId": "respiratory",
+      "title": "مرض النيوكاسل",
+      "titleEn": "Newcastle Disease (ND)",
+      "category": "viral",
+      "description": "الأعراض السريرية والعصبية والتنفسية والتشريحية للنيوكاسل، الأعمار الأكثر عرضة، وأنواع ولقاحات المرض.",
+      "thumbnail": "./images/img-025.webp",
+      "stats": {
+        "words": 1715,
+        "readingMinutes": 10,
+        "images": 23,
+        "tables": 2,
+        "blocks": 158
+      },
+      "prevSlug": "respiratory-intro",
+      "nextSlug": "infectious-bronchitis"
+    },
+    {
+      "order": 5,
+      "slug": "infectious-bronchitis",
+      "partId": "respiratory",
+      "title": "التهاب الشعب الهوائية المعدي (IB)",
+      "titleEn": "Infectious Bronchitis (IB)",
+      "category": "viral",
+      "description": "دراسة شاملة لفيروس IB التنفسي والكلوي والتناسلي، اللقاحات والعترات، ومقارنته بمرض النيوكاسل.",
+      "thumbnail": "./images/img-063.webp",
+      "stats": {
+        "words": 1647,
+        "readingMinutes": 9,
+        "images": 23,
+        "tables": 1,
+        "blocks": 143
+      },
+      "prevSlug": "newcastle-disease",
+      "nextSlug": "infectious-laryngotracheitis"
+    },
+    {
+      "order": 6,
+      "slug": "infectious-laryngotracheitis",
+      "partId": "respiratory",
+      "title": "التهاب الحنجرة والقصبة الهوائية المعدي (ILT)",
+      "titleEn": "Infectious Laryngotracheitis (ILT)",
+      "category": "viral",
+      "description": "أعراض ILT التنفسية والآفات التشريحية واللقاحات، مع مقارنة تفصيلية بين النيوكاسل وIB وILT.",
+      "thumbnail": "./images/img-072.webp",
+      "stats": {
+        "words": 1238,
+        "readingMinutes": 7,
+        "images": 16,
+        "tables": 4,
+        "blocks": 107
+      },
+      "prevSlug": "infectious-bronchitis",
+      "nextSlug": "avian-influenza"
+    },
+    {
+      "order": 7,
+      "slug": "avian-influenza",
+      "partId": "respiratory",
+      "title": "إنفلونزا الطيور",
+      "titleEn": "Avian Influenza (AI)",
+      "category": "viral",
+      "description": "ضراوة الفيروس والأعراض السريرية والمزرعية والتشريحية ولقاحات إنفلونزا الطيور.",
+      "thumbnail": "./images/img-099.webp",
+      "stats": {
+        "words": 1003,
+        "readingMinutes": 6,
+        "images": 18,
+        "tables": 1,
+        "blocks": 108
+      },
+      "prevSlug": "infectious-laryngotracheitis",
+      "nextSlug": "turkey-rhinotracheitis"
+    },
+    {
+      "order": 8,
+      "slug": "turkey-rhinotracheitis",
+      "partId": "respiratory",
+      "title": "التهاب الأنف والرغامى (TRT / SHS)",
+      "titleEn": "Turkey Rhinotracheitis (TRT)",
+      "category": "viral",
+      "description": "فيروس التهاب الأنف والرغامى في الديك الرومي ومتلازمة الرأس المنتفخ في الدجاج.",
+      "thumbnail": "./images/img-106.webp",
+      "stats": {
+        "words": 523,
+        "readingMinutes": 3,
+        "images": 9,
+        "tables": 2,
+        "blocks": 58
+      },
+      "prevSlug": "avian-influenza",
+      "nextSlug": "mycoplasma-respiratory"
+    },
+    {
+      "order": 9,
+      "slug": "mycoplasma-respiratory",
+      "partId": "respiratory",
+      "title": "الميكوبلازما (CRD / MG / MS)",
+      "titleEn": "Mycoplasma Infections",
+      "category": "bacterial",
+      "description": "المرض التنفسي المزمن في الدواجن، الأعراض والآفات التشريحية والعلاج واللقاحات.",
+      "thumbnail": "./images/img-113.webp",
+      "stats": {
+        "words": 809,
+        "readingMinutes": 4,
+        "images": 12,
+        "tables": 1,
+        "blocks": 87
+      },
+      "prevSlug": "turkey-rhinotracheitis",
+      "nextSlug": "infectious-coryza"
+    },
+    {
+      "order": 10,
+      "slug": "infectious-coryza",
+      "partId": "respiratory",
+      "title": "الكوريزا المعدية",
+      "titleEn": "Infectious Coryza",
+      "category": "bacterial",
+      "description": "تورم الوجه والجيوب الأنفية والإفرازات، التشخيص المزرعي والتشريحي واللقاحات.",
+      "thumbnail": "./images/img-126.webp",
+      "stats": {
+        "words": 559,
+        "readingMinutes": 3,
+        "images": 10,
+        "tables": 1,
+        "blocks": 66
+      },
+      "prevSlug": "mycoplasma-respiratory",
+      "nextSlug": "colibacillosis-respiratory"
+    },
+    {
+      "order": 11,
+      "slug": "colibacillosis-respiratory",
+      "partId": "respiratory",
+      "title": "الكوليباكتيريوز التنفسي",
+      "titleEn": "Colibacillosis",
+      "category": "bacterial",
+      "description": "عدوى الإشريكية القولونية في الجهاز التنفسي والأكياس الهوائية والتهاب التامور والكبد.",
+      "thumbnail": "./images/img-137.webp",
+      "stats": {
+        "words": 733,
+        "readingMinutes": 4,
+        "images": 12,
+        "tables": 1,
+        "blocks": 81
+      },
+      "prevSlug": "infectious-coryza",
+      "nextSlug": "fowl-cholera"
+    },
+    {
+      "order": 12,
+      "slug": "fowl-cholera",
+      "partId": "respiratory",
+      "title": "كوليرا الطيور",
+      "titleEn": "Fowl Cholera",
+      "category": "bacterial",
+      "description": "الصورة الحادة والمزمنة لمرض كوليرا الطيور، الآفات التشريحية واللقاحات وفترة السحب.",
+      "thumbnail": "./images/img-152.webp",
+      "stats": {
+        "words": 689,
+        "readingMinutes": 4,
+        "images": 14,
+        "tables": 1,
+        "blocks": 79
+      },
+      "prevSlug": "colibacillosis-respiratory",
+      "nextSlug": "bordetellosis"
+    },
+    {
+      "order": 13,
+      "slug": "bordetellosis",
+      "partId": "respiratory",
+      "title": "البورديتيلا",
+      "titleEn": "Bordetellosis",
+      "category": "bacterial",
+      "description": "عدوى البورديتيلا في الجهاز التنفسي العلوي، الأعراض والتشخيص والعلاج.",
+      "thumbnail": "./images/img-159.webp",
+      "stats": {
+        "words": 556,
+        "readingMinutes": 3,
+        "images": 9,
+        "tables": 2,
+        "blocks": 60
+      },
+      "prevSlug": "fowl-cholera",
+      "nextSlug": "aspergillosis"
+    },
+    {
+      "order": 14,
+      "slug": "aspergillosis",
+      "partId": "respiratory",
+      "title": "الأسبرجيلوس (التهاب الرئة الفطري)",
+      "titleEn": "Aspergillosis",
+      "category": "fungal",
+      "description": "عدوى الفطريات في الرئة والأكياس الهوائية (الالتهاب الرئوي الفطري)، الأعراض والعلامات التشريحية.",
+      "thumbnail": "./images/img-168.webp",
+      "stats": {
+        "words": 617,
+        "readingMinutes": 3,
+        "images": 14,
+        "tables": 1,
+        "blocks": 73
+      },
+      "prevSlug": "bordetellosis",
+      "nextSlug": "candidiasis-respiratory"
+    },
+    {
+      "order": 15,
+      "slug": "candidiasis-respiratory",
+      "partId": "respiratory",
+      "title": "داء المبيضات",
+      "titleEn": "Candidiasis",
+      "category": "fungal",
+      "description": "عدوى الكانديدا الفطرية في الجهاز التنفسي والهضمي العلوي وأهم علاماتها التشريحية.",
+      "thumbnail": "./images/img-185.webp",
+      "stats": {
+        "words": 210,
+        "readingMinutes": 1,
+        "images": 4,
+        "tables": 0,
+        "blocks": 25
+      },
+      "prevSlug": "aspergillosis",
+      "nextSlug": "respiratory-summary-vaccines"
+    },
+    {
+      "order": 16,
+      "slug": "respiratory-summary-vaccines",
+      "partId": "respiratory",
+      "title": "المقارنة الشاملة وجدول لقاحات الجهاز التنفسي",
+      "titleEn": "Respiratory Comparison & Vaccines Table",
+      "category": "comparison",
+      "description": "جداول المقارنة الشاملة بين جميع أمراض الجهاز التنفسي، جدول اللقاحات، الأعمار، وفترة السحب.",
+      "thumbnail": "./images/img-187.webp",
+      "stats": {
+        "words": 1207,
+        "readingMinutes": 7,
+        "images": 9,
+        "tables": 5,
+        "blocks": 66
+      },
+      "prevSlug": "candidiasis-respiratory",
+      "nextSlug": "digestive-intro"
+    },
+    {
+      "order": 17,
+      "slug": "digestive-intro",
+      "partId": "digestive",
+      "title": "مدخل وتشريح الجهاز الهضمي",
+      "titleEn": "Digestive System Overview",
+      "category": "core",
+      "description": "نظرة تشريحية على مكونات الجهاز الهضمي في الدواجن والتقسيم العام لأمراضه.",
+      "thumbnail": "./images/img-194.webp",
+      "stats": {
+        "words": 269,
+        "readingMinutes": 1,
+        "images": 2,
+        "tables": 1,
+        "blocks": 13
+      },
+      "prevSlug": "respiratory-summary-vaccines",
+      "nextSlug": "gumboro-ibd"
+    },
+    {
+      "order": 18,
+      "slug": "gumboro-ibd",
+      "partId": "digestive",
+      "title": "مرض الجمبورو (IBD)",
+      "titleEn": "Infectious Bursal Disease (Gumboro)",
+      "category": "viral",
+      "description": "تأثير الفيروس على غدة فابريشيوس والمناعة، الأعراض والآفات التشريحية وأنواع اللقاحات.",
+      "thumbnail": "./images/img-199.webp",
+      "stats": {
+        "words": 954,
+        "readingMinutes": 5,
+        "images": 10,
+        "tables": 0,
+        "blocks": 77
+      },
+      "prevSlug": "digestive-intro",
+      "nextSlug": "reovirus-infection"
+    },
+    {
+      "order": 19,
+      "slug": "reovirus-infection",
+      "partId": "digestive",
+      "title": "مرض الريو في الدواجن",
+      "titleEn": "Avian Reovirus Infection",
+      "category": "viral",
+      "description": "عدوى فيروس الريو وتأثيراته الهضمية والمفصلية والأعراض والتشخيص واللقاحات.",
+      "thumbnail": "./images/img-206.webp",
+      "stats": {
+        "words": 531,
+        "readingMinutes": 3,
+        "images": 6,
+        "tables": 1,
+        "blocks": 44
+      },
+      "prevSlug": "gumboro-ibd",
+      "nextSlug": "inclusion-body-hepatitis"
+    },
+    {
+      "order": 20,
+      "slug": "inclusion-body-hepatitis",
+      "partId": "digestive",
+      "title": "التهاب الكبد ذو الأجسام الاحتوائية (IBH)",
+      "titleEn": "Inclusion Body Hepatitis (IBH)",
+      "category": "viral",
+      "description": "فيروس الأدينو وتأثيره على الكبد والكلى والأعراض التشريحية المميزة.",
+      "thumbnail": "./images/img-211.webp",
+      "stats": {
+        "words": 644,
+        "readingMinutes": 4,
+        "images": 7,
+        "tables": 0,
+        "blocks": 61
+      },
+      "prevSlug": "reovirus-infection",
+      "nextSlug": "malabsorption-syndrome"
+    },
+    {
+      "order": 21,
+      "slug": "malabsorption-syndrome",
+      "partId": "digestive",
+      "title": "متلازمة سوء الامتصاص وتقزم الكتاكيت",
+      "titleEn": "Malabsorption / Runting-Stunting Syndrome",
+      "category": "viral",
+      "description": "أسباب التقزم وسوء الهضم والامتصاص في الكتاكيت والعلامات المزرعية والتشريحية.",
+      "thumbnail": "./images/img-218.webp",
+      "stats": {
+        "words": 369,
+        "readingMinutes": 2,
+        "images": 5,
+        "tables": 0,
+        "blocks": 38
+      },
+      "prevSlug": "inclusion-body-hepatitis",
+      "nextSlug": "rotavirus-enteritis"
+    },
+    {
+      "order": 22,
+      "slug": "rotavirus-enteritis",
+      "partId": "digestive",
+      "title": "التهاب الأمعاء بالروتا فيروس",
+      "titleEn": "Rotavirus Enteritis",
+      "category": "viral",
+      "description": "الإسهال الفيروسي والتهاب الأمعاء بفيروس الروتا في الصيصان والكتاكيت.",
+      "thumbnail": "./images/img-224.webp",
+      "stats": {
+        "words": 207,
+        "readingMinutes": 1,
+        "images": 3,
+        "tables": 0,
+        "blocks": 22
+      },
+      "prevSlug": "malabsorption-syndrome",
+      "nextSlug": "astrovirus-infection"
+    },
+    {
+      "order": 23,
+      "slug": "astrovirus-infection",
+      "partId": "digestive",
+      "title": "عدوى الأسترو فيروس",
+      "titleEn": "Astrovirus Infection",
+      "category": "viral",
+      "description": "العدوى الفيروسية المعوية بالأسترو فيروس وتأثيرها على النمو والأمعاء.",
+      "thumbnail": "./images/img-226.webp",
+      "stats": {
+        "words": 326,
+        "readingMinutes": 2,
+        "images": 3,
+        "tables": 1,
+        "blocks": 27
+      },
+      "prevSlug": "rotavirus-enteritis",
+      "nextSlug": "salmonella-pullorum"
+    },
+    {
+      "order": 24,
+      "slug": "salmonella-pullorum",
+      "partId": "digestive",
+      "title": "السالمونيلا والإسهال الأبيض العصوي",
+      "titleEn": "Salmonella & Pullorum Disease",
+      "category": "bacterial",
+      "description": "مدخل الأمراض البكتيرية الهضمية وعدوى السالمونيلا والإسهال الأبيض العصوي (Pullorum).",
+      "thumbnail": "./images/img-233.webp",
+      "stats": {
+        "words": 653,
+        "readingMinutes": 4,
+        "images": 9,
+        "tables": 0,
+        "blocks": 66
+      },
+      "prevSlug": "astrovirus-infection",
+      "nextSlug": "fowl-typhoid"
+    },
+    {
+      "order": 25,
+      "slug": "fowl-typhoid",
+      "partId": "digestive",
+      "title": "التيفود الطيري",
+      "titleEn": "Fowl Typhoid",
+      "category": "bacterial",
+      "description": "أعراض وآفات التيفود الطيري (Salmonella Gallinarum) على الكبد والطحال والمبيض.",
+      "thumbnail": "./images/img-238.webp",
+      "stats": {
+        "words": 363,
+        "readingMinutes": 2,
+        "images": 7,
+        "tables": 0,
+        "blocks": 40
+      },
+      "prevSlug": "salmonella-pullorum",
+      "nextSlug": "salmonella-paratyphoid"
+    },
+    {
+      "order": 26,
+      "slug": "salmonella-paratyphoid",
+      "partId": "digestive",
+      "title": "عدوى السالمونيلا نظيرة التيفود",
+      "titleEn": "Salmonella Paratyphoid",
+      "category": "bacterial",
+      "description": "العدوى البكتيرية بنظيرة التيفود والأهمية المرضية والصحية وطرق التعامل معها.",
+      "thumbnail": "./images/img-245.webp",
+      "stats": {
+        "words": 468,
+        "readingMinutes": 3,
+        "images": 4,
+        "tables": 1,
+        "blocks": 40
+      },
+      "prevSlug": "fowl-typhoid",
+      "nextSlug": "necrotic-enteritis"
+    },
+    {
+      "order": 27,
+      "slug": "necrotic-enteritis",
+      "partId": "digestive",
+      "title": "التهاب الأمعاء النخري",
+      "titleEn": "Necrotic Enteritis (NE)",
+      "category": "bacterial",
+      "description": "عدوى الكلوستريديا (Clostridium perfringens)، الغشاء الكاذب في الأمعاء والعلاج والوقاية.",
+      "thumbnail": "./images/img-252.webp",
+      "stats": {
+        "words": 624,
+        "readingMinutes": 3,
+        "images": 8,
+        "tables": 0,
+        "blocks": 70
+      },
+      "prevSlug": "salmonella-paratyphoid",
+      "nextSlug": "ulcerative-enteritis"
+    },
+    {
+      "order": 28,
+      "slug": "ulcerative-enteritis",
+      "partId": "digestive",
+      "title": "التهاب الأمعاء التقرحي",
+      "titleEn": "Ulcerative Enteritis (Quail Disease)",
+      "category": "bacterial",
+      "description": "تقرحات الأمعاء والآفات الكبدية المميزة وملخص الأمراض البكتيرية الهضمية.",
+      "thumbnail": "./images/img-256.webp",
+      "stats": {
+        "words": 422,
+        "readingMinutes": 2,
+        "images": 5,
+        "tables": 2,
+        "blocks": 39
+      },
+      "prevSlug": "necrotic-enteritis",
+      "nextSlug": "ecoli-digestive"
+    },
+    {
+      "order": 29,
+      "slug": "ecoli-digestive",
+      "partId": "digestive",
+      "title": "الإشريكية القولونية الهضمية",
+      "titleEn": "Digestive E. coli Infections",
+      "category": "bacterial",
+      "description": "الأعراض المعوية والتشريحية للإشريكية القولونية ودورها كعدوى أولية وثانوية.",
+      "thumbnail": "./images/img-260.webp",
+      "stats": {
+        "words": 586,
+        "readingMinutes": 3,
+        "images": 9,
+        "tables": 0,
+        "blocks": 62
+      },
+      "prevSlug": "ulcerative-enteritis",
+      "nextSlug": "campylobacter-infection"
+    },
+    {
+      "order": 30,
+      "slug": "campylobacter-infection",
+      "partId": "digestive",
+      "title": "عدوى الكامبيلوباكتر",
+      "titleEn": "Campylobacter Infection",
+      "category": "bacterial",
+      "description": "العدوى البكتيرية بالكامبيلوباكتر والأعراض والآفات التشريحية والتأثيرات المصاحبة.",
+      "thumbnail": "./images/img-265.webp",
+      "stats": {
+        "words": 336,
+        "readingMinutes": 2,
+        "images": 4,
+        "tables": 0,
+        "blocks": 34
+      },
+      "prevSlug": "ecoli-digestive",
+      "nextSlug": "coccidiosis"
+    },
+    {
+      "order": 31,
+      "slug": "coccidiosis",
+      "partId": "digestive",
+      "title": "الكوكسيديا",
+      "titleEn": "Coccidiosis",
+      "category": "parasitic",
+      "description": "دراسة موسّعة لأنواع الأيميريا حسب مكان الإصابة، التشخيص السريري والتشريحي، العلاج، اللقاحات وفترة السحب.",
+      "thumbnail": "./images/img-268.webp",
+      "stats": {
+        "words": 1595,
+        "readingMinutes": 9,
+        "images": 17,
+        "tables": 2,
+        "blocks": 152
+      },
+      "prevSlug": "campylobacter-infection",
+      "nextSlug": "blackhead-histomoniasis"
+    },
+    {
+      "order": 32,
+      "slug": "blackhead-histomoniasis",
+      "partId": "digestive",
+      "title": "مرض الرأس الأسود (الهيستومونياسس)",
+      "titleEn": "Blackhead (Histomoniasis)",
+      "category": "parasitic",
+      "description": "آفات الأعورين والكبد الدائرية المميزة وطرق انتقال الطفيل والتعامل معه.",
+      "thumbnail": "./images/img-284.webp",
+      "stats": {
+        "words": 530,
+        "readingMinutes": 3,
+        "images": 6,
+        "tables": 1,
+        "blocks": 46
+      },
+      "prevSlug": "coccidiosis",
+      "nextSlug": "intestinal-helminthiasis"
+    },
+    {
+      "order": 33,
+      "slug": "intestinal-helminthiasis",
+      "partId": "digestive",
+      "title": "الديدان المعوية",
+      "titleEn": "Helminthiasis",
+      "category": "parasitic",
+      "description": "الديدان الإسطوانية والشريطية والأعورية في الدواجن وآثارها المرضية وعلاجها.",
+      "thumbnail": "./images/img-290.webp",
+      "stats": {
+        "words": 1066,
+        "readingMinutes": 6,
+        "images": 9,
+        "tables": 0,
+        "blocks": 94
+      },
+      "prevSlug": "blackhead-histomoniasis",
+      "nextSlug": "digestive-fungal-summary"
+    },
+    {
+      "order": 34,
+      "slug": "digestive-fungal-summary",
+      "partId": "digestive",
+      "title": "الأمراض الفطرية الهضمية وملخص الجهاز الهضمي",
+      "titleEn": "Digestive Fungal Diseases & Summary",
+      "category": "fungal",
+      "description": "الفطريات المؤثرة على الجهاز الهضمي وملخص شامل لجميع أمراض الجهاز الهضمي.",
+      "thumbnail": "./images/img-185.webp",
+      "stats": {
+        "words": 597,
+        "readingMinutes": 3,
+        "images": 3,
+        "tables": 1,
+        "blocks": 48
+      },
+      "prevSlug": "intestinal-helminthiasis",
+      "nextSlug": "nervous-newcastle"
+    },
+    {
+      "order": 35,
+      "slug": "nervous-newcastle",
+      "partId": "nervous",
+      "title": "المدخل العصبي ومرض النيوكاسل العصبي",
+      "titleEn": "Nervous System & Newcastle Disease",
+      "category": "viral",
+      "description": "مدخل أمراض الجهاز العصبي مع تفصيل الصورة العصبية لمرض النيوكاسل.",
+      "thumbnail": "./images/img-033.webp",
+      "stats": {
+        "words": 799,
+        "readingMinutes": 4,
+        "images": 4,
+        "tables": 1,
+        "blocks": 67
+      },
+      "prevSlug": "digestive-fungal-summary",
+      "nextSlug": "mareks-disease"
+    },
+    {
+      "order": 36,
+      "slug": "mareks-disease",
+      "partId": "nervous",
+      "title": "مرض الماريك",
+      "titleEn": "Marek's Disease",
+      "category": "viral",
+      "description": "الأعراض العصبية والأورام الحشوية والتهاب العصب الوركي واللقاحات، ومقارنة نيوكاسل ضد ماريك.",
+      "thumbnail": "./images/img-305.webp",
+      "stats": {
+        "words": 791,
+        "readingMinutes": 4,
+        "images": 7,
+        "tables": 2,
+        "blocks": 68
+      },
+      "prevSlug": "nervous-newcastle",
+      "nextSlug": "avian-encephalomyelitis"
+    },
+    {
+      "order": 37,
+      "slug": "avian-encephalomyelitis",
+      "partId": "nervous",
+      "title": "التهاب الدماغ والنخاع الطيري (AE)",
+      "titleEn": "Avian Encephalomyelitis (AE)",
+      "category": "viral",
+      "description": "الارتعاش الوبائي في الكتاكيت، الأعراض العصبية والتشريحية والتحصين.",
+      "thumbnail": "./images/img-307.webp",
+      "stats": {
+        "words": 556,
+        "readingMinutes": 3,
+        "images": 3,
+        "tables": 0,
+        "blocks": 54
+      },
+      "prevSlug": "mareks-disease",
+      "nextSlug": "west-nile-disease"
+    },
+    {
+      "order": 38,
+      "slug": "west-nile-disease",
+      "partId": "nervous",
+      "title": "مرض غرب النيل",
+      "titleEn": "West Nile Disease",
+      "category": "viral",
+      "description": "العدوى الفيروسية العصبية بغرب النيل وأعراضها وآفاتها المرضية.",
+      "thumbnail": "./images/img-310.webp",
+      "stats": {
+        "words": 403,
+        "readingMinutes": 2,
+        "images": 2,
+        "tables": 0,
+        "blocks": 30
+      },
+      "prevSlug": "avian-encephalomyelitis",
+      "nextSlug": "nutritional-encephalomalacia"
+    },
+    {
+      "order": 39,
+      "slug": "nutritional-encephalomalacia",
+      "partId": "nervous",
+      "title": "تلين الدماغ الغذائي",
+      "titleEn": "Nutritional Encephalomalacia",
+      "category": "noninfectious",
+      "description": "نقص فيتامين E وتأثيره على المخيخ، الأعراض العصبية والتشريحية.",
+      "thumbnail": "./images/img-311.webp",
+      "stats": {
+        "words": 505,
+        "readingMinutes": 3,
+        "images": 3,
+        "tables": 1,
+        "blocks": 38
+      },
+      "prevSlug": "west-nile-disease",
+      "nextSlug": "curled-toe-paralysis"
+    },
+    {
+      "order": 40,
+      "slug": "curled-toe-paralysis",
+      "partId": "nervous",
+      "title": "شلل الأصابع الملتفة (نقص B2)",
+      "titleEn": "Curled-Toe Paralysis",
+      "category": "noninfectious",
+      "description": "نقص الريبوفلافين ومقارنة أهم ثلاثة أسباب للرعشة والشلل في الكتاكيت.",
+      "thumbnail": "./images/img-314.webp",
+      "stats": {
+        "words": 321,
+        "readingMinutes": 2,
+        "images": 2,
+        "tables": 1,
+        "blocks": 29
+      },
+      "prevSlug": "nutritional-encephalomalacia",
+      "nextSlug": "vitamin-b1-b6-deficiency"
+    },
+    {
+      "order": 41,
+      "slug": "vitamin-b1-b6-deficiency",
+      "partId": "nervous",
+      "title": "نقص فيتامين B1 وفيتامين B6",
+      "titleEn": "Vitamin B1 & B6 Deficiencies",
+      "category": "noninfectious",
+      "description": "الأعراض العصبية لنقص الثيامين والبيريدوكسين ومقارنة فيتامينات B1 وB2 وB6 وE.",
+      "thumbnail": "./images/img-319.webp",
+      "stats": {
+        "words": 546,
+        "readingMinutes": 3,
+        "images": 4,
+        "tables": 1,
+        "blocks": 56
+      },
+      "prevSlug": "curled-toe-paralysis",
+      "nextSlug": "botulism"
+    },
+    {
+      "order": 42,
+      "slug": "botulism",
+      "partId": "nervous",
+      "title": "التسمم الوشيقي (البوتيوليزم)",
+      "titleEn": "Botulism",
+      "category": "noninfectious",
+      "description": "الشلل الرخو وتسمم ذيفان الكلوستريديا ومقارنة شاملة بين الأمراض العصبية.",
+      "thumbnail": "./images/img-323.webp",
+      "stats": {
+        "words": 842,
+        "readingMinutes": 5,
+        "images": 5,
+        "tables": 2,
+        "blocks": 65
+      },
+      "prevSlug": "vitamin-b1-b6-deficiency",
+      "nextSlug": "spondylitis-spondylolisthesis"
+    },
+    {
+      "order": 43,
+      "slug": "spondylitis-spondylolisthesis",
+      "partId": "nervous",
+      "title": "التهاب المفاصل الفقري والانزلاق",
+      "titleEn": "Spondylitis & Spondylolisthesis",
+      "category": "noninfectious",
+      "description": "آفات الفقرات الظهرية وانضغاط الحبل الشوكي المسبب للشلل الخلفي.",
+      "thumbnail": "./images/img-327.webp",
+      "stats": {
+        "words": 339,
+        "readingMinutes": 2,
+        "images": 3,
+        "tables": 0,
+        "blocks": 29
+      },
+      "prevSlug": "botulism",
+      "nextSlug": "bacterial-encephalitis-salt-toxicity"
+    },
+    {
+      "order": 44,
+      "slug": "bacterial-encephalitis-salt-toxicity",
+      "partId": "nervous",
+      "title": "التهاب الدماغ البكتيري والتسمم بالملح",
+      "titleEn": "Bacterial Encephalitis & Salt Toxicity",
+      "category": "bacterial",
+      "description": "العدوى البكتيرية للدماغ وحالات التسمم بالملح وأعراضها العصبية.",
+      "thumbnail": "./images/img-329.webp",
+      "stats": {
+        "words": 556,
+        "readingMinutes": 3,
+        "images": 4,
+        "tables": 0,
+        "blocks": 48
+      },
+      "prevSlug": "spondylitis-spondylolisthesis",
+      "nextSlug": "lead-poisoning-summary"
+    },
+    {
+      "order": 45,
+      "slug": "lead-poisoning-summary",
+      "partId": "nervous",
+      "title": "التسمم بالرصاص ومقارنة أسباب الشلل",
+      "titleEn": "Lead Poisoning & Paralysis Comparison",
+      "category": "comparison",
+      "description": "التسمم بالرصاص وجدول مقارنة أسباب الشلل في الدواجن وخريطة الجهاز العصبي.",
+      "thumbnail": "./images/img-332.webp",
+      "stats": {
+        "words": 369,
+        "readingMinutes": 2,
+        "images": 2,
+        "tables": 1,
+        "blocks": 37
+      },
+      "prevSlug": "bacterial-encephalitis-salt-toxicity",
+      "nextSlug": "reproductive-anatomy"
+    },
+    {
+      "order": 46,
+      "slug": "reproductive-anatomy",
+      "partId": "reproductive",
+      "title": "تشريح الجهاز التناسلي وتكوين البيضة",
+      "titleEn": "Reproductive Anatomy & Egg Formation",
+      "category": "core",
+      "description": "تشريح الجهاز التناسلي للأنثى (المبيض وقناة البيض) والذكر ومراحل تكوين البيضة.",
+      "thumbnail": "./images/img-335.webp",
+      "stats": {
+        "words": 660,
+        "readingMinutes": 4,
+        "images": 11,
+        "tables": 0,
+        "blocks": 73
+      },
+      "prevSlug": "lead-poisoning-summary",
+      "nextSlug": "reproductive-viral-diseases"
+    },
+    {
+      "order": 47,
+      "slug": "reproductive-viral-diseases",
+      "partId": "reproductive",
+      "title": "الأمراض الفيروسية للجهاز التناسلي",
+      "titleEn": "Viral Reproductive Diseases (IB, EDS-76, AI)",
+      "category": "viral",
+      "description": "تأثير IB وEDS-76 وإنفلونزا الطيور والنيوكاسل والماريك على إنتاج البيض والقشرة، ومقارنة IB وEDS-76.",
+      "thumbnail": "./images/img-063.webp",
+      "stats": {
+        "words": 1231,
+        "readingMinutes": 7,
+        "images": 10,
+        "tables": 1,
+        "blocks": 113
+      },
+      "prevSlug": "reproductive-anatomy",
+      "nextSlug": "reproductive-bacterial-diseases"
+    },
+    {
+      "order": 48,
+      "slug": "reproductive-bacterial-diseases",
+      "partId": "reproductive",
+      "title": "الأمراض البكتيرية للجهاز التناسلي",
+      "titleEn": "Bacterial Reproductive Diseases",
+      "category": "bacterial",
+      "description": "التهاب قناة البيض، التهاب التجويف البطني بالمح، تكتل قناة البيض، الميكوبلازما والسالمونيلا التناسلية.",
+      "thumbnail": "./images/img-353.webp",
+      "stats": {
+        "words": 1540,
+        "readingMinutes": 9,
+        "images": 5,
+        "tables": 0,
+        "blocks": 123
+      },
+      "prevSlug": "reproductive-viral-diseases",
+      "nextSlug": "reproductive-noninfectious"
+    },
+    {
+      "order": 49,
+      "slug": "reproductive-noninfectious",
+      "partId": "reproductive",
+      "title": "الاضطرابات التناسلية غير المعدية",
+      "titleEn": "Non-infectious Reproductive Disorders",
+      "category": "noninfectious",
+      "description": "احتباس البيض، تدلي قناة البيض، الوضع الداخلي، التهاب المجمع وVent Gleet.",
+      "thumbnail": "./images/img-345.webp",
+      "stats": {
+        "words": 944,
+        "readingMinutes": 5,
+        "images": 1,
+        "tables": 0,
+        "blocks": 73
+      },
+      "prevSlug": "reproductive-bacterial-diseases",
+      "nextSlug": "male-reproductive-diseases"
+    },
+    {
+      "order": 50,
+      "slug": "male-reproductive-diseases",
+      "partId": "reproductive",
+      "title": "أمراض الجهاز التناسلي في الذكور",
+      "titleEn": "Male Reproductive Disorders",
+      "category": "noninfectious",
+      "description": "التهاب الخصية، ضمور الخصيتين، وأسباب العقم في الديوك.",
+      "thumbnail": "",
+      "stats": {
+        "words": 345,
+        "readingMinutes": 2,
+        "images": 0,
+        "tables": 0,
+        "blocks": 32
+      },
+      "prevSlug": "reproductive-noninfectious",
+      "nextSlug": "egg-quality-disorders"
+    },
+    {
+      "order": 51,
+      "slug": "egg-quality-disorders",
+      "partId": "reproductive",
+      "title": "اضطرابات جودة البيض والمقارنات واللقاحات",
+      "titleEn": "Egg Quality Disorders & Summary",
+      "category": "comparison",
+      "description": "البيض بدون قشرة أو رقيق القشرة أو المشوه وبقع الدم واللحم، الفروق واللقاحات وتصحيح Egg Yolk Peritonitis.",
+      "thumbnail": "./images/img-356.webp",
+      "stats": {
+        "words": 730,
+        "readingMinutes": 4,
+        "images": 1,
+        "tables": 2,
+        "blocks": 52
+      },
+      "prevSlug": "male-reproductive-diseases",
+      "nextSlug": null
+    }
+  ]
+}
