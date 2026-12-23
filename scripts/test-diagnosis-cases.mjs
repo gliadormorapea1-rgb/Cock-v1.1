@@ -138,42 +138,217 @@ try {
         selectedSigns: ['neuro_leg_split', 'pm_sciatic_nerve'],
       },
       source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9997020/',
+    },,
+    {
+      id: 'egypt-ilt-commercial-layers-2018',
+      kind: 'published_outbreak',
+      expected: ['ilt'],
+      input: { flockType: 'layer', ageStage: 'adult', mortality: 'high_gradual',
+        selectedSigns: ['resp_blood_cough', 'pm_trachea_blood_cast', 'resp_rattling', 'prod_egg_drop_severe'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6184029/',
     },
+    {
+      id: 'serbia-ilt-layers-breeder-2020-2021',
+      kind: 'published_outbreak',
+      expected: ['ilt'],
+      input: { flockType: 'layer', ageStage: 'adult', mortality: 'high_gradual',
+        selectedSigns: ['resp_facial_edema', 'resp_conjunctivitis', 'pm_trachea_blood_cast', 'pm_larynx_trachea_diphtheritic_membrane'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9774371/',
+    },
+    {
+      id: 'egypt-fayoum-h9n2-isolate-2012',
+      kind: 'published_isolate',
+      expected: ['ai_lpai'],
+      input: { flockType: 'broiler', ageStage: 'w2_4', mortality: 'moderate',
+        selectedSigns: ['resp_rattling', 'pm_trachea_caseous_plug', 'resp_rapid_sneeze'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'Clinical lesions are reported for the selected isolate row; common respiratory signs are described for the study cohort.',
+    },
+    {
+      id: 'egypt-vndv-proventricular-hemorrhage-2013',
+      kind: 'published_isolate',
+      expected: ['nd'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'moderate',
+        selectedSigns: ['pm_provent_hem', 'resp_rattling'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'The isolate table reports proventricular gland hemorrhage; respiratory signs are cohort-level.',
+    },
+    {
+      id: 'egypt-ib-h9-mixed-cohort',
+      kind: 'cohort_pattern',
+      expected: ['ib', 'ai_lpai'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'moderate',
+        selectedSigns: ['resp_rapid_sneeze', 'resp_rattling', 'pm_trachea_caseous_plug', 'pm_airsac_thick'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'Combination is PCR-confirmed at flock-cohort level; symptoms are aggregated across the respiratory cohort.',
+    },
+    {
+      id: 'egypt-ib-h5-mixed-cohort',
+      kind: 'cohort_pattern',
+      expected: ['ib', 'ai_hpai'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'high_gradual',
+        selectedSigns: ['resp_rapid_sneeze', 'pm_shank_foot_ecchymosis', 'pm_trachea_caseous_plug'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'Combination is PCR-confirmed at flock-cohort level; findings are not linked to a single named flock.',
+    },
+    {
+      id: 'egypt-ib-h9-h5-triple-cohort',
+      kind: 'cohort_pattern',
+      expected: ['ib', 'ai_lpai', 'ai_hpai'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'high_gradual',
+        selectedSigns: ['resp_rapid_sneeze', 'resp_rattling', 'pm_shank_foot_ecchymosis', 'pm_trachea_caseous_plug'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7107169/',
+      evidenceNote: 'PCR-confirmed triple combination; cohort-level clinical signs only.',
+    },
+    {
+      id: 'malaysia-ib-with-e-coli-case',
+      kind: 'published_mixed_case',
+      expected: ['ib', 'ecoli'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'high_gradual',
+        selectedSigns: ['resp_rattling', 'pm_pericarditis_perihep', 'pm_airsac_thick', 'pm_liver_fibrinous_coating'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8043339/',
+    },
+    {
+      id: 'malaysia-ccrd-coccidiosis-case',
+      kind: 'published_mixed_case',
+      expected: ['mg', 'ecoli', 'coccidiosis'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'moderate',
+        selectedSigns: ['resp_rattling', 'pm_airsac_thick', 'pm_pericarditis_perihep', 'drop_bloody'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8757677/',
+      evidenceNote: 'E. coli and M. gallisepticum were detected; histology supported concurrent coccidiosis.',
+    },
+    {
+      id: 'iran-primary-ibh-fadv11',
+      kind: 'published_outbreak',
+      expected: ['ibh_hps'],
+      input: { flockType: 'broiler', ageStage: 'w2_4', mortality: 'high_gradual',
+        selectedSigns: ['pm_liver_ibh', 'pm_hydropericardium', 'gen_pale_anemia'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7871742/',
+    },
+    {
+      id: 'egypt-ibh-hps-fadv-2020-2022',
+      kind: 'published_outbreak',
+      expected: ['ibh_hps'],
+      input: { flockType: 'broiler', ageStage: 'w2_4', mortality: 'high_gradual',
+        selectedSigns: ['pm_liver_ibh', 'pm_hydropericardium', 'pm_heart_hem'] },
+      source: 'https://www.mdpi.com/2076-2607/13/5/1107',
+    },
+    {
+      id: 'egypt-ibd-variant-h9-complicated-respiratory',
+      kind: 'published_mixed_case',
+      expected: ['ibd', 'ai_lpai'],
+      input: { flockType: 'broiler', ageStage: 'w5_8', mortality: 'moderate',
+        selectedSigns: ['pm_bursa_lesion', 'pm_airsac_thick', 'pm_pericarditis_perihep', 'resp_rattling'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10893078/',
+      evidenceNote: 'IBDV variant detected in bursal samples and H9N2 in broiler samples; other chronic respiratory agents were suspected from lesions.',
+    },
+    {
+      id: 'japan-cav-ibv-concurrent-chicks',
+      kind: 'published_mixed_case',
+      expected: ['cav', 'ib'],
+      input: { flockType: 'broiler', ageStage: 'day_7', mortality: 'moderate',
+        selectedSigns: ['pm_bone_marrow_fatty', 'pm_bursa_lesion', 'gen_pale_anemia', 'pm_kidney_urates'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7192730/',
+    },
+    {
+      id: 'nigeria-layer-coccidiosis-32-week',
+      kind: 'published_outbreak',
+      expected: ['coccidiosis'],
+      input: { flockType: 'layer', ageStage: 'adult', mortality: 'sudden_spike',
+        selectedSigns: ['drop_bloody', 'pm_ceca_blood_cores', 'gen_pale_anemia'] },
+      source: 'https://jaat.fudutsinma.edu.ng/index.php/jaat/article/view/441',
+    },
+    {
+      id: 'poland-commercial-histomonosis',
+      kind: 'published_outbreak',
+      expected: ['histomoniasis'],
+      input: { flockType: 'layer', ageStage: 'adult', mortality: 'high_gradual',
+        selectedSigns: ['pm_liver_blackhead', 'pm_ceca_wall_thick_necrotic'] },
+      source: 'https://link.springer.com/article/10.1007/s11259-015-9637-2',
+    },
+    {
+      id: 'egypt-ibh-ciav-case-control-positive',
+      kind: 'published_outbreak',
+      expected: ['ibh_hps'],
+      input: { flockType: 'broiler', ageStage: 'w2_4', mortality: 'moderate',
+        selectedSigns: ['pm_liver_ibh', 'gen_pale_anemia', 'pm_bone_marrow_fatty'] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9592805/',
+      evidenceNote: 'Review reports PCR-positive FAdV-D in 7/10 suspected flocks; CIAV antibodies in IBH-positive flocks. Clinical signs are summarized from the cited Egyptian case-control study.',
+    },
+    {
+      id: 'egypt-respiratory-panel-negative-control',
+      kind: 'negative_panel_control',
+      expected: [],
+      input: { flockType: null, ageStage: null, mortality: null, selectedSigns: [] },
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11000479/',
+      evidenceNote: '66/359 flocks were negative for the four tested respiratory viruses; individual clinical signs were not separately reported, so this is an engine abstention control, not a reconstructed clinical case.',
+    }
   ];
 
   const failures = [];
+  const metrics = { top1: 0, top3: 0, top5: 0, singleLabelCases: 0, mixedCases: 0, negativeControls: 0, falseTop1: 0 };
   for (const testCase of cases) {
     const result = runDifferentialDiagnosis(testCase.input);
     const rankedIds = result.results.map((item) => item.disease.id);
-    const ranks = testCase.expected.map((id) => rankedIds.indexOf(id) + 1);
-    const bestRank = Math.min(...ranks.filter((rank) => rank > 0), Infinity);
-    const passed = bestRank <= 3;
-    console.log(`${passed ? 'PASS' : 'FAIL'} ${testCase.id}: expected ${testCase.expected.join('/')} within top 3; got ${rankedIds.slice(0, 5).join(', ')}`);
-    if (!passed) failures.push({ id: testCase.id, expected: testCase.expected, rankedIds: rankedIds.slice(0, 5), source: testCase.source });
+    if (testCase.kind === 'negative_panel_control') {
+      metrics.negativeControls++;
+      const passed = result.hasEvidence === false && result.results.length === 0;
+      console.log(`${passed ? 'PASS' : 'FAIL'} ${testCase.id}: negative/abstention control; got ${rankedIds.slice(0, 5).join(', ') || 'no results'}`);
+      if (!passed) failures.push({ id: testCase.id, expected: [], rankedIds: rankedIds.slice(0, 5), source: testCase.source });
+      continue;
+    }
+    if (testCase.expected.length > 1) {
+      metrics.mixedCases++;
+      const topFive = rankedIds.slice(0, 5);
+      const visible = testCase.expected.filter((id) => topFive.includes(id));
+      const passed = visible.length === testCase.expected.length;
+      console.log(`${passed ? 'PASS' : 'FAIL'} ${testCase.id} [${testCase.kind}]: expected ${testCase.expected.join('/')} within top 5; got ${topFive.join(', ')}`);
+      if (!passed) failures.push({ id: testCase.id, expected: testCase.expected, rankedIds: topFive, source: testCase.source });
+      continue;
+    }
+    metrics.singleLabelCases++;
+    const rank = rankedIds.indexOf(testCase.expected[0]) + 1;
+    if (rank === 1) metrics.top1++;
+    if (rank > 0 && rank <= 3) metrics.top3++;
+    if (rank > 0 && rank <= 5) metrics.top5++;
+    if (rank !== 1) metrics.falseTop1++;
+    const passed = rank > 0 && rank <= 3;
+    console.log(`${passed ? 'PASS' : 'FAIL'} ${testCase.id} [${testCase.kind || 'published_case'}]: expected ${testCase.expected[0]} rank=${rank || 'not ranked'}; top5=${rankedIds.slice(0, 5).join(', ')}`);
+    if (!passed) failures.push({ id: testCase.id, expected: testCase.expected, rank, rankedIds: rankedIds.slice(0, 5), source: testCase.source });
   }
 
-  // A documented mixed outbreak: ILT + Newcastle + Salmonella. The test only
-  // checks that both viral diagnoses remain visible; it does not pretend the
-  // symptom score can prove co-infection or identify Salmonella without culture.
-  const mixed = runDifferentialDiagnosis({
+  // Documented mixed outbreak: ILT + Newcastle + Salmonella. The symptom engine
+  // is not expected to identify Salmonella without culture/PCR evidence.
+  const iranMixed = runDifferentialDiagnosis({
     flockType: 'broiler', ageStage: null, mortality: 'high_gradual',
     selectedSigns: ['neuro_torticollis', 'resp_conjunctivitis', 'resp_rattling', 'pm_larynx_trachea_diphtheritic_membrane'],
   });
-  const mixedTopFive = mixed.results.slice(0, 5).map((item) => item.disease.id);
-  const mixedPass = mixedTopFive.includes('ilt') && mixedTopFive.includes('nd');
-  console.log(`${mixedPass ? 'PASS' : 'FAIL'} iran-mixed-ilt-nd-salmonella-2019: ILT and ND both visible in top 5; got ${mixedTopFive.join(', ')}`);
-  if (!mixedPass) failures.push({
-    id: 'iran-mixed-ilt-nd-salmonella-2019',
-    expected: ['ilt', 'nd'],
-    rankedIds: mixedTopFive,
-    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8328262/',
-  });
+  const iranTopFive = iranMixed.results.slice(0, 5).map((item) => item.disease.id);
+  const iranPass = iranTopFive.includes('ilt') && iranTopFive.includes('nd');
+  metrics.mixedCases++;
+  console.log(`${iranPass ? 'PASS' : 'FAIL'} iran-mixed-ilt-nd-salmonella-2019: ILT and ND visible in top 5; got ${iranTopFive.join(', ')}`);
+  if (!iranPass) failures.push({ id: 'iran-mixed-ilt-nd-salmonella-2019', expected: ['ilt', 'nd'], rankedIds: iranTopFive, source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8328262/' });
+
+  const pct = (n, d) => d ? `${(100 * n / d).toFixed(1)}%` : 'n/a';
+  console.log('RANKING METRICS');
+  console.log(JSON.stringify({
+    singleLabelCases: metrics.singleLabelCases,
+    top1Accuracy: pct(metrics.top1, metrics.singleLabelCases),
+    top3Recall: pct(metrics.top3, metrics.singleLabelCases),
+    top5Recall: pct(metrics.top5, metrics.singleLabelCases),
+    top1WrongRate: pct(metrics.falseTop1, metrics.singleLabelCases),
+    mixedCaseChecks: metrics.mixedCases,
+    negativeAbstentionControls: metrics.negativeControls,
+    failedChecks: failures.length,
+  }, null, 2));
+  console.log('NOTE: cohort_pattern records use PCR-confirmed pathogen combinations but cohort-aggregated clinical findings; they are not independent flock-level clinical validation cases.');
+  console.log('NOTE: negative_panel_control has no per-flock clinical input and tests abstention only; it is not counted in clinical ranking denominators.');
 
   if (failures.length) {
     console.error(JSON.stringify(failures, null, 2));
     process.exitCode = 1;
   } else {
-    console.log(`All ${cases.length + 1} published-case regression checks passed.`);
+    console.log(`All ${cases.length + 1} published evidence regression checks passed.`);
   }
 } finally {
   rmSync(temp, { recursive: true, force: true });
