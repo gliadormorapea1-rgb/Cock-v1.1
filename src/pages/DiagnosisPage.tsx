@@ -929,7 +929,7 @@ export const DiagnosisPage: React.FC = () => {
                                   <div className="dx-contra-box">
                                     <ShieldAlert size={15} />
                                     <div>
-                                      <strong>علامات مُستبعِدة / تتعارض مع النمط المعتاد:</strong>{' '}
+                                      <strong>علامات غير معتادة على هذا المرض (ولا تستبعد وجود عدوى مختلطة):</strong>{' '}
                                       {res.contradictions.map((c) => c.label).join(' • ')}
                                     </div>
                                   </div>
