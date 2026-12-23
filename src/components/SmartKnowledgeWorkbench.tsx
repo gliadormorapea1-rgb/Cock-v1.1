@@ -60,14 +60,16 @@ export const SmartKnowledgeWorkbench: React.FC = () => {
   const selectedDisease = KNOWLEDGE_DISEASES.find((disease) => disease.id === selectedDiseaseId) || null;
   const diseaseFindings = selectedDisease ? getDiseaseFindings(selectedDisease.id) : [];
   const selectedFinding = KNOWLEDGE_FINDINGS.find((finding) => finding.id === selectedFindingId) || null;
-  const findingDiseases = selectedFinding
+  const findingDiseases: Array<{ edge: (typeof DISEASE_FINDING_EDGES)[number]; disease: (typeof KNOWLEDGE_DISEASES)[number] }> = selectedFinding
     ? DISEASE_FINDING_EDGES.filter((edge) => edge.findingId === selectedFinding.id)
-      .map((edge) => ({ edge, disease: KNOWLEDGE_DISEASES.find((disease) => disease.id === edge.diseaseId) }))
-      .filter((item): item is { edge: typeof DISEASE_FINDING_EDGES[number]; disease: NonNullable<typeof item.disease> } => Boolean(item.disease))
+      .flatMap((edge) => {
+        const disease = KNOWLEDGE_DISEASES.find((item) => item.id === edge.diseaseId);
+        return disease ? [{ edge, disease }] : [];
+      })
       .sort((a, b) => b.edge.weight - a.edge.weight)
     : [];
   const images = KNOWLEDGE_IMAGES.filter((image) => imageFilter === 'all' || image.modality === imageFilter);
-  const sourceMap = new Map(KNOWLEDGE_SOURCES.map((source) => [source.id, source]));
+  const sourceMap = new Map<string, (typeof KNOWLEDGE_SOURCES)[number]>(KNOWLEDGE_SOURCES.map((source) => [source.id, source] as const));
 
   return (
     <section style={{ ...panel, display: 'grid', gap: 13 }}>
