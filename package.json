@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "extract": "python3 scripts/extract_encyclopedia.py",
     "validate:diagnosis": "node scripts/validate-diagnosis-data.mjs",
-    "test:diagnosis-cases": "node scripts/test-diagnosis-cases.mjs"
+    "test:diagnosis-cases": "node scripts/test-diagnosis-cases.mjs",
+    "test:smart-knowledge": "node scripts/test-smart-knowledge.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",

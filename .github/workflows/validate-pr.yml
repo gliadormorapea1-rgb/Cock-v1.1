@@ -18,5 +18,6 @@ jobs:
       - run: npm install
       - run: npm run validate:diagnosis
       - run: npm run test:diagnosis-cases
+      - run: npm run test:smart-knowledge
       - run: npm run typecheck
       - run: npm run build
