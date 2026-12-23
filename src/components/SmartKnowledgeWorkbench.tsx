@@ -7,6 +7,7 @@ import {
   KNOWLEDGE_IMAGES,
   KNOWLEDGE_SOURCES,
   getDiseaseFindings,
+  clinicalOnlySummary,
   type FindingKind,
 } from '../data/knowledgeGraph';
 
@@ -150,7 +151,7 @@ export const SmartKnowledgeWorkbench: React.FC = () => {
               <div>
                 <strong>{selectedDisease.name}</strong>
                 <div style={{ color: 'var(--text-muted)', fontSize: 11, marginTop: 3 }}>{selectedDisease.nameEn} · {selectedDisease.agent}</div>
-                <p style={{ color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.75, margin: '7px 0 0' }}>{selectedDisease.summary}</p>
+                <p style={{ color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.75, margin: '7px 0 0' }}>{clinicalOnlySummary(selectedDisease.summary)}</p>
               </div>
               <strong style={{ fontSize: 12 }}>العلامات والآفات المرتبطة في قاعدة التفريق</strong>
               {diseaseFindings.map(({ finding, edge }) => (
