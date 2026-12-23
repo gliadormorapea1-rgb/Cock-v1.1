@@ -10,6 +10,7 @@ import {
 } from '../data/differentialDiagnosis';
 import { runDifferentialDiagnosis } from '../utils/diagnosisEngine';
 import { SmartKnowledgeWorkbench } from '../components/SmartKnowledgeWorkbench';
+import { clinicalOnlySummary } from '../data/knowledgeGraph';
 
 type MainTab = 'explore' | 'case' | 'compare';
 type FindingState = 'present' | 'absent';
@@ -118,7 +119,7 @@ export const SmartSectionPage: React.FC = () => {
     {tab === 'explore' && (disease ? <section style={{ ...panel, display: 'grid', gap: 13 }}>
       <div><button type="button" style={buttonStyle()} onClick={() => setSelectedDisease(null)}><ArrowLeft size={13} /> العودة لقائمة الأمراض</button>
         <h2 style={{ margin: '10px 0 0', fontSize: 21 }}>{disease.name}</h2><p dir="ltr" style={{ textAlign: 'right', color: 'var(--text-muted)', margin: '4px 0 0', fontSize: 12 }}>{disease.nameEn}</p></div>
-      <p style={{ margin: 0, lineHeight: 1.85, color: 'var(--text-secondary)' }}>{disease.summary}</p>
+      <p style={{ margin: 0, lineHeight: 1.85, color: 'var(--text-secondary)' }}>{clinicalOnlySummary(disease.summary)}</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 9 }}>
         <div style={{ padding: 12, background: 'var(--bg-subtle)', borderRadius: 10 }}><strong>المسبب</strong><p style={{ margin: '5px 0 0', fontSize: 12 }}>{disease.agent || 'غير محدد'}</p></div>
         <div style={{ padding: 12, background: 'var(--bg-subtle)', borderRadius: 10 }}><strong>الحضانة</strong><p style={{ margin: '5px 0 0', fontSize: 12 }}>{disease.incubation || 'غير محددة'}</p></div>
@@ -157,7 +158,7 @@ export const SmartSectionPage: React.FC = () => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(255px,1fr))', gap: 10 }}>
         {filteredDiseases.map((item) => <article key={item.id} style={{ ...panel, display: 'grid', gap: 7 }}>
           <strong>{item.name}</strong><small dir="ltr" style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{item.nameEn}</small>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.7, margin: 0 }}>{item.summary}</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.7, margin: 0 }}>{clinicalOnlySummary(item.summary)}</p>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}><small style={{ color: 'var(--text-muted)' }}>{Object.keys(item.signs).filter((id) => SIGN_MAP[id] && isCoreFinding(SIGN_MAP[id].category) && item.signs[id] > 0).length} علامة مرتبطة</small>
             <button type="button" style={buttonStyle()} onClick={() => openDisease(item.id)}>التفاصيل <ArrowLeft size={13} /></button></div>
         </article>)}
