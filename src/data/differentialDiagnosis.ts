@@ -186,7 +186,7 @@ export const CLINICAL_SIGNS: ClinicalSign[] = [
   { id: 'pm_provent_swollen', label: 'تضخم وتورم ووذمة جدار المعدة الغدية', category: 'necropsy_digestive_liver' },
   { id: 'pm_gizzard_erosion', label: 'تقرحات أو تآكل واضح في بطانة القانصة (AGE)', category: 'necropsy_digestive_liver', hallmark: true },
   { id: 'pm_liver_ibh', label: 'تضخم وشحوب وهشاشة الكبد مع بقع نخرية أرجوانية/نزفية', category: 'necropsy_digestive_liver', hallmark: true },
-  { id: 'pm_liver_bronze', label: 'تضخم الكبد وتحوله للون الأخضر البرونزي المميز', category: 'necropsy_digestive_liver', hallmark: true },
+  { id: 'pm_liver_bronze', label: 'تضخم الكبد وهشاشته مع تلون صفراوي/أخضر محتمل (ليس علامة تأكيدية منفردة)', category: 'necropsy_digestive_liver', hallmark: true },
   { id: 'pm_liver_focal_necrosis', label: 'نقاط بيضاء/صفراء متنكرزة على الكبد والطحال والكلية', category: 'necropsy_digestive_liver' },
   { id: 'pm_liver_caseous_surface', label: 'مواد أو كتل صفراء متجبنة ملتصقة بسطح الكبد (Caseous material)', category: 'necropsy_digestive_liver', hint: 'المادة المتجبنة المتماسكة تختلف عن الغشاء الفبريني؛ لا تسجّل الطبقة الفبرينية هنا، ولا تحدد هذه الآفة المسبب بمفردها.', searchTerms: ['تجبن', 'تجبنات', 'كتل متجبنة', 'مادة متجبنة', 'caseous', 'caseous exudate', 'caseous plaques'] },
   { id: 'pm_liver_fibrinous_coating', label: 'طبقة أو خيوط ترسبات فبرينية بيضاء/صفراء تغطي سطح الكبد (Fibrinous perihepatitis)', category: 'necropsy_digestive_liver', hint: 'غالباً غشاء أو طبقة ليفية ملتصقة بمحفظة الكبد، وقد تترافق مع التهاب التامور والأكياس الهوائية.', searchTerms: ['فبرين', 'فبرينية', 'ترسبات فبرينية', 'غشاء فبريني', 'غلاف كبدي', 'fibrin', 'fibrinous', 'perihepatitis'] },
@@ -1579,7 +1579,7 @@ export interface QuickReferenceMatrix {
 export const QUICK_REFERENCE_MATRICES: QuickReferenceMatrix[] = [
   {
     id: 'trachea-compare',
-    title: 'المقارنة الفاصلة للقصبة الهوائية والتنفس: IB vs ILT vs النيوكاسل (ND)',
+    title: 'مقارنة استرشادية لآفات القصبة الهوائية والتنفس: IB وILT وND',
     subtitle: 'علامات قد تساعد في بناء التفريق، لكنها لا تستبدل الفحص المعملي ولا تستبعد العدوى المختلطة.',
     sourceRef: 'مرجع التهاب الشعب الهوائية المعدي (IB) ص 13–15',
     headers: ['وجه المقارنة', 'ILT (التهاب الحنجرة)', 'IB (التهاب الشعب)', 'ND (النيوكاسل الضاري)'],
@@ -1593,8 +1593,8 @@ export const QUICK_REFERENCE_MATRICES: QuickReferenceMatrix[] = [
   },
   {
     id: 'diarrhea-compare',
-    title: 'التمييز الفوري بألوان الإسهال والزرق',
-    subtitle: 'دليل سريع يربط لون وقوام الزرق بأكثر الأمراض احتمالاً والتفسير الفسيولوجي.',
+    title: 'قراءة استرشادية لألوان الإسهال والزرق',
+    subtitle: 'لون الزرق وقوامه قرائن غير نوعية يجب تفسيرها مع العمر والحالة العامة والتشريح والفحوص.',
     sourceRef: 'مرجع IB ص 15–16 ومرجع المقدمة ص 9 ومرجع الريو ص 32',
     headers: ['لون ومظهر الزرق', 'المرض الأبرز', 'المصدر الفسيولوجي', 'الأثر على الفرشة'],
     rows: [
@@ -1623,7 +1623,7 @@ export const QUICK_REFERENCE_MATRICES: QuickReferenceMatrix[] = [
   },
   {
     id: 'liver-bursa-kidney',
-    title: 'مقارنة الآفات الفاصلة في الكبد والبرسا والكلى',
+    title: 'مقارنة استرشادية لآفات الكبد والبرسا والكلى',
     subtitle: 'تجميع سريع لأهم الفروق التشريحية في الأعضاء الداخلية.',
     sourceRef: 'الموسوعة وملفات IB وIBD وCAV وFAdV والسالمونيلا',
     headers: ['العضو', 'الآفة التشريحية', 'التشخيص التفريقي الأهم'],
@@ -1640,8 +1640,8 @@ export const QUICK_REFERENCE_MATRICES: QuickReferenceMatrix[] = [
   },
   {
     id: 'disinfection-guide',
-    title: 'دليل اختيار المطهر المناسب حسب المسبب والهدف',
-    subtitle: 'مستخلص مباشرة من مرجع برنامج التطهير الشامل في مزارع الدواجن.',
+    title: 'معلومات مرجعية لاختيار المطهر حسب المسبب والهدف',
+    subtitle: 'قيم مرجعية من ملف التطهير؛ يجب مراجعة ملصق المنتج المعتمد قبل الاستخدام وعدم نقل التركيز بين المنتجات.',
     sourceRef: 'برنامج التطهير الشامل (ص 32–47)',
     headers: ['الغرض / المسبب المستهدف', 'المطهر أو المركب الموصى به', 'التركيز الحقلي المرجعي'],
     rows: [
