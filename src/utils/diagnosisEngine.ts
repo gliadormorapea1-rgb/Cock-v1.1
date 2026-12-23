@@ -110,6 +110,7 @@ export function runDifferentialDiagnosis(input: DiagnosisInput): DifferentialAna
   if (!hasEvidence) {
     return {
       results: [],
+      mixedCandidates: [],
       suggestedQuestions: [],
       hasEvidence: false,
       quality: {
