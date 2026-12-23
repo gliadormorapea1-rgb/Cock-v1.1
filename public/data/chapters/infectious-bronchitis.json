@@ -1,1 +1,1691 @@
-{"order": 5, "slug": "infectious-bronchitis", "partId": "respiratory", "title": "التهاب الشعب الهوائية المعدي (IB)", "titleEn": "Infectious Bronchitis (IB)", "category": "viral", "description": "دراسة شاملة لفيروس IB التنفسي والكلوي والتناسلي، اللقاحات والعترات، ومقارنته بمرض النيوكاسل.", "thumbnail": "./images/img-063.webp", "stats": {"words": 1647, "readingMinutes": 9, "images": 23, "tables": 1, "blocks": 143}, "toc": [{"id": "sec-1", "text": "المرض الثاني: التهاب الشعب الهوائية المعدي", "level": 2}, {"id": "sec-2", "text": "Infectious Bronchitis (IB)", "level": 3}, {"id": "sec-3", "text": "1. المسبب المرضي", "level": 3}, {"id": "sec-4", "text": "2. الأعمار الأكثر عرضة للإصابة", "level": 3}, {"id": "sec-5", "text": "3. طريقة حدوث المرض (Pathogenesis)", "level": 3}, {"id": "sec-6", "text": "4. الأعراض الإكلينيكية (Clinical Signs)", "level": 3}, {"id": "sec-7", "text": "5. الأعراض المزرعية (Flock Signs)", "level": 3}, {"id": "sec-8", "text": "6. الأعراض التشريحية (Postmortem Lesions)", "level": 3}, {"id": "sec-9", "text": "7. العلاج (Treatment)", "level": 3}, {"id": "sec-10", "text": "8. لقاحات التهاب الشعب الهوائية المعدي", "level": 3}, {"id": "sec-11", "text": "9. فترة السحب في IB", "level": 3}, {"id": "sec-12", "text": "10. العلامات المميزة لـ IB", "level": 3}, {"id": "sec-13", "text": "12. مقارنة النيوكاسل والتهاب الشعب الهوائية المعدي", "level": 2}], "images": [{"id": "img-048", "src": "./images/img-048.webp", "width": 1305, "height": 745, "caption": "صورة توضيحية: Infectious Bronchitis (IB)", "sectionHeading": "Infectious Bronchitis (IB)"}, {"id": "img-049", "src": "./images/img-049.webp", "width": 600, "height": 373, "caption": "صورة توضيحية: 1. المسبب المرضي", "sectionHeading": "1. المسبب المرضي"}, {"id": "img-050", "src": "./images/img-050.webp", "width": 791, "height": 446, "caption": "صورة توضيحية: 2. الأعمار الأكثر عرضة للإصابة", "sectionHeading": "2. الأعمار الأكثر عرضة للإصابة"}, {"id": "img-051", "src": "./images/img-051.webp", "width": 1200, "height": 811, "caption": "صورة توضيحية: 3. طريقة حدوث المرض (Pathogenesis)", "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"}, {"id": "img-052", "src": "./images/img-052.webp", "width": 1098, "height": 822, "caption": "بعض عترات IB لها ميل لإصابة الكلى.", "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"}, {"id": "img-053", "src": "./images/img-053.webp", "width": 1121, "height": 822, "caption": "المسار الثالث: الإصابة التناسلية", "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"}, {"id": "img-054", "src": "./images/img-054.webp", "width": 500, "height": 377, "caption": "أ. أعراض الجهاز التنفسي", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"id": "img-055", "src": "./images/img-055.webp", "width": 638, "height": 479, "caption": "الكتاكيت الصغيرة قد تظهر عليها أعراض تنفسية أوضح، وقد تزيد شدة الحالة مع وجود عدوى ثانوية.", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"id": "img-056", "src": "./images/img-056.webp", "width": 1098, "height": 822, "caption": "ب. أعراض الإصابة الكلوية", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"id": "img-057", "src": "./images/img-057.webp", "width": 591, "height": 411, "caption": "ج. أعراض الدجاج البياض", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"id": "img-058", "src": "./images/img-058.webp", "width": 1280, "height": 720, "caption": "علامة مهمة: البياض المائي (Watery Albumen) من التغيرات المعروفة المرتبطة بإصابة.IB", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"id": "img-059", "src": "./images/img-059.webp", "width": 900, "height": 507, "caption": "5. الأعراض المزرعية (Flock Signs)", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"id": "img-060", "src": "./images/img-060.webp", "width": 1098, "height": 822, "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)", "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"}, {"id": "img-061", "src": "./images/img-061.webp", "width": 1098, "height": 822, "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)", "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"}, {"id": "img-062", "src": "./images/img-062.webp", "width": 846, "height": 417, "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)", "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"}, {"id": "img-063", "src": "./images/img-063.webp", "width": 1400, "height": 666, "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)", "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"}, {"id": "img-064", "src": "./images/img-064.webp", "width": 708, "height": 566, "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)", "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"}, {"id": "img-065", "src": "./images/img-065.webp", "width": 902, "height": 440, "caption": "8. لقاحات التهاب الشعب الهوائية المعدي", "sectionHeading": "7. العلاج (Treatment)"}, {"id": "img-066", "src": "./images/img-066.webp", "width": 512, "height": 512, "caption": "Massachusetts H120 أ. لقاح", "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"}, {"id": "img-067", "src": "./images/img-067.webp", "width": 822, "height": 822, "caption": "ب. لقاح Ma5", "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"}, {"id": "img-068", "src": "./images/img-068.webp", "width": 680, "height": 680, "caption": "ج. لقاح 4/91 أو 793B", "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"}, {"id": "img-069", "src": "./images/img-069.webp", "width": 1280, "height": 720, "caption": "د. لقاحات QX", "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"}, {"id": "img-070", "src": "./images/img-070.webp", "width": 512, "height": 512, "caption": "هـ. لقاح IB المعطل الزيتي", "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"}], "blocks": [{"type": "heading", "id": "sec-1", "level": 2, "text": "المرض الثاني: التهاب الشعب الهوائية المعدي"}, {"type": "heading", "id": "sec-2", "level": 3, "text": "Infectious Bronchitis (IB)"}, {"type": "paragraph", "id": "p-1", "text": "مرض فيروسي شديد الانتشار"}, {"type": "image", "id": "img-048", "src": "./images/img-048.webp", "width": 1305, "height": 745, "caption": "صورة توضيحية: Infectious Bronchitis (IB)", "sectionHeading": "Infectious Bronchitis (IB)"}, {"type": "paragraph", "id": "p-2", "text": "التهاب الشعب الهوائية المعدي من الأمراض الفيروسية المهمة جداً في صناعة الدواجن، وبيختلف عن النيوكاسل في إن تأثيره مش مقتصر على الجهاز التنفسي"}, {"type": "paragraph", "id": "p-3", "text": "في بعض العترات، ممكن يسبب مشاكل شديدة في الكلى، وفي عترات أخرى يسبب مشاكل في الجهاز التناسلي وإنتاج البيض."}, {"type": "heading", "id": "sec-3", "level": 3, "text": "1. المسبب المرضي"}, {"type": "list", "ordered": false, "items": [{"text": "الاسم:.Infectious Bronchitis Virus (IBV)", "level": 0}, {"text": "العائلة:.Coronaviridae", "level": 0}, {"text": "الجينس:.Gammacoronavirus", "level": 0}, {"text": "المادة الوراثية: RNA أحادي السلسلة موجب الاتجاه (Positive-sense single-stranded RNA).", "level": 0}, {"text": "الغلاف: فيروس مغلف.", "level": 0}]}, {"type": "paragraph", "id": "p-4", "text": "IBV ينتمي إلى مجموعة فيروسات كورونا الخاصة بالطيور."}, {"type": "image", "id": "img-049", "src": "./images/img-049.webp", "width": 600, "height": 373, "caption": "صورة توضيحية: 1. المسبب المرضي", "sectionHeading": "1. المسبب المرضي"}, {"type": "paragraph", "id": "p-5", "text": "أهم بروتين في الفيروس: Spike Protein (S)"}, {"type": "paragraph", "id": "p-6", "text": "بروتين الشوكة الموجود على سطح الفيروس."}, {"type": "paragraph", "id": "p-7", "text": "أهميته:"}, {"type": "list", "ordered": false, "items": [{"text": "يساعد الفيروس على الارتباط بالخلايا.", "level": 0}, {"text": "يساهم في دخول الفيروس إلى الخلايا.", "level": 0}, {"text": "يحتوي على مناطق مهمة يتعرف عليها الجهاز المناعي.", "level": 0}, {"text": "له دور في اختلاف العترات الفيروسية.", "level": 0}]}, {"type": "paragraph", "id": "p-8", "text": "ليه عندنا عترات مختلفة من IB؟"}, {"type": "paragraph", "id": "p-9", "text": "لأن فيروس IB سريع التغير الوراثي، وده بيؤدي لظهور أنماط مصلية وجينية مختلفة."}, {"type": "paragraph", "id": "p-10", "text": "ومن أشهر الأنماط المعروفة:"}, {"type": "list", "ordered": false, "items": [{"text": ".Massachusetts (Mass)", "level": 0}, {"text": ".793B / 4/91", "level": 0}, {"text": ".QX-like", "level": 0}, {"text": ".D274", "level": 0}]}, {"type": "paragraph", "id": "p-11", "text": "مش كل العترات منتشرة في كل بلد، ومش كل لقاح يوفر حماية متساوية ضد كل العترات."}, {"type": "heading", "id": "sec-4", "level": 3, "text": "2. الأعمار الأكثر عرضة للإصابة"}, {"type": "paragraph", "id": "p-12", "text": "IB ممكن يصيب الدجاج في جميع الأعمار، لكن تأثيره بيختلف حسب عمر الطائر والعترة الفيروسية."}, {"type": "paragraph", "id": "p-13", "text": "العمر التأثير المحتمل"}, {"type": "paragraph", "id": "p-14", "text": "عمر يوم إلى أسبوعين إصابة تنفسية، وقد تحدث أضرار في الكلى أو الجهاز التناسلي أثناء النمو\nالأسبوع الثاني إلى الرابع أعراض تنفسية واضحة\nالأسبوع الرابع إلى السادس أعراض تنفسية، وقد تظهر إصابات كلوية\nعمر التربية الأكبر استمرار الأعراض التنفسية أو حدوث مضاعفات\nبداية إنتاج البيض انخفاض الإنتاج وتأثر جودة البيض\nالدجاج البياض والأمهات تراجع إنتاج البيض وتشوهه وضعف جودته"}, {"type": "paragraph", "id": "p-15", "text": "أخطر نقطة: الإصابة المبكرة ببعض العترات قد تؤثر على تطور الجهاز التناسلي، وبالتالي قد تظهر المشكلة لاحقاً عندما يصل الطائر إلى عمر إنتاج البيض."}, {"type": "image", "id": "img-050", "src": "./images/img-050.webp", "width": 791, "height": 446, "caption": "صورة توضيحية: 2. الأعمار الأكثر عرضة للإصابة", "sectionHeading": "2. الأعمار الأكثر عرضة للإصابة"}, {"type": "heading", "id": "sec-5", "level": 3, "text": "3. طريقة حدوث المرض (Pathogenesis)"}, {"type": "paragraph", "id": "p-16", "text": "المرض ممكن يتخذ ثلاثة مسارات رئيسية:"}, {"type": "paragraph", "id": "p-17", "text": "المسار الأول: الإصابة التنفسية"}, {"type": "paragraph", "id": "p-18", "text": "1. يدخل الفيروس عن طريق الجهاز التنفسي.\n2. يصيب الخلايا الظهارية المبطنة للمسالك التنفسية.\n3. يسبب تلف الخلايا واضطراب وظيفة الأهداب.\n4. تقل قدرة الجهاز التنفسي على التخلص من الإفرازات والجسيمات.\n5. تزداد فرصة حدوث عدوى بكتيرية ثانوية."}, {"type": "paragraph", "id": "p-19", "text": "يعني إيه تلف الأهداب؟"}, {"type": "paragraph", "id": "p-20", "text": "الأهداب (Cilia) هي تراكيب دقيقة موجودة على سطح خلايا الجهاز التنفسي، بتتحرك بصورة منتظمة لدفع المخاط وما يعلق به من جسيمات وميكروبات إلى"}, {"type": "paragraph", "id": "p-21", "text": "الخارج."}, {"type": "image", "id": "img-051", "src": "./images/img-051.webp", "width": 1200, "height": 811, "caption": "صورة توضيحية: 3. طريقة حدوث المرض (Pathogenesis)", "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"}, {"type": "paragraph", "id": "p-22", "text": "لما الفيروس يضر الأهداب، قدرة الطائر على تنظيف جهازه التنفسي بتقل."}, {"type": "paragraph", "id": "p-23", "text": "المسار الثاني: الإصابة الكلوية"}, {"type": "paragraph", "id": "p-24", "text": "بعض عترات IB لها ميل لإصابة الكلى."}, {"type": "image", "id": "img-052", "src": "./images/img-052.webp", "width": 1098, "height": 822, "caption": "بعض عترات IB لها ميل لإصابة الكلى.", "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"}, {"type": "paragraph", "id": "p-25", "text": "بيحدث الآتي:"}, {"type": "paragraph", "id": "p-26", "text": "1. يصل الفيروس إلى أنسجة الكلى.\n2. يصيب الخلايا الكلوية.\n3. يحدث التهاب وتلف في الأنسجة.\n4. تتأثر قدرة الكلى على تنظيم وإخراج الفضلات.\n5. قد تتراكم اليورات (Urates) داخل الكلى والحالبين."}, {"type": "paragraph", "id": "p-27", "text": "وده ممكن يؤدي إلى فشل كلوي في الحالات الشديدة."}, {"type": "image", "id": "img-053", "src": "./images/img-053.webp", "width": 1121, "height": 822, "caption": "المسار الثالث: الإصابة التناسلية", "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"}, {"type": "paragraph", "id": "p-28", "text": "المسار الثالث: الإصابة التناسلية"}, {"type": "paragraph", "id": "p-29", "text": "لو حصلت الإصابة في عمر مبكر، بعض العترات ممكن تؤثر على تطور قناة البيض (Oviduct).\nالنتائج المحتملة:"}, {"type": "list", "ordered": false, "items": [{"text": "عدم اكتمال نمو قناة البيض.", "level": 0}, {"text": "ضمور أجزاء من الجهاز التناسلي.", "level": 0}, {"text": "تكون قناة بيض كيسية في بعض الحالات.", "level": 0}, {"text": "ظهور ما يسمى False Layers في الطيور التي تبدو ناضجة لكنها لا تنتج البيض بصورة طبيعية.", "level": 0}]}, {"type": "paragraph", "id": "p-30", "text": "أما في الطيور البياضة، فقد تؤثر الإصابة على وظيفة قناة البيض وجودة إنتاج البيض."}, {"type": "heading", "id": "sec-6", "level": 3, "text": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"type": "paragraph", "id": "p-31", "text": "أ. أعراض الجهاز التنفسي"}, {"type": "image", "id": "img-054", "src": "./images/img-054.webp", "width": 500, "height": 377, "caption": "أ. أعراض الجهاز التنفسي", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"type": "list", "ordered": false, "items": [{"text": "عطس.", "level": 0}, {"text": "كحة.", "level": 0}, {"text": "خرخرة تنفسية.", "level": 0}, {"text": "صعوبة في التنفس.", "level": 0}, {"text": "فتح الفم أثناء التنفس.", "level": 0}, {"text": "إفرازات أنفية.", "level": 0}, {"text": "إفرازات مائية من العين.", "level": 0}, {"text": "انخفاض النشاط.", "level": 0}]}, {"type": "image", "id": "img-055", "src": "./images/img-055.webp", "width": 638, "height": 479, "caption": "الكتاكيت الصغيرة قد تظهر عليها أعراض تنفسية أوضح، وقد تزيد شدة الحالة مع وجود عدوى ثانوية.", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"type": "paragraph", "id": "p-32", "text": "الكتاكيت الصغيرة قد تظهر عليها أعراض تنفسية أوضح، وقد تزيد شدة الحالة مع وجود عدوى ثانوية."}, {"type": "image", "id": "img-056", "src": "./images/img-056.webp", "width": 1098, "height": 822, "caption": "ب. أعراض الإصابة الكلوية", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"type": "paragraph", "id": "p-33", "text": "ب. أعراض الإصابة الكلوية"}, {"type": "list", "ordered": false, "items": [{"text": "زيادة مكون اليورات الأبيض في الزرق.", "level": 0}, {"text": "ظهور زرق مائي.", "level": 0}, {"text": "الجفاف.", "level": 0}, {"text": "الخمول.", "level": 0}, {"text": "ضعف النمو.", "level": 0}, {"text": "انخفاض استهلاك العلف.", "level": 0}, {"text": "ارتفاع النفوق في الحالات الشديدة.", "level": 0}]}, {"type": "paragraph", "id": "p-34", "text": "ليه بيظهر اللون الأبيض؟"}, {"type": "paragraph", "id": "p-35", "text": "لأن الطيور بتخرج النيتروجين الزائد أساساً في صورة حمض اليوريك وأملاحه (Urates)، وهي المادة البيضاء اللي بنشوفها في زرق الدجاج. عند اضطراب وظيفة"}, {"type": "paragraph", "id": "p-36", "text": "الكلى ممكن يزيد تراكمها أو يتغير نمط إخراجها."}, {"type": "image", "id": "img-057", "src": "./images/img-057.webp", "width": 591, "height": 411, "caption": "ج. أعراض الدجاج البياض", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"type": "paragraph", "id": "p-37", "text": "ج. أعراض الدجاج البياض"}, {"type": "list", "ordered": false, "items": [{"text": "انخفاض إنتاج البيض.", "level": 0}, {"text": "انخفاض وزن البيض.", "level": 0}, {"text": "قشرة رقيقة.", "level": 0}, {"text": "قشرة خشنة أو مجعدة.", "level": 0}, {"text": "بيض مشوه.", "level": 0}, {"text": "تغير لون القشرة.", "level": 0}, {"text": "بياض مائي.", "level": 0}, {"text": "تراجع جودة البيض الداخلي.", "level": 0}]}, {"type": "image", "id": "img-058", "src": "./images/img-058.webp", "width": 1280, "height": 720, "caption": "علامة مهمة: البياض المائي (Watery Albumen) من التغيرات المعروفة المرتبطة بإصابة.IB", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"type": "paragraph", "id": "p-38", "text": "علامة مهمة: البياض المائي (Watery Albumen) من التغيرات المعروفة المرتبطة بإصابة.IB"}, {"type": "image", "id": "img-059", "src": "./images/img-059.webp", "width": 900, "height": 507, "caption": "5. الأعراض المزرعية (Flock Signs)", "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"}, {"type": "heading", "id": "sec-7", "level": 3, "text": "5. الأعراض المزرعية (Flock Signs)"}, {"type": "list", "ordered": false, "items": [{"text": "انتشار العطس والكحة في القطيع.", "level": 0}, {"text": "أصوات خرخرة تنفسية.", "level": 0}, {"text": "تجمع الكتاكيت في مجموعات.", "level": 0}, {"text": "تراجع معدل النمو.", "level": 0}, {"text": "تفاوت أحجام الطيور.", "level": 0}, {"text": "زيادة الطيور المستبعدة.", "level": 0}, {"text": "انخفاض إنتاج البيض في قطعان البياض.", "level": 0}, {"text": "زيادة النفوق عند وجود إصابات كلوية شديدة أو عدوى ثانوية.", "level": 0}]}, {"type": "paragraph", "id": "p-39", "text": "في قطعان البياض، ممكن تلاحظ انخفاضاً واضحاً في الإنتاج، مع تغير شكل البيض وجودته."}, {"type": "heading", "id": "sec-8", "level": 3, "text": "6. الأعراض التشريحية (Postmortem Lesions)"}, {"type": "paragraph", "id": "p-40", "text": "أ. القصبة الهوائية (Trachea)"}, {"type": "image", "id": "img-060", "src": "./images/img-060.webp", "width": 1098, "height": 822, "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)", "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"}, {"type": "paragraph", "id": "p-41", "text": "أهم التغيرات:"}, {"type": "list", "ordered": false, "items": [{"text": "احتقان القصبة.", "level": 0}, {"text": "التهاب الغشاء المخاطي.", "level": 0}, {"text": "زيادة إفراز المخاط.", "level": 0}, {"text": "وجود إفرازات مائية أو مخاطية.", "level": 0}, {"text": "تراكم مخاط داخل التجويف.", "level": 0}]}, {"type": "image", "id": "img-061", "src": "./images/img-061.webp", "width": 1098, "height": 822, "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)", "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"}, {"type": "paragraph", "id": "p-42", "text": "ب. الأكياس الهوائية (Air Sacs)"}, {"type": "paragraph", "id": "p-43", "text": "ممكن نشوف:"}, {"type": "list", "ordered": false, "items": [{"text": "عتامة الأكياس الهوائية.", "level": 0}, {"text": "زيادة سمك جدارها.", "level": 0}, {"text": "إفرازات رغوية.", "level": 0}, {"text": "التهاب الأكياس الهوائية.", "level": 0}]}, {"type": "paragraph", "id": "p-44", "text": "لو حصلت عدوى ثانوية بالإشريكية القولونية، ممكن تتحول الإفرازات إلى ترسبات جبنية."}, {"type": "image", "id": "img-062", "src": "./images/img-062.webp", "width": 846, "height": 417, "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)", "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"}, {"type": "paragraph", "id": "p-45", "text": "ج. الكلى (Kidneys)"}, {"type": "paragraph", "id": "p-46", "text": "دي من أهم العلامات التشريحية للنوع الكلوي من.IB\nممكن نشوف:"}, {"type": "list", "ordered": false, "items": [{"text": "تضخم الكليتين.", "level": 0}, {"text": "شحوب لون الكلى.", "level": 0}, {"text": "احتقان بعض المناطق.", "level": 0}, {"text": "التهاب النسيج الكلوي.", "level": 0}, {"text": "تغيرات في الأنابيب الكلوية.", "level": 0}]}, {"type": "paragraph", "id": "p-47", "text": "د. الحالبان (Ureters)"}, {"type": "paragraph", "id": "p-48", "text": "ممكن نلاحظ:"}, {"type": "list", "ordered": false, "items": [{"text": "اتساع الحالبين.", "level": 0}, {"text": "تراكم اليورات البيضاء.", "level": 0}, {"text": "ظهور ترسبات بيضاء داخل المسالك البولية.", "level": 0}, {"text": "تكوّن حصوات بولية في بعض الحالات.", "level": 0}]}, {"type": "image", "id": "img-063", "src": "./images/img-063.webp", "width": 1400, "height": 666, "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)", "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"}, {"type": "paragraph", "id": "p-49", "text": "هـ. الجهاز التناسلي (Oviduct)"}, {"type": "paragraph", "id": "p-50", "text": "في الطيور التي تعرضت للإصابة مبكرا،ً ممكن نشوف:"}, {"type": "list", "ordered": false, "items": [{"text": "قناة بيض غير مكتملة النمو.", "level": 0}, {"text": "قناة بيض كيسية.", "level": 0}, {"text": "اختلاف حجم قناة البيض عن الطبيعي.", "level": 0}, {"text": "ضمور في بعض أجزائها.", "level": 0}]}, {"type": "paragraph", "id": "p-51", "text": "وفي الطيور البياضة المصابة أثناء الإنتاج ممكن نشوف:"}, {"type": "list", "ordered": false, "items": [{"text": "انخفاض وزن قناة البيض.", "level": 0}, {"text": "تراجع نمو المبيض.", "level": 0}, {"text": "تغيرات في الحويصلات المبيضية.", "level": 0}]}, {"type": "image", "id": "img-064", "src": "./images/img-064.webp", "width": 708, "height": 566, "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)", "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"}, {"type": "paragraph", "id": "p-52", "text": "و. الكبد والقلب في العدوى الثانوية"}, {"type": "paragraph", "id": "p-53", "text": "لو حصلت عدوى بكتيرية ثانوية، خصوصاً بالإشريكية القولونية، ممكن نشوف:"}, {"type": "list", "ordered": false, "items": [{"text": "التهاب التامور الليفي (Fibrinous Pericarditis).", "level": 0}, {"text": "التهاب محيط الكبد الليفي (Fibrinous Perihepatitis).", "level": 0}, {"text": "التهاب الأكياس الهوائية الجبني (Caseous Airsacculitis).", "level": 0}]}, {"type": "paragraph", "id": "p-54", "text": "ودي علامات مهمة لأنها بتوضح إن الحالة مش بالضرورة IB منفردا؛ً ممكن يكون فيه عدوى مختلطة."}, {"type": "paragraph", "id": "p-55", "text": "1+...inary Manual"}, {"type": "heading", "id": "sec-9", "level": 3, "text": "7. العلاج (Treatment)"}, {"type": "paragraph", "id": "p-56", "text": "مفيش دواء مضاد للفيروسات بيقضي على IBV بصورة مباشرة."}, {"type": "paragraph", "id": "p-57", "text": "التعامل بيكون حسب شكل الإصابة:"}, {"type": "paragraph", "id": "p-58", "text": "في الصورة التنفسية:"}, {"type": "list", "ordered": false, "items": [{"text": "متابعة الحالة التنفسية.", "level": 0}, {"text": "تقييم وجود عدوى بكتيرية ثانوية.", "level": 0}, {"text": "استخدام علاج مناسب للعدوى البكتيرية عند الحاجة وتحت إشراف بيطري.", "level": 0}]}, {"type": "paragraph", "id": "p-59", "text": "في الصورة الكلوية:"}, {"type": "list", "ordered": false, "items": [{"text": "تقييم حالة الجفاف ووظيفة الكلى.", "level": 0}, {"text": "الاهتمام بتوفير مياه مناسبة.", "level": 0}, {"text": "تجنب الأدوية التي قد تزيد العبء على الكلى دون ضرورة.", "level": 0}, {"text": "متابعة النفوق والعلامات المرتبطة بترسب اليورات.", "level": 0}]}, {"type": "paragraph", "id": "p-60", "text": "في قطعان البياض:"}, {"type": "list", "ordered": false, "items": [{"text": "متابعة الإنتاج وجودة البيض.", "level": 0}, {"text": "تقييم مدى الضرر الذي أصاب قناة البيض.", "level": 0}, {"text": "الانتباه إلى أن بعض الأضرار الناتجة عن الإصابة المبكرة قد تكون دائمة.", "level": 0}]}, {"type": "image", "id": "img-065", "src": "./images/img-065.webp", "width": 902, "height": 440, "caption": "8. لقاحات التهاب الشعب الهوائية المعدي", "sectionHeading": "7. العلاج (Treatment)"}, {"type": "heading", "id": "sec-10", "level": 3, "text": "8. لقاحات التهاب الشعب الهوائية المعدي"}, {"type": "paragraph", "id": "p-61", "text": "من أهم النقاط في IB إن اختلاف العترات بيؤثر على مستوى الحماية التي يوفرها اللقاح."}, {"type": "image", "id": "img-066", "src": "./images/img-066.webp", "width": 512, "height": 512, "caption": "Massachusetts H120 أ. لقاح", "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"}, {"type": "paragraph", "id": "p-62", "text": "Massachusetts H120 أ. لقاح"}, {"type": "list", "ordered": false, "items": [{"text": "النوع: حي مضعف.", "level": 0}, {"text": "السلالة:.Massachusetts", "level": 0}, {"text": "الاستخدام: تحفيز المناعة ضد عترات IB المرتبطة بالنمط.Massachusetts", "level": 0}, {"text": "طرق الإعطاء: حسب المنتج، ومنها الرش ومياه الشرب والتقطير.", "level": 0}]}, {"type": "image", "id": "img-067", "src": "./images/img-067.webp", "width": 822, "height": 822, "caption": "ب. لقاح Ma5", "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"}, {"type": "paragraph", "id": "p-63", "text": "ب. لقاح Ma5"}, {"type": "list", "ordered": false, "items": [{"text": "النوع: حي مضعف.", "level": 0}, {"text": "ينتمي إلى النمط.Massachusetts", "level": 0}, {"text": "يستخدم في برامج تحصين الدواجن ضد التهاب الشعب الهوائية.", "level": 0}]}, {"type": "image", "id": "img-068", "src": "./images/img-068.webp", "width": 680, "height": 680, "caption": "ج. لقاح 4/91 أو 793B", "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"}, {"type": "paragraph", "id": "p-64", "text": "ج. لقاح 4/91 أو 793B"}, {"type": "list", "ordered": false, "items": [{"text": "النوع: حي مضعف.", "level": 0}, {"text": "ينتمي إلى المجموعة.793B", "level": 0}, {"text": "يستخدم في مناطق انتشار العترات المرتبطة بهذا النمط.", "level": 0}, {"text": "قد يُستخدم ضمن برامج تجمع بين أنماط لقاحية مختلفة عندما تكون هناك أدلة على فاعلية هذا البرنامج.", "level": 0}]}, {"type": "image", "id": "img-069", "src": "./images/img-069.webp", "width": 1280, "height": 720, "caption": "د. لقاحات QX", "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"}, {"type": "paragraph", "id": "p-65", "text": "د. لقاحات QX"}, {"type": "paragraph", "id": "p-66", "text": "توجد لقاحات حية مضعفة مرتبطة بنمط QX، وتختلف إتاحتها وتسجيلها من دولة لأخرى."}, {"type": "image", "id": "img-070", "src": "./images/img-070.webp", "width": 512, "height": 512, "caption": "هـ. لقاح IB المعطل الزيتي", "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"}, {"type": "paragraph", "id": "p-67", "text": "هـ. لقاح IB المعطل الزيتي"}, {"type": "list", "ordered": false, "items": [{"text": "النوع: معطل.", "level": 0}, {"text": "طريقة الإعطاء: الحقن.", "level": 0}, {"text": "يستخدم غالباً في برامج الأمهات والبياض.", "level": 0}, {"text": "يساعد على تعزيز المناعة الخلطية، وغالباً يأتي بعد تحصين حي تمهيدي حسب البرنامج.", "level": 0}]}, {"type": "paragraph", "id": "p-68", "text": "هل يمكن إعطاء H120 مع 4/91؟"}, {"type": "paragraph", "id": "p-69", "text": "توجد برامج تحصين تستخدم مبدأ الـ Protectotype، وهو الجمع بين أنماط لقاحية مختلفة للحصول على حماية أوسع ضد عترات IB المتنوعة."}, {"type": "paragraph", "id": "p-70", "text": "لكن لازم نفرق بين:"}, {"type": "list", "ordered": false, "items": [{"text": "إعطاء لقاحين ضمن برنامج متتابع أو متزامن مدروس.", "level": 0}, {"text": "خلط اللقاحين داخل نفس العبوة.", "level": 0}]}, {"type": "paragraph", "id": "p-71", "text": "الأول قد يكون معتمداً في بعض البرامج، أما الثاني فلا يجوز إلا إذا كانت تعليمات المنتج تسمح به."}, {"type": "paragraph", "id": "p-72", "text": "ليه بنحتاج أكثر من نمط لقاحي؟"}, {"type": "paragraph", "id": "p-73", "text": "لأن المناعة الناتجة عن لقاح واحد ضد عترة معينة قد لا توفر حماية كاملة ضد عترة مختلفة، حتى لو كان الفيروسان من نفس النوع."}, {"type": "paragraph", "id": "p-74", "text": "2+...inary Manual"}, {"type": "heading", "id": "sec-11", "level": 3, "text": "9. فترة السحب في IB"}, {"type": "paragraph", "id": "p-75", "text": "المرض نفسه لا يسبب فترة سحب دوائية.\nلكن لو استخدمنا مضاداً حيوياً لعلاج عدوى ثانوية، يتم الالتزام بفترة سحب المضاد الحيوي المحدد للحوم أو البيض."}, {"type": "heading", "id": "sec-12", "level": 3, "text": "10. العلامات المميزة لـ IB"}, {"type": "paragraph", "id": "p-76", "text": "العلامات السريرية المهمة"}, {"type": "list", "ordered": false, "items": [{"text": "أعراض تنفسية سريعة الانتشار.", "level": 0}, {"text": "زيادة المخاط في القصبة.", "level": 0}, {"text": "انخفاض إنتاج البيض.", "level": 0}, {"text": "البياض المائي.", "level": 0}, {"text": "قشرة رقيقة أو مجعدة.", "level": 0}, {"text": "اليورات البيضاء في الصورة الكلوية.", "level": 0}]}, {"type": "paragraph", "id": "p-77", "text": "العلامات التشريحية المهمة"}, {"type": "list", "ordered": false, "items": [{"text": "التهاب القصبة والمخاط.", "level": 0}, {"text": "عتامة الأكياس الهوائية.", "level": 0}, {"text": "تضخم وشحوب الكلى.", "level": 0}, {"text": "ترسب اليورات في الكلى والحالبين.", "level": 0}, {"text": "قناة بيض كيسية في بعض الطيور التي أصيبت مبكرا.ً", "level": 0}]}, {"type": "heading", "id": "sec-13", "level": 2, "text": "12. مقارنة النيوكاسل والتهاب الشعب الهوائية المعدي"}, {"type": "paragraph", "id": "p-78", "text": "دي أول مقارنة في الكورس بين مرضين ممكن يتشابهان في المزرعة."}, {"type": "table", "id": "tbl-infectious-bronchitis-1", "headers": ["وجه المقارنة", "النيوكاسل ND", "التهاب الشعب IB"], "rows": [["المسبب", "Paramyxovirus", "Coronavirus"], ["الجهاز الأساسي", "التنفسي مع الهضمي والعصبي", "التنفسي"], ["العطس والكحة", "موجودان", "موجودان"], ["الإسهال", "ممكن يكون أخضر ومائياً", "ممكن يكون مائياً في الصورة الكلوية"], ["التواء الرقبة", "من العلامات الممكنة", "ليس من العلامات المعتادة"], ["إصابة الكلى", "ليست العلامة الرئيسية", "مهمة في العترات الكلوية"], ["تضخم الكلى وشحوبها", "ليس النمط المميز", "من العلامات المهمة في الصورة الكلوية"], ["نزيف المعدة الغدية", "ممكن في النيوكاسل شديد الضراوة", "ليس علامة نموذجية"], ["نزيف اللوز الأعورية", "ممكن في النيوكاسل شديد الضراوة", "ليس علامة نموذجية"], ["البيض المشوه", "ممكن", "شائع"], ["البياض المائي", "ممكن في بعض الحالات", "علامة معروفة"], ["لقاح حي", "LaSotaو B1", "H120 وMa5 و4/91 وغيرها"], ["لقاح معطل", "متوفر", "متوفر"]]}, {"type": "paragraph", "id": "p-79", "text": "احفظ الفرق ده:"}, {"type": "list", "ordered": false, "items": [{"text": "طائر عنده أعراض تنفسية وعصبية ونزيف بالمعدة الغدية واللوز الأعورية: النيوكاسل يدخل بقوة ضمن الاحتمالات.", "level": 0}, {"text": "طائر عنده أعراض تنفسية مع تضخم الكلى وترسب اليورات: الصورة الكلوية لمرض IB تدخل بقوة ضمن الاحتمالات.", "level": 0}, {"text": "قطيع بياض عنده بياض مائي وقشرة مشوهة: IB من الاحتمالات المهمة، لكن مش العلامة وحدها كافية لتحديد المرض.", "level": 0}]}, {"type": "paragraph", "id": "p-80", "text": "دي مقارنة سريرية وتشريحية وليست تأكيداً للمرض، لأن أكثر من مرض ممكن يشترك في نفس العلامات."}], "prevSlug": "newcastle-disease", "nextSlug": "infectious-laryngotracheitis"}
+{
+  "order": 5,
+  "slug": "infectious-bronchitis",
+  "partId": "respiratory",
+  "title": "التهاب الشعب الهوائية المعدي (IB)",
+  "titleEn": "Infectious Bronchitis (IB)",
+  "category": "viral",
+  "description": "دراسة شاملة لفيروس IB التنفسي والكلوي والتناسلي، اللقاحات والعترات، ومقارنته بمرض النيوكاسل.",
+  "thumbnail": "./images/img-063.webp",
+  "stats": {
+    "words": 1647,
+    "readingMinutes": 9,
+    "images": 24,
+    "tables": 1,
+    "blocks": 147
+  },
+  "toc": [
+    {
+      "id": "sec-1",
+      "text": "المرض الثاني: التهاب الشعب الهوائية المعدي",
+      "level": 2
+    },
+    {
+      "id": "sec-2",
+      "text": "Infectious Bronchitis (IB)",
+      "level": 3
+    },
+    {
+      "id": "sec-3",
+      "text": "1. المسبب المرضي",
+      "level": 3
+    },
+    {
+      "id": "sec-4",
+      "text": "2. الأعمار الأكثر عرضة للإصابة",
+      "level": 3
+    },
+    {
+      "id": "sec-5",
+      "text": "3. طريقة حدوث المرض (Pathogenesis)",
+      "level": 3
+    },
+    {
+      "id": "sec-6",
+      "text": "4. الأعراض الإكلينيكية (Clinical Signs)",
+      "level": 3
+    },
+    {
+      "id": "sec-7",
+      "text": "5. الأعراض المزرعية (Flock Signs)",
+      "level": 3
+    },
+    {
+      "id": "sec-8",
+      "text": "6. الأعراض التشريحية (Postmortem Lesions)",
+      "level": 3
+    },
+    {
+      "id": "sec-9",
+      "text": "7. العلاج (Treatment)",
+      "level": 3
+    },
+    {
+      "id": "sec-10",
+      "text": "8. لقاحات التهاب الشعب الهوائية المعدي",
+      "level": 3
+    },
+    {
+      "id": "sec-11",
+      "text": "9. فترة السحب في IB",
+      "level": 3
+    },
+    {
+      "id": "sec-12",
+      "text": "10. العلامات المميزة لـ IB",
+      "level": 3
+    },
+    {
+      "id": "sec-13",
+      "text": "12. مقارنة النيوكاسل والتهاب الشعب الهوائية المعدي",
+      "level": 2
+    }
+  ],
+  "images": [
+    {
+      "id": "img-048",
+      "src": "./images/img-048.webp",
+      "width": 1305,
+      "height": 745,
+      "caption": "صورة توضيحية: Infectious Bronchitis (IB)",
+      "sectionHeading": "Infectious Bronchitis (IB)"
+    },
+    {
+      "id": "img-049",
+      "src": "./images/img-049.webp",
+      "width": 600,
+      "height": 373,
+      "caption": "صورة توضيحية: 1. المسبب المرضي",
+      "sectionHeading": "1. المسبب المرضي"
+    },
+    {
+      "id": "img-050",
+      "src": "./images/img-050.webp",
+      "width": 791,
+      "height": 446,
+      "caption": "صورة توضيحية: 2. الأعمار الأكثر عرضة للإصابة",
+      "sectionHeading": "2. الأعمار الأكثر عرضة للإصابة"
+    },
+    {
+      "id": "img-051",
+      "src": "./images/img-051.webp",
+      "width": 1200,
+      "height": 811,
+      "caption": "صورة توضيحية: 3. طريقة حدوث المرض (Pathogenesis)",
+      "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"
+    },
+    {
+      "id": "img-052",
+      "src": "./images/img-052.webp",
+      "width": 1098,
+      "height": 822,
+      "caption": "بعض عترات IB لها ميل لإصابة الكلى.",
+      "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"
+    },
+    {
+      "id": "img-053",
+      "src": "./images/img-053.webp",
+      "width": 1121,
+      "height": 822,
+      "caption": "المسار الثالث: الإصابة التناسلية",
+      "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"
+    },
+    {
+      "id": "img-054",
+      "src": "./images/img-054.webp",
+      "width": 500,
+      "height": 377,
+      "caption": "أ. أعراض الجهاز التنفسي",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "id": "img-055",
+      "src": "./images/img-055.webp",
+      "width": 638,
+      "height": 479,
+      "caption": "الكتاكيت الصغيرة قد تظهر عليها أعراض تنفسية أوضح، وقد تزيد شدة الحالة مع وجود عدوى ثانوية.",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "id": "img-056",
+      "src": "./images/img-056.webp",
+      "width": 1098,
+      "height": 822,
+      "caption": "ب. أعراض الإصابة الكلوية",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "id": "img-057",
+      "src": "./images/img-057.webp",
+      "width": 591,
+      "height": 411,
+      "caption": "ج. أعراض الدجاج البياض",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "id": "img-058",
+      "src": "./images/img-058.webp",
+      "width": 1280,
+      "height": 720,
+      "caption": "علامة مهمة: البياض المائي (Watery Albumen) من التغيرات المعروفة المرتبطة بإصابة.IB",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "id": "img-059",
+      "src": "./images/img-059.webp",
+      "width": 900,
+      "height": 507,
+      "caption": "5. الأعراض المزرعية (Flock Signs)",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "id": "img-060",
+      "src": "./images/img-060.webp",
+      "width": 1098,
+      "height": 822,
+      "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)",
+      "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"
+    },
+    {
+      "id": "img-061",
+      "src": "./images/img-061.webp",
+      "width": 1098,
+      "height": 822,
+      "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)",
+      "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"
+    },
+    {
+      "id": "img-062",
+      "src": "./images/img-062.webp",
+      "width": 846,
+      "height": 417,
+      "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)",
+      "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"
+    },
+    {
+      "id": "img-063",
+      "src": "./images/img-063.webp",
+      "width": 1400,
+      "height": 666,
+      "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)",
+      "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"
+    },
+    {
+      "id": "img-064",
+      "src": "./images/img-064.webp",
+      "width": 708,
+      "height": 566,
+      "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)",
+      "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"
+    },
+    {
+      "id": "img-065",
+      "src": "./images/img-065.webp",
+      "width": 902,
+      "height": 440,
+      "caption": "8. لقاحات التهاب الشعب الهوائية المعدي",
+      "sectionHeading": "7. العلاج (Treatment)"
+    },
+    {
+      "id": "img-066",
+      "src": "./images/img-066.webp",
+      "width": 512,
+      "height": 512,
+      "caption": "Massachusetts H120 أ. لقاح",
+      "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "id": "img-067",
+      "src": "./images/img-067.webp",
+      "width": 822,
+      "height": 822,
+      "caption": "ب. لقاح Ma5",
+      "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "id": "img-068",
+      "src": "./images/img-068.webp",
+      "width": 680,
+      "height": 680,
+      "caption": "ج. لقاح 4/91 أو 793B",
+      "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "id": "img-069",
+      "src": "./images/img-069.webp",
+      "width": 1280,
+      "height": 720,
+      "caption": "د. لقاحات QX",
+      "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "id": "img-070",
+      "src": "./images/img-070.webp",
+      "width": 512,
+      "height": 512,
+      "caption": "هـ. لقاح IB المعطل الزيتي",
+      "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "id": "research-ib-egypt-fig5",
+      "src": "https://media.springernature.com/lw685/springer-static/image/art%3A10.1186%2F1743-422X-3-78/MediaObjects/12985_2006_Article_185_Fig5_HTML.jpg",
+      "width": 685,
+      "height": 515,
+      "caption": "صورة مجهرية (Histopathology): تغيرات نسيج القصبة الهوائية والكلى بعد عدوى IB؛ (a,b) القصبة الهوائية، (c,d) الكلى. الصورة من Abdel-Moneim et al., 2006، Figure 5.",
+      "sectionHeading": "مرجع نسيجي من دراسة مصرية"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "id": "sec-1",
+      "level": 2,
+      "text": "المرض الثاني: التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "type": "heading",
+      "id": "sec-2",
+      "level": 3,
+      "text": "Infectious Bronchitis (IB)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-1",
+      "text": "مرض فيروسي شديد الانتشار"
+    },
+    {
+      "type": "image",
+      "id": "img-048",
+      "src": "./images/img-048.webp",
+      "width": 1305,
+      "height": 745,
+      "caption": "صورة توضيحية: Infectious Bronchitis (IB)",
+      "sectionHeading": "Infectious Bronchitis (IB)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-2",
+      "text": "التهاب الشعب الهوائية المعدي من الأمراض الفيروسية المهمة جداً في صناعة الدواجن، وبيختلف عن النيوكاسل في إن تأثيره مش مقتصر على الجهاز التنفسي"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-3",
+      "text": "في بعض العترات، ممكن يسبب مشاكل شديدة في الكلى، وفي عترات أخرى يسبب مشاكل في الجهاز التناسلي وإنتاج البيض."
+    },
+    {
+      "type": "heading",
+      "id": "sec-3",
+      "level": 3,
+      "text": "1. المسبب المرضي"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "الاسم:.Infectious Bronchitis Virus (IBV)",
+          "level": 0
+        },
+        {
+          "text": "العائلة:.Coronaviridae",
+          "level": 0
+        },
+        {
+          "text": "الجينس:.Gammacoronavirus",
+          "level": 0
+        },
+        {
+          "text": "المادة الوراثية: RNA أحادي السلسلة موجب الاتجاه (Positive-sense single-stranded RNA).",
+          "level": 0
+        },
+        {
+          "text": "الغلاف: فيروس مغلف.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-4",
+      "text": "IBV ينتمي إلى مجموعة فيروسات كورونا الخاصة بالطيور."
+    },
+    {
+      "type": "image",
+      "id": "img-049",
+      "src": "./images/img-049.webp",
+      "width": 600,
+      "height": 373,
+      "caption": "صورة توضيحية: 1. المسبب المرضي",
+      "sectionHeading": "1. المسبب المرضي"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-5",
+      "text": "أهم بروتين في الفيروس: Spike Protein (S)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-6",
+      "text": "بروتين الشوكة الموجود على سطح الفيروس."
+    },
+    {
+      "type": "paragraph",
+      "id": "p-7",
+      "text": "أهميته:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "يساعد الفيروس على الارتباط بالخلايا.",
+          "level": 0
+        },
+        {
+          "text": "يساهم في دخول الفيروس إلى الخلايا.",
+          "level": 0
+        },
+        {
+          "text": "يحتوي على مناطق مهمة يتعرف عليها الجهاز المناعي.",
+          "level": 0
+        },
+        {
+          "text": "له دور في اختلاف العترات الفيروسية.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-8",
+      "text": "ليه عندنا عترات مختلفة من IB؟"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-9",
+      "text": "لأن فيروس IB سريع التغير الوراثي، وده بيؤدي لظهور أنماط مصلية وجينية مختلفة."
+    },
+    {
+      "type": "paragraph",
+      "id": "p-10",
+      "text": "ومن أشهر الأنماط المعروفة:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": ".Massachusetts (Mass)",
+          "level": 0
+        },
+        {
+          "text": ".793B / 4/91",
+          "level": 0
+        },
+        {
+          "text": ".QX-like",
+          "level": 0
+        },
+        {
+          "text": ".D274",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-11",
+      "text": "مش كل العترات منتشرة في كل بلد، ومش كل لقاح يوفر حماية متساوية ضد كل العترات."
+    },
+    {
+      "type": "heading",
+      "id": "sec-4",
+      "level": 3,
+      "text": "2. الأعمار الأكثر عرضة للإصابة"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-12",
+      "text": "IB ممكن يصيب الدجاج في جميع الأعمار، لكن تأثيره بيختلف حسب عمر الطائر والعترة الفيروسية."
+    },
+    {
+      "type": "paragraph",
+      "id": "p-13",
+      "text": "العمر التأثير المحتمل"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-14",
+      "text": "عمر يوم إلى أسبوعين إصابة تنفسية، وقد تحدث أضرار في الكلى أو الجهاز التناسلي أثناء النمو\nالأسبوع الثاني إلى الرابع أعراض تنفسية واضحة\nالأسبوع الرابع إلى السادس أعراض تنفسية، وقد تظهر إصابات كلوية\nعمر التربية الأكبر استمرار الأعراض التنفسية أو حدوث مضاعفات\nبداية إنتاج البيض انخفاض الإنتاج وتأثر جودة البيض\nالدجاج البياض والأمهات تراجع إنتاج البيض وتشوهه وضعف جودته"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-15",
+      "text": "أخطر نقطة: الإصابة المبكرة ببعض العترات قد تؤثر على تطور الجهاز التناسلي، وبالتالي قد تظهر المشكلة لاحقاً عندما يصل الطائر إلى عمر إنتاج البيض."
+    },
+    {
+      "type": "image",
+      "id": "img-050",
+      "src": "./images/img-050.webp",
+      "width": 791,
+      "height": 446,
+      "caption": "صورة توضيحية: 2. الأعمار الأكثر عرضة للإصابة",
+      "sectionHeading": "2. الأعمار الأكثر عرضة للإصابة"
+    },
+    {
+      "type": "heading",
+      "id": "sec-5",
+      "level": 3,
+      "text": "3. طريقة حدوث المرض (Pathogenesis)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-16",
+      "text": "المرض ممكن يتخذ ثلاثة مسارات رئيسية:"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-17",
+      "text": "المسار الأول: الإصابة التنفسية"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-18",
+      "text": "1. يدخل الفيروس عن طريق الجهاز التنفسي.\n2. يصيب الخلايا الظهارية المبطنة للمسالك التنفسية.\n3. يسبب تلف الخلايا واضطراب وظيفة الأهداب.\n4. تقل قدرة الجهاز التنفسي على التخلص من الإفرازات والجسيمات.\n5. تزداد فرصة حدوث عدوى بكتيرية ثانوية."
+    },
+    {
+      "type": "paragraph",
+      "id": "p-19",
+      "text": "يعني إيه تلف الأهداب؟"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-20",
+      "text": "الأهداب (Cilia) هي تراكيب دقيقة موجودة على سطح خلايا الجهاز التنفسي، بتتحرك بصورة منتظمة لدفع المخاط وما يعلق به من جسيمات وميكروبات إلى"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-21",
+      "text": "الخارج."
+    },
+    {
+      "type": "image",
+      "id": "img-051",
+      "src": "./images/img-051.webp",
+      "width": 1200,
+      "height": 811,
+      "caption": "صورة توضيحية: 3. طريقة حدوث المرض (Pathogenesis)",
+      "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-22",
+      "text": "لما الفيروس يضر الأهداب، قدرة الطائر على تنظيف جهازه التنفسي بتقل."
+    },
+    {
+      "type": "paragraph",
+      "id": "p-23",
+      "text": "المسار الثاني: الإصابة الكلوية"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-24",
+      "text": "بعض عترات IB لها ميل لإصابة الكلى."
+    },
+    {
+      "type": "image",
+      "id": "img-052",
+      "src": "./images/img-052.webp",
+      "width": 1098,
+      "height": 822,
+      "caption": "بعض عترات IB لها ميل لإصابة الكلى.",
+      "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-25",
+      "text": "بيحدث الآتي:"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-26",
+      "text": "1. يصل الفيروس إلى أنسجة الكلى.\n2. يصيب الخلايا الكلوية.\n3. يحدث التهاب وتلف في الأنسجة.\n4. تتأثر قدرة الكلى على تنظيم وإخراج الفضلات.\n5. قد تتراكم اليورات (Urates) داخل الكلى والحالبين."
+    },
+    {
+      "type": "paragraph",
+      "id": "p-27",
+      "text": "وده ممكن يؤدي إلى فشل كلوي في الحالات الشديدة."
+    },
+    {
+      "type": "image",
+      "id": "img-053",
+      "src": "./images/img-053.webp",
+      "width": 1121,
+      "height": 822,
+      "caption": "المسار الثالث: الإصابة التناسلية",
+      "sectionHeading": "3. طريقة حدوث المرض (Pathogenesis)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-28",
+      "text": "المسار الثالث: الإصابة التناسلية"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-29",
+      "text": "لو حصلت الإصابة في عمر مبكر، بعض العترات ممكن تؤثر على تطور قناة البيض (Oviduct).\nالنتائج المحتملة:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "عدم اكتمال نمو قناة البيض.",
+          "level": 0
+        },
+        {
+          "text": "ضمور أجزاء من الجهاز التناسلي.",
+          "level": 0
+        },
+        {
+          "text": "تكون قناة بيض كيسية في بعض الحالات.",
+          "level": 0
+        },
+        {
+          "text": "ظهور ما يسمى False Layers في الطيور التي تبدو ناضجة لكنها لا تنتج البيض بصورة طبيعية.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-30",
+      "text": "أما في الطيور البياضة، فقد تؤثر الإصابة على وظيفة قناة البيض وجودة إنتاج البيض."
+    },
+    {
+      "type": "heading",
+      "id": "sec-6",
+      "level": 3,
+      "text": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-31",
+      "text": "أ. أعراض الجهاز التنفسي"
+    },
+    {
+      "type": "image",
+      "id": "img-054",
+      "src": "./images/img-054.webp",
+      "width": 500,
+      "height": 377,
+      "caption": "أ. أعراض الجهاز التنفسي",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "عطس.",
+          "level": 0
+        },
+        {
+          "text": "كحة.",
+          "level": 0
+        },
+        {
+          "text": "خرخرة تنفسية.",
+          "level": 0
+        },
+        {
+          "text": "صعوبة في التنفس.",
+          "level": 0
+        },
+        {
+          "text": "فتح الفم أثناء التنفس.",
+          "level": 0
+        },
+        {
+          "text": "إفرازات أنفية.",
+          "level": 0
+        },
+        {
+          "text": "إفرازات مائية من العين.",
+          "level": 0
+        },
+        {
+          "text": "انخفاض النشاط.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "img-055",
+      "src": "./images/img-055.webp",
+      "width": 638,
+      "height": 479,
+      "caption": "الكتاكيت الصغيرة قد تظهر عليها أعراض تنفسية أوضح، وقد تزيد شدة الحالة مع وجود عدوى ثانوية.",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-32",
+      "text": "الكتاكيت الصغيرة قد تظهر عليها أعراض تنفسية أوضح، وقد تزيد شدة الحالة مع وجود عدوى ثانوية."
+    },
+    {
+      "type": "image",
+      "id": "img-056",
+      "src": "./images/img-056.webp",
+      "width": 1098,
+      "height": 822,
+      "caption": "ب. أعراض الإصابة الكلوية",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-33",
+      "text": "ب. أعراض الإصابة الكلوية"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "زيادة مكون اليورات الأبيض في الزرق.",
+          "level": 0
+        },
+        {
+          "text": "ظهور زرق مائي.",
+          "level": 0
+        },
+        {
+          "text": "الجفاف.",
+          "level": 0
+        },
+        {
+          "text": "الخمول.",
+          "level": 0
+        },
+        {
+          "text": "ضعف النمو.",
+          "level": 0
+        },
+        {
+          "text": "انخفاض استهلاك العلف.",
+          "level": 0
+        },
+        {
+          "text": "ارتفاع النفوق في الحالات الشديدة.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-34",
+      "text": "ليه بيظهر اللون الأبيض؟"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-35",
+      "text": "لأن الطيور بتخرج النيتروجين الزائد أساساً في صورة حمض اليوريك وأملاحه (Urates)، وهي المادة البيضاء اللي بنشوفها في زرق الدجاج. عند اضطراب وظيفة"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-36",
+      "text": "الكلى ممكن يزيد تراكمها أو يتغير نمط إخراجها."
+    },
+    {
+      "type": "image",
+      "id": "img-057",
+      "src": "./images/img-057.webp",
+      "width": 591,
+      "height": 411,
+      "caption": "ج. أعراض الدجاج البياض",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-37",
+      "text": "ج. أعراض الدجاج البياض"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "انخفاض إنتاج البيض.",
+          "level": 0
+        },
+        {
+          "text": "انخفاض وزن البيض.",
+          "level": 0
+        },
+        {
+          "text": "قشرة رقيقة.",
+          "level": 0
+        },
+        {
+          "text": "قشرة خشنة أو مجعدة.",
+          "level": 0
+        },
+        {
+          "text": "بيض مشوه.",
+          "level": 0
+        },
+        {
+          "text": "تغير لون القشرة.",
+          "level": 0
+        },
+        {
+          "text": "بياض مائي.",
+          "level": 0
+        },
+        {
+          "text": "تراجع جودة البيض الداخلي.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "img-058",
+      "src": "./images/img-058.webp",
+      "width": 1280,
+      "height": 720,
+      "caption": "علامة مهمة: البياض المائي (Watery Albumen) من التغيرات المعروفة المرتبطة بإصابة.IB",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-38",
+      "text": "علامة مهمة: البياض المائي (Watery Albumen) من التغيرات المعروفة المرتبطة بإصابة.IB"
+    },
+    {
+      "type": "image",
+      "id": "img-059",
+      "src": "./images/img-059.webp",
+      "width": 900,
+      "height": 507,
+      "caption": "5. الأعراض المزرعية (Flock Signs)",
+      "sectionHeading": "4. الأعراض الإكلينيكية (Clinical Signs)"
+    },
+    {
+      "type": "heading",
+      "id": "sec-7",
+      "level": 3,
+      "text": "5. الأعراض المزرعية (Flock Signs)"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "انتشار العطس والكحة في القطيع.",
+          "level": 0
+        },
+        {
+          "text": "أصوات خرخرة تنفسية.",
+          "level": 0
+        },
+        {
+          "text": "تجمع الكتاكيت في مجموعات.",
+          "level": 0
+        },
+        {
+          "text": "تراجع معدل النمو.",
+          "level": 0
+        },
+        {
+          "text": "تفاوت أحجام الطيور.",
+          "level": 0
+        },
+        {
+          "text": "زيادة الطيور المستبعدة.",
+          "level": 0
+        },
+        {
+          "text": "انخفاض إنتاج البيض في قطعان البياض.",
+          "level": 0
+        },
+        {
+          "text": "زيادة النفوق عند وجود إصابات كلوية شديدة أو عدوى ثانوية.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-39",
+      "text": "في قطعان البياض، ممكن تلاحظ انخفاضاً واضحاً في الإنتاج، مع تغير شكل البيض وجودته."
+    },
+    {
+      "type": "heading",
+      "id": "sec-8",
+      "level": 3,
+      "text": "6. الأعراض التشريحية (Postmortem Lesions)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-40",
+      "text": "أ. القصبة الهوائية (Trachea)"
+    },
+    {
+      "type": "image",
+      "id": "img-060",
+      "src": "./images/img-060.webp",
+      "width": 1098,
+      "height": 822,
+      "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)",
+      "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-41",
+      "text": "أهم التغيرات:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "احتقان القصبة.",
+          "level": 0
+        },
+        {
+          "text": "التهاب الغشاء المخاطي.",
+          "level": 0
+        },
+        {
+          "text": "زيادة إفراز المخاط.",
+          "level": 0
+        },
+        {
+          "text": "وجود إفرازات مائية أو مخاطية.",
+          "level": 0
+        },
+        {
+          "text": "تراكم مخاط داخل التجويف.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "img-061",
+      "src": "./images/img-061.webp",
+      "width": 1098,
+      "height": 822,
+      "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)",
+      "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-42",
+      "text": "ب. الأكياس الهوائية (Air Sacs)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-43",
+      "text": "ممكن نشوف:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "عتامة الأكياس الهوائية.",
+          "level": 0
+        },
+        {
+          "text": "زيادة سمك جدارها.",
+          "level": 0
+        },
+        {
+          "text": "إفرازات رغوية.",
+          "level": 0
+        },
+        {
+          "text": "التهاب الأكياس الهوائية.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-44",
+      "text": "لو حصلت عدوى ثانوية بالإشريكية القولونية، ممكن تتحول الإفرازات إلى ترسبات جبنية."
+    },
+    {
+      "type": "image",
+      "id": "img-062",
+      "src": "./images/img-062.webp",
+      "width": 846,
+      "height": 417,
+      "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)",
+      "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-45",
+      "text": "ج. الكلى (Kidneys)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-46",
+      "text": "دي من أهم العلامات التشريحية للنوع الكلوي من.IB\nممكن نشوف:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "تضخم الكليتين.",
+          "level": 0
+        },
+        {
+          "text": "شحوب لون الكلى.",
+          "level": 0
+        },
+        {
+          "text": "احتقان بعض المناطق.",
+          "level": 0
+        },
+        {
+          "text": "التهاب النسيج الكلوي.",
+          "level": 0
+        },
+        {
+          "text": "تغيرات في الأنابيب الكلوية.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-47",
+      "text": "د. الحالبان (Ureters)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-48",
+      "text": "ممكن نلاحظ:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "اتساع الحالبين.",
+          "level": 0
+        },
+        {
+          "text": "تراكم اليورات البيضاء.",
+          "level": 0
+        },
+        {
+          "text": "ظهور ترسبات بيضاء داخل المسالك البولية.",
+          "level": 0
+        },
+        {
+          "text": "تكوّن حصوات بولية في بعض الحالات.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "img-063",
+      "src": "./images/img-063.webp",
+      "width": 1400,
+      "height": 666,
+      "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)",
+      "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-49",
+      "text": "هـ. الجهاز التناسلي (Oviduct)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-50",
+      "text": "في الطيور التي تعرضت للإصابة مبكرا،ً ممكن نشوف:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "قناة بيض غير مكتملة النمو.",
+          "level": 0
+        },
+        {
+          "text": "قناة بيض كيسية.",
+          "level": 0
+        },
+        {
+          "text": "اختلاف حجم قناة البيض عن الطبيعي.",
+          "level": 0
+        },
+        {
+          "text": "ضمور في بعض أجزائها.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-51",
+      "text": "وفي الطيور البياضة المصابة أثناء الإنتاج ممكن نشوف:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "انخفاض وزن قناة البيض.",
+          "level": 0
+        },
+        {
+          "text": "تراجع نمو المبيض.",
+          "level": 0
+        },
+        {
+          "text": "تغيرات في الحويصلات المبيضية.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "img-064",
+      "src": "./images/img-064.webp",
+      "width": 708,
+      "height": 566,
+      "caption": "صورة توضيحية: 6. الأعراض التشريحية (Postmortem Lesions)",
+      "sectionHeading": "6. الأعراض التشريحية (Postmortem Lesions)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-52",
+      "text": "و. الكبد والقلب في العدوى الثانوية"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-53",
+      "text": "لو حصلت عدوى بكتيرية ثانوية، خصوصاً بالإشريكية القولونية، ممكن نشوف:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "التهاب التامور الليفي (Fibrinous Pericarditis).",
+          "level": 0
+        },
+        {
+          "text": "التهاب محيط الكبد الليفي (Fibrinous Perihepatitis).",
+          "level": 0
+        },
+        {
+          "text": "التهاب الأكياس الهوائية الجبني (Caseous Airsacculitis).",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-54",
+      "text": "ودي علامات مهمة لأنها بتوضح إن الحالة مش بالضرورة IB منفردا؛ً ممكن يكون فيه عدوى مختلطة."
+    },
+    {
+      "type": "paragraph",
+      "id": "p-55",
+      "text": "1+...inary Manual"
+    },
+    {
+      "type": "heading",
+      "id": "sec-9",
+      "level": 3,
+      "text": "7. العلاج (Treatment)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-56",
+      "text": "مفيش دواء مضاد للفيروسات بيقضي على IBV بصورة مباشرة."
+    },
+    {
+      "type": "paragraph",
+      "id": "p-57",
+      "text": "التعامل بيكون حسب شكل الإصابة:"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-58",
+      "text": "في الصورة التنفسية:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "متابعة الحالة التنفسية.",
+          "level": 0
+        },
+        {
+          "text": "تقييم وجود عدوى بكتيرية ثانوية.",
+          "level": 0
+        },
+        {
+          "text": "استخدام علاج مناسب للعدوى البكتيرية عند الحاجة وتحت إشراف بيطري.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-59",
+      "text": "في الصورة الكلوية:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "تقييم حالة الجفاف ووظيفة الكلى.",
+          "level": 0
+        },
+        {
+          "text": "الاهتمام بتوفير مياه مناسبة.",
+          "level": 0
+        },
+        {
+          "text": "تجنب الأدوية التي قد تزيد العبء على الكلى دون ضرورة.",
+          "level": 0
+        },
+        {
+          "text": "متابعة النفوق والعلامات المرتبطة بترسب اليورات.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-60",
+      "text": "في قطعان البياض:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "متابعة الإنتاج وجودة البيض.",
+          "level": 0
+        },
+        {
+          "text": "تقييم مدى الضرر الذي أصاب قناة البيض.",
+          "level": 0
+        },
+        {
+          "text": "الانتباه إلى أن بعض الأضرار الناتجة عن الإصابة المبكرة قد تكون دائمة.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "img-065",
+      "src": "./images/img-065.webp",
+      "width": 902,
+      "height": 440,
+      "caption": "8. لقاحات التهاب الشعب الهوائية المعدي",
+      "sectionHeading": "7. العلاج (Treatment)"
+    },
+    {
+      "type": "heading",
+      "id": "sec-10",
+      "level": 3,
+      "text": "8. لقاحات التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-61",
+      "text": "من أهم النقاط في IB إن اختلاف العترات بيؤثر على مستوى الحماية التي يوفرها اللقاح."
+    },
+    {
+      "type": "image",
+      "id": "img-066",
+      "src": "./images/img-066.webp",
+      "width": 512,
+      "height": 512,
+      "caption": "Massachusetts H120 أ. لقاح",
+      "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-62",
+      "text": "Massachusetts H120 أ. لقاح"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "النوع: حي مضعف.",
+          "level": 0
+        },
+        {
+          "text": "السلالة:.Massachusetts",
+          "level": 0
+        },
+        {
+          "text": "الاستخدام: تحفيز المناعة ضد عترات IB المرتبطة بالنمط.Massachusetts",
+          "level": 0
+        },
+        {
+          "text": "طرق الإعطاء: حسب المنتج، ومنها الرش ومياه الشرب والتقطير.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "img-067",
+      "src": "./images/img-067.webp",
+      "width": 822,
+      "height": 822,
+      "caption": "ب. لقاح Ma5",
+      "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-63",
+      "text": "ب. لقاح Ma5"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "النوع: حي مضعف.",
+          "level": 0
+        },
+        {
+          "text": "ينتمي إلى النمط.Massachusetts",
+          "level": 0
+        },
+        {
+          "text": "يستخدم في برامج تحصين الدواجن ضد التهاب الشعب الهوائية.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "img-068",
+      "src": "./images/img-068.webp",
+      "width": 680,
+      "height": 680,
+      "caption": "ج. لقاح 4/91 أو 793B",
+      "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-64",
+      "text": "ج. لقاح 4/91 أو 793B"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "النوع: حي مضعف.",
+          "level": 0
+        },
+        {
+          "text": "ينتمي إلى المجموعة.793B",
+          "level": 0
+        },
+        {
+          "text": "يستخدم في مناطق انتشار العترات المرتبطة بهذا النمط.",
+          "level": 0
+        },
+        {
+          "text": "قد يُستخدم ضمن برامج تجمع بين أنماط لقاحية مختلفة عندما تكون هناك أدلة على فاعلية هذا البرنامج.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "img-069",
+      "src": "./images/img-069.webp",
+      "width": 1280,
+      "height": 720,
+      "caption": "د. لقاحات QX",
+      "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-65",
+      "text": "د. لقاحات QX"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-66",
+      "text": "توجد لقاحات حية مضعفة مرتبطة بنمط QX، وتختلف إتاحتها وتسجيلها من دولة لأخرى."
+    },
+    {
+      "type": "image",
+      "id": "img-070",
+      "src": "./images/img-070.webp",
+      "width": 512,
+      "height": 512,
+      "caption": "هـ. لقاح IB المعطل الزيتي",
+      "sectionHeading": "8. لقاحات التهاب الشعب الهوائية المعدي"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-67",
+      "text": "هـ. لقاح IB المعطل الزيتي"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "النوع: معطل.",
+          "level": 0
+        },
+        {
+          "text": "طريقة الإعطاء: الحقن.",
+          "level": 0
+        },
+        {
+          "text": "يستخدم غالباً في برامج الأمهات والبياض.",
+          "level": 0
+        },
+        {
+          "text": "يساعد على تعزيز المناعة الخلطية، وغالباً يأتي بعد تحصين حي تمهيدي حسب البرنامج.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-68",
+      "text": "هل يمكن إعطاء H120 مع 4/91؟"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-69",
+      "text": "توجد برامج تحصين تستخدم مبدأ الـ Protectotype، وهو الجمع بين أنماط لقاحية مختلفة للحصول على حماية أوسع ضد عترات IB المتنوعة."
+    },
+    {
+      "type": "paragraph",
+      "id": "p-70",
+      "text": "لكن لازم نفرق بين:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "إعطاء لقاحين ضمن برنامج متتابع أو متزامن مدروس.",
+          "level": 0
+        },
+        {
+          "text": "خلط اللقاحين داخل نفس العبوة.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-71",
+      "text": "الأول قد يكون معتمداً في بعض البرامج، أما الثاني فلا يجوز إلا إذا كانت تعليمات المنتج تسمح به."
+    },
+    {
+      "type": "paragraph",
+      "id": "p-72",
+      "text": "ليه بنحتاج أكثر من نمط لقاحي؟"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-73",
+      "text": "لأن المناعة الناتجة عن لقاح واحد ضد عترة معينة قد لا توفر حماية كاملة ضد عترة مختلفة، حتى لو كان الفيروسان من نفس النوع."
+    },
+    {
+      "type": "paragraph",
+      "id": "p-74",
+      "text": "2+...inary Manual"
+    },
+    {
+      "type": "heading",
+      "id": "sec-11",
+      "level": 3,
+      "text": "9. فترة السحب في IB"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-75",
+      "text": "المرض نفسه لا يسبب فترة سحب دوائية.\nلكن لو استخدمنا مضاداً حيوياً لعلاج عدوى ثانوية، يتم الالتزام بفترة سحب المضاد الحيوي المحدد للحوم أو البيض."
+    },
+    {
+      "type": "heading",
+      "id": "sec-12",
+      "level": 3,
+      "text": "10. العلامات المميزة لـ IB"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-76",
+      "text": "العلامات السريرية المهمة"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "أعراض تنفسية سريعة الانتشار.",
+          "level": 0
+        },
+        {
+          "text": "زيادة المخاط في القصبة.",
+          "level": 0
+        },
+        {
+          "text": "انخفاض إنتاج البيض.",
+          "level": 0
+        },
+        {
+          "text": "البياض المائي.",
+          "level": 0
+        },
+        {
+          "text": "قشرة رقيقة أو مجعدة.",
+          "level": 0
+        },
+        {
+          "text": "اليورات البيضاء في الصورة الكلوية.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-77",
+      "text": "العلامات التشريحية المهمة"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "التهاب القصبة والمخاط.",
+          "level": 0
+        },
+        {
+          "text": "عتامة الأكياس الهوائية.",
+          "level": 0
+        },
+        {
+          "text": "تضخم وشحوب الكلى.",
+          "level": 0
+        },
+        {
+          "text": "ترسب اليورات في الكلى والحالبين.",
+          "level": 0
+        },
+        {
+          "text": "قناة بيض كيسية في بعض الطيور التي أصيبت مبكرا.ً",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "id": "sec-13",
+      "level": 2,
+      "text": "12. مقارنة النيوكاسل والتهاب الشعب الهوائية المعدي"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-78",
+      "text": "دي أول مقارنة في الكورس بين مرضين ممكن يتشابهان في المزرعة."
+    },
+    {
+      "type": "table",
+      "id": "tbl-infectious-bronchitis-1",
+      "headers": [
+        "وجه المقارنة",
+        "النيوكاسل ND",
+        "التهاب الشعب IB"
+      ],
+      "rows": [
+        [
+          "المسبب",
+          "Paramyxovirus",
+          "Coronavirus"
+        ],
+        [
+          "الجهاز الأساسي",
+          "التنفسي مع الهضمي والعصبي",
+          "التنفسي"
+        ],
+        [
+          "العطس والكحة",
+          "موجودان",
+          "موجودان"
+        ],
+        [
+          "الإسهال",
+          "ممكن يكون أخضر ومائياً",
+          "ممكن يكون مائياً في الصورة الكلوية"
+        ],
+        [
+          "التواء الرقبة",
+          "من العلامات الممكنة",
+          "ليس من العلامات المعتادة"
+        ],
+        [
+          "إصابة الكلى",
+          "ليست العلامة الرئيسية",
+          "مهمة في العترات الكلوية"
+        ],
+        [
+          "تضخم الكلى وشحوبها",
+          "ليس النمط المميز",
+          "من العلامات المهمة في الصورة الكلوية"
+        ],
+        [
+          "نزيف المعدة الغدية",
+          "ممكن في النيوكاسل شديد الضراوة",
+          "ليس علامة نموذجية"
+        ],
+        [
+          "نزيف اللوز الأعورية",
+          "ممكن في النيوكاسل شديد الضراوة",
+          "ليس علامة نموذجية"
+        ],
+        [
+          "البيض المشوه",
+          "ممكن",
+          "شائع"
+        ],
+        [
+          "البياض المائي",
+          "ممكن في بعض الحالات",
+          "علامة معروفة"
+        ],
+        [
+          "لقاح حي",
+          "LaSotaو B1",
+          "H120 وMa5 و4/91 وغيرها"
+        ],
+        [
+          "لقاح معطل",
+          "متوفر",
+          "متوفر"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-79",
+      "text": "احفظ الفرق ده:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "طائر عنده أعراض تنفسية وعصبية ونزيف بالمعدة الغدية واللوز الأعورية: النيوكاسل يدخل بقوة ضمن الاحتمالات.",
+          "level": 0
+        },
+        {
+          "text": "طائر عنده أعراض تنفسية مع تضخم الكلى وترسب اليورات: الصورة الكلوية لمرض IB تدخل بقوة ضمن الاحتمالات.",
+          "level": 0
+        },
+        {
+          "text": "قطيع بياض عنده بياض مائي وقشرة مشوهة: IB من الاحتمالات المهمة، لكن مش العلامة وحدها كافية لتحديد المرض.",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p-80",
+      "text": "دي مقارنة سريرية وتشريحية وليست تأكيداً للمرض، لأن أكثر من مرض ممكن يشترك في نفس العلامات."
+    },
+    {
+      "type": "heading",
+      "id": "sec-research-ib-egypt",
+      "level": 3,
+      "text": "مرجع مصوّر من دراسة مصرية (الفحص النسيجي)"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-research-ib-egypt",
+      "text": "الصورة التالية مأخوذة من دراسة Egypt/F/03 لفيروس التهاب الشعب الهوائية المعدي. وهي صورة نسيجية مجهرية وليست صورة تشريح عياني: توضح تغيرات القصبة الهوائية والكلى. تُعرض للتعلم المرضي فقط، ولا تدخل كعلامة تشخيصية في محرك التشخيص السريري والتشريحي."
+    },
+    {
+      "id": "research-ib-egypt-fig5",
+      "src": "https://media.springernature.com/lw685/springer-static/image/art%3A10.1186%2F1743-422X-3-78/MediaObjects/12985_2006_Article_185_Fig5_HTML.jpg",
+      "width": 685,
+      "height": 515,
+      "caption": "صورة مجهرية (Histopathology): تغيرات نسيج القصبة الهوائية والكلى بعد عدوى IB؛ (a,b) القصبة الهوائية، (c,d) الكلى. الصورة من Abdel-Moneim et al., 2006، Figure 5.",
+      "sectionHeading": "مرجع نسيجي من دراسة مصرية"
+    },
+    {
+      "type": "paragraph",
+      "id": "p-research-ib-egypt-source",
+      "text": "المصدر: Abdel-Moneim AS, El-Kady MF, Ladman BS, Gelb J Jr. (2006). S1 gene sequence analysis of a nephropathogenic strain of avian infectious bronchitis virus in Egypt. Virology Journal, 3:78, Figure 5. https://doi.org/10.1186/1743-422X-3-78 — Open Access, CC BY 2.0."
+    }
+  ],
+  "prevSlug": "newcastle-disease",
+  "nextSlug": "infectious-laryngotracheitis"
+}
