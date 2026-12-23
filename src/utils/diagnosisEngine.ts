@@ -14,6 +14,8 @@ export interface DiagnosisInput {
   ageStage: AgeStage | null;
   mortality: MortalityPattern | null;
   selectedSigns: string[];
+  /** Findings explicitly checked and confirmed absent. Unknown findings must not be added here. */
+  absentSigns?: string[];
 }
 
 export interface DiagnosisResult {
@@ -28,6 +30,9 @@ export interface DiagnosisResult {
   missingKeySigns: ClinicalSign[];
   profileMatches: string[];
   profileNotes: string[];
+  evidenceFor: number;
+  evidenceAgainst: number;
+  evidenceSummary: string;
 }
 
 export interface DifferentialAnalysis {
@@ -36,129 +41,171 @@ export interface DifferentialAnalysis {
   hasEvidence: boolean;
 }
 
+const POSITIVE_LOG_EVIDENCE: Record<number, number> = {
+  1: 0.22,
+  2: 0.58,
+  3: 1.02,
+  4: 1.55,
+};
+
+const NEGATIVE_LOG_EVIDENCE: Record<number, number> = {
+  1: 0.05,
+  2: 0.28,
+  3: 0.62,
+  4: 1.05,
+};
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function likelihoodOfFinding(weight: number): number {
+  if (weight >= 4) return 0.94;
+  if (weight === 3) return 0.82;
+  if (weight === 2) return 0.66;
+  if (weight === 1) return 0.48;
+  return 0.12;
+}
+
+function entropy(probabilities: number[]): number {
+  return probabilities.reduce((sum, p) => {
+    if (p <= 0) return sum;
+    return sum - p * Math.log2(p);
+  }, 0);
+}
+
 /**
- * Deterministic, explainable weighted scoring engine derived directly from
- * the site's 51 encyclopedia chapters and 10 veterinary PDF references.
+ * Explainable evidence-ranking engine.
+ * Positive findings, explicitly absent findings, contradictions and flock context
+ * are handled separately. The displayed percentage is a compatibility index,
+ * never a calibrated disease probability.
  */
 export function runDifferentialDiagnosis(input: DiagnosisInput): DifferentialAnalysis {
   const selectedSet = new Set(input.selectedSigns);
-  const hasSigns = selectedSet.size > 0;
+  const absentSet = new Set((input.absentSigns || []).filter((id) => !selectedSet.has(id)));
+  const hasSigns = selectedSet.size > 0 || absentSet.size > 0;
   const hasProfile = Boolean(input.flockType || input.ageStage || input.mortality);
   const hasEvidence = hasSigns || hasProfile;
 
   if (!hasEvidence) {
-    return {
-      results: [],
-      suggestedQuestions: [],
-      hasEvidence: false,
-    };
+    return { results: [], suggestedQuestions: [], hasEvidence: false };
   }
-
-  // Max possible positive weight from the user's selected signs (for normalizing coverage)
-  const totalSelectedCount = selectedSet.size;
 
   const scored: DiagnosisResult[] = DISEASE_PROFILES.map((disease) => {
     let rawScore = 0;
+    let evidenceFor = 0;
+    let evidenceAgainst = 0;
     const matchedSigns: Array<{ sign: ClinicalSign; weight: number }> = [];
     const hallmarkHits: ClinicalSign[] = [];
     const contradictions: ClinicalSign[] = [];
     const profileMatches: string[] = [];
     const profileNotes: string[] = [];
+    const categoryCounts = new Map<string, number>();
 
-    // 1. Score selected clinical/post-mortem signs
-    let maxMatchedWeight = 0;
     selectedSet.forEach((signId) => {
-      const w = disease.signs[signId];
       const sign = SIGN_MAP[signId];
       if (!sign) return;
-      if (w) {
-        // Extra boost for pathognomonic hallmarks (weight 4)
-        const effectiveW = w >= 4 ? w * 1.45 : w;
-        rawScore += effectiveW;
-        maxMatchedWeight += effectiveW;
-        matchedSigns.push({ sign, weight: w });
-        if (w >= 4) hallmarkHits.push(sign);
+      const weight = disease.signs[signId] || 0;
+      if (weight > 0) {
+        matchedSigns.push({ sign, weight });
+        categoryCounts.set(sign.category, (categoryCounts.get(sign.category) || 0) + 1);
+        if (weight >= 4) hallmarkHits.push(sign);
       }
-
-      const penalty = disease.contradicts?.[signId];
-      if (penalty) {
-        rawScore -= penalty * 1.25;
-        contradictions.push(sign);
-      }
+      const contradictionWeight = disease.contradicts?.[signId] || 0;
+      if (contradictionWeight > 0) contradictions.push(sign);
     });
 
-    // Sort matched signs strongest first
-    matchedSigns.sort((a, b) => b.weight - a.weight);
+    // Correlated signs from the same body system are down-weighted so a cluster
+    // of similar respiratory signs cannot overwhelm one highly specific lesion.
+    matchedSigns.forEach(({ sign, weight }) => {
+      const count = categoryCounts.get(sign.category) || 1;
+      const categoryFactor = 1 / Math.sqrt(Math.max(1, count));
+      const evidence = (POSITIVE_LOG_EVIDENCE[weight] || 0) * categoryFactor;
+      rawScore += evidence;
+      evidenceFor += evidence;
+    });
 
-    // 2. Profile compatibility bonuses / mild adjustments
-    let profileBonus = 0;
+    // Absence is evidence only when the user explicitly examined for that sign.
+    absentSet.forEach((signId) => {
+      const weight = disease.signs[signId] || 0;
+      if (weight < 2) return;
+      const evidence = (NEGATIVE_LOG_EVIDENCE[weight] || 0) * 1.15;
+      rawScore -= evidence;
+      evidenceAgainst += evidence;
+    });
+
+    // A disease-specific contradiction means the observed sign is atypical
+    // for that disease; it is penalized independently of ordinary support.
+    contradictions.forEach((sign) => {
+      const penalty = disease.contradicts?.[sign.id] || 0;
+      const evidence = Math.min(1.15, penalty * 0.27);
+      rawScore -= evidence;
+      evidenceAgainst += evidence;
+    });
+
+    // Flock, age and mortality are contextual priors, not decisive evidence.
     if (input.flockType) {
       if (disease.flockTypes.includes(input.flockType)) {
-        profileBonus += 1.2;
+        rawScore += 0.28;
         profileMatches.push('نوع القطيع متوافق');
       } else {
-        profileBonus -= 2.2;
-        profileNotes.push('أقل شيوعاً في نوع القطيع المحدد');
+        rawScore -= 0.38;
+        profileNotes.push('نوع القطيع أقل توافقاً مع النمط المعتاد');
       }
     }
     if (input.ageStage) {
       if (disease.ages.includes(input.ageStage)) {
-        profileBonus += 1.5;
+        rawScore += 0.34;
         profileMatches.push('العمر متوافق');
       } else {
-        profileBonus -= 1.8;
-        profileNotes.push('أقل شيوعاً في هذه المرحلة العمرية');
+        rawScore -= 0.48;
+        profileNotes.push('العمر أقل توافقاً مع النمط المعتاد');
       }
     }
     if (input.mortality) {
       if (disease.mortality.includes(input.mortality)) {
-        profileBonus += 1.3;
+        rawScore += 0.24;
         profileMatches.push('نمط النفوق متوافق');
       } else {
-        profileBonus -= 1.1;
-        profileNotes.push('نمط النفوق يختلف عادةً عن النمط المعتاد');
+        rawScore -= 0.32;
+        profileNotes.push('نمط النفوق أقل توافقاً مع المعتاد');
       }
     }
-    rawScore += profileBonus;
 
-    // 3. Identify highest-value missing hallmark signs (to confirm or rule out)
     const missingKeySigns = Object.entries(disease.signs)
-      .filter(([signId, w]) => !selectedSet.has(signId) && w >= 3)
+      .filter(([signId, weight]) => !selectedSet.has(signId) && !absentSet.has(signId) && weight >= 3)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 4)
       .map(([signId]) => SIGN_MAP[signId])
-      .filter(Boolean);
+      .filter((sign): sign is ClinicalSign => Boolean(sign));
 
-    // 4. Compute intuitive match percentage (blends disease coverage + user-symptom explanation)
-    const topDiseaseWeightSum = Object.values(disease.signs)
-      .sort((a, b) => b - a)
-      .slice(0, Math.max(3, Math.min(5, totalSelectedCount || 3)))
-      .reduce((sum, w) => sum + (w >= 4 ? w * 1.45 : w), 0);
-
-    let matchPercent = 0;
-    if (hasSigns) {
-      const diseaseCoverage = topDiseaseWeightSum > 0 ? maxMatchedWeight / topDiseaseWeightSum : 0;
-      const explainedRatio =
-        totalSelectedCount > 0 ? matchedSigns.length / Math.min(totalSelectedCount, 5) : 0;
-      const contradictionFactor = contradictions.length > 0 ? Math.max(0.35, 1 - contradictions.length * 0.24) : 1;
-      const profileFactor = hasProfile ? (profileBonus >= 0 ? 1 + profileBonus * 0.035 : Math.max(0.65, 1 + profileBonus * 0.08)) : 1;
-      const hallmarkBonus = hallmarkHits.length > 0 ? Math.min(18, hallmarkHits.length * 8) : 0;
-
-      matchPercent = Math.round(
-        Math.min(
-          99,
-          Math.max(0, (diseaseCoverage * 52 + explainedRatio * 34 + hallmarkBonus) * contradictionFactor * profileFactor)
-        )
-      );
-      if (matchedSigns.length === 0) matchPercent = Math.min(matchPercent, 12);
-    } else if (hasProfile) {
-      matchPercent = Math.max(15, Math.min(72, Math.round(40 + profileBonus * 8)));
+    // Convert evidence balance to a bounded compatibility index. This is
+    // intentionally not called probability or diagnostic certainty.
+    const contextOnly = !hasSigns;
+    const balancedEvidence = evidenceFor - evidenceAgainst;
+    let matchPercent = Math.round(100 / (1 + Math.exp(-(rawScore - (contextOnly ? 0.15 : 0.45)) * 0.78)));
+    if (contextOnly) matchPercent = clamp(matchPercent, 8, 68);
+    else {
+      const observedCount = selectedSet.size + absentSet.size;
+      const evidenceCoverage = clamp(observedCount / 5, 0.25, 1);
+      matchPercent = Math.round(clamp(matchPercent * (0.72 + evidenceCoverage * 0.28), 1, 96));
+      if (matchedSigns.length === 0 && evidenceAgainst === 0) matchPercent = Math.min(matchPercent, 18);
     }
 
     const tier: 'high' | 'medium' | 'low' =
-      matchPercent >= 62 ? 'high' : matchPercent >= 35 ? 'medium' : 'low';
+      matchPercent >= 68 && evidenceFor >= 1.1 && evidenceAgainst < 0.8
+        ? 'high'
+        : matchPercent >= 38
+          ? 'medium'
+          : 'low';
     const tierLabel =
-      tier === 'high' ? 'احتمال مرتفع' : tier === 'medium' ? 'احتمال متوسط' : 'مستبعد / منخفض';
+      tier === 'high' ? 'توافق قوي' : tier === 'medium' ? 'توافق متوسط' : 'توافق ضعيف';
+
+    const evidenceSummary = evidenceAgainst > evidenceFor
+      ? 'الأدلة المعارضة أقوى من الأدلة الداعمة حالياً'
+      : evidenceFor > 0
+        ? 'توجد علامات داعمة؛ يلزم فحص العلامات الفارقة الناقصة'
+        : 'البيانات الحالية غير كافية لترجيح المرض';
 
     return {
       disease,
@@ -166,57 +213,69 @@ export function runDifferentialDiagnosis(input: DiagnosisInput): DifferentialAna
       matchPercent,
       tier,
       tierLabel,
-      matchedSigns,
+      matchedSigns: matchedSigns.sort((a, b) => b.weight - a.weight),
       hallmarkHits,
       contradictions,
       missingKeySigns,
       profileMatches,
       profileNotes,
+      evidenceFor: Number(evidenceFor.toFixed(2)),
+      evidenceAgainst: Number(evidenceAgainst.toFixed(2)),
+      evidenceSummary,
     };
   });
 
-  // Sort by score descending, then matchPercent descending, then hallmark hits
-  scored.sort((a, b) => {
-    if (b.rawScore !== a.rawScore) return b.rawScore - a.rawScore;
-    if (b.matchPercent !== a.matchPercent) return b.matchPercent - a.matchPercent;
-    return b.hallmarkHits.length - a.hallmarkHits.length;
-  });
+  scored.sort((a, b) =>
+    b.rawScore - a.rawScore ||
+    b.evidenceFor - a.evidenceFor ||
+    a.evidenceAgainst - b.evidenceAgainst
+  );
 
-  const filtered = hasSigns
-    ? scored.filter((r) => r.matchedSigns.length > 0)
-    : scored.filter((r) => r.rawScore >= 1.2);
-
+  const filtered = selectedSet.size > 0
+    ? scored.filter((r) => r.matchedSigns.length > 0 || r.evidenceAgainst > 0)
+    : absentSet.size > 0
+      ? scored.filter((r) => r.evidenceAgainst > 0 || r.profileMatches.length > 0)
+      : scored.filter((r) => r.profileMatches.length > 0);
   const results = (filtered.length > 0 ? filtered : scored).slice(0, 10);
 
-  // 5. Compute smart discriminating next questions that best differentiate the top 4 contenders
-  const topContenders = results.slice(0, 4);
+  // Ask the question with the greatest expected information gain across the
+  // leading candidates, rather than merely preferring high-weight symptoms.
+  const candidates = results.slice(0, Math.min(6, results.length));
+  const maxScore = candidates.length ? Math.max(...candidates.map((r) => r.rawScore)) : 0;
+  const expScores = candidates.map((r) => Math.exp(clamp((r.rawScore - maxScore) * 1.15, -12, 0)));
+  const totalExp = expScores.reduce((a, b) => a + b, 0) || 1;
+  const candidateProbabilities = expScores.map((v) => v / totalExp);
+  const currentEntropy = entropy(candidateProbabilities);
   const questionScores: Array<{ sign: ClinicalSign; score: number }> = [];
 
   for (const sign of CLINICAL_SIGNS) {
-    if (selectedSet.has(sign.id)) continue;
-    let presentCount = 0;
-    let maxWeight = 0;
-    for (const r of topContenders) {
-      const w = r.disease.signs[sign.id] || 0;
-      if (w >= 2) {
-        presentCount++;
-        if (w > maxWeight) maxWeight = w;
-      }
+    if (selectedSet.has(sign.id) || absentSet.has(sign.id)) continue;
+    const findingLikelihoods = candidates.map((r) => likelihoodOfFinding(r.disease.signs[sign.id] || 0));
+    if (findingLikelihoods.length < 2) continue;
+    const minLikelihood = Math.min(...findingLikelihoods);
+    const maxLikelihood = Math.max(...findingLikelihoods);
+    if (maxLikelihood - minLikelihood < 0.18) continue;
+
+    let presentMass = 0;
+    let absentMass = 0;
+    for (let i = 0; i < candidates.length; i++) {
+      presentMass += candidateProbabilities[i] * findingLikelihoods[i];
+      absentMass += candidateProbabilities[i] * (1 - findingLikelihoods[i]);
     }
-    if (presentCount === 0) continue;
-    // Prefer signs that appear in some (not all) top contenders -> maximal discrimination!
-    const discrimination =
-      topContenders.length >= 2 && presentCount < topContenders.length ? 3.5 : 1.0;
-    const score = maxWeight * discrimination + (sign.hallmark ? 2 : 0);
-    questionScores.push({ sign, score });
+    const expectedEntropy =
+      presentMass * entropy(candidateProbabilities.map((p, i) =>
+        (p * findingLikelihoods[i]) / (presentMass || 1)
+      )) +
+      absentMass * entropy(candidateProbabilities.map((p, i) =>
+        (p * (1 - findingLikelihoods[i])) / (absentMass || 1)
+      ));
+    const informationGain = Math.max(0, currentEntropy - expectedEntropy);
+    const hallmarkBoost = sign.hallmark ? 0.08 : 0;
+    questionScores.push({ sign, score: informationGain + hallmarkBoost });
   }
 
   questionScores.sort((a, b) => b.score - a.score);
   const suggestedQuestions = questionScores.slice(0, 6).map((q) => q.sign);
 
-  return {
-    results,
-    suggestedQuestions,
-    hasEvidence,
-  };
+  return { results, suggestedQuestions, hasEvidence };
 }
