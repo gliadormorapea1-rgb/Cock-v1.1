@@ -26,6 +26,8 @@ jobs:
           node-version: "20"
       - name: Install dependencies
         run: npm install
+      - name: Validate diagnosis data
+        run: npm run validate:diagnosis
       - name: Build
         run: npm run build
       - name: Upload artifact
