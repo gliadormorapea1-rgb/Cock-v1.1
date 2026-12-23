@@ -13,6 +13,7 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   Stethoscope,
+  BrainCircuit,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { normalizeArabic } from '../utils/arabic';
@@ -128,6 +129,15 @@ export const Sidebar: React.FC = () => {
           >
             <Stethoscope size={17} />
             <span>برنامج التشخيص التفريقي</span>
+          </Link>
+
+          <Link
+            to="/smart"
+            onClick={closeOnMobile}
+            className={`sidebar-home-link ${location.pathname === '/smart' ? 'active' : ''}`}
+          >
+            <BrainCircuit size={17} />
+            <span>القسم الذكي</span>
           </Link>
 
           <Link
