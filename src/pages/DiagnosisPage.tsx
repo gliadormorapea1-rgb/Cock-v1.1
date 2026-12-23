@@ -165,13 +165,13 @@ export const DiagnosisPage: React.FC = () => {
     [flockType, ageStage, mortality, selectedSigns, absentSigns]
   );
 
-  // Auto-expand top result whenever the user starts selecting signs
+  // Auto-expand the leading result when either present or absent findings are recorded.
   useEffect(() => {
-    if (analysis.results.length > 0 && selectedSigns.length > 0) {
+    if (analysis.results.length > 0 && (selectedSigns.length > 0 || absentSigns.length > 0)) {
       const topId = analysis.results[0].disease.id;
       setExpandedCards((prev) => (prev[topId] !== undefined ? prev : { ...prev, [topId]: true }));
     }
-  }, [analysis.results, selectedSigns.length]);
+  }, [analysis.results, selectedSigns.length, absentSigns.length]);
 
   const normSignSearch = useMemo(() => normalizeArabic(signSearch), [signSearch]);
 
