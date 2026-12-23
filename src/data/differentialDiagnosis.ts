@@ -1299,7 +1299,6 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     summary: 'نواتج أيضية لفطريات العلف المخزّن برطوبة؛ تسبب كبداً شاحباً دهنياً هشاً، تقرحات القانصة، تضخم الكلى، كبتاً مناعياً شديداً، وتراجعاً في النمو والإنتاج.',
     signs: {
       pm_liver_fatty_pale: 4,
-      pm_liver_surface_blood_clots: 2,
       gen_bad_feed_mold: 4,
       pm_gizzard_erosion: 3,
       pm_kidney_urates: 2,
