@@ -28,6 +28,8 @@ jobs:
         run: npm install
       - name: Validate diagnosis data
         run: npm run validate:diagnosis
+      - name: Test published diagnosis cases
+        run: npm run test:diagnosis-cases
       - name: Build
         run: npm run build
       - name: Upload artifact
