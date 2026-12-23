@@ -187,6 +187,18 @@ export const SmartSectionPage: React.FC = () => {
         <h3 style={{ margin: 0, fontSize: 16 }}>نتيجة المقارنة التفريقية</h3>
         {!analysis.hasEvidence ? <div className="center-state">ابدأ بإدخال علامة سريرية أو آفة تشريحية، أو بيانات القطيع الأساسية.</div> : <>
           <div style={{ padding: 12, borderRadius: 10, background: 'var(--bg-subtle)', fontSize: 12, lineHeight: 1.7 }}><strong>كفاية البيانات:</strong> {analysis.quality.message}<div style={{ color: 'var(--text-muted)', marginTop: 5 }}>موجودة {analysis.quality.positiveFindings} · غائبة بعد الفحص {analysis.quality.negativeFindings} · فئات مفحوصة {analysis.quality.examinedCategories}</div></div>
+          {analysis.mixedCandidates.length > 0 && <div style={{ padding: 12, border: '1px solid var(--border)', borderRadius: 10, display: 'grid', gap: 8 }}>
+            <strong style={{ fontSize: 13 }}>احتمال وجود عدوى مصاحبة</strong>
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 11, lineHeight: 1.7 }}>ظهرت مجموعات من العلامات المستقلة قد تتوافق مع أكثر من مرض. هذا تنبيه للفحص وليس تشخيصاً مؤكداً لعدوى مختلطة.</p>
+            {analysis.mixedCandidates.map((candidate, index) => <div key={candidate.firstDisease.id + ':' + candidate.secondDisease.id} style={{ padding: 9, background: 'var(--bg-subtle)', borderRadius: 8 }}>
+              <strong style={{ fontSize: 12 }}>{index + 1}. {candidate.firstDisease.name} + {candidate.secondDisease.name}</strong>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 7, marginTop: 7 }}>
+                <div><small style={{ color: 'var(--text-muted)' }}>علامات مستقلة للأول</small><div style={{ fontSize: 11 }}>{candidate.firstIndependentFindings.map((sign) => sign.label).join('، ')}</div></div>
+                <div><small style={{ color: 'var(--text-muted)' }}>علامات مستقلة للثاني</small><div style={{ fontSize: 11 }}>{candidate.secondIndependentFindings.map((sign) => sign.label).join('، ')}</div></div>
+              </div>
+              <small style={{ color: 'var(--text-muted)', lineHeight: 1.6 }}>{candidate.note}</small>
+            </div>)}
+          </div>}
           {analysis.results.map((result, index) => <article key={result.disease.id} style={{ padding: 12, border: '1px solid var(--border)', borderRadius: 11, display: 'grid', gap: 7 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}><div><strong>{index + 1}. {result.disease.name}</strong><div style={{ color: 'var(--text-muted)', fontSize: 11 }}>{result.disease.typeLabel} · {result.tierLabel}</div></div><strong style={{ color: 'var(--primary)', fontSize: 17 }}>{result.matchPercent}%</strong></div>
             <div style={{ height: 6, background: 'var(--bg-subtle)', borderRadius: 8, overflow: 'hidden' }}><div style={{ width: String(result.matchPercent) + '%', height: '100%', background: 'var(--primary)' }} /></div>
