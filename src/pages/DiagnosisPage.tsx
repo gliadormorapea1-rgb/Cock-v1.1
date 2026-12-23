@@ -53,6 +53,7 @@ interface SavedCase {
   ageStage: AgeStage | null;
   mortality: MortalityPattern | null;
   selectedSigns: string[];
+  absentSigns?: string[];
   topDiseaseName: string;
   topPercent: number;
 }
@@ -122,6 +123,7 @@ export const DiagnosisPage: React.FC = () => {
   const [ageStage, setAgeStage] = useState<AgeStage | null>(null);
   const [mortality, setMortality] = useState<MortalityPattern | null>(null);
   const [selectedSigns, setSelectedSigns] = useState<string[]>([]);
+  const [absentSigns, setAbsentSigns] = useState<string[]>([]);
 
   // Picker UI state
   const [activeSignCat, setActiveSignCat] = useState<'all' | SignCategory>('respiratory');
@@ -158,8 +160,9 @@ export const DiagnosisPage: React.FC = () => {
         ageStage,
         mortality,
         selectedSigns,
+        absentSigns,
       }),
-    [flockType, ageStage, mortality, selectedSigns]
+    [flockType, ageStage, mortality, selectedSigns, absentSigns]
   );
 
   // Auto-expand top result whenever the user starts selecting signs
@@ -183,9 +186,15 @@ export const DiagnosisPage: React.FC = () => {
   }, [activeSignCat, normSignSearch]);
 
   const toggleSign = (signId: string) => {
+    setAbsentSigns((prev) => prev.filter((id) => id !== signId));
     setSelectedSigns((prev) =>
       prev.includes(signId) ? prev.filter((id) => id !== signId) : [...prev, signId]
     );
+  };
+
+  const markSignAbsent = (signId: string) => {
+    setSelectedSigns((prev) => prev.filter((id) => id !== signId));
+    setAbsentSigns((prev) => prev.includes(signId) ? prev : [...prev, signId]);
   };
 
   const applyScenario = (sc: (typeof QUICK_SCENARIOS)[number]) => {
@@ -193,6 +202,7 @@ export const DiagnosisPage: React.FC = () => {
     setAgeStage(sc.ageStage);
     setMortality(sc.mortality);
     setSelectedSigns(sc.signs);
+    setAbsentSigns([]);
     setExpandedCards({});
     setTab('analyzer');
     showToast(`تم تحميل سيناريو: ${sc.label}`);
@@ -203,6 +213,7 @@ export const DiagnosisPage: React.FC = () => {
     setAgeStage(null);
     setMortality(null);
     setSelectedSigns([]);
+    setAbsentSigns([]);
     setExpandedCards({});
     setSignSearch('');
   };
@@ -234,12 +245,14 @@ export const DiagnosisPage: React.FC = () => {
     const ageLabel = AGE_STAGES.find((a) => a.key === ageStage)?.label ?? 'غير محدد';
     const mortLabel = MORTALITY_PATTERNS.find((m) => m.key === mortality)?.label ?? 'غير محدد';
     const signLabels = selectedSigns.map((id) => SIGN_MAP[id]?.label).filter(Boolean);
+    const absentLabels = absentSigns.map((id) => SIGN_MAP[id]?.label).filter(Boolean);
 
     const lines = [
       '=== تقرير التشخيص التفريقي — موسوعة أمراض الدواجن ===',
       `نوع القطيع: ${flockLabel} | العمر: ${ageLabel} | نمط النفوق: ${mortLabel}`,
       `الأعراض والآفات المختارة (${signLabels.length}):`,
-      ...signLabels.map((s) => `- ${s}`),
+      ...signLabels.map((s) => `- موجود: ${s}`),
+      ...absentLabels.map((s) => `- تم الفحص ولم يُلاحظ: ${s}`),
       '',
       'أعلى التشخيصات التفريقية المحتملة:',
     ];
@@ -286,6 +299,7 @@ export const DiagnosisPage: React.FC = () => {
       ageStage,
       mortality,
       selectedSigns,
+      absentSigns,
       topDiseaseName: top.disease.name,
       topPercent: top.matchPercent,
     };
@@ -298,6 +312,7 @@ export const DiagnosisPage: React.FC = () => {
     setAgeStage(c.ageStage);
     setMortality(c.mortality);
     setSelectedSigns(c.selectedSigns);
+    setAbsentSigns(c.absentSigns || []);
     setExpandedCards({});
     setShowHistory(false);
     setTab('analyzer');
@@ -460,7 +475,7 @@ export const DiagnosisPage: React.FC = () => {
                           >
                             <strong>{c.title}</strong>
                             <span>
-                              {c.createdAt} • {formatNumber(c.selectedSigns.length)} علامة • تطابق{' '}
+                              {c.createdAt} • {formatNumber(c.selectedSigns.length)} علامة • درجة توافق{' '}
                               {formatNumber(c.topPercent)}%
                             </span>
                           </button>
@@ -618,14 +633,14 @@ export const DiagnosisPage: React.FC = () => {
                       <button
                         key={sign.id}
                         type="button"
-                        className={`dx-sign-btn ${active ? 'selected' : ''} ${sign.hallmark ? 'hallmark' : ''}`}
+                        className={`dx-sign-btn ${active ? 'selected' : ''} ${absentSigns.includes(sign.id) ? 'absent' : ''} ${sign.hallmark ? 'hallmark' : ''}`}
                         onClick={() => toggleSign(sign.id)}
                       >
                         <span className="dx-sign-check" aria-hidden="true">
-                          {active && <Check size={13} />}
+                          {active ? <Check size={13} /> : absentSigns.includes(sign.id) ? <X size={13} /> : null}
                         </span>
                         <span className="dx-sign-text">
-                          {sign.label}
+                          {sign.label}{absentSigns.includes(sign.id) && <em> (تم الفحص ولم تظهر)</em>}
                           {sign.hallmark && (
                             <span className="dx-hallmark-tag">علامة فارقة</span>
                           )}
@@ -690,8 +705,8 @@ export const DiagnosisPage: React.FC = () => {
                     <Activity size={42} opacity={0.35} />
                     <strong>ابدأ بتحديد بيانات القطيع أو الأعراض</strong>
                     <span>
-                      كلما أضفت علامات سريرية وتشريحية أكثر (مثل لون الزرق، شكل القصبة، الكلى، الكبد،
-                      البرسا)، ارتفعت دقة الترتيب التفريقي.
+                      سجّل العلامات الموجودة، وحدّد أيضًا العلامات التي فُحصت ولم تظهر. غياب علامة فارقة
+                      بعد فحصها قد يغيّر ترتيب الاحتمالات مثل وجودها تمامًا.
                     </span>
                   </div>
                 ) : (
@@ -701,18 +716,15 @@ export const DiagnosisPage: React.FC = () => {
                       <div className="dx-next-questions">
                         <div className="dx-next-q-title">
                           <Microscope size={15} />
-                          <span>أسئلة فارقة لزيادة الدقة بين أعلى الاحتمالات (انقر لإضافة ما لاحظته):</span>
+                          <span>أسئلة اختيرت لأنها تفرّق بين الأمراض المتقاربة. حدّد النتيجة بعد الفحص:</span>
                         </div>
                         <div className="dx-next-q-list">
                           {analysis.suggestedQuestions.map((q) => (
-                            <button
-                              key={q.id}
-                              type="button"
-                              className="dx-q-chip"
-                              onClick={() => toggleSign(q.id)}
-                            >
-                              <span>+ {q.label}</span>
-                            </button>
+                            <div key={q.id} className="dx-q-chip" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                              <span>{q.label}</span>
+                              <button type="button" className="btn-outline dx-sm-btn" onClick={() => toggleSign(q.id)} disabled={selectedSigns.includes(q.id)}>موجود</button>
+                              <button type="button" className="btn-outline dx-sm-btn" onClick={() => markSignAbsent(q.id)} disabled={absentSigns.includes(q.id)}>غير موجود</button>
+                            </div>
                           ))}
                         </div>
                       </div>
@@ -786,6 +798,10 @@ export const DiagnosisPage: React.FC = () => {
                                     <strong>فترة الحضانة:</strong> {d.incubation}
                                   </span>
                                 </div>
+                                <div className="dx-contra-box" style={{ marginTop: 10 }}>
+                                  <strong>تقييم الأدلة:</strong> {res.evidenceSummary} — أدلة داعمة: {formatNumber(res.evidenceFor)} / أدلة معارضة: {formatNumber(res.evidenceAgainst)}.
+                                  <span> الدرجة المعروضة مؤشر توافق وليست احتمالًا إحصائيًا للإصابة.</span>
+                                </div>
 
                                 {/* Evidence Breakdown */}
                                 <div className="dx-evidence-grid">
@@ -843,7 +859,7 @@ export const DiagnosisPage: React.FC = () => {
                                 <div className="dx-detail-section">
                                   <h4>
                                     <FlaskConical size={15} />
-                                    الفحص المخبري التأكيدي (للتحقق 100%)
+                                    الفحوص المخبرية المقترحة لتأكيد أو استبعاد التشخيص
                                   </h4>
                                   <ul>
                                     {d.labTests.map((t, i) => (
