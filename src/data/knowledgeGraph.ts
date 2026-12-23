@@ -230,7 +230,7 @@ export function getDiseaseImages(diseaseId: string): KnowledgeImage[] {
 /** Remove sentences about laboratory confirmation from the Smart Section's clinical-only summaries. */
 export function clinicalOnlySummary(summary: string): string {
   return summary
-    .split(/(?<=[.!؟])\\s+/)
+    .split(/(?<=[.!؟])\s+/)
     .filter((sentence) => !/(PCR|ELISA|زرع|عزل|معملي|مختبري|فحص نسيجي|تحليل جزيئي)/i.test(sentence))
     .join(' ')
     .trim();
