@@ -138,7 +138,7 @@ try {
         selectedSigns: ['neuro_leg_split', 'pm_sciatic_nerve'],
       },
       source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9997020/',
-    },,
+    },
     {
       id: 'egypt-ilt-commercial-layers-2018',
       kind: 'published_outbreak',
