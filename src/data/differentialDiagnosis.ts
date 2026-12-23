@@ -1151,6 +1151,8 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     signs: {
       pm_intestine_necrotic: 4,
       drop_brown_mucoid: 3,
+      drop_bloody: 2,
+      pm_liver_focal_necrosis: 2,
       drop_orange_undigested: 2,
       pm_intestine_pale_undigested: 2,
     },
