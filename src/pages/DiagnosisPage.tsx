@@ -444,7 +444,7 @@ export const DiagnosisPage: React.FC = () => {
                         <span>السجل ({formatNumber(savedCases.length)})</span>
                       </button>
                     )}
-                    {(flockType || ageStage || mortality || selectedSigns.length > 0) && (
+                    {(flockType || ageStage || mortality || selectedSigns.length > 0 || absentSigns.length > 0) && (
                       <button
                         type="button"
                         className="btn-outline dx-sm-btn"
@@ -819,6 +819,23 @@ export const DiagnosisPage: React.FC = () => {
                                   <span> الدرجة المعروضة مؤشر توافق وليست احتمالًا إحصائيًا للإصابة.</span>
                                 </div>
 
+                                {(res.profileMatches.length > 0 || res.profileNotes.length > 0) && (
+                                  <div className="dx-evidence-grid" style={{ marginTop: 10 }}>
+                                    {res.profileMatches.length > 0 && (
+                                      <div className="dx-ev-box matched">
+                                        <h4>عوامل سياقية متوافقة</h4>
+                                        <ul>{res.profileMatches.map((item) => <li key={item}>{item}</li>)}</ul>
+                                      </div>
+                                    )}
+                                    {res.profileNotes.length > 0 && (
+                                      <div className="dx-ev-box missing">
+                                        <h4>عوامل تقلل التوافق</h4>
+                                        <ul>{res.profileNotes.map((item) => <li key={item}>{item}</li>)}</ul>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+
                                 {/* Evidence Breakdown */}
                                 <div className="dx-evidence-grid">
                                   {res.matchedSigns.length > 0 && (
@@ -948,9 +965,7 @@ export const DiagnosisPage: React.FC = () => {
                       <span>
                         <strong>ملاحظة مهنية مهمة:</strong> التشخيص التفريقي التفاعلي يرتّب الاحتمالات
                         بدقة وفق المراجع العلمية بالموقع لتسهيل الفرز الميداني، بينما{' '}
-                        <strong>التأكيد النهائي بنسبة 100%</strong> يتم دائماً عبر الفحص المخبري الموضّح
-                        تحت كل مرض (PCR / ELISA / HI / SAT / العزل البكتيري واختبار الحساسية) مع طبيب
-                        بيطري مختص.
+                        يُستكمل التقييم بالفحص المخبري المناسب للحالة (مثل PCR / ELISA / HI / العزل البكتيري واختبار الحساسية)، مع تفسير النتائج بواسطة طبيب بيطري مختص؛ فاختيار الاختبار وتوقيت أخذ العينة يؤثران في دقته.
                       </span>
                     </div>
                   </>
