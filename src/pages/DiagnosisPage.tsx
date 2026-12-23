@@ -670,6 +670,11 @@ export const DiagnosisPage: React.FC = () => {
                         </span>
                         <span className="dx-sign-text">
                           {sign.label}{absentSigns.includes(sign.id) && <em> (تم الفحص ولم تظهر)</em>}
+                          {sign.hint && (
+                            <small style={{ display: 'block', marginTop: 5, opacity: 0.82, lineHeight: 1.5, fontWeight: 400 }}>
+                              {sign.hint}
+                            </small>
+                          )}
                           {sign.hallmark && (
                             <span className="dx-hallmark-tag">علامة فارقة</span>
                           )}
