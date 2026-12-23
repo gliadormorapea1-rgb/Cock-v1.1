@@ -138,7 +138,7 @@ export function runDifferentialDiagnosis(input: DiagnosisInput): DifferentialAna
     // for that disease; it is penalized independently of ordinary support.
     contradictions.forEach((sign) => {
       const penalty = disease.contradicts?.[sign.id] || 0;
-      const evidence = Math.min(1.15, penalty * 0.27);
+      const evidence = Math.min(0.45, penalty * 0.12);
       rawScore -= evidence;
       evidenceAgainst += evidence;
     });
