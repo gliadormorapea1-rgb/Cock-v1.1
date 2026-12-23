@@ -89,8 +89,11 @@ function entropy(probabilities: number[]): number {
  * never a calibrated disease probability.
  */
 export function runDifferentialDiagnosis(input: DiagnosisInput): DifferentialAnalysis {
-  const selectedSet = new Set(input.selectedSigns);
-  const absentSet = new Set((input.absentSigns || []).filter((id) => !selectedSet.has(id)));
+  // Ignore stale or malformed IDs so they cannot manufacture evidence.
+  const selectedSet = new Set(input.selectedSigns.filter((id) => Boolean(SIGN_MAP[id])));
+  const absentSet = new Set(
+    (input.absentSigns || []).filter((id) => Boolean(SIGN_MAP[id]) && !selectedSet.has(id))
+  );
   const hasSigns = selectedSet.size > 0 || absentSet.size > 0;
   const hasProfile = Boolean(input.flockType || input.ageStage || input.mortality);
   const hasEvidence = hasSigns || hasProfile;
