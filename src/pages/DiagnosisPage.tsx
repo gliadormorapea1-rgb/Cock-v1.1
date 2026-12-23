@@ -554,20 +554,36 @@ export const DiagnosisPage: React.FC = () => {
                   </span>
                 </div>
 
-                {selectedSigns.length > 0 && (
+                {(selectedSigns.length > 0 || absentSigns.length > 0) && (
                   <div className="dx-selected-bar">
                     {selectedSigns.map((id) => {
-                      const s = SIGN_MAP[id];
-                      if (!s) return null;
+                      const sign = SIGN_MAP[id];
+                      if (!sign) return null;
                       return (
                         <button
                           key={id}
                           type="button"
-                          className={`dx-selected-chip ${s.hallmark ? 'hallmark' : ''}`}
+                          className={`dx-selected-chip ${sign.hallmark ? 'hallmark' : ''}`}
                           onClick={() => toggleSign(id)}
-                          title="انقر لإزالة العلامة"
+                          title="إزالة العلامة الموجودة"
                         >
-                          <span>{s.label}</span>
+                          <span>موجود: {sign.label}</span>
+                          <X size={13} />
+                        </button>
+                      );
+                    })}
+                    {absentSigns.map((id) => {
+                      const sign = SIGN_MAP[id];
+                      if (!sign) return null;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className="dx-selected-chip"
+                          onClick={() => setAbsentSigns((prev) => prev.filter((x) => x !== id))}
+                          title="إزالة تسجيل الغياب"
+                        >
+                          <span>غير موجود: {sign.label}</span>
                           <X size={13} />
                         </button>
                       );
