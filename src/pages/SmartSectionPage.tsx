@@ -9,6 +9,7 @@ import {
   type SignCategory
 } from '../data/differentialDiagnosis';
 import { runDifferentialDiagnosis } from '../utils/diagnosisEngine';
+import { SmartKnowledgeWorkbench } from '../components/SmartKnowledgeWorkbench';
 
 type MainTab = 'explore' | 'case' | 'compare';
 type FindingState = 'present' | 'absent';
@@ -99,6 +100,8 @@ export const SmartSectionPage: React.FC = () => {
         <h1 style={{ margin: 0, fontSize: 'clamp(1.55rem, 3vw, 2rem)', fontWeight: 900 }}>القسم الذكي</h1>
         <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: 13 }}>استكشاف الأمراض، ربط العلامات، تحليل الحالة، ومقارنة التشخيصات التفريقية.</p></div>
     </header>
+
+    <SmartKnowledgeWorkbench />
 
     <section style={{ ...panel, display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}><Network size={20} color="var(--primary)" /><div><strong>شبكة المعرفة المرضية</strong><p style={{ margin: '3px 0 0', color: 'var(--text-muted)', fontSize: 12 }}>العلاقات المعروضة مأخوذة من قاعدة الأمراض الحالية، ولا تُنشأ روابط طبية بالتخمين.</p></div></div>
