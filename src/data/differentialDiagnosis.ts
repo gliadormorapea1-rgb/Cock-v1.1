@@ -190,7 +190,7 @@ export const CLINICAL_SIGNS: ClinicalSign[] = [
   { id: 'pm_liver_focal_necrosis', label: 'نقاط بيضاء/صفراء متنكرزة على الكبد والطحال والكلية', category: 'necropsy_digestive_liver' },
   { id: 'pm_liver_caseous_surface', label: 'مواد أو كتل صفراء متجبنة ملتصقة بسطح الكبد (Caseous material)', category: 'necropsy_digestive_liver', hallmark: true, hint: 'تكون مادة كثيفة متماسكة على محفظة الكبد؛ قد تُشاهد مع التهاب الكبد/الغلاف الكبدي، ولا تكفي وحدها لتحديد المسبب.', searchTerms: ['تجبن', 'تجبنات', 'كتل متجبنة', 'مادة متجبنة', 'caseous', 'caseous exudate', 'caseous plaques'] },
   { id: 'pm_liver_fibrinous_coating', label: 'طبقة أو خيوط ترسبات فبرينية بيضاء/صفراء تغطي سطح الكبد (Fibrinous perihepatitis)', category: 'necropsy_digestive_liver', hallmark: true, hint: 'غالباً غشاء أو طبقة ليفية ملتصقة بمحفظة الكبد، وقد تترافق مع التهاب التامور والأكياس الهوائية.', searchTerms: ['فبرين', 'فبرينية', 'ترسبات فبرينية', 'غشاء فبريني', 'غلاف كبدي', 'fibrin', 'fibrinous', 'perihepatitis'] },
-  { id: 'pm_liver_surface_blood_clots', label: 'كتلة دموية كبيرة متجلطة تغطي سطح الكبد أو دم متجلط حول الكبد داخل التجويف البطني', category: 'necropsy_digestive_liver', hallmark: true, hint: 'ميّزها عن الفبرين الأبيض/الأصفر؛ سجّل أيضاً وجود نزف داخل التجويف البطني أو تمزق/هشاشة بالكبد.', searchTerms: ['جلطة', 'تجلط', 'تجلطات', 'كتل دم', 'كتلة دموية', 'نزيف كبدي', 'نزف كبدي', 'hemorrhage', 'blood clot', 'clotted blood', 'hepatic rupture'] },
+  { id: 'pm_liver_surface_blood_clots', label: 'كتلة دموية كبيرة متجلطة داخل التجويف البطني، غالباً منشؤها تمزق كبد دهني هش (Hemoperitoneum / hepatic rupture)', category: 'necropsy_digestive_liver', hallmark: true, hint: 'ميّزها عن الفبرين الأبيض/الأصفر؛ سجّل أيضاً وجود نزف داخل التجويف البطني أو تمزق/هشاشة بالكبد.', searchTerms: ['جلطة', 'تجلط', 'تجلطات', 'كتل دم', 'كتلة دموية', 'نزيف كبدي', 'نزف كبدي', 'hemorrhage', 'blood clot', 'clotted blood', 'hepatic rupture'] },
   { id: 'pm_liver_blackhead', label: 'بقع دائرية متنكرزة منخفضة في الكبد + تضخم وتجبن الأعورين', category: 'necropsy_digestive_liver', hallmark: true },
   { id: 'pm_liver_fatty_pale', label: 'كبد شاحب/دهني متضخم مع نزف أو هشاشة (سموم فطرية)', category: 'necropsy_digestive_liver' },
   { id: 'pm_cecal_tonsils', label: 'تنكرز وتقرح نزفي في لوزتي الأعورين وبقع باير', category: 'necropsy_digestive_liver', hallmark: true },
@@ -410,7 +410,6 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     mortality: ['sudden_spike', 'high_gradual'],
     summary: 'وباء عابر للحدود ومشترك مع الإنسان (Zoonotic)؛ يسبب نفوقاً مفاجئاً مرتفعاً جداً مع احتقان وازرقاق العرف والداليات، وتورم الوجه، وأنزفة تحت جلد الأرجل وعضلات الصدر.',
     signs: {
-      pm_liver_surface_blood_clots: 2,
       gen_cyanosis_comb: 4,
       resp_facial_edema: 3,
       pm_heart_hem: 3,
@@ -659,7 +658,6 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     signs: {
       pm_hydropericardium: 4,
       pm_liver_ibh: 4,
-      pm_liver_surface_blood_clots: 2,
       pm_gizzard_erosion: 4,
       resp_eye_close: 3,
       gen_pale_anemia: 2,
