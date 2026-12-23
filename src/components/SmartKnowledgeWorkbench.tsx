@@ -164,7 +164,7 @@ export const SmartKnowledgeWorkbench: React.FC = () => {
               <strong style={{ fontSize: 12 }}>خريطة العلاقات: المرض والعلامات المرتبطة</strong>
               {graphNodes.length > 0 && <div style={{ width: '100%', overflowX: 'auto', borderRadius: 9, background: 'var(--bg-subtle)' }}>
                 <svg viewBox="0 0 720 360" role="img" aria-label={'خريطة علاقات ' + selectedDisease.name} style={{ display: 'block', width: '100%', minWidth: 540, height: 'auto' }}>
-                  {graphNodes.map(({ finding, edge, x, y }) => <line key={'line-' + edge.id} x1="360" y1="180" x2={x} y2={y} stroke="var(--primary)" strokeOpacity="0.42" strokeWidth={Math.max(1, edge.weight)} />)}
+                  {graphNodes.map(({ edge, x, y }) => <line key={'line-' + edge.id} x1="360" y1="180" x2={x} y2={y} stroke="var(--primary)" strokeOpacity="0.42" strokeWidth={Math.max(1, edge.weight)} />)}
                   <circle cx="360" cy="180" r="57" fill="var(--primary-soft)" stroke="var(--primary)" strokeWidth="2" />
                   <text x="360" y="175" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="700">{selectedDisease.name.slice(0, 18)}</text>
                   <text x="360" y="194" textAnchor="middle" fill="var(--text-muted)" fontSize="10">مرض</text>
