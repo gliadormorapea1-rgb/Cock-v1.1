@@ -64,7 +64,7 @@ export function getUpcomingCalvingDates(events:LivestockEvent[],today:string):Ar
 
 export function calculateExpensePerMilkUnit(events:LivestockEvent[],fromDate:string,toDate:string):number|null {
   const expense=events.filter(e=>e.type==='expense'&&e.date>=fromDate&&e.date<=toDate&&typeof e.amount==='number'&&e.amount>=0).reduce((sum,e)=>sum+(e.amount??0),0);
-  const milk=summarizeMilkProduction(events,fromDate);
+  const milk=summarizeMilkProduction(events.filter(e=>e.date<=toDate),fromDate);
   if(!milk.total||milk.total<=0||milk.totalsByUnit.length!==1)return null;
   return expense/milk.total;
 }
