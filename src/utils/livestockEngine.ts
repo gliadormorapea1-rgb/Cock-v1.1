@@ -28,7 +28,7 @@ export function calculateLivestockRation(lines:LivestockRationLine[],ingredients
   if(line.inclusionPct<=0)return {ingredientId:line.ingredientId,inclusionPct:line.inclusionPct,kg:kgValid?0:null,dryMatterKg:0,costEgp:0};
   if(typeof item.dryMatterPct!=='number'||!Number.isFinite(item.dryMatterPct)||item.dryMatterPct<=0||item.dryMatterPct>100){
    missingData.push(item.name+': المادة الجافة % غير صحيحة أو غير متاحة');
-   for(const [field,label] of nutrientFields)nutrientKnown[field]=false;
+   for(const [field] of nutrientFields)nutrientKnown[field]=false;
    return {ingredientId:line.ingredientId,inclusionPct:line.inclusionPct,kg:kgValid?asFedKg:null,dryMatterKg:null,costEgp:null};
   }
   const dmFraction=item.dryMatterPct/100,dmKg=asFedKg*dmFraction;
