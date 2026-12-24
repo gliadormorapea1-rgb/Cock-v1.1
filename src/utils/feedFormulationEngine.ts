@@ -26,6 +26,7 @@ export function calculateFormula(lines:FormulaLine[],ingredients:Ingredient[]):F
  const warnings:string[]=[];
  if(!totalKg)warnings.push('أدخل كميات خامات أكبر من صفر.');
  if(active.length&&!costComplete)warnings.push('سعر خامة واحدة على الأقل غير محدد؛ التكلفة غير مكتملة.');
+ if(active.length&&(!nutrients.me_kcal_kg||nutrients.me_kcal_kg.value===null))warnings.push('قيمة ME غير مكتملة أو غير موحدة؛ AMEn من Feedipedia محفوظة في حقل منفصل ولا تُستخدم بديلًا تلقائيًا عن ME.');
  return{totalKg,costEgp,costPerKg:costEgp!==null&&totalKg>0?costEgp/totalKg:null,nutrients,warnings};
 }
 
