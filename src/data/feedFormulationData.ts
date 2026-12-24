@@ -9,7 +9,7 @@ const req=(key:NutrientKey,label:string,labelEn:string,unit:string,value:number,
 function phase(id:string,label:string,age:string,energy:number,aa:number[],cp:number,ca:number,avp:number,choline:number,vit:number[]):FeedPhase{
  const [lys,mc,met,thr,val,ile,arg,trp,leu]=aa; const [a,d,e,k,b1,b2,ni,pant,b6,bio,fol,b12]=vit;
  return {id,label,age,requirements:[
- req('me_kcal_kg','الطاقة الممثلة','AMEn','kcal/kg',energy,'minimum'),
+ req('me_kcal_kg','طاقة ME حسب Ross','ME per kg (Ross)','kcal/kg',energy,'minimum'),
  req('sid_lysine_pct','لايسين مهضوم SID','SID Lysine','%',lys,'minimum'),
  req('sid_methionine_cystine_pct','ميثيونين + سيستين SID','SID Met+Cys','%',mc,'minimum'),
  req('sid_methionine_pct','ميثيونين SID','SID Methionine','%',met,'minimum'),
