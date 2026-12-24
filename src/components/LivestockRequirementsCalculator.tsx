@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { calculateBeefGrowthRequirements, type BeefGrowthRequirementResponse } from '../utils/livestockRequirementsEngine';
+import { calculateBeefGrowthRequirements, calculateDairyReferenceDailyAmounts, type BeefGrowthRequirementResponse, type DairyReferenceResponse } from '../utils/livestockRequirementsEngine';
+import { LIVESTOCK_REQUIREMENT_PROFILES } from '../data/livestockRequirementsData';
 
 const panel: React.CSSProperties = {
   background: 'var(--bg-elevated)',
@@ -23,6 +24,9 @@ export const LivestockRequirementsCalculator: React.FC = () => {
   const [weight, setWeight] = useState('');
   const [adg, setAdg] = useState('');
   const [result, setResult] = useState<BeefGrowthRequirementResponse | null>(null);
+  const [dairyProfileId, setDairyProfileId] = useState('dairy-early-lactation');
+  const [dairyResult, setDairyResult] = useState<DairyReferenceResponse | null>(null);
+  const dairyProfiles = LIVESTOCK_REQUIREMENT_PROFILES.filter((profile) => profile.id.startsWith('dairy-'));
 
   const calculate = () => {
     setResult(calculateBeefGrowthRequirements({
