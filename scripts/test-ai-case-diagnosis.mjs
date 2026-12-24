@@ -11,7 +11,7 @@ for (const token of [
   'presentClinicalSigns', 'absentClinicalSigns', 'observedGrossFindings',
   'Never use, request, infer, or mention PCR, culture, ELISA',
   'response_format: { type: \'json_object\' }',
-  'allowedIds.has', 'GLOBAL_DISEASES.map', 'untrusted observations', 'Content-Length', 'Origin not allowed.', 'mixedInfection', 'missingObservations', 'abstain',
+  'const mixed = result.mixedInfection', 'mixed.plausible', 'allowedIds.has', 'GLOBAL_DISEASES.map', 'untrusted observations', 'Content-Length', 'Origin not allowed.', 'mixedInfection', 'missingObservations', 'abstain',
   'AbortSignal.timeout(60000)'
 ]) assert.ok(source.includes(token), 'Missing AI diagnosis contract: ' + token);
 assert.ok(!source.includes('service_role'), 'The function must not use a service-role key.');
