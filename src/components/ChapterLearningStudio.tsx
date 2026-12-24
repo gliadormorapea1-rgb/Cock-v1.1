@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpenText, Brain, CheckCircle2, ClipboardList, Download, FileText, Headphones, Image, LoaderCircle, Network, Presentation, RefreshCw, Sparkles, Video } from 'lucide-react';
 import { getSupabaseClient } from '../lib/supabase';
 import type { ChapterData } from '../types/encyclopedia';
@@ -44,6 +44,8 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
   const [audioUrl, setAudioUrl] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
   const [mediaError, setMediaError] = useState('');
+  const [mediaProgress, setMediaProgress] = useState('');
+  const ttsEngineRef = useRef<any>(null);
 
   useEffect(() => {
     let alive = true;
@@ -190,28 +192,40 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
     setArtifact(item.content); setActiveType(item.artifact_type); setSourceManifest(item.source_manifest || []); setError(''); setFlipped([]); setAnswers({}); setShowAnswers(false);
   };
 
+  useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl); if (videoUrl) URL.revokeObjectURL(videoUrl); }, [audioUrl, videoUrl]);
+
   const narrationText = () => activeType === 'audio_script'
     ? String(artifact?.script || '').replace(/(?:المقدم الأول|المقدم الثاني|المذيع الأول|المذيع الثاني|المقدم|الضيف)\s*[:：]/g, '')
     : (artifact?.scenes || []).map((scene: any) => String(scene.narration || '')).filter(Boolean).join('\n\n');
 
   const synthesizeArabic = async (text: string) => {
     // Nabra runs locally in the browser; the text is not sent to a speech API.
-    // @ts-ignore - browser-loaded ESM package
-    const module = await import(/* @vite-ignore */ 'https://esm.sh/nabra-tts@latest');
-    const engine = await module.NabraTTS.load();
-    const result = await engine.generate(text.slice(0, 9000));
-    return engine.toWav(result.audio);
+    if (!ttsEngineRef.current) {
+      setMediaProgress('تحميل نموذج الصوت العربي لأول مرة...');
+      // @ts-ignore - browser-loaded ESM package
+      const module = await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/nabra-tts@0/+esm');
+      ttsEngineRef.current = await module.NabraTTS.load({
+        onProgress: ({ file, loaded, total }: { file: string; loaded: number; total: number }) => {
+          const percent = total > 0 ? Math.round((loaded / total) * 100) : 0;
+          setMediaProgress('تحميل مكونات الصوت: ' + percent + '%');
+        },
+      });
+    }
+    setMediaProgress('تحويل النص العربي إلى كلام...');
+    const result = await ttsEngineRef.current.generate(text.slice(0, 9000));
+    return ttsEngineRef.current.toWav(result.audio);
   };
 
   const createAudioFile = async () => {
     if (!artifact || mediaBusy) return;
     const text = narrationText();
     if (text.trim().length < 30) { setMediaError('لا يوجد نص صوتي كافٍ في المادة الحالية.'); return; }
-    setMediaBusy('audio'); setMediaError('');
+    setMediaBusy('audio'); setMediaError(''); setMediaProgress('بدء تجهيز الصوت...');
     try {
       const wav = await synthesizeArabic(text);
       const url = URL.createObjectURL(wav);
       setAudioUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
+      setMediaProgress('اكتمل إنشاء الملف الصوتي.');
     } catch (cause) {
       setMediaError(cause instanceof Error ? cause.message : 'تعذر إنشاء الملف الصوتي على هذا الجهاز.');
     } finally { setMediaBusy(null); }
@@ -225,7 +239,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       setMediaError('المتصفح الحالي لا يدعم تسجيل الفيديو. جرّب Chrome أو Edge على الكمبيوتر.');
       return;
     }
-    setMediaBusy('video'); setMediaError('');
+    setMediaBusy('video'); setMediaError(''); setMediaProgress('تجهيز التعليق الصوتي...');
     let audioContext: AudioContext | null = null;
     let animationFrame = 0;
     try {
@@ -286,9 +300,14 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       });
       const startedAt = performance.now();
       const totalDuration = audioBuffer.duration;
+      const weights = scenes.map((scene: any) => Math.max(1, String(scene.narration || scene.visual || '').length));
+      const weightTotal = weights.reduce((sum: number, value: number) => sum + value, 0);
+      const boundaries: number[] = [];
+      let accumulated = 0;
+      for (const weight of weights) { accumulated += weight / weightTotal * totalDuration; boundaries.push(accumulated); }
       const paint = () => {
         const elapsed = Math.min((performance.now() - startedAt) / 1000, totalDuration);
-        const index = Math.min(scenes.length - 1, Math.floor(elapsed / totalDuration * scenes.length));
+        const index = Math.min(scenes.length - 1, boundaries.findIndex((edge) => elapsed <= edge) < 0 ? scenes.length - 1 : boundaries.findIndex((edge) => elapsed <= edge));
         drawScene(index, elapsed / totalDuration);
         if (elapsed < totalDuration) animationFrame = requestAnimationFrame(paint);
       };
@@ -305,6 +324,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       if (!blob.size) throw new Error('لم يتم إنتاج ملف فيديو صالح.');
       const url = URL.createObjectURL(blob);
       setVideoUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
+      setMediaProgress('اكتمل إنشاء الفيديو.');
     } catch (cause) {
       setMediaError(cause instanceof Error ? cause.message : 'تعذر إنشاء الفيديو على هذا الجهاز.');
     } finally {
@@ -324,7 +344,31 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
 
   const renderArtifact = () => {
     if (!artifact || !activeType) return null;
-    if (activeType === 'study_guide') return <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.9, fontSize: 13 }}>{artifact.markdown || 'لم يتم إنشاء نص الملخص.'}</div>;
+    if (activeType === 'study_guide') {
+      const lines = String(artifact.markdown || 'لم يتم إنشاء نص الملخص.').split(/\r?\n/);
+      const renderInline = (value: string) => value.split(/(\[[^\]]+\]|\*\*[^*]+\*\*)/g).map((part, index) => {
+        if (part.startsWith('[') && part.endsWith(']')) return <span key={index} title="إحالة مصدرية" style={{ display: 'inline-block', margin: '0 2px', padding: '1px 6px', borderRadius: 6, background: 'var(--primary-soft)', color: 'var(--primary)', fontSize: '.88em' }}>{part}</span>;
+        if (part.startsWith('**') && part.endsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
+        return <React.Fragment key={index}>{part}</React.Fragment>;
+      });
+      const nodes: React.ReactNode[] = [];
+      let list: string[] = [];
+      const flushList = () => { if (list.length) { nodes.push(<ul key={'list-' + nodes.length} style={{ margin: '4px 0 13px', paddingInlineStart: 22, lineHeight: 1.9 }}>{list.map((item, i) => <li key={i}>{renderInline(item)}</li>)}</ul>); list = []; } };
+      lines.forEach((line, index) => {
+        const value = line.trim();
+        if (!value) { flushList(); return; }
+        if (/^[-*•]\s+/.test(value)) { list.push(value.replace(/^[-*•]\s+/, '')); return; }
+        flushList();
+        if (/^###\s+/.test(value)) nodes.push(<h4 key={index} style={{ margin: '12px 0 5px', fontSize: 14, color: 'var(--primary)' }}>{renderInline(value.replace(/^###\s+/, ''))}</h4>);
+        else if (/^##\s+/.test(value)) nodes.push(<h3 key={index} style={{ margin: '18px 0 7px', paddingBottom: 5, borderBottom: '1px solid var(--border)', fontSize: 16 }}>{renderInline(value.replace(/^##\s+/, ''))}</h3>);
+        else if (/^#\s+/.test(value)) nodes.push(<h2 key={index} style={{ margin: '8px 0 12px', fontSize: 19, color: 'var(--primary)' }}>{renderInline(value.replace(/^#\s+/, ''))}</h2>);
+        else if (/^>\s?/.test(value)) nodes.push(<blockquote key={index} style={{ margin: '7px 0', padding: '7px 12px', borderInlineStart: '3px solid var(--primary)', background: 'var(--bg-subtle)' }}>{renderInline(value.replace(/^>\s?/, ''))}</blockquote>);
+        else if (/^---+$/.test(value)) nodes.push(<hr key={index} style={{ border: 0, borderTop: '1px solid var(--border)', margin: '10px 0' }} />);
+        else nodes.push(<p key={index} style={{ margin: '5px 0 10px', lineHeight: 1.9 }}>{renderInline(value)}</p>);
+      });
+      flushList();
+      return <article style={{ fontSize: 13, lineHeight: 1.9, maxWidth: 900, margin: '0 auto' }}>{nodes}</article>;
+    }
     if (activeType === 'mind_map') return <div style={{ display: 'grid', gap: 10 }}>
       <div style={{ margin: '0 auto', padding: '12px 22px', borderRadius: 999, background: 'var(--primary-soft)', color: 'var(--primary)', fontWeight: 900, textAlign: 'center', border: '1px solid var(--primary)' }}>{artifact.root}</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(210px,1fr))', gap: 9 }}>{(artifact.branches || []).map((branch: any, i: number) => <div key={i} style={{ ...panel, padding: 11, alignSelf: 'start' }}>
@@ -333,8 +377,27 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       </div>)}</div>
       <small style={{ color: 'var(--text-muted)' }}>اضغط على أي فرع لفتح تفاصيله أو إخفائها.</small>
     </div>;
-    if (activeType === 'flashcards') return <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 9 }}>{(artifact.cards || []).map((card: any, i: number) => <button key={i} type="button" onClick={() => setFlipped((v) => v.includes(i) ? v.filter((x) => x !== i) : [...v, i])} style={{ ...panel, padding: 14, minHeight: 105, textAlign: 'center', color: 'var(--text)', cursor: 'pointer' }}><small style={{ color: 'var(--text-muted)' }}>بطاقة {i + 1} · اضغط للقلب</small><div style={{ marginTop: 8, fontWeight: 700, fontSize: 13, lineHeight: 1.8 }}>{flipped.includes(i) ? card.back : card.front}</div></button>)}</div>;
-    if (activeType === 'quiz') return <div style={{ display: 'grid', gap: 12 }}>{(artifact.questions || []).map((q: any, i: number) => <div key={i} style={{ ...panel, padding: 12 }}><strong style={{ fontSize: 13 }}>{i + 1}. {q.question}</strong><div style={{ display: 'grid', gap: 6, marginTop: 9 }}>{(q.options || []).map((option: string, j: number) => <button key={j} type="button" onClick={() => setAnswers((v) => ({ ...v, [i]: j }))} style={{ ...buttonStyle, borderColor: answers[i] === j ? 'var(--primary)' : 'var(--border)', background: answers[i] === j ? 'var(--primary-soft)' : 'var(--bg)', fontSize: 12 }}>{String.fromCharCode(65 + j)}. {option}</button>)}</div>{showAnswers && <p style={{ fontSize: 12, lineHeight: 1.8, color: 'var(--text-secondary)', marginBottom: 0 }}>الإجابة: {q.options?.[q.answerIndex]}<br />{q.explanation}</p>}</div>)}<button type="button" className="btn-primary" onClick={() => setShowAnswers(true)} style={{ justifySelf: 'start' }}>إظهار الإجابات والتفسير</button></div>;
+    if (activeType === 'flashcards') return <div style={{ display: 'grid', gap: 9 }}><div style={{ fontSize: 11, color: 'var(--text-muted)' }}>راجعت {flipped.length} من {(artifact.cards || []).length} بطاقة</div><div style={{ height: 6, background: 'var(--bg-subtle)', borderRadius: 99, overflow: 'hidden' }}><div style={{ height: '100%', width: ((flipped.length / Math.max(1, (artifact.cards || []).length)) * 100) + '%', background: 'var(--primary)', transition: 'width .2s' }} /></div><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 9 }}>{(artifact.cards || []).map((card: any, i: number) => <button key={i} type="button" onClick={() => setFlipped((v) => v.includes(i) ? v.filter((x) => x !== i) : [...v, i])} style={{ ...panel, padding: 14, minHeight: 105, textAlign: 'center', color: 'var(--text)', cursor: 'pointer' }}><small style={{ color: 'var(--text-muted)' }}>بطاقة {i + 1} · اضغط للقلب</small><div style={{ marginTop: 8, fontWeight: 700, fontSize: 13, lineHeight: 1.8 }}>{flipped.includes(i) ? card.back : card.front}</div></button>)}</div>;
+    if (activeType === 'quiz') {
+      const questions = artifact.questions || [];
+      const score = questions.reduce((total: number, q: any, i: number) => total + (answers[i] === q.answerIndex ? 1 : 0), 0);
+      return <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ ...panel, padding: 10, display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', fontSize: 12 }}>
+          <span>تمت الإجابة عن {Object.keys(answers).length} من {questions.length}</span>
+          {showAnswers && <strong style={{ color: 'var(--primary)' }}>نتيجتك: {score} / {questions.length}</strong>}
+        </div>
+        {questions.map((q: any, i: number) => <div key={i} style={{ ...panel, padding: 12 }}>
+          <strong style={{ fontSize: 13 }}>{i + 1}. {q.question}</strong>
+          <div style={{ display: 'grid', gap: 6, marginTop: 9 }}>{(q.options || []).map((option: string, j: number) => {
+            const correct = showAnswers && j === q.answerIndex;
+            const wrongSelected = showAnswers && answers[i] === j && j !== q.answerIndex;
+            return <button key={j} type="button" disabled={showAnswers} onClick={() => setAnswers((v) => ({ ...v, [i]: j }))} style={{ ...buttonStyle, borderColor: correct ? 'var(--success, #16834a)' : answers[i] === j ? 'var(--primary)' : 'var(--border)', background: correct ? 'rgba(22,131,74,.10)' : answers[i] === j ? 'var(--primary-soft)' : 'var(--bg)', fontSize: 12 }}>{String.fromCharCode(65 + j)}. {option}{correct ? ' ✓' : wrongSelected ? ' ✕' : ''}</button>;
+          })}</div>
+          {showAnswers && <p style={{ fontSize: 12, lineHeight: 1.8, color: 'var(--text-secondary)', marginBottom: 0 }}>الإجابة الصحيحة: {q.options?.[q.answerIndex]}<br />{q.explanation}</p>}
+        </div>)}
+        {!showAnswers ? <button type="button" className="btn-primary" disabled={Object.keys(answers).length !== questions.length} onClick={() => setShowAnswers(true)} style={{ justifySelf: 'start' }}>صحّح الاختبار واعرض النتيجة</button> : <button type="button" onClick={() => { setAnswers({}); setShowAnswers(false); }} style={{ ...buttonStyle, justifySelf: 'start' }}>إعادة الاختبار</button>}
+      </div>;
+    }
     if (activeType === 'slides') return <div style={{ display: 'grid', gap: 10 }}>{(artifact.slides || []).map((slide: any, i: number) => <div key={i} style={{ ...panel, padding: 14 }}><small style={{ color: 'var(--text-muted)' }}>شريحة {i + 1}</small><h3 style={{ margin: '5px 0 8px', fontSize: 17, color: 'var(--primary)' }}>{slide.title}</h3><ul style={{ margin: 0, paddingInlineStart: 20, fontSize: 13, lineHeight: 1.9 }}>{(slide.bullets || []).map((b: string, j: number) => <li key={j}>{b}</li>)}</ul>{slide.speakerNotes && <details style={{ marginTop: 8, fontSize: 12 }}><summary>ملاحظات المتحدث</summary><p>{slide.speakerNotes}</p></details>}</div>)}</div>;
     if (activeType === 'infographic') return <div style={{ ...panel, padding: 16, display: 'grid', gap: 12 }}><h3 style={{ margin: 0, textAlign: 'center', color: 'var(--primary)' }}>{artifact.title}</h3>{artifact.subtitle && <p style={{ textAlign: 'center', margin: 0, color: 'var(--text-muted)' }}>{artifact.subtitle}</p>}<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: 8 }}>{(artifact.sections || []).map((section: any, i: number) => <div key={i} style={{ padding: 12, borderRadius: 10, background: 'var(--bg-subtle)' }}><strong>{section.heading}</strong><ul style={{ paddingInlineStart: 18, fontSize: 12, lineHeight: 1.8 }}>{(section.items || []).map((x: string, j: number) => <li key={j}>{x}</li>)}</ul></div>)}</div><strong style={{ textAlign: 'center' }}>{artifact.takeaway}</strong></div>;
     if (activeType === 'audio_script') return <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.9, fontSize: 13 }}>{artifact.script}</div>;
@@ -379,7 +442,8 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       {(activeType === 'audio_script' || activeType === 'video_storyboard') && <div style={{ ...panel, padding: 12, display: 'grid', gap: 9 }}>
         <strong style={{ fontSize: 13 }}>{activeType === 'audio_script' ? 'إنشاء ملف صوتي فعلي' : 'إنشاء فيديو تعليمي فعلي'}</strong>
         <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 11, lineHeight: 1.8 }}>{activeType === 'audio_script' ? 'سيتم تحويل النص إلى كلام عربي على جهازك، ثم توفير ملف WAV للتشغيل والتنزيل. أول مرة يتم تحميل نموذج الصوت (حوالي 30 ميجابايت).' : 'سيتم إنشاء فيديو WebM متحرك من المشاهد مع تعليق صوتي عربي، باستخدام موارد جهازك دون خدمة فيديو مدفوعة.'}</p>
-        <button type="button" disabled={!!mediaBusy} onClick={() => void (activeType === 'audio_script' ? createAudioFile() : createVideoFile())} className="btn-primary" style={{ justifySelf: 'start', padding: '9px 14px' }}>{mediaBusy ? <><LoaderCircle className="spin" size={15} /> جاري تجهيز الوسائط...</> : activeType === 'audio_script' ? 'حوّل النص إلى ملف صوتي WAV' : 'أنشئ الفيديو مع التعليق الصوتي'}</button>
+        <button type="button" disabled={!!mediaBusy} onClick={() => void (activeType === 'audio_script' ? createAudioFile() : createVideoFile())} className="btn-primary" style={{ justifySelf: 'start', padding: '9px 14px' }}>{mediaBusy ? <><LoaderCircle className="spin" size={15} /> {mediaProgress || 'جاري تجهيز الوسائط...'}</> : activeType === 'audio_script' ? 'حوّل النص إلى ملف صوتي WAV' : 'أنشئ الفيديو مع التعليق الصوتي'}</button>
+        {mediaProgress && !mediaBusy && <small style={{ color: 'var(--text-muted)' }}>{mediaProgress}</small>}
         {activeType === 'audio_script' && audioUrl && <div style={{ display: 'grid', gap: 7 }}><audio controls src={audioUrl} style={{ width: '100%' }} /><a href={audioUrl} download={(artifact.title || 'cock-audio') + '.wav'} style={{ color: 'var(--primary)', fontSize: 12 }}>تنزيل الملف الصوتي WAV</a></div>}
         {activeType === 'video_storyboard' && videoUrl && <div style={{ display: 'grid', gap: 7 }}><video controls src={videoUrl} style={{ width: '100%', borderRadius: 10, background: '#111' }} /><a href={videoUrl} download={(artifact.title || 'cock-video') + '.webm'} style={{ color: 'var(--primary)', fontSize: 12 }}>تنزيل الفيديو WebM</a></div>}
         {mediaError && <div role="alert" style={{ color: 'var(--danger, #b45309)', fontSize: 11 }}>{mediaError}</div>}
