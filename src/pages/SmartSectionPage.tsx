@@ -106,11 +106,17 @@ export const SmartSectionPage: React.FC = () => {
         <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: 13 }}>استكشاف الأمراض، ربط العلامات، تحليل الحالة، ومقارنة التشخيصات التفريقية.</p></div>
     </header>
 
+    <section id="smart-suite" style={{ ...panel, display: 'grid', gap: 10, scrollMarginTop: 18 }}>
+      <div>
+        <strong style={{ fontSize: 16 }}>ابدأ من هنا — مساحة العمل الذكية</strong>
+        <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: 12 }}>تحليل الصور، تشخيص الحالات، وإدارة بيانات القطيع. أدوات العمل أصبحت في أول القسم لتصل إليها مباشرة.</p>
+      </div>
+      <SmartSuiteWorkbench />
+    </section>
+
     <SmartKnowledgeWorkbench />
 
     <Suspense fallback={<section style={panel}>جاري تحميل قاعدة المعرفة العالمية...</section>}><GlobalPoultryKnowledge /></Suspense>
-
-    <SmartSuiteWorkbench />
 
     <section style={{ ...panel, display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}><Network size={20} color="var(--primary)" /><div><strong>شبكة المعرفة المرضية</strong><p style={{ margin: '3px 0 0', color: 'var(--text-muted)', fontSize: 12 }}>العلاقات المعروضة مأخوذة من قاعدة الأمراض الحالية، ولا تُنشأ روابط طبية بالتخمين.</p></div></div>
