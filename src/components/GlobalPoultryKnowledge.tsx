@@ -23,8 +23,6 @@ const button = (active = false): React.CSSProperties => ({
 });
 const sourceStyle: React.CSSProperties = { color: 'var(--primary)', fontSize: 11, textDecoration: 'none', lineHeight: 1.7 };
 const sectionTitle: React.CSSProperties = { margin: 0, fontSize: 14, fontWeight: 850 };
-const groupOrder = ['الرأس والعين والجيوب', 'الجهاز التنفسي', 'القلب والكبد والطحال', 'الجهاز الهضمي', 'الجهاز البولي', 'المناعة والدم', 'الجهاز العصبي', 'المفاصل والعضلات', 'الجهاز التناسلي'];
-
 function SourceLinks({ ids }: { ids: string[] }) {
   const sources = getGlobalSources(ids);
   return <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
