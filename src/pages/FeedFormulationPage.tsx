@@ -16,6 +16,8 @@ function saveBlob(name:string,data:Uint8Array,type:string){const blob=new Blob([
 
 export const FeedFormulationPage:React.FC=()=>{
  const [tab,setTab]=useState<Tab>('formula');
+ const [ingredientSearch,setIngredientSearch]=useState('');
+ const [ingredientCategory,setIngredientCategory]=useState('all');
  const [ingredients,setIngredients]=useState<Ingredient[]>(defaults);
  const [lines,setLines]=useState<FormulaLine[]>([{ingredientId:'yellow-maize',kg:0},{ingredientId:'soybean-meal-48',kg:0}]);
  const [batchKg,setBatchKg]=useState(1000);
@@ -224,11 +226,75 @@ export const FeedFormulationPage:React.FC=()=>{
    </div>
    <div className="feed-constraints"><strong>القيود المطلوب فرضها:</strong>{displayRequirements.filter((x)=>x.kind==='minimum'||x.kind==='range').map((r)=><label key={r.key}><input type="checkbox" checked={constraints.includes(r.key)} onChange={(e)=>toggle(r.key,e.target.checked)}/>{r.label} · {r.value}{r.max?'–'+r.max:''} {r.unit}</label>)}</div><p className="feed-warning">إذا كانت قيمة قيد غذائي مفقودة في خامة مسعّرة، سيوقف النظام التحسين بدل افتراض صفر. تنبيه مهم: Ross يطلب ME، بينما مصفوفات Feedipedia المتاحة هنا هي AMEn؛ لا يستبدل المحرك إحداهما بالأخرى. لذلك سيظل قيد ME مانعًا للتحسين حتى إدخال قيم ME موثقة ومتوافقة لكل خامة مسعّرة. لا تلغِ قيد الطاقة لمجرد تجاوز هذا المنع؛ أي حل دون قيد طاقة لا يصلح كعليقة مكتملة. كما أن مصفوفة SID غير مكتملة لكل الخامات.</p><button className="feed-optimize-btn" onClick={run}><TrendingDown size={16}/> تشغيل التحسين</button>{result&&<div className={result.status==='optimal'?'feed-optimal-result':'feed-error-result'}><strong>{result.status==='optimal'?'حل أمثل':'لم يتم اعتماد حل'}</strong><p>{result.message}</p>{result.details.map((x)=><small key={x}>{x}؛ </small>)}</div>}</section>
   </>}
-  {tab==='ingredients'&&<section className="feed-panel">
-   <div className="feed-panel-heading"><div><h2>قاعدة الخامات</h2><p>القيمة الفارغة غير متاحة؛ لا تعني صفرًا. القيم تُخزن داخليًا بوحدات موحدة.</p><div className="feed-unit-selectors"><label>وحدة الطاقة<select value={energyUnit} onChange={(e)=>setEnergyUnit(e.target.value as 'kcal/kg'|'MJ/kg')}><option value="kcal/kg">kcal/kg</option><option value="MJ/kg">MJ/kg</option></select></label><label>وحدة النسب الغذائية<select value={percentUnit} onChange={(e)=>setPercentUnit(e.target.value as '%'|'g/kg')}><option value="%">%</option><option value="g/kg">g/kg</option></select></label></div></div><div className="feed-actions-inline"><button className="feed-primary-btn" onClick={addIngredient}><Plus size={15}/> إضافة خامة</button><button className="feed-secondary-btn" onClick={restore}><RotateCcw size={15}/> استعادة الأصل</button><button className="feed-secondary-btn" onClick={exportJson}><Download size={15}/> تصدير JSON</button><button className="feed-secondary-btn" onClick={()=>importRef.current?.click()}><Upload size={15}/> استيراد JSON</button><input ref={importRef} hidden type="file" accept=".json,application/json" onChange={(e)=>{const f=e.target.files?.[0];if(f)importJson(f);e.currentTarget.value='';}}/></div></div>
-   <div className="feed-table-wrap"><table className="feed-table feed-ingredients-table"><thead><tr><th>الخامة</th><th>السعر</th><th>أقل %</th><th>أعلى %</th>{NUTRIENT_FIELDS.map((f)=><th key={f.key}>{f.label} {(f.key==='me_kcal_kg'||f.key==='amen_kcal_kg')?energyUnit:f.unit==='%'?percentUnit:f.unit}</th>)}<th>المصدر والملاحظات</th><th>حذف</th></tr></thead><tbody>
-    {ingredients.map((item)=><tr key={item.id}><td><input value={item.name} aria-label="اسم الخامة" onChange={(e)=>updateIngredient(item.id,{name:e.target.value})}/><input value={item.nameEn} aria-label="اسم الخامة بالإنجليزية" placeholder="English name" onChange={(e)=>updateIngredient(item.id,{nameEn:e.target.value})}/><input value={item.category} aria-label="نوع الخامة" placeholder="نوع الخامة" onChange={(e)=>updateIngredient(item.id,{category:e.target.value})}/><small>{item.isReference?'مرجعية':'مضافة'}</small></td><td><input className="feed-number" type="number" value={item.priceEgpKg??''} placeholder="السعر" onChange={(e)=>updateIngredient(item.id,{priceEgpKg:e.target.value===''?null:Number(e.target.value)})}/></td><td><input className="feed-number" type="number" value={item.minInclusionPct} onChange={(e)=>updateIngredient(item.id,{minInclusionPct:Number(e.target.value)})}/></td><td><input className="feed-number" type="number" value={item.maxInclusionPct} onChange={(e)=>updateIngredient(item.id,{maxInclusionPct:Number(e.target.value)})}/></td>{NUTRIENT_FIELDS.map((f)=><td key={f.key}><input className="feed-number" type="number" step="any" value={item.nutrients[f.key]===null||item.nutrients[f.key]===undefined?'':convertFromCanonical(item.nutrients[f.key]!,f.key,((f.key==='me_kcal_kg'||f.key==='amen_kcal_kg')?energyUnit:f.unit==='%'?percentUnit:f.unit) as NutrientInputUnit)} placeholder="—" onChange={(e)=>{const raw=e.target.value;const unit=((f.key==='me_kcal_kg'||f.key==='amen_kcal_kg')?energyUnit:f.unit==='%'?percentUnit:f.unit) as NutrientInputUnit;const canonical:number|null=raw===''?null:convertToCanonical(Number(raw),f.key,unit);const nextNutrients={...item.nutrients,[f.key]:canonical};const editedKeys=[...(item.editedNutrients||[]),f.key];if(f.key==='dm_pct'){nextNutrients.moisture_pct=canonical===null?null:100-canonical;editedKeys.push('moisture_pct');}if(f.key==='moisture_pct'){nextNutrients.dm_pct=canonical===null?null:100-canonical;editedKeys.push('dm_pct');}updateIngredient(item.id,{nutrients:nextNutrients,editedNutrients:Array.from(new Set(editedKeys))});}}/></td>)}<td className="feed-source-cell"><input value={item.source} aria-label="مصدر الخامة" onChange={(e)=>updateIngredient(item.id,{source:e.target.value})}/><input value={item.sourceUrl} aria-label="رابط المصدر" placeholder="رابط المصدر" onChange={(e)=>updateIngredient(item.id,{sourceUrl:e.target.value})}/><input value={item.sidSource||''} aria-label="مصدر SID" placeholder="مصدر قيم SID" onChange={(e)=>updateIngredient(item.id,{sidSource:e.target.value})}/><input value={item.sidSourceUrl||''} aria-label="رابط مصدر SID" placeholder="رابط مصدر SID" onChange={(e)=>updateIngredient(item.id,{sidSourceUrl:e.target.value})}/><textarea value={item.sourceBasis} aria-label="أساس القيمة" onChange={(e)=>updateIngredient(item.id,{sourceBasis:e.target.value})}/><textarea value={item.notes} aria-label="ملاحظات الخامة" onChange={(e)=>updateIngredient(item.id,{notes:e.target.value})}/>{item.editedNutrients?.length?<small>قيم عُدلت يدويًا: {item.editedNutrients.map((key)=>NUTRIENT_FIELDS.find((x)=>x.key===key)?.label||key).join('، ')}</small>:null}</td><td><button className="feed-icon-btn" onClick={()=>removeIngredient(item)}><Trash2 size={15}/></button></td></tr>)}
-   </tbody></table></div><p className="feed-warning">Total Amino Acids منفصلة عن SID Amino Acids. لا تدخل قيم SID إلا من مرجع هضم موثوق أو تحليل مناسب.</p>
+  {tab==='ingredients'&&<section className="feed-panel feed-ingredients-panel">
+   <div className="feed-panel-heading feed-ingredients-heading">
+    <div>
+     <h2>قاعدة الخامات</h2>
+     <p>ابحث عن الخامة، راجع بياناتها الأساسية، وافتح التفاصيل لتعديل التركيب الغذائي والمراجع.</p>
+     <div className="feed-unit-selectors">
+      <label>وحدة الطاقة<select value={energyUnit} onChange={(e)=>setEnergyUnit(e.target.value as 'kcal/kg'|'MJ/kg')}><option value="kcal/kg">kcal/kg</option><option value="MJ/kg">MJ/kg</option></select></label>
+      <label>وحدة النسب الغذائية<select value={percentUnit} onChange={(e)=>setPercentUnit(e.target.value as '%'|'g/kg')}><option value="%">%</option><option value="g/kg">g/kg</option></select></label>
+     </div>
+    </div>
+    <div className="feed-actions-inline feed-ingredient-actions">
+     <button className="feed-primary-btn" onClick={addIngredient}><Plus size={15}/> إضافة خامة</button>
+     <button className="feed-secondary-btn" onClick={restore}><RotateCcw size={15}/> استعادة الأصل</button>
+     <button className="feed-secondary-btn" onClick={exportJson}><Download size={15}/> تصدير JSON</button>
+     <button className="feed-secondary-btn" onClick={()=>importRef.current?.click()}><Upload size={15}/> استيراد JSON</button>
+     <input ref={importRef} hidden type="file" accept=".json,application/json" onChange={(e)=>{const f=e.target.files?.[0];if(f)importJson(f);e.currentTarget.value='';}}/>
+    </div>
+   </div>
+   <div className="feed-ingredient-toolbar">
+    <label className="feed-ingredient-search"><span>بحث عن خامة</span><input type="search" value={ingredientSearch} onChange={(e)=>setIngredientSearch(e.target.value)} placeholder="اكتب اسم الذرة أو الصويا أو الاسم الإنجليزي..."/></label>
+    <label className="feed-ingredient-filter"><span>تصنيف الخامات</span><select value={ingredientCategory} onChange={(e)=>setIngredientCategory(e.target.value)}><option value="all">كل التصنيفات</option>{Array.from(new Set(ingredients.map((x)=>x.category).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'ar')).map((category)=><option key={category} value={category}>{category}</option>)}</select></label>
+    <div className="feed-ingredient-count"><strong>{ingredients.filter((item)=>(ingredientCategory==='all'||item.category===ingredientCategory)&&(!ingredientSearch.trim()||[item.name,item.nameEn,item.category].some((v)=>v.toLowerCase().includes(ingredientSearch.trim().toLowerCase())))).length}</strong><span>خامة معروضة من {ingredients.length}</span></div>
+   </div>
+   <div className="feed-ingredient-list">
+    {ingredients.filter((item)=>(ingredientCategory==='all'||item.category===ingredientCategory)&&(!ingredientSearch.trim()||[item.name,item.nameEn,item.category].some((v)=>v.toLowerCase().includes(ingredientSearch.trim().toLowerCase())))).map((item)=>{
+     const nutrientGroups=[
+      {title:'الطاقة والمكونات الأساسية',keys:['me_kcal_kg','amen_kcal_kg','dm_pct','moisture_pct','cp_pct','ee_pct','cf_pct']},
+      {title:'المعادن',keys:['ca_pct','p_total_pct','p_available_pct','na_pct','cl_pct','k_pct']},
+      {title:'الأحماض الأمينية الكلية',keys:NUTRIENT_FIELDS.filter((f)=>f.key.startsWith('total_')).map((f)=>f.key)},
+      {title:'الأحماض الأمينية المهضومة SID',keys:NUTRIENT_FIELDS.filter((f)=>f.key.startsWith('sid_')).map((f)=>f.key)}
+     ];
+     return <article className="feed-ingredient-card" key={item.id}>
+      <div className="feed-ingredient-card-top">
+       <div className="feed-ingredient-identity"><span className="feed-ingredient-symbol"><FlaskConical size={18}/></span><div><h3>{item.name}</h3><p>{item.nameEn||'لا يوجد اسم إنجليزي'} · {item.category}</p></div></div>
+       <div className="feed-ingredient-tags"><span className={item.isReference?'feed-tag-reference':'feed-tag-custom'}>{item.isReference?'خامة مرجعية':'خامة مضافة'}</span><span className="feed-tag-price">{item.priceEgpKg===null?'السعر غير مدخل':item.priceEgpKg.toLocaleString('en-US')+' ج.م / كجم'}</span></div>
+      </div>
+      <div className="feed-ingredient-quick-grid">
+       <label>السعر (ج.م / كجم)<input className="feed-number" type="number" min="0" step="any" value={item.priceEgpKg??''} placeholder="أدخل السعر" onChange={(e)=>updateIngredient(item.id,{priceEgpKg:e.target.value===''?null:Number(e.target.value)})}/></label>
+       <label>أقل نسبة استخدام %<input className="feed-number" type="number" min="0" max="100" step="any" value={item.minInclusionPct} onChange={(e)=>updateIngredient(item.id,{minInclusionPct:Number(e.target.value)})}/></label>
+       <label>أعلى نسبة استخدام %<input className="feed-number" type="number" min="0" max="100" step="any" value={item.maxInclusionPct} onChange={(e)=>updateIngredient(item.id,{maxInclusionPct:Number(e.target.value)})}/></label>
+      </div>
+      <details className="feed-ingredient-details">
+       <summary><span>تفاصيل الخامة والتركيب الغذائي والمصادر</span><span className="feed-details-hint">فتح / إغلاق</span></summary>
+       <div className="feed-ingredient-detail-body">
+        <div className="feed-ingredient-section"><h4>بيانات التعريف</h4><div className="feed-ingredient-fields">
+         <label>اسم الخامة<input value={item.name} onChange={(e)=>updateIngredient(item.id,{name:e.target.value})}/></label>
+         <label>الاسم الإنجليزي<input value={item.nameEn} placeholder="English name" onChange={(e)=>updateIngredient(item.id,{nameEn:e.target.value})}/></label>
+         <label>تصنيف الخامة<input value={item.category} placeholder="نوع الخامة" onChange={(e)=>updateIngredient(item.id,{category:e.target.value})}/></label>
+        </div></div>
+        {nutrientGroups.map((group)=><div className="feed-ingredient-section" key={group.title}><h4>{group.title}</h4><div className="feed-nutrient-edit-grid">
+         {group.keys.map((key)=>{const field=NUTRIENT_FIELDS.find((f)=>f.key===key);if(!field)return null;const unit=((field.key==='me_kcal_kg'||field.key==='amen_kcal_kg')?energyUnit:field.unit==='%'?percentUnit:field.unit) as NutrientInputUnit;const value=item.nutrients[field.key];return <label key={field.key}><span>{field.label} <small>{unit}</small></span><input className="feed-number" type="number" step="any" value={value===null||value===undefined?'':convertFromCanonical(value,field.key,unit)} placeholder="غير متاح" onChange={(e)=>{const raw=e.target.value;const canonical:number|null=raw===''?null:convertToCanonical(Number(raw),field.key,unit);const nextNutrients={...item.nutrients,[field.key]:canonical};const editedKeys=[...(item.editedNutrients||[]),field.key];if(field.key==='dm_pct'){nextNutrients.moisture_pct=canonical===null?null:100-canonical;editedKeys.push('moisture_pct');}if(field.key==='moisture_pct'){nextNutrients.dm_pct=canonical===null?null:100-canonical;editedKeys.push('dm_pct');}updateIngredient(item.id,{nutrients:nextNutrients,editedNutrients:Array.from(new Set(editedKeys))});}}/></label>;})}
+        </div></div>)}
+        <div className="feed-ingredient-section"><h4>المصادر وأساس البيانات</h4><div className="feed-ingredient-fields">
+         <label>مصدر التركيب الغذائي<input value={item.source} onChange={(e)=>updateIngredient(item.id,{source:e.target.value})}/></label>
+         <label>رابط مصدر التركيب<input value={item.sourceUrl} placeholder="https://..." onChange={(e)=>updateIngredient(item.id,{sourceUrl:e.target.value})}/></label>
+         <label>مصدر قيم SID<input value={item.sidSource||''} placeholder="مرجع الهضم" onChange={(e)=>updateIngredient(item.id,{sidSource:e.target.value})}/></label>
+         <label>رابط مصدر SID<input value={item.sidSourceUrl||''} placeholder="https://..." onChange={(e)=>updateIngredient(item.id,{sidSourceUrl:e.target.value})}/></label>
+         <label className="feed-field-wide">أساس القيم الغذائية<textarea value={item.sourceBasis} onChange={(e)=>updateIngredient(item.id,{sourceBasis:e.target.value})}/></label>
+         <label className="feed-field-wide">ملاحظات وتحذيرات<textarea value={item.notes} onChange={(e)=>updateIngredient(item.id,{notes:e.target.value})}/></label>
+        </div>
+        {item.editedNutrients?.length?<p className="feed-edited-note">قيم عُدلت يدويًا: {item.editedNutrients.map((key)=>NUTRIENT_FIELDS.find((x)=>x.key===key)?.label||key).join('، ')}</p>:null}
+       </div></div>
+      </details>
+      <div className="feed-ingredient-card-footer"><span>{item.source||'لم يتم تحديد مصدر'}</span><button className="feed-danger-text" onClick={()=>removeIngredient(item)}><Trash2 size={14}/> حذف الخامة</button></div>
+     </article>;
+    })}
+    {ingredients.filter((item)=>(ingredientCategory==='all'||item.category===ingredientCategory)&&(!ingredientSearch.trim()||[item.name,item.nameEn,item.category].some((v)=>v.toLowerCase().includes(ingredientSearch.trim().toLowerCase())))).length===0?<div className="feed-ingredient-empty">لا توجد خامات مطابقة للبحث أو التصنيف المحدد.</div>:null}
+   </div>
+   <p className="feed-warning">القيمة الفارغة تعني أن البيانات غير متاحة، ولا تعني صفرًا. Total Amino Acids منفصلة عن SID Amino Acids؛ لا تدخل قيم SID إلا من مرجع هضم موثوق أو تحليل مناسب. راجع أساس كل قيمة قبل استخدامها في التحسين.</p>
   </section>}
   {tab==='requirements'&&<section className="feed-panel">
    <div className="feed-panel-heading"><div><h2>الاحتياجات الغذائية وحساب النقص</h2><p>مقارنة مباشرة مع العليقة الحالية.</p></div></div>
