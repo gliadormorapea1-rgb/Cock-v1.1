@@ -1,4 +1,4 @@
-import { BEEF_GROWTH_REFERENCE } from '../data/livestockRequirementsData';
+import { BEEF_GROWTH_REFERENCE, BUFFALO_DAIRY_REFERENCE } from '../data/livestockRequirementsData';
 
 export interface BeefGrowthRequirementInput {
   bodyWeightKg: number;
@@ -234,4 +234,54 @@ export function getSmallRuminantReferenceProfile(profileId: string): SmallRumina
     profile,
     note: 'يعرض هذا القسم التركيزات والإرشادات المنشورة كما وردت في المصدر. لا يحولها إلى كجم/يوم دون DMI موثق، ولا يستنتج ME أو MP من نسب CP أو TDN.',
   };
+}
+
+export interface BuffaloDairyRequirementInput { bodyWeightKg:number; fatCorrectedMilk4PctKgDay:number; }
+export interface BuffaloDairyRequirementResult {
+ status:'calculated';bodyWeightKg:number;fatCorrectedMilk4PctKgDay:number;
+ maintenance:{meMcalDay:number;tdnKgDay:number;crudeProteinGDay:number;calciumGDay:number;phosphorusGDay:number};
+ milkProduction:{meMcalDay:number;tdnKgDay:number;crudeProteinGDay:number;calciumGDay:number;phosphorusGDay:number};
+ total:{meMcalDay:number;tdnKgDay:number;crudeProteinGDay:number;calciumGDay:number;phosphorusGDay:number};
+ sourceName:string;sourceUrl:string;method:string;limitations:string;
+}
+export interface BuffaloDairyRequirementUnavailable {status:'unavailable';reason:string;supportedBodyWeightKg:[number,number];}
+export type BuffaloDairyRequirementResponse=BuffaloDairyRequirementResult|BuffaloDairyRequirementUnavailable;
+
+export function calculateBuffaloDairyRequirements(input:BuffaloDairyRequirementInput):BuffaloDairyRequirementResponse {
+ const {bodyWeightKg,fatCorrectedMilk4PctKgDay}=input;
+ const rows=BUFFALO_DAIRY_REFERENCE.rows;
+ if(!Number.isFinite(bodyWeightKg)||!Number.isFinite(fatCorrectedMilk4PctKgDay)||fatCorrectedMilk4PctKgDay<0)
+  return {status:'unavailable',reason:'أدخل وزنًا صحيحًا وإنتاج 4% FCM غير سالب.',supportedBodyWeightKg:[rows[0].bwKg,rows[rows.length-1].bwKg]};
+ if(bodyWeightKg<rows[0].bwKg||bodyWeightKg>rows[rows.length-1].bwKg)
+  return {status:'unavailable',reason:'الوزن خارج نطاق جدول ICAR-CCARI؛ لا نستخدم الاستقراء خارج الأوزان المنشورة.',supportedBodyWeightKg:[rows[0].bwKg,rows[rows.length-1].bwKg]};
+ let lower=0;
+ while(lower<rows.length-2&&bodyWeightKg>rows[lower+1].bwKg)lower++;
+ const a=rows[lower],b=rows[lower+1];
+ const fraction=(bodyWeightKg-a.bwKg)/(b.bwKg-a.bwKg);
+ const interpolate=(x:number,y:number)=>x+(y-x)*fraction;
+ const maintenance={
+  meMcalDay:interpolate(a.meMcalDay,b.meMcalDay),
+  tdnKgDay:interpolate(a.tdnKgDay,b.tdnKgDay),
+  crudeProteinGDay:interpolate(a.cpGDay,b.cpGDay),
+  calciumGDay:interpolate(a.caGDay,b.caGDay),
+  phosphorusGDay:interpolate(a.pGDay,b.pGDay)
+ };
+ const fcm=fatCorrectedMilk4PctKgDay,milkProduction={
+  meMcalDay:fcm*BUFFALO_DAIRY_REFERENCE.milkPerKgFcm.meMcal,
+  tdnKgDay:fcm*BUFFALO_DAIRY_REFERENCE.milkPerKgFcm.tdnKg,
+  crudeProteinGDay:fcm*BUFFALO_DAIRY_REFERENCE.milkPerKgFcm.cpG,
+  calciumGDay:fcm*BUFFALO_DAIRY_REFERENCE.milkPerKgFcm.caG,
+  phosphorusGDay:fcm*BUFFALO_DAIRY_REFERENCE.milkPerKgFcm.pG
+ };
+ const total={
+  meMcalDay:maintenance.meMcalDay+milkProduction.meMcalDay,
+  tdnKgDay:maintenance.tdnKgDay+milkProduction.tdnKgDay,
+  crudeProteinGDay:maintenance.crudeProteinGDay+milkProduction.crudeProteinGDay,
+  calciumGDay:maintenance.calciumGDay+milkProduction.calciumGDay,
+  phosphorusGDay:maintenance.phosphorusGDay+milkProduction.phosphorusGDay
+ };
+ return {status:'calculated',bodyWeightKg,fatCorrectedMilk4PctKgDay,maintenance,milkProduction,total,
+  sourceName:BUFFALO_DAIRY_REFERENCE.sourceName,sourceUrl:BUFFALO_DAIRY_REFERENCE.sourceUrl,
+  method:'استيفاء خطي داخل جدول وزن الجسم للصيانة، ثم إضافة متطلبات كل كجم من اللبن المصحح إلى 4% دهن (FCM).',
+  limitations:BUFFALO_DAIRY_REFERENCE.limitations};
 }
