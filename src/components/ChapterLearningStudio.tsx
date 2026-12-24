@@ -6,6 +6,7 @@ import type { ChapterData } from '../types/encyclopedia';
 type ArtifactType = 'study_guide' | 'mind_map' | 'flashcards' | 'quiz' | 'slides' | 'infographic' | 'audio_script' | 'video_storyboard' | 'data_table';
 type Artifact = { id?: string; artifact_type?: ArtifactType; title: string; [key: string]: any };
 type SavedArtifact = { id: string; artifact_type: ArtifactType; title: string; content: Artifact; created_at: string };
+type SavedSource = { id: string; source_type: string; title: string; source_ref: string; extracted_text: string; metadata: Record<string, any>; created_at: string };
 
 const tools: { type: ArtifactType; label: string; icon: React.ElementType; description: string }[] = [
   { type: 'study_guide', label: 'ملخص وتقرير', icon: FileText, description: 'مذكرة مذاكرة منظمة' },
@@ -29,19 +30,123 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const [activeType, setActiveType] = useState<ArtifactType | null>(null);
   const [saved, setSaved] = useState<SavedArtifact[]>([]);
+  const [notebookId, setNotebookId] = useState<string | null>(null);
+  const [sources, setSources] = useState<SavedSource[]>([]);
+  const [sourceText, setSourceText] = useState('');
+  const [sourceTitle, setSourceTitle] = useState('');
+  const [sourceBusy, setSourceBusy] = useState(false);
   const [flipped, setFlipped] = useState<number[]>([]);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [showAnswers, setShowAnswers] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    setArtifact(null); setActiveType(null); setSaved([]); setError('');
+    setArtifact(null); setActiveType(null); setSaved([]); setSources([]); setNotebookId(null); setError('');
     if (!supabase) return () => { alive = false; };
     supabase.from('poultry_learning_artifacts').select('id,artifact_type,title,content,created_at')
       .eq('chapter_slug', chapter.slug).order('created_at', { ascending: false }).limit(8)
       .then(({ data }) => { if (alive && data) setSaved(data as SavedArtifact[]); });
+    const loadSources = async () => {
+      const description = 'chapter:' + chapter.slug;
+      let { data: notebook } = await supabase.from('poultry_notebooks').select('id')
+        .eq('description', description).maybeSingle();
+      if (!notebook) {
+        const { data: created } = await supabase.from('poultry_notebooks')
+          .insert({ title: 'مصادر: ' + chapter.title, description }).select('id').single();
+        notebook = created;
+      }
+      if (!alive || !notebook?.id) return;
+      setNotebookId(notebook.id);
+      const { data: rows } = await supabase.from('poultry_notebook_sources')
+        .select('id,source_type,title,source_ref,extracted_text,metadata,created_at')
+        .eq('notebook_id', notebook.id).order('created_at', { ascending: false });
+      if (alive && rows) setSources(rows as SavedSource[]);
+    };
+    void loadSources();
     return () => { alive = false; };
-  }, [supabase, chapter.slug]);
+  }, [supabase, chapter.slug, chapter.title]);
+
+  const addTextSource = async () => {
+    if (!supabase || !sourceText.trim() || sourceBusy) return;
+    setSourceBusy(true); setError('');
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) throw new Error('سجّل الدخول أولًا لإضافة المصادر.');
+      let targetNotebook = notebookId;
+      if (!targetNotebook) {
+        const { data: created, error: createError } = await supabase.from('poultry_notebooks')
+          .insert({ user_id: auth.user.id, title: 'مصادر: ' + chapter.title, description: 'chapter:' + chapter.slug })
+          .select('id').single();
+        if (createError) throw createError;
+        targetNotebook = created.id; setNotebookId(created.id);
+      }
+      const title = sourceTitle.trim() || 'نص مضاف يدويًا';
+      const { data, error: insertError } = await supabase.from('poultry_notebook_sources').insert({
+        user_id: auth.user.id, notebook_id: targetNotebook, source_type: 'pasted_text',
+        title, source_ref: 'text:' + crypto.randomUUID(), extracted_text: sourceText.trim(),
+        metadata: { chapter_slug: chapter.slug },
+      }).select('id,source_type,title,source_ref,extracted_text,metadata,created_at').single();
+      if (insertError) throw insertError;
+      setSources((current) => [data as SavedSource, ...current]);
+      setSourceText(''); setSourceTitle('');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'تعذرت إضافة المصدر.'); }
+    finally { setSourceBusy(false); }
+  };
+
+  const addPdfSource = async (file: File) => {
+    if (!supabase || sourceBusy) return;
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      setError('ارفع ملف PDF فقط في الوقت الحالي.'); return;
+    }
+    if (file.size > 8 * 1024 * 1024) { setError('الحد الأقصى لحجم ملف PDF هو 8 ميجابايت.'); return; }
+    setSourceBusy(true); setError('');
+    let uploadedPath = '';
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) throw new Error('سجّل الدخول أولًا لإضافة المصادر.');
+      let targetNotebook = notebookId;
+      if (!targetNotebook) {
+        const { data: created, error: createError } = await supabase.from('poultry_notebooks')
+          .insert({ user_id: auth.user.id, title: 'مصادر: ' + chapter.title, description: 'chapter:' + chapter.slug })
+          .select('id').single();
+        if (createError) throw createError;
+        targetNotebook = created.id; setNotebookId(created.id);
+      }
+      uploadedPath = auth.user.id + '/' + targetNotebook + '/' + crypto.randomUUID() + '.pdf';
+      const { error: uploadError } = await supabase.storage.from('poultry-learning-sources')
+        .upload(uploadedPath, file, { contentType: 'application/pdf', upsert: false });
+      if (uploadError) throw uploadError;
+      const { data: sessionData } = await supabase.auth.getSession();
+      const baseUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '');
+      const response = await fetch(baseUrl + '/functions/v1/poultry-learning-studio', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + sessionData.session?.access_token, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY || '', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ operation: 'ingest_pdf', filePath: uploadedPath, fileName: file.name, chapter: { slug: chapter.slug, title: chapter.title } }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload?.error || 'تعذر استخراج نص ملف PDF.');
+      const { data, error: insertError } = await supabase.from('poultry_notebook_sources').insert({
+        user_id: auth.user.id, notebook_id: targetNotebook, source_type: 'pdf',
+        title: payload.title || file.name, source_ref: uploadedPath,
+        extracted_text: payload.extractedText, metadata: { storage_path: uploadedPath, file_name: file.name, file_size: file.size, page_count: payload.pageCount || null, chapter_slug: chapter.slug },
+      }).select('id,source_type,title,source_ref,extracted_text,metadata,created_at').single();
+      if (insertError) throw insertError;
+      setSources((current) => [data as SavedSource, ...current]);
+    } catch (cause) {
+      if (uploadedPath) await supabase.storage.from('poultry-learning-sources').remove([uploadedPath]);
+      setError(cause instanceof Error ? cause.message : 'تعذرت معالجة ملف PDF.');
+    } finally { setSourceBusy(false); }
+  };
+
+  const removeSource = async (source: SavedSource) => {
+    if (!supabase) return;
+    setError('');
+    const { error: deleteError } = await supabase.from('poultry_notebook_sources').delete().eq('id', source.id);
+    if (deleteError) { setError(deleteError.message); return; }
+    const path = source.metadata?.storage_path;
+    if (path) await supabase.storage.from('poultry-learning-sources').remove([path]);
+    setSources((current) => current.filter((item) => item.id !== source.id));
+  };
 
   const generate = async (type: ArtifactType) => {
     if (!supabase || busy) return;
@@ -55,7 +160,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       const response = await fetch(baseUrl + '/functions/v1/poultry-learning-studio', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + session.access_token, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY || '', 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ artifactType: type, chapter: { slug: chapter.slug, title: chapter.title, description: chapter.description, blocks: chapter.blocks } }),
+        body: JSON.stringify({ artifactType: type, chapter: { slug: chapter.slug, title: chapter.title, description: chapter.description, blocks: chapter.blocks }, sources: sources.map((source) => ({ title: source.title, type: source.source_type, text: source.extracted_text.slice(0, 10000) })) }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(typeof payload?.error === 'string' ? payload.error : 'فشل إنشاء المحتوى (' + response.status + ').');
@@ -106,7 +211,27 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
   return <section style={{ ...panel, padding: 14, margin: '18px 0', display: 'grid', gap: 13 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <div style={{ width: 42, height: 42, borderRadius: 12, background: 'var(--primary-soft)', color: 'var(--primary)', display: 'grid', placeItems: 'center' }}><Sparkles size={22} /></div>
-      <div style={{ flex: 1 }}><div style={{ fontSize: 10, fontWeight: 900, color: 'var(--primary)' }}>COCK LEARNING STUDIO</div><h2 style={{ margin: 0, fontSize: 19 }}>حوّل هذا الفصل إلى مادة تعليمية</h2><p style={{ margin: '3px 0 0', color: 'var(--text-muted)', fontSize: 11 }}>المحتوى يتولد من نص هذا الفصل فقط، مع حفظ المواد في حسابك.</p></div>
+      <div style={{ flex: 1 }}><div style={{ fontSize: 10, fontWeight: 900, color: 'var(--primary)' }}>COCK LEARNING STUDIO</div><h2 style={{ margin: 0, fontSize: 19 }}>حوّل هذا الفصل إلى مادة تعليمية</h2><p style={{ margin: '3px 0 0', color: 'var(--text-muted)', fontSize: 11 }}>المحتوى يتولد من الفصل ومصادرك المضافة، مع حفظ المواد في حسابك.</p></div>
+    </div>
+    <div style={{ ...panel, padding: 12, display: 'grid', gap: 9 }}>
+      <div><strong style={{ fontSize: 13 }}>مصادرك الإضافية</strong><p style={{ margin: '3px 0 0', color: 'var(--text-muted)', fontSize: 11 }}>أضف نصًا من مرجع أو ارفع PDF؛ وسيُستخدم مع محتوى الفصل في التوليد.</p></div>
+      <input value={sourceTitle} onChange={(event) => setSourceTitle(event.target.value)} placeholder="عنوان المصدر (اختياري)" style={{ ...buttonStyle, width: '100%', boxSizing: 'border-box' }} />
+      <textarea value={sourceText} onChange={(event) => setSourceText(event.target.value)} placeholder="الصق نصًا من كتاب أو مرجع علمي هنا..." rows={4} style={{ ...buttonStyle, width: '100%', boxSizing: 'border-box', resize: 'vertical' }} />
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button type="button" disabled={sourceBusy || !sourceText.trim()} onClick={() => void addTextSource()} style={{ ...buttonStyle, background: 'var(--primary-soft)', borderColor: 'var(--primary)', fontSize: 11 }}>إضافة النص للمصادر</button>
+        <label style={{ ...buttonStyle, display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, opacity: sourceBusy ? .55 : 1, cursor: sourceBusy ? 'wait' : 'pointer' }}>
+          <FileText size={14} /> رفع PDF (حتى 8MB)
+          <input type="file" accept="application/pdf,.pdf" disabled={sourceBusy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void addPdfSource(file); event.currentTarget.value = ''; }} style={{ display: 'none' }} />
+        </label>
+        {sourceBusy && <small style={{ color: 'var(--text-muted)' }}>جاري تجهيز المصدر...</small>}
+      </div>
+      {sources.length > 0 && <div style={{ display: 'grid', gap: 6 }}>
+        <strong style={{ fontSize: 11 }}>المصادر المضافة ({sources.length})</strong>
+        {sources.map((source) => <div key={source.id} style={{ ...panel, padding: '7px 9px', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <FileText size={14} color="var(--primary)" /><span style={{ flex: 1, minWidth: 0, fontSize: 11 }}>{source.title}<small style={{ display: 'block', color: 'var(--text-muted)' }}>{source.source_type === 'pdf' ? 'ملف PDF' : 'نص مضاف'} · {Math.ceil(source.extracted_text.length / 1000)} ألف حرف تقريبًا</small></span>
+          <button type="button" onClick={() => void removeSource(source)} style={{ ...buttonStyle, padding: '5px 7px', fontSize: 10 }}>حذف</button>
+        </div>)}
+      </div>}
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(155px,1fr))', gap: 8 }}>
       {tools.map((tool) => { const Icon = tool.icon; return <button key={tool.type} type="button" disabled={!!busy} onClick={() => void generate(tool.type)} style={{ ...buttonStyle, display: 'flex', alignItems: 'center', gap: 9, opacity: busy && busy !== tool.type ? .5 : 1 }}><Icon size={19} color="var(--primary)" /><span style={{ display: 'grid', gap: 2 }}><b style={{ fontSize: 12 }}>{tool.label}</b><small style={{ color: 'var(--text-muted)', fontSize: 10 }}>{tool.description}</small></span>{busy === tool.type && <LoaderCircle className="spin" size={16} />}</button>; })}
@@ -116,7 +241,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
     {artifact && <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'grid', gap: 11 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><CheckCircle2 size={17} color="var(--primary)" /><h3 style={{ margin: 0, flex: 1, fontSize: 16 }}>{artifact.title}</h3><button type="button" onClick={exportText} style={{ ...buttonStyle, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 9px', fontSize: 11 }}><Download size={14} /> تصدير JSON</button><button type="button" onClick={() => window.print()} style={{ ...buttonStyle, padding: '7px 9px', fontSize: 11 }}>طباعة</button></div>
       {renderArtifact()}
-      <small style={{ color: 'var(--text-muted)', fontSize: 10 }}>المصدر: فصل «{chapter.title}» من موسوعة Cock. السيناريو الصوتي والفيديو هنا نصوص تحضيرية وليست ملفات صوت أو فيديو فعلية.</small>
+      <small style={{ color: 'var(--text-muted)', fontSize: 10 }}>المصادر: فصل «{chapter.title}» من موسوعة Cock والمصادر الإضافية التي أضفتها. السيناريو الصوتي والفيديو هنا نصوص تحضيرية وليست ملفات صوت أو فيديو فعلية.</small>
     </div>}
     {saved.length > 0 && <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, display: 'grid', gap: 7 }}><strong style={{ fontSize: 12 }}>المواد المحفوظة لهذا الفصل</strong>{saved.map((item) => <button key={item.id} type="button" onClick={() => loadSaved(item)} style={{ ...buttonStyle, display: 'flex', alignItems: 'center', gap: 8, fontSize: 11 }}><RefreshCw size={13} color="var(--primary)" /><span style={{ flex: 1 }}>{item.title}</span><small style={{ color: 'var(--text-muted)' }}>{new Date(item.created_at).toLocaleDateString('ar-EG')}</small></button>)}</div>}
   </section>;
