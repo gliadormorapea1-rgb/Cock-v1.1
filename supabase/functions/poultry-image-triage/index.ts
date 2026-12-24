@@ -21,25 +21,38 @@ const json = (body: unknown, request: Request, status = 200) => new Response(JSO
   headers: { ...corsHeaders(request.headers.get('Origin')), 'Content-Type': 'application/json' },
 });
 
+const readProviderError = (raw: string) => {
+  try {
+    const parsed = JSON.parse(raw);
+    const err = parsed?.error ?? parsed;
+    return {
+      message: typeof err?.message === 'string' ? err.message.slice(0, 500) : 'No provider message supplied.',
+      status: typeof err?.status === 'string' ? err.status.slice(0, 100) : undefined,
+      code: typeof err?.code === 'number' || typeof err?.code === 'string' ? err.code : undefined,
+    };
+  } catch {
+    return { message: 'Gemini returned a non-JSON error response.' };
+  }
+};
+
 Deno.serve(async (request) => {
   const origin = request.headers.get('Origin');
-  if (request.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders(origin) });
-  }
+  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(origin) });
   if (origin && !allowedOrigins.has(origin)) return json({ error: 'Origin not allowed.' }, request, 403);
-  if (request.method !== 'POST') return json({ error: 'Method not allowed' }, request, 405);
+  if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, request, 405);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-  const providerUrl = Deno.env.get('VISION_API_URL') || 'https://api.openai.com/v1/chat/completions';
-  const providerKey = Deno.env.get('OPENAI_API_KEY') || Deno.env.get('VISION_API_KEY');
-  const model = Deno.env.get('VISION_MODEL') || 'gpt-6.3-astra';
-  if (!supabaseUrl || !anonKey || !providerKey) {
-    return json({ error: 'Vision service is not configured on the server.' }, request, 503);
+  const geminiKey = Deno.env.get('GEMINI_API_KEY');
+  const model = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite';
+
+  if (!supabaseUrl || !anonKey || !geminiKey) {
+    return json({ error: 'Gemini service is not configured. Check GEMINI_API_KEY in Supabase Secrets.' }, request, 503);
   }
 
   const authorization = request.headers.get('Authorization') || '';
   if (!authorization.startsWith('Bearer ')) return json({ error: 'Authentication required.' }, request, 401);
+
   const supabase = createClient(supabaseUrl, anonKey, {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
@@ -48,56 +61,123 @@ Deno.serve(async (request) => {
   if (authError || !userData.user) return json({ error: 'Invalid session.' }, request, 401);
 
   let incoming: FormData;
-  try { incoming = await request.formData(); }
-  catch { return json({ error: 'Expected multipart form data.' }, request, 400); }
+  try {
+    incoming = await request.formData();
+  } catch {
+    return json({ error: 'Expected multipart form data.' }, request, 400);
+  }
+
   const files = incoming.getAll('images').filter((item): item is File => item instanceof File);
   if (files.length < 1 || files.length > 4) return json({ error: 'Upload between 1 and 4 images.' }, request, 400);
-  const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+  const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
   for (const file of files) {
-    if (!allowed.has(file.type)) return json({ error: 'Only JPEG, PNG, and WebP images are accepted.' }, request, 415);
+    if (!allowedTypes.has(file.type)) return json({ error: 'Only JPEG, PNG, and WebP images are accepted.' }, request, 415);
     if (file.size < 1 || file.size > 8 * 1024 * 1024) return json({ error: 'Each image must be no larger than 8 MB.' }, request, 413);
   }
 
   try {
-    const content: Array<Record<string, unknown>> = [{
-      type: 'text',
-      text: 'Inspect poultry necropsy photographs. Describe ONLY directly visible gross clinical findings and macroscopic anatomical lesions. Do not diagnose a disease from images alone. Exclude histopathology, histology, microscopy, microscopic findings, and anything not directly visible. Return JSON only with shape {"findings":[{"label":"...","organ":"...","kind":"gross","confidence":0.0,"note":"..."}]}. Every returned finding must have kind exactly "gross". If no clear gross lesion is visible, return an empty findings array.'
+    const parts: Array<Record<string, unknown>> = [{
+      text: 'أنت مساعد بيطري متخصص في الفرز الأولي لصور التشريح العياني للدواجن. حلّل كل صورة مرفقة بشكل مستقل. النص الذي يسبق كل صورة يحدد رقمها imageIndex الذي يبدأ من صفر واسم الملف. افحص كل صورة وحدد أولًا العضو أو التركيب التشريحي الظاهر بوضوح فقط، ولا تخمّن العضو. بعد ذلك صف فقط الآفة العيانية التي تراها مباشرة في الصورة نفسها، مع التأكد من تطابق العضو والآفة. اكتب جميع النصوص التي ستظهر للمستخدم باللغة العربية الواضحة والمختصرة، بما في ذلك label وorgan وnote. اترك الأسماء العلمية اللاتينية مثل Eimeria tenella كما هي عند الحاجة. لا تستنتج عضوًا غير ظاهر أو مرضًا أو سببًا أو تغيرات مجهرية. لا تفترض أن الحالة كوكسيديا لمجرد أن المستخدم ذكر ذلك. عند الاشتباه في الكوكسيديا، فرّق بين النزيف أو الجلطات داخل الأعورين وبين آفات الغشاء المخاطي للأمعاء الدقيقة، ولا تحدد جزءًا بعينه من الأمعاء إلا إذا كان ظاهرًا. إذا ظهرت عضلات الصدر أو المفاصل أو أغمدة الأوتار أو تراكيب أخرى غير الأمعاء، فلا تذكر فيها إلا الآفات المرئية فعلًا، ولا تخترع ترسبات ليفية أو إفرازات أو زرقة أو احتقانًا. إذا تعذر تحديد العضو بثقة أو لم تظهر آفة واضحة، فلا تُرجع نتيجة لهذه الصورة. لا تستخدم درجات ثقة. أخرج JSON فقط بهذا الشكل: {\\\"findings\\\":[{\\\"imageIndex\\\":0,\\\"label\\\":\\\"وصف عربي مختصر للآفة المرئية\\\",\\\"organ\\\":\\\"اسم العضو بالعربية\\\",\\\"kind\\\":\\\"gross\\\",\\\"note\\\":\\\"الدليل المرئي وحدود التأكد بالعربية\\\"}]}. يجب أن يطابق imageIndex علامة الصورة نفسها وأن يكون بين صفر وعدد الصور المرسلة ناقص واحد. يجب أن تكون kind مساوية تمامًا gross للحفاظ على توافق النظام. لا تنشئ احتمالات متعددة تخمينية للصورة الواحدة. إذا لم تظهر آفة عيانية واضحة في أي صورة، فأخرج {\\\"findings\\\":[]}.'
     }];
-    for (const file of files) {
+
+    for (let imageIndex = 0; imageIndex < files.length; imageIndex++) {
+      const file = files[imageIndex];
+      parts.push({ text: `IMAGE_MARKER imageIndex=${imageIndex}; filename=${file.name || "unnamed"}` });
       const bytes = new Uint8Array(await file.arrayBuffer());
       let binary = '';
       for (let offset = 0; offset < bytes.length; offset += 0x8000) {
         binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
       }
-      content.push({
-        type: 'image_url',
-        image_url: { url: 'data:' + file.type + ';base64,' + btoa(binary), detail: 'high' },
+      parts.push({
+        inlineData: {
+          mimeType: file.type,
+          data: btoa(binary),
+        },
       });
     }
-    const upstream = await fetch(providerUrl, {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + providerKey, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        model,
-        reasoning_effort: 'high',
-        response_format: { type: 'json_object' },
-        store: false,
-        messages: [
-          { role: 'system', content: 'You are a cautious veterinary gross-lesion image triage assistant. Report only observable macroscopic evidence. Never infer microscopic pathology. Output JSON only.' },
-          { role: 'user', content },
-        ],
-      }),
-      signal: AbortSignal.timeout(60000),
-    });
-    if (!upstream.ok) return json({ error: 'Image provider returned status ' + upstream.status }, request, 502);
-    const completion = await upstream.json();
-    const contentText = completion?.choices?.[0]?.message?.content;
-    if (typeof contentText !== 'string') return json({ error: 'Image provider returned an invalid response.' }, request, 502);
-    let result: Record<string, unknown>;
-    try { result = JSON.parse(contentText); } catch { return json({ error: 'Image provider returned invalid JSON.' }, request, 502); }
-    if (!Array.isArray(result.findings)) return json({ error: 'Image provider returned an invalid response.' }, request, 502);
 
-    // Require an explicit gross classification; never silently relabel an unknown or microscopic finding.
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    let upstream: Response;
+    try {
+      upstream = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'x-goog-api-key': geminiKey,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.2,
+          },
+        }),
+        signal: AbortSignal.timeout(60000),
+      });
+    } catch (error) {
+      const errorName = error instanceof Error ? error.name : 'UnknownError';
+      console.error('[poultry-image-triage] Gemini fetch failed', { errorName, model });
+      return json({ error: 'Could not reach Gemini. Please try again.' }, request, 502);
+    }
+
+    if (!upstream.ok) {
+      const providerError = readProviderError(await upstream.text());
+      console.error('[poultry-image-triage] Gemini rejected request', {
+        status: upstream.status,
+        model,
+        providerStatus: providerError.status,
+        providerCode: providerError.code,
+        providerMessage: providerError.message,
+      });
+
+      if (upstream.status === 429) {
+        return json({
+          error: 'The free Gemini quota or rate limit has been reached. Please wait for the quota to reset.',
+          diagnostic: { kind: 'free_quota_exhausted', providerStatus: 429 },
+        }, request, 429);
+      }
+      if (upstream.status === 403) {
+        return json({
+          error: 'Gemini free-tier access is unavailable for this Google AI Studio project. Billing was not enabled.',
+          diagnostic: { kind: 'free_tier_unavailable', providerStatus: 403 },
+        }, request, 403);
+      }
+      if (upstream.status === 400 || upstream.status === 404) {
+        return json({
+          error: 'Gemini rejected the model or request configuration. Check the configured Gemini model.',
+          diagnostic: { kind: 'gemini_request_rejected', providerStatus: upstream.status },
+        }, request, 502);
+      }
+      return json({
+        error: 'Gemini could not process the image request.',
+        diagnostic: { kind: 'provider_error', providerStatus: upstream.status },
+      }, request, 502);
+    }
+
+    const response = await upstream.json();
+    const textParts = response?.candidates?.[0]?.content?.parts
+      ?.map((part: { text?: unknown }) => typeof part.text === 'string' ? part.text : '')
+      .filter(Boolean) ?? [];
+    const contentText = textParts.join('\n').trim();
+    if (!contentText) {
+      console.error('[poultry-image-triage] Gemini returned no text', {
+        model,
+        finishReason: response?.candidates?.[0]?.finishReason,
+      });
+      return json({ error: 'Gemini returned no usable analysis. Please try another image.' }, request, 502);
+    }
+
+    let result: Record<string, unknown>;
+    try {
+      result = JSON.parse(contentText);
+    } catch {
+      console.error('[poultry-image-triage] Gemini returned invalid JSON', { model });
+      return json({ error: 'Gemini returned an invalid analysis format.' }, request, 502);
+    }
+    if (!Array.isArray(result.findings)) return json({ error: 'Gemini returned an invalid analysis format.' }, request, 502);
+
     const findings = result.findings
       .filter((item: unknown): item is Record<string, unknown> =>
         Boolean(item) &&
@@ -105,19 +185,24 @@ Deno.serve(async (request) => {
         !Array.isArray(item) &&
         typeof (item as { label?: unknown }).label === 'string' &&
         typeof (item as { kind?: unknown }).kind === 'string' &&
-        (item as { kind: string }).kind.trim().toLowerCase() === 'gross'
+        (item as { kind: string }).kind.trim().toLowerCase() === 'gross' &&
+        Number.isInteger((item as { imageIndex?: unknown }).imageIndex) &&
+        (item as { imageIndex: number }).imageIndex >= 0 &&
+        (item as { imageIndex: number }).imageIndex < files.length
       )
-      .slice(0, 30)
+      .slice(0, files.length * 4)
       .map((item: Record<string, unknown>) => ({
+        imageIndex: Number(item.imageIndex),
         label: String(item.label).slice(0, 240),
         organ: typeof item.organ === 'string' ? item.organ.slice(0, 120) : undefined,
         kind: 'gross',
-        confidence: typeof item.confidence === 'number' && Number.isFinite(item.confidence)
-          ? Math.max(0, Math.min(1, item.confidence)) : undefined,
         note: typeof item.note === 'string' ? item.note.slice(0, 1000) : undefined,
       }));
+
     return json({ model, findings }, request);
-  } catch {
-    return json({ error: 'Could not reach the configured image provider.' }, request, 502);
+  } catch (error) {
+    const errorName = error instanceof Error ? error.name : 'UnknownError';
+    console.error('[poultry-image-triage] Request processing failed', { errorName, model });
+    return json({ error: 'Image analysis request failed.' }, request, 502);
   }
 });
