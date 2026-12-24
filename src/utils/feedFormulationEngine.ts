@@ -72,8 +72,33 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  const model:Model<string,string>={direction:'minimize',objective:'cost',constraints:bounds,variables};
  const solution=solve(model,{checkCycles:true,maxPivots:20000});
  if(solution.status!=='optimal'){
-  const message=solution.status==='infeasible'?'لا يوجد حل يحقق القيود كلها. راجع حدود الاستخدام والاحتياجات.':solution.status==='unbounded'?'المسألة غير محدودة؛ راجع حدود الاستخدام والأسعار.':'لم يؤكد المحلّل الوصول إلى حل أمثل؛ لم يتم اعتماد الناتج.';
-  return{status:solution.status,lines:[],costEgp:null,message,details:selected.map((item)=>item.label)};
+  const message=solution.status==='infeasible'?'لا يوجد حل يحقق القيود كلها. اختبر المحرك القيود واحدًا تلو الآخر لتحديد ما قد يمنع الحل.':solution.status==='unbounded'?'المسألة غير محدودة؛ راجع حدود الاستخدام والأسعار.':'لم يؤكد المحلّل الوصول إلى حل أمثل؛ لم يتم اعتماد الناتج.';
+  const details:string[]=[];
+  if(solution.status==='infeasible'){
+   const tryRelax=(excluded:string[])=>{
+    const excludedSet=new Set(excluded);
+    const relaxedBounds:Record<string,Constraint>={};
+    Object.entries(bounds).forEach(([key,value])=>{if(!excludedSet.has(key))relaxedBounds[key]=value;});
+    const relaxedVariables:Record<string,Record<string,number>>={};
+    Object.entries(variables).forEach(([id,coefficients])=>{
+     const next:Record<string,number>={};
+     Object.entries(coefficients).forEach(([key,value])=>{if(!excludedSet.has(key))next[key]=value;});
+     relaxedVariables[id]=next;
+    });
+    return solve({direction:'minimize',objective:'cost',constraints:relaxedBounds,variables:relaxedVariables},{checkCycles:true,maxPivots:20000});
+   };
+   selected.forEach((req)=>{
+    if(tryRelax([req.key]).status==='optimal')details.push('رفع قيد '+req.label+' وحده يسمح بحل؛ راجع قيمة الاحتياج أو أساس بياناته.');
+   });
+   items.filter((item)=>item.minInclusionPct>0||item.maxInclusionPct<100).forEach((item)=>{
+    if(tryRelax(['min_'+item.id,'max_'+item.id]).status==='optimal')details.push('تخفيف حدود الاستخدام للخامة '+item.name+' وحده يسمح بحل؛ راجع الحد الأدنى/الأقصى.');
+   });
+  }
+  if(!details.length){
+   details.push('القيود الغذائية المفعّلة: '+selected.map((item)=>item.label).join('، '));
+   details.push('حدود الخامات المسعّرة: '+items.map((item)=>item.name+' ('+item.minInclusionPct+'–'+item.maxInclusionPct+'%)').join('؛ '));
+  }
+  return{status:solution.status,lines:[],costEgp:null,message,details};
  }
  const lines=solution.variables.filter((item)=>item[1]>0.000001).map((item)=>({ingredientId:item[0],kg:item[1]}));
  const total=lines.reduce((sum,line)=>sum+line.kg,0);
