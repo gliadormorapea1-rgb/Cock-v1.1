@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,Trash2,TrendingDown,Upload,AlertTriangle} from 'lucide-react';
+import '../styles/feed-formulation.css';
 import {getSupabaseClient} from '../lib/supabase';
 import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,SOURCE_REFERENCES,type Ingredient,type NutrientKey,type Requirement} from '../data/feedFormulationData';
 import {calculateFormula,fmt,optimizeLeastCost,requirementStatus,type FormulaLine} from '../utils/feedFormulationEngine';
