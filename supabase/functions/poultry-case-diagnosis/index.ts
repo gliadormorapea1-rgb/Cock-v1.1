@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { GLOBAL_DISEASES } from '../_shared/globalPoultryKnowledge.ts';
+import { GLOBAL_DISEASES } from './_shared/globalPoultryKnowledge.ts';
 
 const allowedOrigins = new Set([
   Deno.env.get('APP_ORIGIN'),
