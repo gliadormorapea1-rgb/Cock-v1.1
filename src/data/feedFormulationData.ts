@@ -82,6 +82,60 @@ REQUIREMENT_PROFILES.push(...REQUIREMENT_PROFILES.filter((p)=>p.breed==='Ross 30
  }))
 })));
 
+
+const AA_SOURCE='Aviagen Arbor Acres Broiler Nutrition Specifications 2022';
+const AA_URL='https://aa-intl.aviagen.com/assets/Tech_Center/AA_Broiler/AA-BroilerNutritionSpecifications2022-EN.pdf';
+REQUIREMENT_PROFILES.push(...REQUIREMENT_PROFILES.filter(p=>p.breed==='Ross 308').map((p):RequirementProfile=>({...p,id:p.id.replace('ross_','arbor_acres_'),label:p.label.replace('Ross 308','Arbor Acres'),breed:'Arbor Acres',reference:AA_SOURCE,edition:'2022',phases:p.phases.map(ph=>({...ph,requirements:ph.requirements.map(r=>({...r,source:AA_SOURCE,sourceUrl:AA_URL,basis:'Arbor Acres Broiler Nutrition Specifications 2022; as-hatched table for target market weight.'}))}))})));
+const COBB_SOURCE='Cobb500 Broiler Performance & Nutrition Supplement 2022';
+const COBB_URL='https://www.cobbgenetics.com/assets/Cobb-Files/2022-Cobb500-Broiler-Performance-Nutrition-Supplement.pdf';
+type CP={id:string;label:string;age:string;e:number;a:number[];cp:[number,number];ca:number;p:number};
+const cm:CP[]=[
+{id:'starter',label:'Starter',age:'0–12 days',e:2900,a:[1.26,.94,.48,.86,.96,.81,1.36,.21,1.39],cp:[21,22],ca:.96,p:.58},
+{id:'grower1',label:'Grower 1',age:'13–28 days',e:2950,a:[1.16,.88,.47,.78,.88,.75,1.25,.18,1.28],cp:[19,20],ca:.80,p:.40},
+{id:'grower2',label:'Grower 2',age:'29–39 days',e:3050,a:[1.06,.82,.44,.70,.81,.69,1.16,.19,1.17],cp:[18,19],ca:.74,p:.37},
+{id:'finisher1',label:'Finisher 1',age:'40–49 days',e:3100,a:[.96,.74,.40,.62,.74,.63,1.05,.17,1.06],cp:[17,18],ca:.72,p:.36},
+{id:'finisher2',label:'Finisher 2',age:'>50 days',e:3150,a:[.86,.66,.35,.56,.67,.57,.95,.15,.95],cp:[17,18],ca:.68,p:.34}];
+const cs:CP[]=[{...cm[0],age:'0–8 days'},{...cm[1],age:'9–18 days'},{...cm[2],id:'grower2',age:'19–28 days',e:3020,a:[1.08,.83,.44,.71,.82,.70,1.18,.19,1.19]},{...cm[3],id:'finisher',label:'Finisher',age:'>29 days',e:3100,a:[1.04,.80,.43,.67,.80,.69,1.13,.18,1.14]}];
+function cobbProfile(id:string,label:string,weightLabel:string,ds:CP[]):RequirementProfile{
+ const base=REQUIREMENT_PROFILES.find(p=>p.breed==='Ross 308'&&p.weightLabel==='> 3.5 kg')!;
+ return {id,label,breed:'Cobb 500',weightLabel,reference:COBB_SOURCE,edition:'2022',phases:ds.map((d,i)=>({id:d.id,label:d.label,age:d.age,requirements:base.phases[Math.min(i,4)].requirements.map((r):Requirement=>{
+ let q={...r,source:COBB_SOURCE,sourceUrl:COBB_URL,updatedAt:'2026-12-24',basis:'Cobb500 2022; recommended nutrient levels. AMEn and digestible amino acids as stated by Cobb.'};
+ const ak:NutrientKey[]=['sid_lysine_pct','sid_methionine_cystine_pct','sid_methionine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct'];
+ const ai=ak.indexOf(r.key);
+ if(r.key==='me_kcal_kg'){q.key='amen_kcal_kg';q.label='طاقة AMEn حسب Cobb';q.labelEn='AMEn (Cobb)';q.value=d.e;}
+ else if(ai>=0)q.value=d.a[ai];
+ else if(r.key==='cp_pct'){q.value=d.cp[0];q.max=d.cp[1];q.kind='range';q.note='مدى البروتين الخام الإرشادي من جدول Cobb؛ الأولوية لتوازن الأحماض الأمينية.';}
+ else if(r.key==='ca_pct')q.value=d.ca;
+ else if(r.key==='p_available_pct')q.value=d.p;
+ else if(r.key==='na_pct'){q.value=.16;q.max=.23;q.kind='range';}
+ else if(r.key==='cl_pct'){q.value=.16;q.max=.30;q.kind='range';}
+ else if(r.key==='k_pct'){q.value=.60;q.max=.95;q.kind='range';}
+ else if(r.key==='magnesium_pct'){q.value=0;q.kind='guidance';q.note='غير محدد في جدول Cobb 2022 المستخدم.';}
+ else if(r.key==='vitamin_a_iu_kg')q.value=i===0?12000:10000;
+ else if(r.key==='vitamin_d3_iu_kg')q.value=5000;
+ else if(r.key==='vitamin_e_iu_kg')q.value=i===0?80:50;
+ else if(r.key==='vitamin_k_mg_kg')q.value=3;
+ else if(r.key==='thiamin_mg_kg')q.value=i===0?3:2;
+ else if(r.key==='riboflavin_mg_kg')q.value=i===0?9:i<3?8:6;
+ else if(r.key==='niacin_mg_kg')q.value=i===0?60:50;
+ else if(r.key==='pantothenic_acid_mg_kg')q.value=i===0?15:i===1?12:10;
+ else if(r.key==='pyridoxine_mg_kg')q.value=i===0?4:3;
+ else if(r.key==='biotin_mg_kg'){q.value=i===0?.15:.12;q.note='قيمة الذرة؛ Cobb يذكر قيمة مختلفة للعلائق القائمة على القمح.';}
+ else if(r.key==='folic_acid_mg_kg')q.value=i<2?2:1.5;
+ else if(r.key==='vitamin_b12_mg_kg')q.value=i===0?.020:.015;
+ else if(r.key==='choline_mg_kg')q.value=i===0?500:i===1?400:350;
+ else if(r.key==='copper_mg_kg')q.value=15;
+ else if(r.key==='iodine_mg_kg')q.value=1;
+ else if(r.key==='iron_mg_kg')q.value=40;
+ else if(r.key==='manganese_mg_kg'||r.key==='zinc_mg_kg')q.value=100;
+ else if(r.key==='selenium_mg_kg')q.value=.35;
+ else if(r.key==='linoleic_acid_pct')q.value=i<2?1.2:1;
+ else {q.value=0;q.kind='guidance';q.note='غير محدد في جدول Cobb 2022 المستخدم.';}
+ return q;
+ })}))};
+}
+REQUIREMENT_PROFILES.push(cobbProfile('cobb500_medium_large','Cobb 500 – Medium & Large','Medium and large market',cm),cobbProfile('cobb500_small','Cobb 500 – Small','Small market',cs));
+
 const af=(v:number,dm:number)=>v*dm/100, aa=(v:number,cp:number,dm:number)=>cp*v/100*dm/100, gkg=(v:number,dm:number)=>v*0.1*dm/100, energy=(v:number,dm:number)=>v*dm/100*239.005736;
 function ref(id:string,name:string,en:string,cat:string,dm:number,cp:number|null,cf:number|null,ee:number|null,me:number|null,minerals:Record<string,number>,amino:Record<string,number>,url:string,notes:string,sid:Partial<Record<NutrientKey,number>>={},sidSource?:string,sidSourceUrl?:string):Ingredient{
  const n:Partial<Record<NutrientKey,number|null>>={dm_pct:dm,moisture_pct:100-dm,cp_pct:cp===null?null:af(cp,dm),cf_pct:cf===null?null:af(cf,dm),ee_pct:ee===null?null:af(ee,dm),amen_kcal_kg:me===null?null:energy(me,dm)};
@@ -129,6 +183,8 @@ export const NUTRIENT_FIELDS:{key:NutrientKey;label:string;unit:string}[]=[
 export const SOURCE_REFERENCES=[
  {title:'Ross Broiler Nutrition Specifications 2022',url:ROSS_URL,details:'جداول الاحتياجات الثلاثة حسب وزن التسويق والمراحل العمرية وملحق نسب توازن البروتين.'},
  {title:'Indian River Broiler Nutrition Specifications 2022',url:INDIAN_RIVER_URL,details:'مواصفات Indian River للطيور as-hatched حسب ثلاث فئات لوزن التسويق؛ تم إدخالها كملفات مستقلة مع مصدرها الأصلي.'},
+ {title:'Arbor Acres Broiler Nutrition Specifications 2022',url:AA_URL,details:'المواصفات الرسمية لفئات وزن التسويق الثلاث.'},
+ {title:'Cobb500 Broiler Performance & Nutrition Supplement 2022',url:COBB_URL,details:'جداول الطيور الصغيرة والمتوسطة والكبيرة؛ الطاقة AMEn والأحماض الأمينية القابلة للهضم.'},
  {title:'Feedipedia – Yellow maize',url:'https://www.feedipedia.org/node/11668',details:'تحليل الذرة الصفراء وAMEn والأحماض الأمينية الكلية.'},
  {title:'Feedipedia – Soybean meal type 48',url:'https://www.feedipedia.org/node/674',details:'تحليل كسب الصويا Type 48 والمعادن والأحماض الأمينية الكلية.'},
  {title:'Feedipedia – Wheat',url:'https://www.feedipedia.org/node/12754',details:'التحليل التقريبي والمعادن وAMEn للدجاج اللاحم.'},
