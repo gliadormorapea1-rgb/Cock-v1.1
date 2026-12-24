@@ -77,11 +77,6 @@ export const FeedFormulationPage:React.FC=()=>{
  useEffect(()=>{if(!profile.phases.some((x)=>x.id===phaseId))setPhaseId(profile.phases[0].id);},[profileId]);
  const updateLine=(id:string,kg:number)=>setLines((old)=>old.some((x)=>x.ingredientId===id)?old.map((x)=>x.ingredientId===id?{...x,kg}:x):[...old,{ingredientId:id,kg}]);
  const updateIngredient=(id:string,patch:Partial<Ingredient>)=>setIngredients((old)=>old.map((x)=>x.id===id?{...x,...patch}:x));
- const updateNutrient=(id:string,key:NutrientKey,value:string)=>{
-  const current=ingredients.find((x)=>x.id===id);
-  if(!current)return;
-  updateIngredient(id,{nutrients:{...current.nutrients,[key]:value.trim()===''?null:Number(value)}});
- };
  const addIngredient=()=>{
   const name=window.prompt('اسم الخامة بالعربية؟');
   if(!name?.trim())return;
