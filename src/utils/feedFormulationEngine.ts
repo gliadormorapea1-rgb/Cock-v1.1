@@ -38,7 +38,7 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  if(!(batchKg>0)||!Number.isFinite(batchKg))return{status:'blocked',lines:[],costEgp:null,message:'وزن العليقة يجب أن يكون أكبر من صفر.',details:[]};
  const unpricedRequired=ingredients.filter((item)=>item.minInclusionPct>0&&!Number.isFinite(item.priceEgpKg));
  if(unpricedRequired.length)return{status:'blocked',lines:[],costEgp:null,message:'هناك خامة لها حد أدنى إلزامي لكن سعرها غير محدد.',details:unpricedRequired.map((item)=>item.name)};
- const invalidBounds=ingredients.filter((item)=>!Number.isFinite(item.minInclusionPct)||!Number.isFinite(item.maxInclusionPct)||item.minInclusionPct<0||item.maxInclusionPct>100||item.minInclusionPct>item.maxInclusionPct);
+ const invalidBounds=ingredients.filter((item)=>{const phaseMax=phaseId&&item.phaseMaxInclusionPct?.[phaseId]!==undefined?(item.phaseMaxInclusionPct[phaseId]??0):item.maxInclusionPct;return !Number.isFinite(item.minInclusionPct)||!Number.isFinite(phaseMax)||item.minInclusionPct<0||phaseMax<0||phaseMax>100||item.minInclusionPct>phaseMax;});
  if(invalidBounds.length)return{status:'blocked',lines:[],costEgp:null,message:'راجع حدود الإضافة؛ يجب أن تكون بين 0 و100% والحد الأدنى لا يتجاوز الأعلى.',details:invalidBounds.map((item)=>item.name)};
  const invalidPrices=ingredients.filter((item)=>item.priceEgpKg!==null&&(!Number.isFinite(item.priceEgpKg)||item.priceEgpKg<0));
  if(invalidPrices.length)return{status:'blocked',lines:[],costEgp:null,message:'الأسعار يجب أن تكون أرقامًا صحيحة غير سالبة.',details:invalidPrices.map((item)=>item.name)};
