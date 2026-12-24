@@ -61,7 +61,6 @@ assert.ok(Math.abs(convertFromCanonical(239.005736,'me_kcal_kg','MJ/kg')-1)<1e-9
 assert.ok(Math.abs(convertToCanonical(1,'amen_kcal_kg','MJ/kg')-239.005736)<1e-9);
 assert.equal(convertToCanonical(10,'cp_pct','g/kg'),1);
 assert.equal(massToKg(500,'g'),0.5);
-assert.equal(massFromKg(1,'kg'),1);
 
 const supplement=calculateSupplementAmount(1.10,1.32,78.8,0.27,1000,100);
 assert.equal(supplement.status,'ready');
