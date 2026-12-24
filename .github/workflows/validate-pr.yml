@@ -2,7 +2,7 @@ name: Validate Smart Section Pull Requests
 
 on:
   push:
-    branches: [feature/livestock-production-hub, feature/livestock-species-rations]
+    branches: [feature/livestock-production-hub, feature/livestock-species-rations, feature/livestock-scientific-library]
   pull_request:
     branches: [main, master]
 
