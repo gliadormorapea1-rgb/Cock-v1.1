@@ -1,0 +1,82 @@
+import React, { useState } from 'react';
+import { calculateBeefGrowthRequirements, type BeefGrowthRequirementResponse } from '../utils/livestockRequirementsEngine';
+
+const panel: React.CSSProperties = {
+  background: 'var(--bg-elevated)',
+  border: '1px solid var(--border)',
+  borderRadius: 16,
+  padding: 18,
+  marginBottom: 16,
+};
+const field: React.CSSProperties = {
+  width: '100%',
+  minWidth: 0,
+  padding: '10px 11px',
+  border: '1px solid var(--border)',
+  borderRadius: 9,
+  background: 'var(--bg)',
+  color: 'var(--text)',
+  fontFamily: 'inherit',
+};
+
+export const LivestockRequirementsCalculator: React.FC = () => {
+  const [weight, setWeight] = useState('');
+  const [adg, setAdg] = useState('');
+  const [result, setResult] = useState<BeefGrowthRequirementResponse | null>(null);
+
+  const calculate = () => {
+    setResult(calculateBeefGrowthRequirements({
+      bodyWeightKg: Number(weight),
+      averageDailyGainKg: Number(adg),
+    }));
+  };
+
+  return (
+    <article style={panel}>
+      <h3>حاسبة احتياجات نمو أبقار اللحم – مرجع NASEM 2016</h3>
+      <p>أدخل وزن الحيوان الحي ومعدل الزيادة الوزنية اليومية المستهدف. تحسب الأداة الطاقة الصافية للصيانة والنمو والبروتين وفق جدول المرجع، مع استيفاء بين القيم المنشورة فقط.</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 12, margin: '14px 0' }}>
+        <label>
+          وزن الجسم (كجم)
+          <input type="number" min="1" step="0.1" value={weight} onChange={(event) => setWeight(event.target.value)} placeholder="مثال: 350" style={field} />
+        </label>
+        <label>
+          الزيادة الوزنية اليومية المستهدفة ADG (كجم/يوم)
+          <input type="number" min="0" step="0.01" value={adg} onChange={(event) => setAdg(event.target.value)} placeholder="مثال: 0.9" style={field} />
+        </label>
+      </div>
+      <button type="button" onClick={calculate} disabled={!weight.trim() || !adg.trim()} style={{ border: 0, borderRadius: 9, padding: '10px 16px', background: 'var(--primary)', color: '#fff', fontFamily: 'inherit', fontWeight: 800, cursor: 'pointer', opacity: !weight.trim() || !adg.trim() ? 0.55 : 1 }}>
+        احسب الاحتياجات المرجعية
+      </button>
+      {result?.status === 'unavailable' && (
+        <div role="status" style={{ marginTop: 14, padding: 12, borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+          <b>لا يمكن حساب قيمة موثوقة لهذه المدخلات.</b>
+          <p>{result.reason}</p>
+          <p>نطاق الوزن في الجدول: {result.supportedBodyWeightKg[0]}–{result.supportedBodyWeightKg[1]} كجم. نطاق ADG: {result.supportedAverageDailyGainKg[0]}–{result.supportedAverageDailyGainKg[1]} كجم/يوم.</p>
+        </div>
+      )}
+      {result?.status === 'calculated' && (
+        <div role="status" style={{ marginTop: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(165px,1fr))', gap: 10 }}>
+            {[
+              ['صافي طاقة الصيانة NEₘ', result.netEnergyMaintenanceMcalDay, 'Mcal/يوم'],
+              ['صافي طاقة النمو NEg', result.netEnergyGainMcalDay, 'Mcal/يوم'],
+              ['البروتين الممثل MP', result.metabolizableProteinKgDay, 'كجم/يوم'],
+              ['البروتين الخام CP', result.crudeProteinKgDay, 'كجم/يوم'],
+            ].map(([label, value, unit]) => (
+              <div key={String(label)} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12 }}>
+                <small>{label}</small>
+                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 5 }}>{Number(value).toFixed(3)}</div>
+                <small>{unit}</small>
+              </div>
+            ))}
+          </div>
+          <p><b>طريقة الحساب:</b> {result.method}</p>
+          <p><b>حدود علمية مهمة:</b> {result.limitations}</p>
+          <p><a href={result.sourceUrl} target="_blank" rel="noreferrer">{result.sourceName} – فتح المصدر</a></p>
+          <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>هذه قيم متطلبات مرجعية وليست تركيبة عليقة جاهزة. لا تُحوّل NE إلى ME أو MP إلى CP بمعامل ثابت، ولا تستخدم النتائج لأنواع أو مراحل إنتاج أخرى.</p>
+        </div>
+      )}
+    </article>
+  );
+};
