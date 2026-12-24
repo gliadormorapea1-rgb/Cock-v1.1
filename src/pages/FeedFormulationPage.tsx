@@ -1,0 +1,167 @@
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,Trash2,TrendingDown,Upload,AlertTriangle} from 'lucide-react';
+import {getSupabaseClient} from '../lib/supabase';
+import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,SOURCE_REFERENCES,type Ingredient,type NutrientKey,type Requirement} from '../data/feedFormulationData';
+import {calculateFormula,fmt,optimizeLeastCost,requirementStatus,type FormulaLine} from '../utils/feedFormulationEngine';
+
+type Tab='formula'|'ingredients'|'requirements'|'sources';
+type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string};
+const KEY='cock-broiler-feed-v1';
+const defaults=():Ingredient[]=>REFERENCE_INGREDIENTS.map((x)=>({...x,nutrients:{...x.nutrients}}));
+const makeId=()=>globalThis.crypto?.randomUUID?.()||('custom-'+Date.now());
+function saveFile(name:string,data:string,type:string){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+
+export const FeedFormulationPage:React.FC=()=>{
+ const [tab,setTab]=useState<Tab>('formula');
+ const [ingredients,setIngredients]=useState<Ingredient[]>(defaults);
+ const [lines,setLines]=useState<FormulaLine[]>([{ingredientId:'yellow-maize',kg:0},{ingredientId:'soybean-meal-48',kg:0}]);
+ const [batchKg,setBatchKg]=useState(1000);
+ const [formulaName,setFormulaName]=useState('عليقة بداري تسمين');
+ const [profileId,setProfileId]=useState('ross_2_3_5kg');
+ const [phaseId,setPhaseId]=useState('starter');
+ const [notice,setNotice]=useState('');
+ const [loaded,setLoaded]=useState(false);
+ const [cloudUser,setCloudUser]=useState<string|null>(null);
+ const [cloudLabel,setCloudLabel]=useState('حفظ محلي');
+ const [result,setResult]=useState<ReturnType<typeof optimizeLeastCost>|null>(null);
+ const [constraints,setConstraints]=useState<NutrientKey[]>(['me_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_threonine_pct','ca_pct','p_available_pct']);
+ const importRef=useRef<HTMLInputElement>(null);
+ const profile=REQUIREMENT_PROFILES.find((x)=>x.id===profileId)||REQUIREMENT_PROFILES[1];
+ const phase=profile.phases.find((x)=>x.id===phaseId)||profile.phases[0];
+ const analysis=useMemo(()=>calculateFormula(lines,ingredients),[lines,ingredients]);
+ const included=lines.filter((x)=>x.kg>0);
+ const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId};
+
+ function applySaved(value:Partial<Workspace>){
+  if(Array.isArray(value.ingredients))setIngredients(value.ingredients);
+  if(Array.isArray(value.lines))setLines(value.lines);
+  if(typeof value.batchKg==='number')setBatchKg(value.batchKg);
+  if(typeof value.formulaName==='string')setFormulaName(value.formulaName);
+  if(value.profileId)setProfileId(value.profileId);
+  if(value.phaseId)setPhaseId(value.phaseId);
+ }
+ useEffect(()=>{
+  let active=true;
+  (async()=>{
+   try{
+    const client=getSupabaseClient();
+    const auth=client?await client.auth.getUser():null;
+    const user=auth?.data.user;
+    if(!active)return;
+    if(user){
+     setCloudUser(user.id);
+     const {data,error}=await client!.from('poultry_feed_workspaces').select('payload').eq('user_id',user.id).maybeSingle();
+     if(!active)return;
+     if(!error&&data?.payload){applySaved(data.payload as Workspace);setCloudLabel('متصل بسحابة Supabase');}
+     else {const raw=localStorage.getItem(KEY);if(raw)applySaved(JSON.parse(raw));setCloudLabel('متصل؛ لم تتم المزامنة بعد');}
+    }else{const raw=localStorage.getItem(KEY);if(raw)applySaved(JSON.parse(raw));}
+   }catch{setCloudLabel('حفظ محلي على هذا الجهاز');}
+   finally{if(active)setLoaded(true);}
+  })();
+  return()=>{active=false;};
+ },[]);
+ useEffect(()=>{
+  if(!loaded)return;
+  localStorage.setItem(KEY,JSON.stringify(workspace));
+  if(cloudUser){
+   const timer=window.setTimeout(()=>{
+    getSupabaseClient()?.from('poultry_feed_workspaces').upsert({user_id:cloudUser,payload:workspace,updated_at:new Date().toISOString()},{onConflict:'user_id'})
+     .then(({error})=>setCloudLabel(error?'تعذرت المزامنة؛ البيانات محفوظة محليًا':'متزامن مع Supabase'));
+   },900);
+   return()=>window.clearTimeout(timer);
+  }
+  setCloudLabel('محفوظ محليًا في المتصفح');
+ },[loaded,ingredients,lines,batchKg,formulaName,profileId,phaseId,cloudUser]);
+
+ useEffect(()=>{if(!profile.phases.some((x)=>x.id===phaseId))setPhaseId(profile.phases[0].id);},[profileId]);
+ const updateLine=(id:string,kg:number)=>setLines((old)=>old.some((x)=>x.ingredientId===id)?old.map((x)=>x.ingredientId===id?{...x,kg}:x):[...old,{ingredientId:id,kg}]);
+ const updateIngredient=(id:string,patch:Partial<Ingredient>)=>setIngredients((old)=>old.map((x)=>x.id===id?{...x,...patch}:x));
+ const updateNutrient=(id:string,key:NutrientKey,value:string)=>{
+  const current=ingredients.find((x)=>x.id===id);
+  if(!current)return;
+  updateIngredient(id,{nutrients:{...current.nutrients,[key]:value.trim()===''?null:Number(value)}});
+ };
+ const addIngredient=()=>{
+  const name=window.prompt('اسم الخامة بالعربية؟');
+  if(!name?.trim())return;
+  const item:Ingredient={id:makeId(),name:name.trim(),nameEn:'',category:'خامة مضافة',priceEgpKg:null,minInclusionPct:0,maxInclusionPct:100,nutrients:{},source:'إدخال المستخدم',sourceUrl:'',sourceBasis:'قيمة يدوية؛ أدخل مرجعًا أو تحليلًا موثقًا.',notes:'لا تستخدم في تحسين غذائي قبل إدخال القيم الموثقة.',isReference:false};
+  setIngredients((old)=>[...old,item]);setTab('ingredients');
+ };
+ const removeIngredient=(item:Ingredient)=>{
+  if(item.isReference){setNotice('الخامات المرجعية لا تُحذف؛ يمكنك فقط استعادة بياناتها أو إزالتها من التركيبة.');return;}
+  if(!window.confirm('حذف '+item.name+'؟'))return;
+  setIngredients((old)=>old.filter((x)=>x.id!==item.id));setLines((old)=>old.filter((x)=>x.ingredientId!==item.id));
+ };
+ const restore=()=>{
+  if(!window.confirm('استعادة قاعدة الخامات المرجعية الأصلية وحذف الخامات المضافة؟'))return;
+  setIngredients(defaults());setNotice('تمت استعادة القيم المرجعية الأصلية.');
+ };
+ const exportJson=()=>saveFile('broiler-feed-workspace.json',JSON.stringify(workspace,null,2),'application/json');
+ const importJson=(file:File)=>{
+  const reader=new FileReader();reader.onload=()=>{try{const value=JSON.parse(String(reader.result));if(!Array.isArray(value.ingredients)||!Array.isArray(value.lines))throw Error('invalid');applySaved(value);setNotice('تم استيراد مساحة العمل.');}catch{setNotice('ملف غير صالح؛ استخدم ملف JSON صادرًا من النظام.');}};reader.readAsText(file);
+ };
+ const exportCsv=()=>{
+  const rows=[['Ingredient','Quantity kg','Inclusion %','Price EGP/kg'],...included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return[item.nameEn||item.name,String(line.kg),String(analysis.totalKg?line.kg/analysis.totalKg*100:0),String(item.priceEgpKg??'')];})];
+  saveFile('broiler-feed-formula.csv','\uFEFF'+rows.map((r)=>r.map((v)=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');
+ };
+ const run=()=>{
+  if(!constraints.length){setNotice('اختر قيدًا غذائيًا واحدًا على الأقل.');return;}
+  const res=optimizeLeastCost(ingredients,batchKg,phase.requirements,constraints);setResult(res);
+  if(res.status==='optimal'){setLines(res.lines);setNotice('تم إيجاد حل أمثل للقيود المفعّلة فقط؛ راجع اكتمال بقية الاحتياجات.');}
+  else setNotice(res.message);
+ };
+ const toggle=(key:NutrientKey,checked:boolean)=>setConstraints((old)=>checked?[...old,key]:old.filter((x)=>x!==key));
+
+ return <div className="page-container feed-page" dir="rtl">
+  <section className="feed-hero"><div className="feed-kicker"><FlaskConical size={16}/> Broiler Feed Formulation System</div><h1>نظام تركيب علائق بداري التسمين</h1><p>حساب غذائي فعلي من كميات الخامات، قاعدة بيانات قابلة للتعديل، مقارنة بالاحتياجات، وتحسين رياضي للتكلفة.</p><div className="feed-hero-meta"><span>Ross 2022</span><span>Feedipedia</span><span>{cloudLabel}</span></div></section>
+  <div className="feed-tabs">
+   <button className={tab==='formula'?'active':''} onClick={()=>setTab('formula')}><Calculator size={16}/> تركيب العليقة</button>
+   <button className={tab==='ingredients'?'active':''} onClick={()=>setTab('ingredients')}><FlaskConical size={16}/> قاعدة الخامات</button>
+   <button className={tab==='requirements'?'active':''} onClick={()=>setTab('requirements')}><Scale size={16}/> الاحتياجات والنقص</button>
+   <button className={tab==='sources'?'active':''} onClick={()=>setTab('sources')}><BookOpen size={16}/> المصادر</button>
+  </div>
+  {notice&&<div className="feed-notice"><AlertTriangle size={16}/><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
+  {tab==='formula'&&<>
+   <section className="feed-panel">
+    <div className="feed-panel-heading"><div><h2>إعداد الخلطة</h2><p>حدد السلالة وفئة وزن التسويق والمرحلة والوزن الكلي.</p></div></div>
+    <div className="feed-settings-grid">
+     <label>اسم العليقة<input value={formulaName} onChange={(e)=>setFormulaName(e.target.value)}/></label>
+     <label>السلالة / وزن التسويق<select value={profileId} onChange={(e)=>setProfileId(e.target.value)}>{REQUIREMENT_PROFILES.map((x)=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
+     <label>مرحلة التغذية<select value={phaseId} onChange={(e)=>setPhaseId(e.target.value)}>{profile.phases.map((x)=><option key={x.id} value={x.id}>{x.label} · {x.age}</option>)}</select></label>
+     <label>وزن الخلطة kg<input type="number" min="1" value={batchKg} onChange={(e)=>setBatchKg(Math.max(0,Number(e.target.value)))}/></label>
+    </div>
+    <p className="feed-reference-note">المواصفة: {profile.weightLabel} · {profile.edition}. الطاقة kcal/kg علف، وليست استهلاك الطائر اليومي.</p>
+   </section>
+   <section className="feed-panel">
+    <div className="feed-panel-heading"><div><h2>كميات الخامات</h2><p>تغيير أي كمية يعيد حساب النسب والتحليل فورًا.</p></div><button className="feed-secondary-btn" onClick={()=>setTab('ingredients')}>إدارة الخامات</button></div>
+    <div className="feed-add-row"><select id="feed-add-item" defaultValue=""><option value="">اختر خامة لإضافتها</option>{ingredients.filter((x)=>!lines.some((l)=>l.ingredientId===x.id)).map((x)=><option key={x.id} value={x.id}>{x.name}</option>)}</select><button className="feed-secondary-btn" onClick={()=>{const el=document.getElementById('feed-add-item') as HTMLSelectElement|null;if(el?.value)updateLine(el.value,0);}}>إضافة</button></div>
+    <div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>الخامة</th><th>الكمية kg</th><th>النسبة</th><th>السعر/kg</th><th>التكلفة</th><th></th></tr></thead><tbody>
+     {lines.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId);if(!item)return null;return <tr key={line.ingredientId}><td><strong>{item.name}</strong><small>{item.nameEn}</small></td><td><input className="feed-number" type="number" min="0" step="0.01" value={line.kg} onChange={(e)=>updateLine(item.id,Math.max(0,Number(e.target.value)))}/></td><td>{analysis.totalKg?(line.kg/analysis.totalKg*100).toFixed(2):'0.00'}%</td><td>{item.priceEgpKg??'—'}</td><td>{item.priceEgpKg===null?'—':(line.kg*item.priceEgpKg).toFixed(2)}</td><td><button className="feed-icon-btn" onClick={()=>setLines((old)=>old.filter((x)=>x.ingredientId!==item.id))}><Trash2 size={15}/></button></td></tr>;})}
+    </tbody><tfoot><tr><td>الإجمالي</td><td>{analysis.totalKg.toFixed(2)} kg</td><td>{analysis.totalKg?'100%':'0%'}</td><td>—</td><td>{analysis.costEgp===null?'غير مكتمل':analysis.costEgp.toFixed(2)+' ج.م'}</td><td/></tr></tfoot></table></div>
+    <div className="feed-actions"><button className="feed-primary-btn" onClick={()=>setNotice('التحليل الغذائي يتحدث تلقائيًا عند تعديل الكميات.')}>حساب التحليل</button><button className="feed-secondary-btn" onClick={exportCsv}><Download size={15}/> Excel CSV</button><button className="feed-secondary-btn" onClick={()=>window.print()}><Printer size={15}/> طباعة / PDF</button></div>
+   </section>
+   <section className="feed-summary-grid">
+    <div className="feed-metric"><span>وزن الخلطة الحالي</span><strong>{analysis.totalKg.toFixed(2)} kg</strong><em>المستهدف {batchKg} kg</em></div>
+    <div className="feed-metric"><span>التكلفة الإجمالية</span><strong>{analysis.costEgp===null?'—':analysis.costEgp.toFixed(2)+' ج.م'}</strong><em>تحتاج أسعار كل الخامات</em></div>
+    <div className="feed-metric"><span>تكلفة الكيلوجرام</span><strong>{analysis.costPerKg===null?'—':analysis.costPerKg.toFixed(2)+' ج.م'}</strong><em>حسب الأسعار المدخلة</em></div>
+   </section>
+   <section className="feed-panel"><h2>التحليل الغذائي للعليقة</h2><div className="feed-nutrient-grid">{[['me_kcal_kg','الطاقة AMEn'],['cp_pct','البروتين CP'],['ee_pct','الدهون EE'],['cf_pct','الألياف CF'],['ca_pct','الكالسيوم'],['p_total_pct','الفوسفور الكلي'],['p_available_pct','الفوسفور المتاح'],['sid_lysine_pct','لايسين SID'],['sid_methionine_pct','ميثيونين SID'],['sid_threonine_pct','ثريونين SID']].map(([key,label])=><div className="feed-nutrient-card" key={key}><span>{label}</span><strong>{fmt(analysis.nutrients[key]?.value??null,key==='me_kcal_kg'?0:4)}</strong></div>)}</div>{analysis.warnings.map((x)=><p className="feed-warning" key={x}>{x}</p>)}</section>
+   <section className="feed-panel"><div className="feed-panel-heading"><div><h2><TrendingDown size={18}/> Least-Cost Optimization</h2><p>حل برمجة خطية حقيقي باستخدام YALPS.</p></div></div><div className="feed-constraints"><strong>القيود المطلوب فرضها:</strong>{phase.requirements.filter((x)=>x.kind==='minimum'||x.kind==='range').map((r)=><label key={r.key}><input type="checkbox" checked={constraints.includes(r.key)} onChange={(e)=>toggle(r.key,e.target.checked)}/>{r.label} · {r.value}{r.max?'–'+r.max:''} {r.unit}</label>)}</div><p className="feed-warning">إذا كانت قيمة قيد غذائي مفقودة في خامة مسعّرة، سيوقف النظام التحسين بدل افتراض صفر. لا توجد SID كاملة لكل الخامات بعد.</p><button className="feed-optimize-btn" onClick={run}><TrendingDown size={16}/> تشغيل التحسين</button>{result&&<div className={result.status==='optimal'?'feed-optimal-result':'feed-error-result'}><strong>{result.status==='optimal'?'حل أمثل':'لم يتم اعتماد حل'}</strong><p>{result.message}</p>{result.details.map((x)=><small key={x}>{x}؛ </small>)}</div>}</section>
+  </>}
+  {tab==='ingredients'&&<section className="feed-panel">
+   <div className="feed-panel-heading"><div><h2>قاعدة الخامات</h2><p>القيمة الفارغة غير متاحة؛ لا تعني صفرًا.</p></div><div className="feed-actions-inline"><button className="feed-primary-btn" onClick={addIngredient}><Plus size={15}/> إضافة خامة</button><button className="feed-secondary-btn" onClick={restore}><RotateCcw size={15}/> استعادة الأصل</button><button className="feed-secondary-btn" onClick={exportJson}><Download size={15}/> تصدير JSON</button><button className="feed-secondary-btn" onClick={()=>importRef.current?.click()}><Upload size={15}/> استيراد JSON</button><input ref={importRef} hidden type="file" accept=".json,application/json" onChange={(e)=>{const f=e.target.files?.[0];if(f)importJson(f);e.currentTarget.value='';}}/></div></div>
+   <div className="feed-table-wrap"><table className="feed-table feed-ingredients-table"><thead><tr><th>الخامة</th><th>السعر</th><th>أقل %</th><th>أعلى %</th>{NUTRIENT_FIELDS.map((f)=><th key={f.key}>{f.label} {f.unit}</th>)}<th>المصدر والملاحظات</th><th>حذف</th></tr></thead><tbody>
+    {ingredients.map((item)=><tr key={item.id}><td><strong>{item.name}</strong><small>{item.nameEn}</small><small>{item.isReference?'مرجعية':'مضافة'}</small></td><td><input className="feed-number" type="number" value={item.priceEgpKg??''} placeholder="السعر" onChange={(e)=>updateIngredient(item.id,{priceEgpKg:e.target.value===''?null:Number(e.target.value)})}/></td><td><input className="feed-number" type="number" value={item.minInclusionPct} onChange={(e)=>updateIngredient(item.id,{minInclusionPct:Number(e.target.value)})}/></td><td><input className="feed-number" type="number" value={item.maxInclusionPct} onChange={(e)=>updateIngredient(item.id,{maxInclusionPct:Number(e.target.value)})}/></td>{NUTRIENT_FIELDS.map((f)=><td key={f.key}><input className="feed-number" type="number" step="any" value={item.nutrients[f.key]??''} placeholder="—" onChange={(e)=>{const val=e.target.value;const old=item.nutrients;updateIngredient(item.id,{nutrients:{...old,[f.key]:val===''?null:Number(val)}});}}/></td>)}<td className="feed-source-cell"><a href={item.sourceUrl||undefined} target="_blank" rel="noreferrer">{item.source}</a><small>{item.sourceBasis}</small><small>{item.notes}</small></td><td><button className="feed-icon-btn" onClick={()=>removeIngredient(item)}><Trash2 size={15}/></button></td></tr>)}
+   </tbody></table></div><p className="feed-warning">Total Amino Acids منفصلة عن SID Amino Acids. لا تدخل قيم SID إلا من مرجع هضم موثوق أو تحليل مناسب.</p>
+  </section>}
+  {tab==='requirements'&&<section className="feed-panel">
+   <div className="feed-panel-heading"><div><h2>الاحتياجات الغذائية وحساب النقص</h2><p>مقارنة مباشرة مع العليقة الحالية.</p></div></div>
+   <div className="feed-settings-grid"><label>وزن التسويق<select value={profileId} onChange={(e)=>setProfileId(e.target.value)}>{REQUIREMENT_PROFILES.map((x)=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label><label>المرحلة<select value={phaseId} onChange={(e)=>setPhaseId(e.target.value)}>{profile.phases.map((x)=><option key={x.id} value={x.id}>{x.label} · {x.age}</option>)}</select></label></div>
+   <p className="feed-reference-note">{profile.reference} · {profile.edition}. مواصفات لكل kg علف.</p>
+   <div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الفرق</th><th>الحالة</th><th>النوع</th></tr></thead><tbody>
+    {phase.requirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;const state=requirementStatus(v,r);const delta=v===null?null:v-r.value;const label=state==='missing'?'بيانات ناقصة':state==='low'?'ناقص':state==='high'?'زائد':'مطابق';return <tr key={r.key}><td><strong>{r.label}</strong><small>{r.labelEn}</small></td><td>{r.value}{r.max?'–'+r.max:''} {r.unit}</td><td>{fmt(v,4)}</td><td>{delta===null?'—':(delta>0?'+':'')+delta.toFixed(4)+' '+r.unit}</td><td><span className={'feed-state feed-state-'+state}>{label}</span></td><td>{r.kind==='guidance'?'إرشادي':r.kind==='added'?'إضافة/kg':r.kind==='range'?'نطاق':'حد أدنى'}</td></tr>;})}
+   </tbody></table></div><p className="feed-warning">لا يُحسب الفرق عند غياب تحليل أي خامة مشاركة. CP إرشادي وفق ملاحظة Ross وليس قيدًا مستقلًا. بيانات الـ premix لازمة لتقييم الفيتامينات والمعادن الدقيقة.</p>
+  </section>}
+  {tab==='sources'&&<section className="feed-panel"><h2>المراجع والمنهجية</h2><div className="feed-source-list">{SOURCE_REFERENCES.map((s)=><article key={s.url}><div><strong>{s.title}</strong><p>{s.details}</p></div><a href={s.url} target="_blank" rel="noreferrer">فتح المصدر ↗</a></article>)}</div><h3>المعادلات</h3><div className="feed-equations" dir="ltr"><code>Mix nutrient = Σ(quantity kg × nutrient per kg) / total kg</code><code>Cost = Σ(quantity kg × price per kg)</code><code>AMEn as-fed = AMEn (MJ/kg DM) × DM fraction × 239.005736</code><code>DM nutrient as-fed = DM value × DM fraction</code></div><ul className="feed-method-list"><li>تحويل القيم من DM إلى as-fed باستخدام DM المنشور لنفس بطاقة الخام.</li><li>الأحماض الأمينية المنشورة كنسبة من البروتين تُحسب كأحماض أمينية كلية؛ لا تتحول إلى SID.</li><li>لا يُستنتج الفوسفور المتاح من الفوسفور الكلي دون معامل موثق لنوع المصدر.</li><li>القيم غير المنشورة تبقى فارغة. لا يمكن إعلان تركيبة كاملة التوازن حتى استكمال بيانات SID والمضافات الدقيقة.</li></ul></section>}
+ </div>;
+};
