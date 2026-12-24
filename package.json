@@ -14,7 +14,8 @@
     "test:diagnosis-cases": "node scripts/test-diagnosis-cases.mjs",
     "test:smart-knowledge": "node scripts/test-smart-knowledge.mjs",
     "test:global-knowledge": "node scripts/test-global-knowledge.mjs",
-    "test:smart-suite": "node scripts/test-smart-suite.mjs"
+    "test:smart-suite": "node scripts/test-smart-suite.mjs",
+    "test:smart-cloud": "node scripts/test-smart-cloud.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",
