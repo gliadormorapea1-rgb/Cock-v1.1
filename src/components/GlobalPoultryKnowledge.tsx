@@ -7,7 +7,6 @@ import {
   GLOBAL_SOURCES,
   getGlobalSources,
   scoreGlobalCase,
-  type GlobalDisease,
   type GlobalFinding,
 } from '../data/globalPoultryKnowledge';
 
@@ -98,11 +97,15 @@ export const GlobalPoultryKnowledge: React.FC = () => {
   const ranked = scoreGlobalCase(observed);
   const allFindings = GLOBAL_DISEASES.flatMap((disease) => [...disease.clinical, ...disease.gross]);
   const uniqueFindings = Array.from(new Map(allFindings.map((finding) => [finding.id, finding])).values());
+  const grossOrgans = Array.from(new Set(uniqueFindings.filter((finding) => finding.kind === 'gross').map((finding) => finding.organ)));
   const findingGroups = [
     { title: 'العلامات السريرية', filter: (f: GlobalFinding) => f.kind === 'clinical' },
-    ...groupOrder.map((organ) => ({ title: organ, filter: (f: GlobalFinding) => f.kind === 'gross' && f.organ.includes(organ.replace('الرأس والعين والجيوب','الجيوب').replace('القلب والكبد والطحال','القلب').replace('المناعة والدم','العضلات').replace('الجهاز الهضمي','الأمعاء').replace('الجهاز البولي','الكلى').replace('الجهاز العصبي','العصب').replace('الجهاز التناسلي','قناة البيض')) })),
+    ...grossOrgans.map((organ) => ({ title: organ, filter: (f: GlobalFinding) => f.kind === 'gross' && f.organ === organ })),
   ];
   const urgentAlert = observed.some((id) => ['ai-cyanosis', 'ai-comb-necrosis', 'ai-visceral-petechiae', 'nd-neuro'].includes(id));
+  const coInfectionNotes = GLOBAL_CO_INFECTION_NOTES.filter((item) => item.id === 'cocci-ne'
+    ? item.diseases.every((id) => ranked.some((result) => result.disease.id === id))
+    : item.id === 'mg-ecoli' ? observed.includes('mg-polyserositis') : false);
 
   const setFinding = (id: string, state: FindingState | null) => setFindingStates((current) => {
     const next = { ...current };
@@ -205,7 +208,7 @@ export const GlobalPoultryKnowledge: React.FC = () => {
           <SourceLinks ids={[...new Set(item.matched.flatMap((f) => f.sourceIds))]} />
         </div>)}
         {!ranked.length && <p style={{ margin: 0, fontSize: 11, color: 'var(--text-muted)' }}>لم تسجل علامات موجودة بعد؛ سجّل ما فحصته أولًا.</p>}
-        {GLOBAL_CO_INFECTION_NOTES.filter((item) => item.diseases.every((id) => ranked.some((r) => r.disease.id === id))).map((item) => <div key={item.id} style={{ padding: 9, borderRadius: 8, background: 'var(--bg-subtle)' }}><strong style={{ fontSize: 11 }}>تنبيه عدوى مصاحبة محتملة: {item.title}</strong><p style={{ margin: '4px 0', fontSize: 10, lineHeight: 1.7 }}>{item.note}</p><SourceLinks ids={item.sourceIds} /></div>)}
+        {coInfectionNotes.map((item) => <div key={item.id} style={{ padding: 9, borderRadius: 8, background: 'var(--bg-subtle)' }}><strong style={{ fontSize: 11 }}>تنبيه عدوى مصاحبة محتملة: {item.title}</strong><p style={{ margin: '4px 0', fontSize: 10, lineHeight: 1.7 }}>{item.note}</p><SourceLinks ids={item.sourceIds} /></div>)}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}><button type="button" style={button()} onClick={copyReport}><FileText size={13} /> نسخ تقرير الحالة</button><button type="button" style={button()} onClick={reset}>مسح الحالة</button></div>
         {copyState && <small role="status" style={{ color: 'var(--text-muted)' }}>{copyState}</small>}
         <details><summary style={{ cursor: 'pointer', fontSize: 11 }}>معاينة التقرير</summary><pre style={{ whiteSpace: 'pre-wrap', font: 'inherit', fontSize: 10, lineHeight: 1.8 }}>{report}</pre></details>
