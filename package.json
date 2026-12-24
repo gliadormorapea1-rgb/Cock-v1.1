@@ -17,7 +17,8 @@
     "test:smart-suite": "node scripts/test-smart-suite.mjs",
     "test:smart-cloud": "node scripts/test-smart-cloud.mjs",
     "test:ai-diagnosis": "node scripts/test-ai-case-diagnosis.mjs",
-    "test:ai-ui": "node scripts/test-ai-diagnosis-ui.mjs"
+    "test:ai-ui": "node scripts/test-ai-diagnosis-ui.mjs",
+    "test:openai-vision": "node scripts/test-openai-vision.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",
