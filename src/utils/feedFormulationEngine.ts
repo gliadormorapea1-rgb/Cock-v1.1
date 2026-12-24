@@ -8,6 +8,7 @@ export type FormulaAnalysis={totalKg:number;costEgp:number|null;costPerKg:number
 
 export function calculateFormula(lines:FormulaLine[],ingredients:Ingredient[]):FormulaAnalysis{
  const map=new Map(ingredients.map((x)=>[x.id,x]));
+ const invalidLines=lines.filter((x)=>!Number.isFinite(x.kg)||x.kg<0||!map.has(x.ingredientId));
  const active=lines.filter((x)=>x.kg>0&&Number.isFinite(x.kg)&&map.has(x.ingredientId));
  const totalKg=active.reduce((sum,line)=>sum+line.kg,0);
  const costComplete=active.length>0&&active.every((line)=>Number.isFinite(map.get(line.ingredientId)!.priceEgpKg));
@@ -24,6 +25,7 @@ export function calculateFormula(lines:FormulaLine[],ingredients:Ingredient[]):F
   nutrients[key]={key,value,missingIngredients:missing};
  });
  const warnings:string[]=[];
+ if(invalidLines.length)warnings.push('توجد أسطر بكميات سالبة/غير رقمية أو بخامات غير معروفة؛ لم تدخل في الحساب. راجع الأسطر قبل اعتماد النتيجة.');
  if(!totalKg)warnings.push('أدخل كميات خامات أكبر من صفر.');
  if(active.length&&!costComplete)warnings.push('سعر خامة واحدة على الأقل غير محدد؛ التكلفة غير مكتملة.');
  if(active.length&&(!nutrients.me_kcal_kg||nutrients.me_kcal_kg.value===null))warnings.push('قيمة ME غير مكتملة أو غير موحدة؛ AMEn من Feedipedia محفوظة في حقل منفصل ولا تُستخدم بديلًا تلقائيًا عن ME.');
@@ -42,6 +44,8 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  const items=ingredients.filter((item)=>Number.isFinite(item.priceEgpKg)&&item.maxInclusionPct>0);
  if(items.length<2)return{status:'blocked',lines:[],costEgp:null,message:'أدخل أسعار خامتين متاحتين على الأقل.',details:[]};
  const selected=requirements.filter((item)=>enabled.includes(item.key)&&(item.kind==='minimum'||item.kind==='range'));
+ const invalidRequirements=selected.filter((item)=>!Number.isFinite(item.value)||item.value<0||(item.kind==='range'&&(!Number.isFinite(item.max??item.value)||(item.max??item.value)<item.value)));
+ if(invalidRequirements.length)return{status:'blocked',lines:[],costEgp:null,message:'هناك قيد غذائي بقيمة غير صحيحة أو حد أعلى أقل من الحد الأدنى.',details:invalidRequirements.map((item)=>item.label)};
  if(!selected.length)return{status:'blocked',lines:[],costEgp:null,message:'اختر قيدًا غذائيًا واحدًا على الأقل قبل التحسين.',details:[]};
  const missing:string[]=[];
  selected.forEach((req)=>items.forEach((item)=>{
