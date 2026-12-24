@@ -5,7 +5,7 @@ import type {LivestockAnimal,LivestockFeedIngredient,LivestockEvent} from '../sr
 import {LIVESTOCK_SCIENTIFIC_SOURCES,SCIENTIFIC_FEED_REFERENCES} from '../src/data/livestockScientificData.ts';
 import {LIVESTOCK_REQUIREMENT_PROFILES,BEEF_GROWTH_REFERENCE} from '../src/data/livestockRequirementsData.ts';
 import {calculateBeefGrowthRequirements,calculateDairyReferenceDailyAmounts,getSmallRuminantReferenceProfile} from '../src/utils/livestockRequirementsEngine.ts';
-import {calculateExpectedDate,calculateWeightChange,getUpcomingHealthFollowUps,summarizeFinancials,summarizeMilkProduction} from '../src/utils/livestockOperationsEngine.ts';
+import {calculateExpectedDate,calculateExpensePerMilkUnit,calculateWeightChange,getUpcomingCalvingDates,getUpcomingHealthFollowUps,summarizeFinancials,summarizeMilkProduction} from '../src/utils/livestockOperationsEngine.ts';
 const ingredients:LivestockFeedIngredient[]=[
 {id:'a',name:'علف أ',dryMatterPct:90,crudeProteinPct:20,meMcalKg:2.5,ndfPct:30,calciumPct:1,phosphorusPct:.5,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:10},
 {id:'b',name:'علف ب',dryMatterPct:88,crudeProteinPct:10,meMcalKg:2.8,ndfPct:20,calciumPct:.5,phosphorusPct:.3,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:8}
@@ -162,3 +162,12 @@ assert.equal(weightChange?.change,10);
 assert.equal(weightChange?.days,10);
 assert.equal(weightChange?.kgPerDay,1);
 console.log('Livestock operations analytics and workflow calculations passed');
+
+const mixedMilk=[...operationEvents,{id:'m3',animalId:'a2',animalTag:'A2',speciesId:'buffalo',type:'milk',date:'2026-12-22',title:'milk',details:'',quantity:5,unit:'kg',amount:null,createdAt:''}];
+const mixedSummary=summarizeMilkProduction(mixedMilk,'2026-12-01');
+assert.equal(mixedSummary.total,null,'mixed units must not be summed');
+assert.equal(mixedSummary.totalsByUnit.length,2);
+assert.equal(calculateExpensePerMilkUnit(operationEvents,'2026-12-01','2026-12-31'),500/26);
+const calvingEvents:LivestockEvent[]=[{id:'r1',animalId:'a1',animalTag:'A1',speciesId:'cattle',type:'reproduction',date:'2026-12-01',title:'تلقيح',details:'موعد الولادة التقديري: 2027-01-15',quantity:null,unit:'',amount:null,createdAt:''}];
+assert.equal(getUpcomingCalvingDates(calvingEvents,'2026-12-25')[0]?.expectedDate,'2027-01-15');
+console.log('Livestock production unit and calving forecast checks passed');
