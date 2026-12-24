@@ -5,6 +5,7 @@ import type {LivestockAnimal,LivestockFeedIngredient,LivestockEvent} from '../sr
 import {LIVESTOCK_SCIENTIFIC_SOURCES,SCIENTIFIC_FEED_REFERENCES} from '../src/data/livestockScientificData.ts';
 import {LIVESTOCK_REQUIREMENT_PROFILES,BEEF_GROWTH_REFERENCE} from '../src/data/livestockRequirementsData.ts';
 import {calculateBeefGrowthRequirements,calculateDairyReferenceDailyAmounts,getSmallRuminantReferenceProfile} from '../src/utils/livestockRequirementsEngine.ts';
+import {calculateExpectedDate,calculateWeightChange,getUpcomingHealthFollowUps,summarizeFinancials,summarizeMilkProduction} from '../src/utils/livestockOperationsEngine.ts';
 const ingredients:LivestockFeedIngredient[]=[
 {id:'a',name:'علف أ',dryMatterPct:90,crudeProteinPct:20,meMcalKg:2.5,ndfPct:30,calciumPct:1,phosphorusPct:.5,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:10},
 {id:'b',name:'علف ب',dryMatterPct:88,crudeProteinPct:10,meMcalKg:2.8,ndfPct:20,calciumPct:.5,phosphorusPct:.3,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:8}
@@ -134,3 +135,30 @@ for(const disease of LIVESTOCK_DISEASES){
  for(const sourceId of disease.sourceIds) assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(source=>source.id===sourceId),'missing source registry entry '+sourceId+' for '+disease.id);
 }
 console.log('Livestock disease library validation passed');
+
+const operationEvents:LivestockEvent[]=[
+ {id:'m1',animalId:'a1',animalTag:'A1',speciesId:'cattle',type:'milk',date:'2026-12-20',title:'milk',details:'',quantity:12,unit:'L',amount:null,createdAt:''},
+ {id:'m2',animalId:'a1',animalTag:'A1',speciesId:'cattle',type:'milk',date:'2026-12-21',title:'milk',details:'',quantity:14,unit:'L',amount:null,createdAt:''},
+ {id:'w1',animalId:'a1',animalTag:'A1',speciesId:'cattle',type:'weight',date:'2026-12-01',title:'weight',details:'',quantity:300,unit:'kg',amount:null,createdAt:''},
+ {id:'w2',animalId:'a1',animalTag:'A1',speciesId:'cattle',type:'weight',date:'2026-12-11',title:'weight',details:'',quantity:310,unit:'kg',amount:null,createdAt:''},
+ {id:'h1',animalId:'a1',animalTag:'A1',speciesId:'cattle',type:'health',date:'2026-12-01',title:'تحصين',details:'موعد المتابعة: 2026-12-28',quantity:null,unit:'',amount:null,createdAt:''},
+ {id:'e1',animalId:'',animalTag:'القطيع العام',speciesId:'cattle',type:'expense',date:'2026-12-22',title:'علف',details:'علف',quantity:null,unit:'',amount:500,createdAt:''},
+ {id:'s1',animalId:'',animalTag:'القطيع العام',speciesId:'cattle',type:'sale',date:'2026-12-22',title:'لبن',details:'لبن',quantity:null,unit:'',amount:900,createdAt:''}
+];
+assert.equal(calculateExpectedDate('2026-12-01',30),'2026-12-31');
+assert.equal(calculateExpectedDate('2026-02-30',30),null);
+assert.equal(calculateExpectedDate('2026-12-01',0),null);
+const milkSummary=summarizeMilkProduction(operationEvents,'2026-12-01');
+assert.equal(milkSummary.total,26);
+assert.equal(milkSummary.records,2);
+assert.equal(milkSummary.animalCount,1);
+const financeSummary=summarizeFinancials(operationEvents,'2026-12-01','2026-12-31');
+assert.equal(financeSummary.incomeEgp,900);
+assert.equal(financeSummary.expensesEgp,500);
+assert.equal(financeSummary.netEgp,400);
+assert.equal(getUpcomingHealthFollowUps(operationEvents,'2026-12-25')[0]?.followUpDate,'2026-12-28');
+const weightChange=calculateWeightChange(operationEvents,'a1');
+assert.equal(weightChange?.change,10);
+assert.equal(weightChange?.days,10);
+assert.equal(weightChange?.kgPerDay,1);
+console.log('Livestock operations analytics and workflow calculations passed');
