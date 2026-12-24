@@ -42,6 +42,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const phase=profile.phases.find((x)=>x.id===phaseId)||profile.phases[0];
  const displayRequirements=useMemo(()=>{const rows=[...phase.requirements];if(amenTarget!==null&&Number.isFinite(amenTarget)&&amenTarget>0)rows.push({key:'amen_kcal_kg' as NutrientKey,label:'AMEn (هدف مضاف من المستخدم)',labelEn:'AMEn (user-provided target)',value:amenTarget,unit:'kcal/kg',kind:'minimum' as const});return rows;},[phase,amenTarget]);
  const analysis=useMemo(()=>calculateFormula(lines,ingredients),[lines,ingredients]);
+ const formulaWarnings=useMemo(()=>{const warnings=[...formulaWarnings];if(analysis.totalKg>0&&Math.abs(analysis.totalKg-batchKg)>0.01)warnings.push('وزن الخلطة الحالي '+analysis.totalKg.toFixed(2)+' kg لا يساوي الوزن المستهدف '+batchKg+' kg؛ راجع الكميات قبل اعتماد التقرير.');return warnings;},[analysis,batchKg]);
  const included=lines.filter((x)=>x.kg>0);
  const supplementProduct=ingredients.find((x)=>x.id===supplementProductId);
  const carrier=ingredients.find((x)=>x.id===carrierId);
@@ -129,7 +130,7 @@ export const FeedFormulationPage:React.FC=()=>{
    ...ingredients.filter((x)=>included.some((line)=>line.ingredientId===x.id)).map((x)=>[x.source,x.sourceUrl,x.sidSource||'',x.sidSourceUrl||'',x.sourceBasis+' '+x.notes]),
    ...(amenTarget!==null&&amenTargetSource?[[amenTargetSource,amenTargetUrl,'User-defined AMEn minimum: '+amenTarget+' kcal/kg']]:[]),
    ...SOURCE_REFERENCES.map((x)=>[x.title,x.url,x.details]),
-   [],['WARNINGS'],...analysis.warnings.map((x)=>[x])
+   [],['WARNINGS'],...formulaWarnings.map((x)=>[x])
   ];
   saveFile('broiler-feed-formulation-report.csv','\uFEFF'+rows.map((r)=>r.map((v)=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');
  };
@@ -148,7 +149,7 @@ export const FeedFormulationPage:React.FC=()=>{
    item.source,item.sourceUrl,item.sidSource||'',item.sidSourceUrl||'',item.sourceBasis,item.notes,(item.editedNutrients||[]).join('; ')
   ]);
   const sheets=[
-   {name:'ملخص',rows:[['تقرير تركيب علائق بداري التسمين'],['اسم العليقة',formulaName],['فئة Ross',profile.label],['المرحلة',phase.label],['العمر',phase.age],['وزن الخلطة المستهدف kg',batchKg],['الوزن الحالي kg',analysis.totalKg],['التكلفة الإجمالية EGP',analysis.costEgp??'غير مكتملة'],['تكلفة kg EGP',analysis.costPerKg??'غير مكتملة'],[],['تحذيرات'],...analysis.warnings.map((x)=>[x]),['ملاحظة','النتيجة لا تُعد متوازنة بالكامل إذا كانت بيانات SID أو premix أو قيود غذائية لازمة غير مكتملة.']]},
+   {name:'ملخص',rows:[['تقرير تركيب علائق بداري التسمين'],['اسم العليقة',formulaName],['فئة Ross',profile.label],['المرحلة',phase.label],['العمر',phase.age],['وزن الخلطة المستهدف kg',batchKg],['الوزن الحالي kg',analysis.totalKg],['التكلفة الإجمالية EGP',analysis.costEgp??'غير مكتملة'],['تكلفة kg EGP',analysis.costPerKg??'غير مكتملة'],[],['تحذيرات'],...formulaWarnings.map((x)=>[x]),['ملاحظة','النتيجة لا تُعد متوازنة بالكامل إذا كانت بيانات SID أو premix أو قيود غذائية لازمة غير مكتملة.']]},
    {name:'مكونات العليقة',rows:[['الخامة','الاسم الإنجليزي','النوع','الكمية kg','النسبة %','السعر EGP/kg','تكلفة السطر EGP','المصدر','رابط المصدر','مصدر SID','رابط SID'],...formulaRows]},
    {name:'التحليل الغذائي',rows:[['العنصر','English','الحد الأدنى','الحد الأعلى','الموجود','الفرق عن الحد الأدنى','الوحدة','نوع القيد'],...nutritionRows]},
    {name:'قاعدة الخامات',rows:[['الخامة','English','النوع','السعر EGP/kg','أقل %','أعلى %',...NUTRIENT_FIELDS.map((field)=>field.label+' ('+field.unit+')'),'المصدر','رابط المصدر','مصدر SID','رابط SID','أساس القيم','ملاحظات','حقول عُدلت يدويًا'],...databaseRows]},
@@ -174,7 +175,7 @@ export const FeedFormulationPage:React.FC=()=>{
    <h2>مكونات العليقة</h2><table><thead><tr><th>الخامة</th><th>kg</th><th>%</th><th>ج.م/kg</th><th>التكلفة</th></tr></thead><tbody>{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return <tr key={line.ingredientId}><td>{item.name}</td><td>{line.kg.toFixed(3)}</td><td>{analysis.totalKg?(line.kg/analysis.totalKg*100).toFixed(3):'0'}</td><td>{item.priceEgpKg??'—'}</td><td>{item.priceEgpKg===null?'—':(line.kg*item.priceEgpKg).toFixed(2)}</td><td>{item.source}</td><td>{item.sidSource||'—'}</td></tr>;})}</tbody></table>
    <h2>التحليل الغذائي ومقارنة الاحتياجات</h2><table><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الفرق</th><th>الوحدة</th></tr></thead><tbody>{displayRequirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;return <tr key={r.key}><td>{r.label} ({r.labelEn})</td><td>{r.value}{r.max?'–'+r.max:''}</td><td>{fmt(v,4)}</td><td>{v===null?'—':(v-r.value).toFixed(4)}</td><td>{r.unit}</td></tr>;})}</tbody></table>
    <h2>المراجع</h2><ul>{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return <li key={item.id}>{item.source} — {item.sourceUrl}{item.sidSource?' | '+item.sidSource+' — '+item.sidSourceUrl:''}</li>;})}{amenTarget!==null&&amenTargetSource?<li>{amenTargetSource} — {amenTargetUrl} (AMEn target {amenTarget} kcal/kg)</li>:null}{SOURCE_REFERENCES.map((x)=><li key={x.url}>{x.title} — {x.url}</li>)}</ul>
-   <h2>التحذيرات</h2><ul>{analysis.warnings.map((x)=><li key={x}>{x}</li>)}<li>التركيبة لا تعتبر مكتملة التوازن ما لم تكتمل بيانات SID والمضافات الدقيقة والقيود المطلوبة.</li></ul>
+   <h2>التحذيرات</h2><ul>{formulaWarnings.map((x)=><li key={x}>{x}</li>)}<li>التركيبة لا تعتبر مكتملة التوازن ما لم تكتمل بيانات SID والمضافات الدقيقة والقيود المطلوبة.</li></ul>
   </section>
   <section className="feed-hero"><div className="feed-kicker"><FlaskConical size={16}/> Broiler Feed Formulation System</div><h1>نظام تركيب علائق بداري التسمين</h1><p>حساب غذائي فعلي من كميات الخامات، قاعدة بيانات قابلة للتعديل، مقارنة بالاحتياجات، وتحسين رياضي للتكلفة.</p><div className="feed-hero-meta"><span>Ross 2022</span><span>Feedipedia</span><span>{cloudLabel}</span></div></section>
   <div className="feed-tabs">
@@ -209,7 +210,7 @@ export const FeedFormulationPage:React.FC=()=>{
     <div className="feed-metric"><span>تكلفة الكيلوجرام</span><strong>{analysis.costPerKg===null?'—':analysis.costPerKg.toFixed(2)+' ج.م'}</strong><em>حسب الأسعار المدخلة</em></div>
    </section>
    <section className="feed-panel"><h2>التوزيع النسبي للخامات</h2><div className="feed-composition-chart">{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId);const pct=analysis.totalKg?line.kg/analysis.totalKg*100:0;return item?<div className="feed-composition-row" key={line.ingredientId}><span>{item.name}</span><div className="feed-composition-track"><div style={{width:Math.min(100,pct)+'%'}}/></div><strong>{pct.toFixed(2)}%</strong></div>:null;})}</div></section>
-   <section className="feed-panel"><h2>التحليل الغذائي للعليقة</h2><div className="feed-nutrient-grid">{[['me_kcal_kg','طاقة ME حسب Ross'],['amen_kcal_kg','طاقة AMEn من Feedipedia'],['dm_pct','المادة الجافة DM'],['moisture_pct','الرطوبة'],['cp_pct','البروتين CP'],['ee_pct','الدهون EE'],['cf_pct','الألياف CF'],['ca_pct','الكالسيوم'],['p_total_pct','الفوسفور الكلي'],['p_available_pct','الفوسفور المتاح'],['sid_lysine_pct','لايسين SID'],['sid_methionine_pct','ميثيونين SID'],['sid_threonine_pct','ثريونين SID']].map(([key,label])=><div className="feed-nutrient-card" key={key}><span>{label}</span><strong>{fmt(analysis.nutrients[key]?.value??null,(key==='me_kcal_kg'||key==='amen_kcal_kg')?0:4)}</strong></div>)}</div>{analysis.warnings.map((x)=><p className="feed-warning" key={x}>{x}</p>)}</section>
+   <section className="feed-panel"><h2>التحليل الغذائي للعليقة</h2><div className="feed-nutrient-grid">{[['me_kcal_kg','طاقة ME حسب Ross'],['amen_kcal_kg','طاقة AMEn من Feedipedia'],['dm_pct','المادة الجافة DM'],['moisture_pct','الرطوبة'],['cp_pct','البروتين CP'],['ee_pct','الدهون EE'],['cf_pct','الألياف CF'],['ca_pct','الكالسيوم'],['p_total_pct','الفوسفور الكلي'],['p_available_pct','الفوسفور المتاح'],['sid_lysine_pct','لايسين SID'],['sid_methionine_pct','ميثيونين SID'],['sid_threonine_pct','ثريونين SID']].map(([key,label])=><div className="feed-nutrient-card" key={key}><span>{label}</span><strong>{fmt(analysis.nutrients[key]?.value??null,(key==='me_kcal_kg'||key==='amen_kcal_kg')?0:4)}</strong></div>)}</div>{formulaWarnings.map((x)=><p className="feed-warning" key={x}>{x}</p>)}</section>
    <section className="feed-panel"><div className="feed-panel-heading"><div><h2><TrendingDown size={18}/> Least-Cost Optimization</h2><p>حل برمجة خطية حقيقي باستخدام YALPS.</p></div></div>
    <div className="feed-subpanel">
     <h3>قيد طاقة AMEn اختياري</h3>
