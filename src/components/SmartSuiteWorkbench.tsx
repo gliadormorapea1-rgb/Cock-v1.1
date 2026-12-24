@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseClient, isCloudConfigured } from '../lib/supabase';
+import { deleteCaseImages, getCaseImage, saveCaseImages, type CaseImageRef } from '../lib/caseImageStore';
 import { BrainCircuit, Camera, Download, FileJson, Image as ImageIcon, Plus, Printer, Save, ShieldAlert, Trash2, Upload } from 'lucide-react';
 import { GLOBAL_DISEASES, scoreGlobalCase, type GlobalFinding } from '../data/globalPoultryKnowledge';
 
@@ -8,7 +9,7 @@ type CaseRecord = {
   id: string; createdAt: string; flock: string; age: string; breed: string;
   population: string; sick: string; dead: string; mortality: string; onset: string;
   feedIntake: string; waterIntake: string; vaccination: string; medications: string;
-  signs: string[]; absent: string[]; notes: string; imageNames: string[];
+  signs: string[]; absent: string[]; notes: string; imageNames: string[]; imageAttachments?: CaseImageRef[];
 };
 type CustomDisease = {
   id: string; name: string; nameEn: string; group: string; agent: string; hosts: string;
@@ -68,6 +69,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [selectedSigns, setSelectedSigns] = useState<string[]>([]);
   const [absentSigns, setAbsentSigns] = useState<string[]>([]);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [caseImageUrls, setCaseImageUrls] = useState<Record<string, { name: string; url: string }[]>>({});
   const [message, setMessage] = useState('');
   const [visionEndpoint, setVisionEndpoint] = useState(() => import.meta.env.VITE_SUPABASE_URL?.trim() ? import.meta.env.VITE_SUPABASE_URL.trim().replace(/\/$/, '') + '/functions/v1/poultry-image-triage' : '');
   const [visionBusy, setVisionBusy] = useState(false);
@@ -113,6 +115,27 @@ export const SmartSuiteWorkbench: React.FC = () => {
     return [...map.values()].sort((a, b) => a.organ.localeCompare(b.organ, 'ar') || a.label.localeCompare(b.label, 'ar'));
   }, []);
   const groups = useMemo(() => [...new Set(findingCatalog.map((finding) => finding.organ))], [findingCatalog]);
+  useEffect(() => {
+    let active = true;
+    const objectUrls: string[] = [];
+    const loadImages = async () => {
+      const entries = await Promise.all(workspace.cases.map(async (item) => {
+        const refs = item.imageAttachments || [];
+        const images = await Promise.all(refs.map(async (ref) => {
+          const blob = await getCaseImage(ref.id);
+          if (!blob) return null;
+          const url = URL.createObjectURL(blob);
+          objectUrls.push(url);
+          return { name: ref.name, url };
+        }));
+        return [item.id, images.filter((image): image is { name: string; url: string } => image !== null)] as const;
+      }));
+      if (active) setCaseImageUrls(Object.fromEntries(entries));
+      else objectUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+    void loadImages().catch(() => { if (active) setCaseImageUrls({}); });
+    return () => { active = false; objectUrls.forEach((url) => URL.revokeObjectURL(url)); };
+  }, [workspace.cases]);
   const save = (next: WorkspaceData) => {
     setWorkspace(next);
     setMessage(saveWorkspace(next) ? 'تم الحفظ على هذا الجهاز والمتصفح.' : 'تعذر الحفظ؛ مساحة التخزين قد تكون ممتلئة.');
@@ -136,7 +159,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
     setCloudBusy(true); setCloudMessage('');
     try {
       const { data: nextRevision, error } = await supabase.rpc('save_smart_workspace', {
-        p_payload: workspace,
+        p_payload: { ...workspace, cases: workspace.cases.map((item) => ({ ...item, imageAttachments: [], imageNames: [] })) },
         p_expected_revision: cloudRevision ?? 0,
       });
       if (error) {
@@ -180,19 +203,31 @@ export const SmartSuiteWorkbench: React.FC = () => {
       setSelectedSigns((items) => items.filter((x) => x !== id));
     }
   };
-  const buildCase = (): CaseRecord => ({
-    id: 'case-' + Date.now().toString(36), createdAt: new Date().toISOString(), flock, age, breed,
+  const buildCase = (id: string, imageAttachments: CaseImageRef[]): CaseRecord => ({
+    id, createdAt: new Date().toISOString(), flock, age, breed,
     population, sick, dead, mortality: population && dead && Number(population) > 0 ? ((Number(dead) / Number(population)) * 100).toFixed(2) + '%' : '',
-    onset, feedIntake, waterIntake, vaccination, medications, signs: selectedSigns, absent: absentSigns, notes, imageNames: imageFiles.map((file) => file.name),
+    onset, feedIntake, waterIntake, vaccination, medications, signs: selectedSigns, absent: absentSigns, notes, imageNames: imageFiles.map((file) => file.name), imageAttachments,
   });
-  const saveCase = () => {
+  const saveCase = async () => {
     if (!selectedSigns.length && !notes.trim()) { setMessage('سجّل علامة واحدة على الأقل أو أضف ملاحظات قبل حفظ الحالة.'); return; }
-    const next = { ...workspace, cases: [buildCase(), ...workspace.cases] };
-    save(next); setTab('cases');
+    if (imageFiles.length > 4 || imageFiles.some((file) => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size < 1 || file.size > 8 * 1024 * 1024)) {
+      setMessage('يمكن حفظ حتى 4 صور JPEG أو PNG أو WebP، بحد أقصى 8 ميجابايت للصورة.'); return;
+    }
+    try {
+      const id = 'case-' + Date.now().toString(36);
+      const imageAttachments = await saveCaseImages(id, imageFiles);
+      const next = { ...workspace, cases: [buildCase(id, imageAttachments), ...workspace.cases] };
+      save(next); setTab('cases');
+    } catch (error) {
+      setMessage(error instanceof Error ? 'تعذر حفظ الصور محليًا: ' + error.message : 'تعذر حفظ الصور محليًا.');
+    }
   };
-  const deleteCase = (id: string) => save({ ...workspace, cases: workspace.cases.filter((item) => item.id !== id) });
+  const deleteCase = (id: string) => {
+    void deleteCaseImages(id).catch(() => setMessage('حُذفت الحالة، لكن تعذر تنظيف ملفات صورها من التخزين المحلي.'));
+    save({ ...workspace, cases: workspace.cases.filter((item) => item.id !== id) });
+  };
   const resetForm = () => { setSelectedSigns([]); setAbsentSigns([]); setNotes(''); setImageFiles([]); setMessage('تم تفريغ نموذج الحالة.'); };
-  const exportWorkspace = () => downloadJson('cock-smart-workspace-' + new Date().toISOString().slice(0, 10) + '.json', workspace);
+  const exportWorkspace = () => downloadJson('cock-smart-workspace-' + new Date().toISOString().slice(0, 10) + '.json', { ...workspace, cases: workspace.cases.map((item) => ({ ...item, imageAttachments: [] })) });
   const importWorkspace = async (file?: File) => {
     if (!file) return;
     try {
@@ -286,7 +321,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}><button type="button" disabled={cloudBusy || !cloudEmail.trim() || cloudPassword.length < 8} style={action(true)} onClick={() => void cloudSignIn(false)}>تسجيل الدخول</button><button type="button" disabled={cloudBusy || !cloudEmail.trim() || cloudPassword.length < 8} style={action()} onClick={() => void cloudSignIn(true)}>إنشاء حساب</button></div>
       </> : <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}><button type="button" disabled={cloudBusy || cloudNeedsPull} style={action(true)} onClick={() => void cloudPush()}>رفع النسخة الحالية للسحابة</button><button type="button" disabled={cloudBusy} style={action()} onClick={() => void cloudPull()}>تحميل النسخة السحابية</button><button type="button" disabled={cloudBusy} style={action()} onClick={() => void cloudSignOut()}>تسجيل الخروج</button></div>}
       {cloudMessage && <p role="status" style={{ margin: 0, fontSize: 11, lineHeight: 1.7 }}>{cloudMessage}</p>}
-      <small style={{ color: 'var(--text-muted)', fontSize: 10, lineHeight: 1.7 }}>{cloudNeedsPull ? 'توجد نسخة سحابية محفوظة: حمّلها أولًا لمراجعتها قبل السماح بالرفع. يتم فحص رقم المراجعة لتقليل خطر استبدال نسخة أحدث.' : 'المزامنة يدوية. يتم فحص رقم المراجعة قبل الرفع لاكتشاف التعديلات السحابية الأحدث. لكل حساب مساحة خاصة تحميها سياسات RLS؛ لا توجد مشاركة بين أعضاء الفريق في هذا الإصدار.'}</small>
+      <small style={{ color: 'var(--text-muted)', fontSize: 10, lineHeight: 1.7 }}>{cloudNeedsPull ? 'توجد نسخة سحابية محفوظة: حمّلها أولًا لمراجعتها قبل السماح بالرفع. يتم فحص رقم المراجعة لتقليل خطر استبدال نسخة أحدث.' : 'المزامنة يدوية وتشمل بيانات الحالات النصية فقط؛ صور الحالات تبقى على هذا الجهاز ولا تُرفع للسحابة أو تُضمّن في ملف JSON. لكل حساب مساحة خاصة تحميها سياسات RLS.'}</small>
     </section>
 
     {tab === 'flock' && <>
@@ -326,7 +361,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
         </div>
       </details>)}
       <label style={{ display: 'grid', gap: 5, fontSize: 11 }}>ملاحظات الحالة<textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} style={{ ...control, resize: 'vertical' }} placeholder="وصف تطور الحالة، الاستجابة، ظروف العنبر..." /></label>
-      <label style={{ display: 'grid', gap: 6, fontSize: 11 }}>صور الحالة (للتوثيق المحلي)<input type="file" accept="image/*" multiple onChange={(e) => setImageFiles(Array.from(e.target.files || []))} style={{ ...control, padding: 7 }} />{imageFiles.map((file) => <small key={file.name} style={{ color: 'var(--text-muted)' }}>{file.name} · {(file.size / 1024).toFixed(0)} KB</small>)}</label>
+      <label style={{ display: 'grid', gap: 6, fontSize: 11 }}>صور الحالة (تُحفظ محليًا مع الحالة)<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => setImageFiles(Array.from(e.target.files || []).slice(0, 4))} style={{ ...control, padding: 7 }} />{imageFiles.map((file) => <small key={file.name} style={{ color: 'var(--text-muted)' }}>{file.name} · {(file.size / 1024).toFixed(0)} KB</small>)}</label>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
         <button type="button" onClick={saveCase} style={action(true)}><Save size={14} /> حفظ الحالة في الأرشيف</button>
         <button type="button" onClick={resetForm} style={action()}>تفريغ النموذج</button>
@@ -335,7 +370,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
 
     {tab === 'cases' && <>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-        <div><strong style={{ fontSize: 13 }}>أرشيف الحالات المحفوظة</strong><p style={{ margin: '3px 0 0', color: 'var(--text-muted)', fontSize: 10 }}>البيانات محفوظة في المتصفح الحالي فقط؛ صدّر نسخة احتياطية لنقلها لجهاز آخر.</p></div>
+        <div><strong style={{ fontSize: 13 }}>أرشيف الحالات المحفوظة</strong><p style={{ margin: '3px 0 0', color: 'var(--text-muted)', fontSize: 10 }}>البيانات النصية محفوظة محليًا. صور الحالات محفوظة في قاعدة المتصفح ولا تنتقل ضمن النسخة الاحتياطية أو المزامنة السحابية.</p></div>
         <button type="button" style={action()} onClick={exportWorkspace}><Download size={14} /> تصدير نسخة احتياطية</button>
       </div>
       {!workspace.cases.length && <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>لا توجد حالات محفوظة بعد.</p>}
@@ -343,6 +378,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><strong style={{ fontSize: 12 }}>{item.flock} · {item.age || 'العمر غير محدد'}</strong><small style={{ color: 'var(--text-muted)' }}>{new Date(item.createdAt).toLocaleString('ar-EG')}</small></div>
         <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>القطيع: {item.population || '—'} · مريض: {item.sick || '—'} · نافق: {item.dead || '—'} · النفوق: {item.mortality || '—'}</div>
         <div style={{ fontSize: 11 }}>علامات موجودة: {item.signs.map((id) => findingCatalog.find((f) => f.id === id)?.label || id).join('، ') || 'لم تسجل'}</div>
+        {!!(item.imageAttachments?.length || item.imageNames.length) && <div style={{ display: 'grid', gap: 6 }}><strong style={{ fontSize: 11 }}>صور الحالة ({item.imageAttachments?.length || item.imageNames.length})</strong><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{(caseImageUrls[item.id] || []).map((image) => <a key={image.url} href={image.url} target="_blank" rel="noreferrer" style={{ display: 'grid', gap: 3, color: 'var(--primary)', fontSize: 10 }}><img src={image.url} alt={image.name} loading="lazy" style={{ width: 112, height: 88, objectFit: 'cover', borderRadius: 7, border: '1px solid var(--border)' }} />{image.name}</a>)}{(item.imageAttachments || []).filter((ref) => !(caseImageUrls[item.id] || []).some((image) => image.name === ref.name)).map((ref) => <small key={ref.id} style={{ color: 'var(--text-muted)' }}>{ref.name} · الصورة غير متاحة على هذا الجهاز</small>)}</div></div>}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
           <button type="button" style={action()} onClick={() => downloadJson(item.id + '.json', item)}><FileJson size={13} /> تصدير الحالة</button>
           <button type="button" style={action()} onClick={() => { const blob = new Blob([report(item)], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = item.id + '-report.txt'; a.click(); URL.revokeObjectURL(url); }}><Download size={13} /> التقرير النصي</button>
