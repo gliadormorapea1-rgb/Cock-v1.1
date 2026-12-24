@@ -56,7 +56,32 @@ export const REQUIREMENT_PROFILES:RequirementProfile[]=[
  {id:'ross_le_2kg',label:'Ross 308 – ≤ 2.0 kg',breed:'Ross 308',weightLabel:'≤ 2.0 kg',reference:ROSS,edition:'2022 · 0822-AVNR-035',phases:[phase('starter','Starter','0–10 أيام',2975,AA0,23,0.95,0.50,1700,V0),phase('grower','Grower','11–24 يومًا',3050,AA1,21.5,0.75,0.42,1600,V1),phase('finisher','Finisher','25 يومًا–التسويق',3100,AA2,19.5,0.65,0.36,1500,V2)]},
  {id:'ross_2_3_5kg',label:'Ross 308 – 2.0 إلى 3.5 kg',breed:'Ross 308',weightLabel:'2.0–3.5 kg',reference:ROSS,edition:'2022 · 0822-AVNR-035',phases:[phase('starter','Starter','0–10 أيام',2975,AA0,23,0.95,0.50,1700,V0),phase('grower','Grower','11–24 يومًا',3050,AA1,21.5,0.75,0.42,1600,V1),phase('finisher1','Finisher 1','25–39 يومًا',3100,AA2,19.5,0.65,0.36,1500,V2),phase('finisher2','Finisher 2','40 يومًا–التسويق',3125,AA3,18,0.60,0.34,1450,V2)]},
  {id:'ross_gt_3_5kg',label:'Ross 308 – > 3.5 kg',breed:'Ross 308',weightLabel:'> 3.5 kg',reference:ROSS,edition:'2022 · 0822-AVNR-035',phases:[phase('starter','Starter','0–10 أيام',2975,AA0,23,0.95,0.50,1700,V0),phase('grower','Grower','11–24 يومًا',3050,AA1,21.5,0.75,0.42,1600,V1),phase('finisher1','Finisher 1','25–39 يومًا',3100,AA2,19.5,0.65,0.36,1500,V2),phase('finisher2','Finisher 2','40–51 يومًا',3125,AA3,18,0.60,0.34,1450,V2),phase('finisher3','Finisher 3','52 يومًا–التسويق',3150,AA4,17,0.55,0.32,1450,V2)]}
-];
+];;
+const INDIAN_RIVER='Aviagen Indian River Broiler Nutrition Specifications 2022';
+const INDIAN_RIVER_URL='https://aviagen.com/assets/Tech_Center/LIR_Broiler/IR-BroilerNutritionSpecifications2022-EN.pdf';
+// The three 2022 Indian River as-hatched tables were checked against the corresponding Ross 2022 tables.
+// Their listed values match; each profile below carries Indian River's own source and identity.
+REQUIREMENT_PROFILES.push(...REQUIREMENT_PROFILES.filter((p)=>p.breed==='Ross 308').map((p):RequirementProfile=>({
+ ...p,
+ id:p.id.replace('ross_','indian_river_'),
+ label:p.label.replace('Ross 308','Indian River'),
+ breed:'Indian River',
+ reference:INDIAN_RIVER,
+ edition:'2022 · 0822-AVNIR-012',
+ phases:p.phases.map((ph)=>({
+  ...ph,
+  requirements:ph.requirements.map((r)=>({
+   ...r,
+   label:r.key==='me_kcal_kg'?'طاقة ME حسب Indian River':r.label,
+   labelEn:r.key==='me_kcal_kg'?'ME per kg (Indian River)':r.labelEn,
+   note:r.key==='cp_pct'?'Indian River يوضح أن CP مستوى إرشادي وليس احتياجًا مستقلًا؛ التركيز على توازن الأحماض الأمينية.':r.note,
+   source:INDIAN_RIVER,
+   sourceUrl:INDIAN_RIVER_URL,
+   basis:'Indian River Broiler Nutrition Specifications 2022؛ جدول as-hatched المطابق لفئة وزن التسويق؛ القيم لكل kg علف كما وردت في المصدر.'
+  }))
+ }))
+})));
+
 const af=(v:number,dm:number)=>v*dm/100, aa=(v:number,cp:number,dm:number)=>cp*v/100*dm/100, gkg=(v:number,dm:number)=>v*0.1*dm/100, energy=(v:number,dm:number)=>v*dm/100*239.005736;
 function ref(id:string,name:string,en:string,cat:string,dm:number,cp:number|null,cf:number|null,ee:number|null,me:number|null,minerals:Record<string,number>,amino:Record<string,number>,url:string,notes:string,sid:Partial<Record<NutrientKey,number>>={},sidSource?:string,sidSourceUrl?:string):Ingredient{
  const n:Partial<Record<NutrientKey,number|null>>={dm_pct:dm,moisture_pct:100-dm,cp_pct:cp===null?null:af(cp,dm),cf_pct:cf===null?null:af(cf,dm),ee_pct:ee===null?null:af(ee,dm),amen_kcal_kg:me===null?null:energy(me,dm)};
@@ -103,6 +128,7 @@ export const NUTRIENT_FIELDS:{key:NutrientKey;label:string;unit:string}[]=[
 ];
 export const SOURCE_REFERENCES=[
  {title:'Ross Broiler Nutrition Specifications 2022',url:ROSS_URL,details:'جداول الاحتياجات الثلاثة حسب وزن التسويق والمراحل العمرية وملحق نسب توازن البروتين.'},
+ {title:'Indian River Broiler Nutrition Specifications 2022',url:INDIAN_RIVER_URL,details:'مواصفات Indian River للطيور as-hatched حسب ثلاث فئات لوزن التسويق؛ تم إدخالها كملفات مستقلة مع مصدرها الأصلي.'},
  {title:'Feedipedia – Yellow maize',url:'https://www.feedipedia.org/node/11668',details:'تحليل الذرة الصفراء وAMEn والأحماض الأمينية الكلية.'},
  {title:'Feedipedia – Soybean meal type 48',url:'https://www.feedipedia.org/node/674',details:'تحليل كسب الصويا Type 48 والمعادن والأحماض الأمينية الكلية.'},
  {title:'Feedipedia – Wheat',url:'https://www.feedipedia.org/node/12754',details:'التحليل التقريبي والمعادن وAMEn للدجاج اللاحم.'},
