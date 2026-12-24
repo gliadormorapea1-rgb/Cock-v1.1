@@ -41,6 +41,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [showAnswers, setShowAnswers] = useState(false);
   const [expandedBranches, setExpandedBranches] = useState<number[]>([0]);
+  const [activeSlide, setActiveSlide] = useState(0);
   const [mediaBusy, setMediaBusy] = useState<'audio' | 'video' | null>(null);
   const [audioUrl, setAudioUrl] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
@@ -51,7 +52,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
 
   useEffect(() => {
     let alive = true;
-    setArtifact(null); setActiveType(null); setSaved([]); setSourceManifest([]); setSources([]); setNotebookId(null); setError('');
+    setArtifact(null); setActiveType(null); setSaved([]); setSourceManifest([]); setSources([]); setNotebookId(null); setError(''); setActiveSlide(0);
     if (!supabase) return () => { alive = false; };
     supabase.from('poultry_learning_artifacts').select('id,artifact_type,title,content,source_manifest,created_at')
       .eq('chapter_slug', chapter.slug).order('created_at', { ascending: false }).limit(8)
@@ -177,7 +178,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       const payload = await response.json();
       if (!response.ok) throw new Error(typeof payload?.error === 'string' ? payload.error : 'فشل إنشاء المحتوى (' + response.status + ').');
       const generated = payload.artifact as Artifact;
-      setArtifact(generated); setSourceManifest(payload.sourceManifest || []);
+      setArtifact(generated); setSourceManifest(payload.sourceManifest || []); setActiveSlide(0);
       const { data: savedRow, error: saveError } = await supabase.from('poultry_learning_artifacts').insert({
         user_id: session.user.id, notebook_id: notebookId, chapter_slug: chapter.slug, chapter_title: chapter.title,
         artifact_type: type, title: generated.title || chapter.title, content: generated,
@@ -191,7 +192,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
   };
 
   const loadSaved = (item: SavedArtifact) => {
-    setArtifact(item.content); setActiveType(item.artifact_type); setSourceManifest(item.source_manifest || []); setError(''); setFlipped([]); setAnswers({}); setShowAnswers(false);
+    setArtifact(item.content); setActiveType(item.artifact_type); setSourceManifest(item.source_manifest || []); setError(''); setFlipped([]); setAnswers({}); setShowAnswers(false); setActiveSlide(0);
   };
 
   useEffect(() => () => { mediaObjectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url)); mediaObjectUrlsRef.current = []; }, []);
@@ -403,7 +404,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
         {!showAnswers ? <button type="button" className="btn-primary" disabled={Object.keys(answers).length !== questions.length} onClick={() => setShowAnswers(true)} style={{ justifySelf: 'start' }}>صحّح الاختبار واعرض النتيجة</button> : <button type="button" onClick={() => { setAnswers({}); setShowAnswers(false); }} style={{ ...buttonStyle, justifySelf: 'start' }}>إعادة الاختبار</button>}
       </div>;
     }
-    if (activeType === 'slides') return <div style={{ display: 'grid', gap: 10 }}>{(artifact.slides || []).map((slide: any, i: number) => <div key={i} style={{ ...panel, padding: 14 }}><small style={{ color: 'var(--text-muted)' }}>شريحة {i + 1}</small><h3 style={{ margin: '5px 0 8px', fontSize: 17, color: 'var(--primary)' }}>{slide.title}</h3><ul style={{ margin: 0, paddingInlineStart: 20, fontSize: 13, lineHeight: 1.9 }}>{(slide.bullets || []).map((b: string, j: number) => <li key={j}>{b}</li>)}</ul>{slide.speakerNotes && <details style={{ marginTop: 8, fontSize: 12 }}><summary>ملاحظات المتحدث</summary><p>{slide.speakerNotes}</p></details>}</div>)}</div>;
+    if (activeType === 'slides') { const slides = artifact.slides || []; const slide = slides[Math.min(activeSlide, Math.max(0, slides.length - 1))]; return <div style={{ display: 'grid', gap: 10 }}>{slide && <div style={{ ...panel, padding: 18, minHeight: 250, display: 'grid', alignContent: 'start', gap: 10 }}><div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: 11 }}><span>عرض تقديمي</span><span>{activeSlide + 1} / {slides.length}</span></div><div style={{ height: 5, borderRadius: 99, background: 'var(--bg-subtle)', overflow: 'hidden' }}><div style={{ height: '100%', width: (((activeSlide + 1) / Math.max(1, slides.length)) * 100) + '%', background: 'var(--primary)', transition: 'width .2s' }} /></div><h3 style={{ margin: '12px 0 4px', fontSize: 20, color: 'var(--primary)' }}>{slide.title}</h3><ul style={{ margin: 0, paddingInlineStart: 22, fontSize: 14, lineHeight: 2 }}>{(slide.bullets || []).map((b: string, j: number) => <li key={j}>{b}</li>)}</ul>{slide.speakerNotes && <details style={{ marginTop: 8, fontSize: 12 }}><summary>ملاحظات المتحدث</summary><p>{slide.speakerNotes}</p></details>}</div>}<div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><button type='button' disabled={activeSlide <= 0} onClick={() => setActiveSlide((v) => Math.max(0, v - 1))} style={{ ...buttonStyle, opacity: activeSlide <= 0 ? .45 : 1 }}>الشريحة السابقة</button><button type='button' disabled={activeSlide >= slides.length - 1} onClick={() => setActiveSlide((v) => Math.min(slides.length - 1, v + 1))} style={{ ...buttonStyle, opacity: activeSlide >= slides.length - 1 ? .45 : 1 }}>الشريحة التالية</button></div></div>; }
     if (activeType === 'infographic') return <div style={{ ...panel, padding: 16, display: 'grid', gap: 12 }}><h3 style={{ margin: 0, textAlign: 'center', color: 'var(--primary)' }}>{artifact.title}</h3>{artifact.subtitle && <p style={{ textAlign: 'center', margin: 0, color: 'var(--text-muted)' }}>{artifact.subtitle}</p>}<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: 8 }}>{(artifact.sections || []).map((section: any, i: number) => <div key={i} style={{ padding: 12, borderRadius: 10, background: 'var(--bg-subtle)' }}><strong>{section.heading}</strong><ul style={{ paddingInlineStart: 18, fontSize: 12, lineHeight: 1.8 }}>{(section.items || []).map((x: string, j: number) => <li key={j}>{x}</li>)}</ul></div>)}</div><strong style={{ textAlign: 'center' }}>{artifact.takeaway}</strong></div>;
     if (activeType === 'audio_script') return <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.9, fontSize: 13 }}>{artifact.script}</div>;
     if (activeType === 'video_storyboard') return <div style={{ display: 'grid', gap: 9 }}>{(artifact.scenes || []).map((scene: any, i: number) => <div key={i} style={{ ...panel, padding: 12 }}><strong>المشهد {i + 1}: {scene.title}</strong><p style={{ fontSize: 12, marginBottom: 4 }}><b>الصورة:</b> {scene.visual}</p><p style={{ fontSize: 12, marginBottom: 0 }}><b>التعليق الصوتي:</b> {scene.narration}</p></div>)}</div>;
@@ -430,7 +431,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       </div>
       {sources.length > 0 && <div style={{ display: 'grid', gap: 6 }}>
         <strong style={{ fontSize: 11 }}>المصادر المضافة ({sources.length})</strong>
-        {sources.map((source) => <div key={source.id} style={{ ...panel, padding: '7px 9px', display: 'flex', alignItems: 'center', gap: 8 }}>
+        {sources.map((source) => <div key={source.id} style={{ ...panel, padding: '7px 9px', display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) auto auto', alignItems: 'center', gap: 8 }}>
           <FileText size={14} color="var(--primary)" /><span style={{ flex: 1, minWidth: 0, fontSize: 11 }}>{source.title}<small style={{ display: 'block', color: 'var(--text-muted)' }}>{source.source_type === 'pdf' ? 'ملف PDF' : 'نص مضاف'} · {Math.ceil(source.extracted_text.length / 1000)} ألف حرف تقريبًا</small></span>
           <button type="button" onClick={() => setExpandedSourceId((current) => current === source.id ? null : source.id)} style={{ ...buttonStyle, padding: '5px 7px', fontSize: 10 }}>{expandedSourceId === source.id ? 'إخفاء النص' : 'معاينة النص'}</button>
           <button type="button" onClick={() => void removeSource(source)} style={{ ...buttonStyle, padding: '5px 7px', fontSize: 10 }}>حذف</button>
