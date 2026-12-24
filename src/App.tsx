@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { HashRouter, Link, Route, Routes } from 'react-router-dom';
+import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { ArrowUp, Bot } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/Header';
@@ -26,6 +26,8 @@ import { LivestockPage } from './pages/LivestockPage';
 
 const AppShell: React.FC = () => {
   const { toast } = useApp();
+  const location = useLocation();
+  const isLivestock = location.pathname.startsWith('/livestock');
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
@@ -133,7 +135,7 @@ const AppShell: React.FC = () => {
       <SearchModal />
       <ImageLightbox />
 
-      <Link
+      {!isLivestock && <Link
           to="/assistant"
           className="floating-assistant-link"
           aria-label="افتح المساعد الذكي للدواجن"
@@ -141,7 +143,7 @@ const AppShell: React.FC = () => {
         >
           <span className="floating-assistant-label">اسأل مساعد الدواجن AI</span>
           <Bot size={29} strokeWidth={2.2} />
-      </Link>
+      </Link>}
 
       {showTop && (
         <button
