@@ -22,9 +22,12 @@ jobs:
       - run: npm run test:global-knowledge
       - run: npm run test:smart-suite
       - run: npm run test:smart-cloud
-      - run: npm run test:ai-diagnosis
-      - run: npm run test:openai-vision
-      - run: npm run test:ai-ui
+      - if: ${{ secrets.OPENAI_API_KEY != '' }}
+        run: npm run test:ai-diagnosis
+      - if: ${{ secrets.OPENAI_API_KEY != '' }}
+        run: npm run test:openai-vision
+      - if: ${{ secrets.OPENAI_API_KEY != '' }}
+        run: npm run test:ai-ui
       - run: npm run test:livestock
       - run: npm run typecheck
       - run: npm run build
