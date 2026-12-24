@@ -3,7 +3,7 @@ import type {LivestockAnimal,LivestockEvent,LivestockEventType} from '../data/li
 import {calculateExpectedDate,calculateExpensePerMilkUnit,calculateWeightChange,getUpcomingCalvingDates,getUpcomingHealthFollowUps,summarizeFinancials,summarizeMilkProduction} from '../utils/livestockOperationsEngine';
 
 type OperationsTab='reproduction'|'health'|'production'|'economics';
-type Props={tab:OperationsTab;animals:LivestockAnimal[];events:LivestockEvent[];onAddEvent:(event:LivestockEvent)=>void};
+type Props={tab:OperationsTab;animals:LivestockAnimal[];events:LivestockEvent[];speciesId:import('../data/livestockData').LivestockSpeciesId;onAddEvent:(event:LivestockEvent)=>void};
 const panel:React.CSSProperties={border:'1px solid var(--border)',borderRadius:14,padding:16,background:'var(--bg-elevated)',marginBottom:16};
 const field:React.CSSProperties={width:'100%',minWidth:0,padding:'9px 10px',border:'1px solid var(--border)',borderRadius:8,background:'var(--bg)',color:'var(--text)',fontFamily:'inherit'};
 const primary:React.CSSProperties={border:0,borderRadius:8,padding:'9px 14px',background:'var(--primary)',color:'#fff',fontFamily:'inherit',fontWeight:700,cursor:'pointer'};
@@ -12,7 +12,7 @@ const id=()=>globalThis.crypto?.randomUUID?.()??('op-'+Date.now().toString(36)+'
 const money=(value:number)=>new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(value);
 const dateOffset=(days:number)=>{const d=new Date();d.setDate(d.getDate()-days);return d.toISOString().slice(0,10);};
 
-export const LivestockOperationsPanel:React.FC<Props>=({tab,animals,events,onAddEvent})=>{
+export const LivestockOperationsPanel:React.FC<Props>=({tab,animals,events,speciesId,onAddEvent})=>{
  const [animalId,setAnimalId]=useState('');
  const [date,setDate]=useState(today());
  const [kind,setKind]=useState(tab==='reproduction'?'شبق':tab==='health'?'تحصين':tab==='production'?'milk':'expense');
@@ -33,7 +33,7 @@ export const LivestockOperationsPanel:React.FC<Props>=({tab,animals,events,onAdd
  const weightRows=useMemo(()=>animals.map(a=>({animal:a,change:calculateWeightChange(events,a.id)})).filter(x=>x.change),[animals,events]);
  const expectedDate=tab==='reproduction'&&kind==='تلقيح'&&gestationDays!==''?calculateExpectedDate(date,Number(gestationDays)):null;
  const add=(type:LivestockEventType,title:string,extra:string,qty:number|null=null,unitValue='',amountValue:number|null=null)=>{
-  onAddEvent({id:id(),animalId:animal?.id??'',animalTag:animal?.tag??'القطيع العام',speciesId:animal?.speciesId??'cattle',type,date,title,details:[details.trim(),extra].filter(Boolean).join('\n'),quantity:qty,unit:unitValue,amount:amountValue,createdAt:new Date().toISOString()});
+  onAddEvent({id:id(),animalId:animal?.id??'',animalTag:animal?.tag??'القطيع العام',speciesId:animal?.speciesId??speciesId,type,date,title,details:[details.trim(),extra].filter(Boolean).join('\n'),quantity:qty,unit:unitValue,amount:amountValue,createdAt:new Date().toISOString()});
   setDetails('');setQuantity('');setAmount('');setFollowUpDate('');
  };
  const submit=(e:React.FormEvent)=>{
