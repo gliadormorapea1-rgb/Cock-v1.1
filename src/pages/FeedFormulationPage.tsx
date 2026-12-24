@@ -5,13 +5,14 @@ import {createXlsxWorkbook} from '../utils/xlsxExport';
 import {getSupabaseClient} from '../lib/supabase';
 import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,ROSS_AA_RATIOS,SOURCE_REFERENCES,type Ingredient,type NutrientKey} from '../data/feedFormulationData';
 import {estimateFlockFeed,type FeedCurveSex} from '../data/feedConsumptionData';
+import {calculateFeedStock,dailyFeedPerBirdGrams,cumulativeMortalityPct,validateDailyRecord,type FlockDailyRecord,type FeedStockMovement} from '../utils/flockManagement';
 import {calculateFormula,calculateSupplementAmount,convertFromCanonical,convertToCanonical,fmt,massFromKg,massToKg,optimizeLeastCost,requirementStatus,type FormulaLine,type NutrientInputUnit} from '../utils/feedFormulationEngine';
 
 type NutrientProvenance={source:string;sourceUrl:string;updatedAt:string;basis:string};
 type RequirementOverride={value?:number;source?:string;sourceUrl?:string;updatedAt?:string;basis?:string};
 type LabAnalysis={id:string;ingredientId:string;sampleDate:string;labName:string;reportNumber:string;method:string;notes:string;values:Partial<Record<NutrientKey,number>>;createdAt:string};
-type Tab='formula'|'ingredients'|'requirements'|'amino'|'additives'|'lab'|'sources';
-type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string;massUnit?:'kg'|'g';amenTarget?:number|null;amenTargetSource?:string;amenTargetUrl?:string;labAnalyses?:LabAnalysis[];requirementOverrides?:Record<string,Partial<Record<NutrientKey,RequirementOverride>>>;flock?:{liveBirds:number;currentAgeDays:number;daysToFeed:number;sex:FeedCurveSex;expectedMortalityPct:number;wastePct:number}};
+type Tab='farm'|'formula'|'ingredients'|'requirements'|'amino'|'additives'|'lab'|'sources';
+type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string;massUnit?:'kg'|'g';amenTarget?:number|null;amenTargetSource?:string;amenTargetUrl?:string;labAnalyses?:LabAnalysis[];requirementOverrides?:Record<string,Partial<Record<NutrientKey,RequirementOverride>>>;flock?:{liveBirds:number;currentAgeDays:number;daysToFeed:number;sex:FeedCurveSex;expectedMortalityPct:number;wastePct:number;placedBirds?:number;placementDate?:string};dailyRecords?:FlockDailyRecord[];stockMovements?:FeedStockMovement[];houseName?:string};
 const KEY='cock-broiler-feed-v1';
 const LIBRARY_UPDATED='2026-12-24';
 const defaults=():Ingredient[]=>REFERENCE_INGREDIENTS.map((x)=>({...x,nutrients:{...x.nutrients},nutrientMeta:Object.fromEntries(Object.entries(x.nutrients).filter(([,v])=>v!==null&&v!==undefined).map(([key])=>[key,{source:key.startsWith('sid_')?(x.sidSource||x.source):x.source,sourceUrl:key.startsWith('sid_')?(x.sidSourceUrl||x.sourceUrl):x.sourceUrl,updatedAt:LIBRARY_UPDATED,basis:x.sourceBasis}])) as Partial<Record<NutrientKey,NutrientProvenance>>}));
@@ -40,6 +41,21 @@ export const FeedFormulationPage:React.FC=()=>{
  const [lines,setLines]=useState<FormulaLine[]>([{ingredientId:'yellow-maize',kg:0},{ingredientId:'soybean-meal-48',kg:0}]);
  const [batchKg,setBatchKg]=useState(0);
  const [liveBirds,setLiveBirds]=useState(0);
+ const [placedBirds,setPlacedBirds]=useState(0);
+ const [placementDate,setPlacementDate]=useState(new Date().toISOString().slice(0,10));
+ const [houseName,setHouseName]=useState('عنبر 1');
+ const [dailyRecords,setDailyRecords]=useState<FlockDailyRecord[]>([]);
+ const [stockMovements,setStockMovements]=useState<FeedStockMovement[]>([]);
+ const [logDate,setLogDate]=useState(new Date().toISOString().slice(0,10));
+ const [logAgeDays,setLogAgeDays]=useState(1);
+ const [logLiveBirds,setLogLiveBirds]=useState(0);
+ const [logDeadBirds,setLogDeadBirds]=useState(0);
+ const [logFeedKg,setLogFeedKg]=useState('');
+ const [logWeightG,setLogWeightG]=useState('');
+ const [stockDate,setStockDate]=useState(new Date().toISOString().slice(0,10));
+ const [stockKind,setStockKind]=useState<'opening'|'receipt'>('opening');
+ const [stockQty,setStockQty]=useState('');
+ const [stockNote,setStockNote]=useState('');
  const [currentAgeDays,setCurrentAgeDays]=useState(0);
  const [daysToFeed,setDaysToFeed]=useState(7);
  const [flockSex,setFlockSex]=useState<FeedCurveSex>('as_hatched');
@@ -80,7 +96,11 @@ export const FeedFormulationPage:React.FC=()=>{
  const supplementTarget=activeRequirements.find((x)=>x.key===supplementNutrient)?.value??null;
  const supplementPlan=useMemo(()=>calculateSupplementAmount(analysis.nutrients[supplementNutrient]?.value??null,supplementTarget,supplementProduct?.nutrients[supplementNutrient]??null,carrier?.nutrients[supplementNutrient]??null,analysis.totalKg,carrierLine?.kg??0),[analysis,supplementNutrient,supplementTarget,supplementProduct,carrier,carrierLine]);
  const flockEstimate=useMemo(()=>estimateFlockFeed({profileId,sex:flockSex,currentAgeDays,daysToFeed,liveBirds,expectedMortalityPct,wastePct}),[profileId,flockSex,currentAgeDays,daysToFeed,liveBirds,expectedMortalityPct,wastePct]);
- const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,flock:{liveBirds,currentAgeDays,daysToFeed,sex:flockSex,expectedMortalityPct,wastePct}};
+ const feedStockKg=useMemo(()=>calculateFeedStock(stockMovements),[stockMovements]);
+ const lastDailyRecord=dailyRecords[0];
+ const observedDailyFeed=lastDailyRecord?dailyFeedPerBirdGrams(lastDailyRecord.feedKg,lastDailyRecord.liveBirds):null;
+ const mortalityPct=cumulativeMortalityPct(placedBirds,lastDailyRecord?.liveBirds??liveBirds);
+ const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,flock:{liveBirds,currentAgeDays,daysToFeed,sex:flockSex,expectedMortalityPct,wastePct,placedBirds,placementDate},dailyRecords,stockMovements,houseName};
 
  function applySaved(value:Partial<Workspace>){
   if(Array.isArray(value.ingredients))setIngredients(value.ingredients.map((item:any)=>({...item,nutrientMeta:item.nutrientMeta||{}})));
@@ -88,7 +108,10 @@ export const FeedFormulationPage:React.FC=()=>{
   if(value.requirementOverrides&&typeof value.requirementOverrides==='object')setRequirementOverrides(value.requirementOverrides);
   if(Array.isArray(value.lines))setLines(value.lines);
   if(typeof value.batchKg==='number')setBatchKg(value.batchKg);
-  if(value.flock){setLiveBirds(value.flock.liveBirds??0);setCurrentAgeDays(value.flock.currentAgeDays??0);setDaysToFeed(value.flock.daysToFeed??7);setFlockSex(value.flock.sex??'as_hatched');setExpectedMortalityPct(value.flock.expectedMortalityPct??0);setWastePct(value.flock.wastePct??0);}
+  if(value.flock){setLiveBirds(value.flock.liveBirds??0);setCurrentAgeDays(value.flock.currentAgeDays??0);setDaysToFeed(value.flock.daysToFeed??7);setFlockSex(value.flock.sex??'as_hatched');setExpectedMortalityPct(value.flock.expectedMortalityPct??0);setWastePct(value.flock.wastePct??0);setPlacedBirds(value.flock.placedBirds??0);setPlacementDate(value.flock.placementDate??new Date().toISOString().slice(0,10));}
+  if(Array.isArray(value.dailyRecords))setDailyRecords(value.dailyRecords);
+  if(Array.isArray(value.stockMovements))setStockMovements(value.stockMovements);
+  if(typeof value.houseName==='string')setHouseName(value.houseName);
   if(value.massUnit==='kg'||value.massUnit==='g')setMassUnit(value.massUnit);
   if(typeof value.amenTarget==='number')setAmenTarget(value.amenTarget);else setAmenTarget(null);
   if(typeof value.amenTargetSource==='string')setAmenTargetSource(value.amenTargetSource);
@@ -128,7 +151,7 @@ export const FeedFormulationPage:React.FC=()=>{
    return()=>window.clearTimeout(timer);
   }
   setCloudLabel('محفوظ محليًا في المتصفح');
- },[loaded,ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,liveBirds,currentAgeDays,daysToFeed,flockSex,expectedMortalityPct,wastePct,cloudUser]);
+ },[loaded,ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,liveBirds,currentAgeDays,daysToFeed,flockSex,expectedMortalityPct,wastePct,placedBirds,placementDate,dailyRecords,stockMovements,houseName,cloudUser]);
 
  useEffect(()=>{
   if(!profile.phases.some((x)=>x.id===phaseId))setPhaseId(profile.phases[0].id);
@@ -216,7 +239,7 @@ export const FeedFormulationPage:React.FC=()=>{
   const record:FlockDailyRecord={id:makeId(),...recordWithoutId};
   setDailyRecords(old=>[record,...old.filter(x=>x.date!==record.date)]);
   setLiveBirds(record.liveBirds);setCurrentAgeDays(record.ageDays);
-  setStockMovements(old=>[...old,{id:makeId(),date:record.date,kind:'issue',quantityKg:record.feedKg,note:'صرف استهلاك يومي - '+houseName}]);
+  setStockMovements(old=>[...old.filter(x=>!(x.kind==='issue'&&x.date===record.date&&x.note==='صرف استهلاك يومي - '+houseName)),{id:makeId(),date:record.date,kind:'issue',quantityKg:record.feedKg,note:'صرف استهلاك يومي - '+houseName}]);
   setNotice('تم حفظ السجل اليومي وإضافة استهلاك العلف إلى حركة المخزون. راجع رصيد المخزن بعد التسجيل.');
  };
  const addStockMovement=()=>{
