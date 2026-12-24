@@ -34,6 +34,7 @@ Deno.serve(async (request) => {
   const providerKey = Deno.env.get('OPENAI_API_KEY') || Deno.env.get('DIAGNOSIS_API_KEY');
   const model = Deno.env.get('DIAGNOSIS_MODEL') || 'gpt-6.3-astra';
   if (!supabaseUrl || !anonKey) return reply({ error: 'Authentication service is not configured.' }, request, 503);
+  if (!providerKey) return reply({ error: 'OpenAI API key is not configured on the server.' }, request, 503);
 
   const authorization = request.headers.get('Authorization') || '';
   if (!authorization.startsWith('Bearer ')) return reply({ error: 'Authentication required.' }, request, 401);
