@@ -253,8 +253,8 @@ export const FeedFormulationPage:React.FC=()=>{
     <div className="feed-panel-heading"><div><h2>بيانات القطيع واحتياج العلف</h2><p>توقع كمية العلف للفترة القادمة اعتمادًا على استهلاك الطائر حسب العمر والجنس.</p></div></div>
     <div className="feed-settings-grid">
      <label>عدد الطيور الحية حاليًا<input type="number" min="1" step="1" value={liveBirds||''} onChange={(e)=>setLiveBirds(Math.max(0,Math.floor(Number(e.target.value)||0)))} placeholder="مثال: 10000"/></label>
-     <label>العمر الحالي (يوم)<input type="number" min="0" max="55" step="1" value={currentAgeDays} onChange={(e)=>setCurrentAgeDays(Math.max(0,Math.min(55,Math.floor(Number(e.target.value)||0)))}/></label>
-     <label>عدد أيام التغذية المطلوبة<input type="number" min="1" max="56" step="1" value={daysToFeed} onChange={(e)=>setDaysToFeed(Math.max(1,Math.min(56,Math.floor(Number(e.target.value)||1)))}/></label>
+     <label>العمر الحالي (يوم)<input type="number" min="0" max="55" step="1" value={currentAgeDays} onChange={(e)=>setCurrentAgeDays(Math.max(0,Math.min(55,Math.floor(Number(e.target.value)||0))))}/></label>
+     <label>عدد أيام التغذية المطلوبة<input type="number" min="1" max="56" step="1" value={daysToFeed} onChange={(e)=>setDaysToFeed(Math.max(1,Math.min(56,Math.floor(Number(e.target.value)||1))))}/></label>
      <label>نوع القطيع / منحنى الاستهلاك<select value={flockSex} onChange={(e)=>setFlockSex(e.target.value as FeedCurveSex)}><option value="as_hatched">مختلط (As-hatched)</option><option value="male">ذكور</option><option value="female">إناث</option></select></label>
      <label>نفوق متوقع خلال الفترة (%)<input type="number" min="0" max="100" step="0.1" value={expectedMortalityPct} onChange={(e)=>setExpectedMortalityPct(Math.max(0,Math.min(100,Number(e.target.value)||0)))}/></label>
      <label>هدر العلف (%)<input type="number" min="0" max="100" step="0.1" value={wastePct} onChange={(e)=>setWastePct(Math.max(0,Math.min(100,Number(e.target.value)||0)))}/></label>
