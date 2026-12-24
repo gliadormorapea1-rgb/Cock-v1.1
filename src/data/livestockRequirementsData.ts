@@ -110,3 +110,18 @@ export const LIVESTOCK_REQUIREMENT_PROFILES:LivestockRequirementProfile[]=[
  applicability:'لا تستخدم جداول الأبقار الحلاب أو اللحم كبديل تلقائي للجاموس.',
  limitations:'يجب إضافة مراجع جاموس موثوقة تراعي السلالة والوزن واللبن ومكوناته والحمل والظروف الحرارية ونظام التربية قبل تفعيل حساب الاحتياجات.'}
 ];
+
+export const BUFFALO_DAIRY_REFERENCE={
+ sourceName:'ICAR–CCARI, Nutrient requirements for buffaloes',
+ sourceUrl:'https://ccari.res.in/dss/buffalo.html',
+ sourceId:'icar-ccari-buffalo',
+ basis:'Maintenance by live weight plus milk production per kg of 4% fat-corrected milk (FCM).',
+ rows:[
+  {bwKg:450,meMcalDay:13.0,tdnKgDay:3.4,cpGDay:341,caGDay:18,pGDay:13},
+  {bwKg:500,meMcalDay:14.2,tdnKgDay:3.7,cpGDay:364,caGDay:20,pGDay:14},
+  {bwKg:550,meMcalDay:15.3,tdnKgDay:4.0,cpGDay:386,caGDay:22,pGDay:16},
+  {bwKg:600,meMcalDay:16.3,tdnKgDay:4.2,cpGDay:406,caGDay:24,pGDay:17}
+ ] as const,
+ milkPerKgFcm:{meMcal:1.24,tdnKg:.32,cpG:90,caG:2.73,pG:1.68},
+ limitations:'مرجع ICAR-CCARI هندي وليس معيارًا محليًا مثبتًا للجاموس المصري. الاستيفاء مسموح فقط داخل 450–600 كجم. يتطلب إنتاج اللبن إدخال قيمة 4% FCM وليس حجم اللبن الخام إذا لم يُصحح للدهن. لا يتضمن هذا الجدول كل المعادن أو الألياف أو الفيتامينات أو الحمل أو النمو.'
+};
