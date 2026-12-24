@@ -36,8 +36,8 @@ jobs:
         run: npm run test:smart-cloud
       - name: Build
         env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: https://psmhgpkgjjmltswwlyvj.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_NdzcBlWDvNZyn2LJX4VFLQ_s3gK01cx
         run: npm run build
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
