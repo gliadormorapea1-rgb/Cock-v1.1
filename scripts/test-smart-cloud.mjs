@@ -35,7 +35,7 @@ assert.ok(!edge.includes("Deno.env.get('APP_ORIGIN') || '*'"));
 assert.ok(edge.includes("kind.trim().toLowerCase() === 'gross'"));
 assert.ok(edge.includes('Exclude histopathology'));
 assert.ok(docs.includes('supabase functions deploy poultry-image-triage'));
-assert.ok(docs.includes('gross only'));
+assert.ok(docs.includes('gross clinical or anatomical observation'));
 assert.ok(!docs.includes('kind (gross or histopathology)'));
 assert.ok(component.includes('رفع النسخة الحالية للسحابة'));
 assert.ok(component.includes('تحميل النسخة السحابية'));
