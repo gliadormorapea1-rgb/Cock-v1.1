@@ -33,7 +33,7 @@ export const LivestockRationReferenceCheck:React.FC<{speciesId:LivestockSpeciesI
  const dailyCp=dmIntake!==null&&ration.crudeProteinPct!==null?dmIntake*ration.crudeProteinPct/100:null;
  const rows=[['CP % من DM',ration.crudeProteinPct,metrics.cp],['NDF % من DM',ration.ndfPct,metrics.ndf],['Ca % من DM',ration.calciumPct,metrics.ca],['P % من DM',ration.phosphorusPct,metrics.p]] as const;
  return <article style={panel}>
-  <h3>مقارنة الخلطة بمرجع الأبقار الحلاب</h3>
+  <h3>مقارنة الخلطة بالاحتياجات المرجعية حسب النوع</h3>
   {speciesId==='buffalo'?<>
    <p>أدخل وزن الجاموس وإنتاج اللبن المصحح إلى 4% دهن (FCM)، وكمية العليقة اليومية كما تُقدّم. تُقارن الإمدادات الغذائية بمرجع ICAR-CCARI ضمن نطاق الوزن المنشور فقط.</p>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:8}}>
