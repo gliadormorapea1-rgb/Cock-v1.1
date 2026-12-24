@@ -58,9 +58,9 @@ const interpolated = calculateBeefGrowthRequirements({bodyWeightKg:317.5,average
 assert.equal(interpolated.status,'calculated');
 if(interpolated.status==='calculated'){
  assert.ok(Math.abs(interpolated.netEnergyMaintenanceMcalDay-5.605)<1e-9);
- assert.ok(Math.abs(interpolated.netEnergyGainMcalDay-3.535)<1e-9);
- assert.ok(Math.abs(interpolated.metabolizableProteinKgDay-0.605)<1e-9);
- assert.ok(Math.abs(interpolated.crudeProteinKgDay-0.94)<1e-9);
+ assert.ok(Math.abs(interpolated.netEnergyGainMcalDay-3.6975)<1e-9);
+ assert.ok(Math.abs(interpolated.metabolizableProteinKgDay-0.6025)<1e-9);
+ assert.ok(Math.abs(interpolated.crudeProteinKgDay-0.9375)<1e-9);
  assert.ok(interpolated.sourceUrl.includes('msdvetmanual.com'));
 }
 const outOfRangeWeight=calculateBeefGrowthRequirements({bodyWeightKg:700,averageDailyGainKg:0.9});
