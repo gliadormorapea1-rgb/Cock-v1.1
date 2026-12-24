@@ -12,6 +12,8 @@ const analysis=calculateFormula(
  [{...maize,priceEgpKg:20},{...soy,priceEgpKg:30}]
 );
 assert.equal(analysis.totalKg,200);
+assert.equal(analysis.nutrients.me_kcal_kg,undefined);
+assert.ok(analysis.warnings.some((x)=>x.includes('AMEn')));
 assert.ok(analysis.nutrients.amen_kcal_kg?.value!==null);
 const expectedEnergy=((maize.nutrients.amen_kcal_kg as number)+(soy.nutrients.amen_kcal_kg as number))/2;
 assert.ok(Math.abs((analysis.nutrients.amen_kcal_kg?.value as number)-expectedEnergy)<1e-9);
@@ -52,8 +54,10 @@ assert.equal(blocked.status,'blocked');
 
 assert.ok(Math.abs(convertToCanonical(1,'me_kcal_kg','MJ/kg')-239.005736)<1e-9);
 assert.ok(Math.abs(convertFromCanonical(239.005736,'me_kcal_kg','MJ/kg')-1)<1e-9);
+assert.ok(Math.abs(convertToCanonical(1,'amen_kcal_kg','MJ/kg')-239.005736)<1e-9);
 assert.equal(convertToCanonical(10,'cp_pct','g/kg'),1);
 assert.equal(massToKg(500,'g'),0.5);
+assert.equal(massFromKg(1,'kg'),1);
 
 const supplement=calculateSupplementAmount(1.10,1.32,78.8,0.27,1000,100);
 assert.equal(supplement.status,'ready');
