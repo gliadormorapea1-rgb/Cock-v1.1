@@ -7,6 +7,7 @@ const ingredients:LivestockFeedIngredient[]=[
 {id:'b',name:'علف ب',dryMatterPct:88,crudeProteinPct:10,meMcalKg:2.8,ndfPct:20,calciumPct:.5,phosphorusPct:.3,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:8}
 ];
 const result=calculateLivestockRation([{speciesId:'cattle',ingredientId:'a',inclusionPct:60},{speciesId:'cattle',ingredientId:'b',inclusionPct:40}],ingredients,1000);
+console.log('RATION_DEBUG',JSON.stringify(result));
 assert.equal(result.isComplete,true);
 const withUnused=calculateLivestockRation([{speciesId:'cattle',ingredientId:'a',inclusionPct:100},{speciesId:'cattle',ingredientId:'empty',inclusionPct:0}],ingredients,100);
 assert.equal(withUnused.crudeProteinPct,20,'zero-inclusion ingredients must not invalidate weighted nutrient averages');assert.equal(result.totalInclusionPct,100);assert.ok(Math.abs((result.crudeProteinPct??0)-16.053811659192824)<1e-9,'protein is calculated on total dry matter, not as-fed weight');assert.equal(result.batchKg,1000);assert.equal(result.ingredientResults[0].kg,600);assert.equal(result.totalAsFedKg,1000);assert.ok(Math.abs((result.totalDryMatterKg??0)-892)<1e-9);assert.ok(Math.abs((result.totalCostEgp??0)-9200)<1e-9);
