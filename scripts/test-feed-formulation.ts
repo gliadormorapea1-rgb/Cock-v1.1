@@ -63,6 +63,12 @@ const mix=Object.fromEntries(optimal.lines.map((x)=>[x.ingredientId,x.kg]));
 assert.ok(Math.abs((mix.a??0)-50)<1e-6);
 assert.ok(Math.abs((mix.b??0)-50)<1e-6);
 assert.ok(Math.abs((optimal.costEgp??0)-150)<1e-6);
+const amenIngredients=[synthetic('am','AM',1,3000,0.8),{...synthetic('bm','BM',2,4000,1.5),nutrients:{amen_kcal_kg:4000,sid_lysine_pct:1.5}},{...synthetic('am','AM',1,3000,0.8),nutrients:{amen_kcal_kg:3000,sid_lysine_pct:0.8}}].filter((item,index)=>index!==0);
+const amenReq:Requirement[]=[{key:'amen_kcal_kg',label:'AMEn',labelEn:'AMEn',unit:'kcal/kg',value:3500,kind:'minimum'}];
+const amenSolution=optimizeLeastCost(amenIngredients,100,amenReq,['amen_kcal_kg']);
+assert.equal(amenSolution.status,'optimal');
+assert.ok(Math.abs((amenSolution.costEgp??0)-150)<1e-6);
+
 
 const impossible=optimizeLeastCost([testIngredients[0],synthetic('b','B',2,4000,1.5,40)],100,requirements,['me_kcal_kg','sid_lysine_pct']);
 assert.equal(impossible.status,'infeasible');
