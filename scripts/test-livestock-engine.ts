@@ -3,13 +3,13 @@ import {calculateLivestockRation,summarizeHerd,validateAnimalTag,summarizeEvents
 import type {LivestockAnimal,LivestockFeedIngredient,LivestockEvent} from '../src/data/livestockData.ts';
 import {LIVESTOCK_SCIENTIFIC_SOURCES,SCIENTIFIC_FEED_REFERENCES} from '../src/data/livestockScientificData.ts';
 const ingredients:LivestockFeedIngredient[]=[
-{id:'a',name:'علف أ',dryMatterPct:90,crudeProteinPct:20,meMcalKg:2.5,ndfPct:30,calciumPct:1,phosphorusPct:.5},
-{id:'b',name:'علف ب',dryMatterPct:88,crudeProteinPct:10,meMcalKg:2.8,ndfPct:20,calciumPct:.5,phosphorusPct:.3}
+{id:'a',name:'علف أ',dryMatterPct:90,crudeProteinPct:20,meMcalKg:2.5,ndfPct:30,calciumPct:1,phosphorusPct:.5,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:10},
+{id:'b',name:'علف ب',dryMatterPct:88,crudeProteinPct:10,meMcalKg:2.8,ndfPct:20,calciumPct:.5,phosphorusPct:.3,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:8}
 ];
 const result=calculateLivestockRation([{speciesId:'cattle',ingredientId:'a',inclusionPct:60},{speciesId:'cattle',ingredientId:'b',inclusionPct:40}],ingredients,1000);
 assert.equal(result.isComplete,true);
 const withUnused=calculateLivestockRation([{speciesId:'cattle',ingredientId:'a',inclusionPct:100},{speciesId:'cattle',ingredientId:'empty',inclusionPct:0}],ingredients,100);
-assert.equal(withUnused.crudeProteinPct,20,'zero-inclusion ingredients must not invalidate weighted nutrient averages');assert.equal(result.totalInclusionPct,100);assert.equal(result.crudeProteinPct,16);assert.equal(result.batchKg,1000);assert.equal(result.ingredientResults[0].kg,600);
+assert.equal(withUnused.crudeProteinPct,20,'zero-inclusion ingredients must not invalidate weighted nutrient averages');assert.equal(result.totalInclusionPct,100);assert.ok(Math.abs((result.crudeProteinPct??0)-16.08433734939759)<1e-9,'protein is calculated on total dry matter, not as-fed weight');assert.equal(result.batchKg,1000);assert.equal(result.ingredientResults[0].kg,600);assert.equal(result.totalAsFedKg,1000);assert.ok(Math.abs((result.totalDryMatterKg??0)-892)<1e-9);assert.ok(Math.abs((result.totalCostEgp??0)-9200)<1e-9);
 assert.equal(calculateLivestockRation([{ingredientId:'a',inclusionPct:80}],ingredients).isComplete,false);
 assert.equal(calculateLivestockRation([{ingredientId:'a',inclusionPct:100}],[{...ingredients[0],meMcalKg:null}]).missingData.includes('علف أ: الطاقة الممثلة ME'),true);
 const animals=[{id:'1',tag:'C-01',speciesId:'cattle',breed:'بلدي',sex:'female',birthDate:'2024-01-01',weightKg:400,status:'active',purpose:'dairy',source:'',notes:'',createdAt:''}] as LivestockAnimal[];
@@ -22,3 +22,15 @@ assert.equal(SCIENTIFIC_FEED_REFERENCES.length>=4,true);
 for(const feed of SCIENTIFIC_FEED_REFERENCES){assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id===feed.sourceId));for(const item of Object.values(feed.values)){assert.ok(item.min<=item.mean&&item.mean<=item.max);}}
 assert.equal(SCIENTIFIC_FEED_REFERENCES.find(x=>x.id==='maize-na-me')?.values.crudeProteinDM?.mean,8.8);
 console.log('Livestock engine and scientific reference tests passed');
+
+const asFedBasis:LivestockFeedIngredient={...ingredients[0],id:'c',name:'علف محسوب كما يقدم',dryMatterPct:50,crudeProteinPct:10,nutrientBasis:'as_fed'};
+const asFedResult=calculateLivestockRation([{speciesId:'sheep',ingredientId:'c',inclusionPct:100}],[asFedBasis],100);
+assert.equal(asFedResult.crudeProteinPct,20,'as-fed nutrient values must be converted to a dry-matter basis');
+const unknownBasis=calculateLivestockRation([{speciesId:'cattle',ingredientId:'u',inclusionPct:100}],[{...ingredients[0],id:'u',nutrientBasis:'unknown'}],100);
+assert.equal(unknownBasis.crudeProteinPct,null,'unknown legacy basis must not be silently assumed');
+assert.equal(unknownBasis.isComplete,false);
+const mixed=calculateLivestockRation([{speciesId:'cattle',ingredientId:'a',inclusionPct:50},{speciesId:'buffalo',ingredientId:'b',inclusionPct:50}],ingredients,100);
+assert.equal(mixed.mixedSpecies,true,'one ration cannot mix species');
+assert.equal(mixed.isComplete,false);
+const noPrice=calculateLivestockRation([{speciesId:'cattle',ingredientId:'x',inclusionPct:100}],[{...ingredients[0],id:'x',priceEgpPerKg:null}],100);
+assert.equal(noPrice.totalCostEgp,null,'cost must be unavailable if a price is missing');
