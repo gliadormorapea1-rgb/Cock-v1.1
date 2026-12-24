@@ -110,17 +110,17 @@ const missingSid=calculateFormula(
 assert.equal(missingSid.nutrients.sid_lysine_pct?.value,null);
 assert.deepEqual(missingSid.nutrients.sid_lysine_pct?.missingIngredients,['كسب فول الصويا 48%']);
 
+const synthetic=(id:string,name:string,price:number,energy:number,lys:number,max=100):Ingredient=>({
+ id,name,nameEn:name,category:'test',priceEgpKg:price,minInclusionPct:0,maxInclusionPct:max,
+ nutrients:{me_kcal_kg:energy,sid_lysine_pct:lys},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false
+});
 const phaseBoundItem={...synthetic('phase','Phase bound',1,3000,1),phaseMaxInclusionPct:{starter:20,finisher:60}};
-const phaseBoundResult=optimizeLeastCost([phaseBoundItem,synthetic('phase2','Other',2,4000,1)],100,[{key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:3000,kind:'minimum'}],['me_kcal_kg'],'starter');
+const phaseBoundResult=optimizeLeastCost([phaseBoundItem,synthetic('phase2','Other',2,4000,1)],100,[{key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:2800,kind:'minimum'}],['me_kcal_kg'],'starter');
 assert.equal(phaseBoundResult.status,'optimal');
 assert.ok((phaseBoundResult.lines.find(x=>x.ingredientId==='phase')?.kg??0)<=20.000001,'phase-specific inclusion cap must be applied by optimizer');
 const invalidPhaseBound=optimizeLeastCost([{...phaseBoundItem,phaseMaxInclusionPct:{starter:101}},synthetic('phase3','Other 2',2,4000,1)],100,[{key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:3000,kind:'minimum'}],['me_kcal_kg'],'starter');
 assert.equal(invalidPhaseBound.status,'blocked','phase-specific bounds above 100% must be rejected');
 
-const synthetic=(id:string,name:string,price:number,energy:number,lys:number,max=100):Ingredient=>({
- id,name,nameEn:name,category:'test',priceEgpKg:price,minInclusionPct:0,maxInclusionPct:max,
- nutrients:{me_kcal_kg:energy,sid_lysine_pct:lys},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false
-});
 const testIngredients=[synthetic('a','A',1,3000,0.8),synthetic('b','B',2,4000,1.5)];
 const requirements:Requirement[]=[
  {key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:3500,kind:'minimum'},
