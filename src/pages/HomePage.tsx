@@ -6,6 +6,7 @@ import {
   BookOpen,
   BookOpenText,
   Brain,
+  MessageCircle,
   CheckCircle2,
   Clock,
   Egg,
@@ -136,6 +137,39 @@ export const HomePage: React.FC = () => {
             <div className="hero-stat-label">كلمة علمية موثقة</div>
           </div>
         </div>
+      </section>
+
+      <section
+        aria-label="المساعد الحواري الذكي"
+        style={{
+          margin: '18px 0',
+          padding: '18px 20px',
+          borderRadius: 16,
+          border: '1px solid var(--primary)',
+          background: 'linear-gradient(110deg, var(--primary-soft), var(--bg-elevated))',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 14,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 13, minWidth: 220 }}>
+          <div style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 14, display: 'grid', placeItems: 'center', background: 'var(--primary)', color: '#fff' }}>
+            <MessageCircle size={25} />
+          </div>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--primary)', marginBottom: 4 }}>المساعد الذكي متاح الآن</div>
+            <h2 style={{ margin: 0, fontSize: 18 }}>اسأل مساعد الدواجن AI</h2>
+            <p style={{ margin: '5px 0 0', fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+              دردشة علمية لشرح الأمراض والتشريح والتغذية والتحصينات ومناقشة الحالات.
+            </p>
+          </div>
+        </div>
+        <Link to="/assistant" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', padding: '11px 17px' }}>
+          <MessageCircle size={17} />
+          افتح المحادثة الآن
+        </Link>
       </section>
 
       {lastPosition && (
