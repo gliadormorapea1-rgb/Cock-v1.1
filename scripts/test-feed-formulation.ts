@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { REFERENCE_INGREDIENTS } from '../src/data/feedFormulationData.ts';
 import type { Ingredient, Requirement } from '../src/data/feedFormulationData.ts';
-import { calculateFormula, convertFromCanonical, convertToCanonical, massToKg, optimizeLeastCost } from '../src/utils/feedFormulationEngine.ts';
+import { calculateFormula, calculateSupplementAmount, convertFromCanonical, convertToCanonical, massToKg, optimizeLeastCost } from '../src/utils/feedFormulationEngine.ts';
 
 const maize=REFERENCE_INGREDIENTS.find((x)=>x.id==='yellow-maize')!;
 const soy=REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-meal-48')!;
@@ -51,6 +51,6 @@ assert.equal(blocked.status,'blocked');
 assert.ok(Math.abs(convertToCanonical(1,'me_kcal_kg','MJ/kg')-239.005736)<1e-9);
 assert.ok(Math.abs(convertFromCanonical(239.005736,'me_kcal_kg','MJ/kg')-1)<1e-9);
 assert.equal(convertToCanonical(10,'cp_pct','g/kg'),1);
-assert.equal(massToKg(500,'g'),0.5);
+assert.equal(massToKg(500,'g'),0.5);\n\nconst supplement=calculateSupplementAmount(1.10,1.32,78.8,0.27,1000,100);\nassert.equal(supplement.status,'ready');\nassert.ok(Math.abs((supplement.kg??0)-2.80147)<0.0001);\nassert.equal(calculateSupplementAmount(null,1.32,78.8,0.27,1000,100).status,'blocked');
 
 console.log('Feed formulation engine tests passed: weighted analysis, missing SID guard, LP optimum, infeasible LP, and unit conversions.');
