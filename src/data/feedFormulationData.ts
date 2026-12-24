@@ -136,6 +136,38 @@ function cobbProfile(id:string,label:string,weightLabel:string,ds:CP[]):Requirem
 }
 REQUIREMENT_PROFILES.push(cobbProfile('cobb500_medium_large','Cobb 500 – Medium & Large','Medium and large market',cm),cobbProfile('cobb500_small','Cobb 500 – Small','Small market',cs));
 
+
+const HUBBARD='Hubbard Efficiency Plus Broiler Guide and Nutrient Specifications';
+const HUBBARD_URL='https://www.hubbardbreeders.com/medias/3262/broiler-guide-efficiency-plus-en.pdf';
+type HP={id:string;label:string;age:string;energy:number;aa:number[][];cp:[number,number];ca:[number,number];p:[number,number];na:[number,number];cl:[number,number]};
+const h1:HP[]=[
+{id:'starter',label:'Starter',age:'0–10 days',energy:3000,aa:[[1.41,1.27],[.56,.51],[1.07,.95],[1.10,.96],[.94,.83],[1.51,1.33],[.24,.20],[.95,.83]],cp:[22.5,23.1],ca:[.98,1.03],p:[.48,.50],na:[.16,.23],cl:[.16,.24]},
+{id:'grower',label:'Grower',age:'10–22 days',energy:3100,aa:[[1.29,1.15],[.53,.47],[.99,.87],[1.01,.88],[.87,.76],[1.40,1.21],[.21,.18],[.87,.76]],cp:[20.5,21.1],ca:[.88,.95],p:[.45,.47],na:[.16,.20],cl:[.16,.22]},
+{id:'finisher',label:'Finisher',age:'22 days–market',energy:3200,aa:[[1.15,1.03],[.48,.43],[.90,.79],[.92,.80],[.79,.69],[1.26,1.10],[.20,.18],[.79,.69]],cp:[19.04,20],ca:[.80,.85],p:[.39,.42],na:[.15,.18],cl:[.16,.22]}];
+const h2:HP[]=[h1[0],h1[1],
+{id:'finisher1',label:'Finisher 1',age:'22–38 days',energy:3150,aa:[[1.13,1.01],[.48,.42],[.89,.78],[.91,.79],[.78,.68],[1.24,1.08],[.20,.17],[.78,.68]],cp:[18.74,19.69],ca:[.78,.84],p:[.39,.41],na:[.15,.18],cl:[.16,.22]},
+{id:'finisher2',label:'Finisher 2',age:'38 days–market',energy:3200,aa:[[1.09,.96],[.47,.41],[.85,.75],[.87,.76],[.75,.65],[1.19,1.04],[.19,.16],[.75,.65]],cp:[18.4,19.2],ca:[.73,.79],p:[.36,.39],na:[.15,.18],cl:[.16,.22]}];
+function hProfile(id:string,label:string,weightLabel:string,ds:HP[]):RequirementProfile{
+const base=REQUIREMENT_PROFILES.find(p=>p.breed==='Ross 308'&&p.weightLabel==='> 3.5 kg')!;
+return {id,label,breed:'Hubbard Efficiency Plus',weightLabel,reference:HUBBARD,edition:'V-2026-09',phases:ds.map((d,i)=>({id:d.id,label:d.label,age:d.age,requirements:base.phases[Math.min(i,4)].requirements.map((r):Requirement=>{
+const q={...r,source:HUBBARD,sourceUrl:HUBBARD_URL,updatedAt:'2026-12-24',basis:'Hubbard Efficiency Plus Broiler Guide V-2026-09, Appendix 3; example diet specifications.'};
+const tk:NutrientKey[]=['total_lysine_pct','total_methionine_pct','total_methionine_cystine_pct','total_valine_pct','total_isoleucine_pct','total_arginine_pct','total_tryptophan_pct','total_threonine_pct'];
+const sk:NutrientKey[]=['sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_threonine_pct'];
+const ti=tk.indexOf(r.key),si=sk.indexOf(r.key);
+if(r.key==='me_kcal_kg')q.value=d.energy;
+else if(ti>=0)q.value=d.aa[ti][0];
+else if(si>=0)q.value=d.aa[si][1];
+else if(r.key==='cp_pct'){q.value=d.cp[0];q.max=d.cp[1];q.kind='range';}
+else if(r.key==='ca_pct'){q.value=d.ca[0];q.max=d.ca[1];q.kind='range';}
+else if(r.key==='p_available_pct'){q.value=d.p[0];q.max=d.p[1];q.kind='range';}
+else if(r.key==='na_pct'){q.value=d.na[0];q.max=d.na[1];q.kind='range';}
+else if(r.key==='cl_pct'){q.value=d.cl[0];q.max=d.cl[1];q.kind='range';}
+else {q.value=0;q.kind='guidance';q.note='غير وارد في جدول المثال المنشور؛ لا يستخدم كقيد تحسين.';}
+return q;
+})}))};
+}
+REQUIREMENT_PROFILES.push(hProfile('hubbard_efficiency_plus_1_8_2_2','Hubbard Efficiency Plus – 1.8 to 2.2 kg','1.8–2.2 kg',h1),hProfile('hubbard_efficiency_plus_2_2_3','Hubbard Efficiency Plus – 2.2 to 3.0 kg','2.2–3.0 kg',h2));
+
 const af=(v:number,dm:number)=>v*dm/100, aa=(v:number,cp:number,dm:number)=>cp*v/100*dm/100, gkg=(v:number,dm:number)=>v*0.1*dm/100, energy=(v:number,dm:number)=>v*dm/100*239.005736;
 function ref(id:string,name:string,en:string,cat:string,dm:number,cp:number|null,cf:number|null,ee:number|null,me:number|null,minerals:Record<string,number>,amino:Record<string,number>,url:string,notes:string,sid:Partial<Record<NutrientKey,number>>={},sidSource?:string,sidSourceUrl?:string):Ingredient{
  const n:Partial<Record<NutrientKey,number|null>>={dm_pct:dm,moisture_pct:100-dm,cp_pct:cp===null?null:af(cp,dm),cf_pct:cf===null?null:af(cf,dm),ee_pct:ee===null?null:af(ee,dm),amen_kcal_kg:me===null?null:energy(me,dm)};
@@ -185,6 +217,7 @@ export const SOURCE_REFERENCES=[
  {title:'Indian River Broiler Nutrition Specifications 2022',url:INDIAN_RIVER_URL,details:'مواصفات Indian River للطيور as-hatched حسب ثلاث فئات لوزن التسويق؛ تم إدخالها كملفات مستقلة مع مصدرها الأصلي.'},
  {title:'Arbor Acres Broiler Nutrition Specifications 2022',url:AA_URL,details:'المواصفات الرسمية لفئات وزن التسويق الثلاث.'},
  {title:'Cobb500 Broiler Performance & Nutrition Supplement 2022',url:COBB_URL,details:'جداول الطيور الصغيرة والمتوسطة والكبيرة؛ الطاقة AMEn والأحماض الأمينية القابلة للهضم.'},
+ {title:'Hubbard Efficiency Plus Broiler Guide and Nutrient Specifications (V-2026-09)',url:HUBBARD_URL,details:'أمثلة مواصفات غذائية لوزني تسويق 1.8–2.2 kg و2.2–3.0 kg، تشمل total وdigestible amino acids ونطاقات CP وCa وavailable P وNa وCl.'},
  {title:'Feedipedia – Yellow maize',url:'https://www.feedipedia.org/node/11668',details:'تحليل الذرة الصفراء وAMEn والأحماض الأمينية الكلية.'},
  {title:'Feedipedia – Soybean meal type 48',url:'https://www.feedipedia.org/node/674',details:'تحليل كسب الصويا Type 48 والمعادن والأحماض الأمينية الكلية.'},
  {title:'Feedipedia – Wheat',url:'https://www.feedipedia.org/node/12754',details:'التحليل التقريبي والمعادن وAMEn للدجاج اللاحم.'},
