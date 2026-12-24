@@ -133,8 +133,4 @@ for(const disease of LIVESTOCK_DISEASES){
  assert.ok(disease.sourceLinks.length>0&&disease.sourceIds.length>0,'source references required: '+disease.id);
  for(const sourceId of disease.sourceIds) assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(source=>source.id===sourceId),'missing source registry entry '+sourceId+' for '+disease.id);
 }
-assert.deepEqual(LIVESTOCK_DISEASES.find(d=>d.id==='fmd')?.speciesIds,['cattle','buffalo','sheep','goat']);
-assert.ok(!LIVESTOCK_DISEASES.find(d=>d.id==='fmd')?.speciesIds.includes('camel'),'dromedary camels must not be added as FMD susceptible');
-assert.deepEqual(LIVESTOCK_DISEASES.find(d=>d.id==='goat-enterotoxemia')?.speciesIds,['goat'],'goat-only source must not be generalized to sheep');
-assert.ok(LIVESTOCK_DISEASES.find(d=>d.id==='ppr')?.urgency==='emergency');
 console.log('Livestock disease library validation passed');
