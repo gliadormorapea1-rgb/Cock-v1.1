@@ -65,10 +65,10 @@ export const BEEF_GROWTH_REFERENCE={
  ] as const,
  limitations:'قيم الطاقة هي NE maintenance وNE gain منفصلتين؛ لا تجمعها أو تحولها إلى ME دون نموذج كفاءة الطاقة. MP ليس CP. جداول CP تفترض أن 64% من CP متاح كـMP وأن النيتروجين والطاقة لا يحدان تخليق بروتين الميكروبات. القيم محسوبة لأبقار لحم بوزن ناضج مرجعي 635 كجم.'
 };
-const profile=(p:Omit<LivestockRequirementProfile,'sourceId'>):LivestockRequirementProfile=>({...p,sourceId:'merck-vet'});
+const profile=(p:Omit<LivestockRequirementProfile,'sourceId'> & {sourceId?:string}):LivestockRequirementProfile=>({...p,sourceId:p.sourceId??'merck-vet'});
 export const LIVESTOCK_REQUIREMENT_PROFILES:LivestockRequirementProfile[]=[
  ...dairyProfiles,
- profile({id:'sheep-maintenance',speciesId:'sheep',speciesNameAr:'الأغنام',productionClass:'نعاج بالغة غير نامية وغير حلابة',stage:'صيانة',referenceAnimal:'إرشاد عام؛ لا يحدد وزنًا واحدًا',
+ profile({id:'sheep-maintenance',sourceId:'merck-sheep-2025',speciesId:'sheep',speciesNameAr:'الأغنام',productionClass:'نعاج بالغة غير نامية وغير حلابة',stage:'صيانة',referenceAnimal:'إرشاد عام؛ لا يحدد وزنًا واحدًا',
  metrics:[
   {key:'cp',labelAr:'الحد الأدنى للبروتين الخام',value:7,unit:'%',basis:'من DM'},
   {key:'tdn',labelAr:'تركيز TDN يمكنه عادة تلبية الصيانة',value:50,unit:'%',basis:'من DM'},
@@ -77,7 +77,7 @@ export const LIVESTOCK_REQUIREMENT_PROFILES:LivestockRequirementProfile[]=[
  ],sourceName:'Merck Veterinary Manual – Nutritional Requirements of Sheep',sourceUrl:merckSheep,status:'general_guidance',
  applicability:'إرشادات عامة للصيانة وليست جدولًا كاملًا لكل الأعمار والحمل والتوائم والرضاعة والتسمين.',
  limitations:'الاحتياج يتغير مع الوزن والحمل وعدد الأجنة والرضاعة والنمو والموسم والطفيليات وجودة العلف. لا تستخدم الحد الأدنى 7% لتكوين علائق الحمل أو الرضاعة أو النمو.'}),
- profile({id:'goat-general',speciesId:'goat',speciesNameAr:'الماعز',productionClass:'ماعز؛ مراحل إنتاج متعددة',stage:'إرشادات حسب المرحلة',
+ profile({id:'goat-general',sourceId:'merck-goat-2026',speciesId:'goat',speciesNameAr:'الماعز',productionClass:'ماعز؛ مراحل إنتاج متعددة',stage:'إرشادات حسب المرحلة',
  referenceAnimal:'نسب تركيز على أساس المادة الجافة وليست احتياجات يومية مطلقة',
  metrics:[
   {key:'cp-maint',labelAr:'CP للصيانة',value:7,unit:'%',basis:'من DM'},
