@@ -3,7 +3,7 @@ import {BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,T
 import '../styles/feed-formulation.css';
 import {getSupabaseClient} from '../lib/supabase';
 import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,ROSS_AA_RATIOS,SOURCE_REFERENCES,type Ingredient,type NutrientKey} from '../data/feedFormulationData';
-import {calculateFormula,convertFromCanonical,convertToCanonical,fmt,massFromKg,massToKg,optimizeLeastCost,requirementStatus,type FormulaLine,type NutrientInputUnit} from '../utils/feedFormulationEngine';
+import {calculateFormula,calculateSupplementAmount,convertFromCanonical,convertToCanonical,fmt,massFromKg,massToKg,optimizeLeastCost,requirementStatus,type FormulaLine,type NutrientInputUnit} from '../utils/feedFormulationEngine';
 
 type Tab='formula'|'ingredients'|'requirements'|'sources';
 type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string;massUnit?:'kg'|'g'};
@@ -29,11 +29,19 @@ export const FeedFormulationPage:React.FC=()=>{
  const [cloudLabel,setCloudLabel]=useState('حفظ محلي');
  const [result,setResult]=useState<ReturnType<typeof optimizeLeastCost>|null>(null);
  const [constraints,setConstraints]=useState<NutrientKey[]>(['me_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_threonine_pct','ca_pct','p_available_pct']);
+ const [supplementProductId,setSupplementProductId]=useState('l-lysine-hcl');
+ const [supplementNutrient,setSupplementNutrient]=useState<NutrientKey>('sid_lysine_pct');
+ const [carrierId,setCarrierId]=useState('yellow-maize');
  const importRef=useRef<HTMLInputElement>(null);
  const profile=REQUIREMENT_PROFILES.find((x)=>x.id===profileId)||REQUIREMENT_PROFILES[1];
  const phase=profile.phases.find((x)=>x.id===phaseId)||profile.phases[0];
  const analysis=useMemo(()=>calculateFormula(lines,ingredients),[lines,ingredients]);
  const included=lines.filter((x)=>x.kg>0);
+ const supplementProduct=ingredients.find((x)=>x.id===supplementProductId);
+ const carrier=ingredients.find((x)=>x.id===carrierId);
+ const carrierLine=lines.find((x)=>x.ingredientId===carrierId);
+ const supplementTarget=phase.requirements.find((x)=>x.key===supplementNutrient)?.value??null;
+ const supplementPlan=useMemo(()=>calculateSupplementAmount(analysis.nutrients[supplementNutrient]?.value??null,supplementTarget,supplementProduct?.nutrients[supplementNutrient]??null,carrier?.nutrients[supplementNutrient]??null,analysis.totalKg,carrierLine?.kg??0),[analysis,supplementNutrient,supplementTarget,supplementProduct,carrier,carrierLine]);
  const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit};
 
  function applySaved(value:Partial<Workspace>){
@@ -180,6 +188,33 @@ export const FeedFormulationPage:React.FC=()=>{
    <div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الفرق</th><th>الحالة</th><th>النوع</th></tr></thead><tbody>
     {phase.requirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;const state=r.kind==='guidance'?(v===null?'missing':'ok'):requirementStatus(v,r);const delta=v===null?null:v-r.value;const label=r.kind==='guidance'?(v===null?'بيانات ناقصة':'إرشادي'):state==='missing'?'بيانات ناقصة':state==='low'?'ناقص':state==='high'?'زائد':'مطابق';return <tr key={r.key}><td><strong>{r.label}</strong><small>{r.labelEn}</small></td><td>{r.value}{r.max?'–'+r.max:''} {r.unit}</td><td>{fmt(v,4)}</td><td>{delta===null?'—':(delta>0?'+':'')+delta.toFixed(4)+' '+r.unit}</td><td><span className={'feed-state feed-state-'+state}>{label}</span></td><td>{r.kind==='guidance'?'إرشادي':r.kind==='added'?'إضافة/kg':r.kind==='range'?'نطاق':'حد أدنى'}</td></tr>;})}
    </tbody></table></div><p className="feed-warning">لا يُحسب الفرق عند غياب تحليل أي خامة مشاركة. CP إرشادي وفق ملاحظة Ross وليس قيدًا مستقلًا. بيانات الـ premix لازمة لتقييم الفيتامينات والمعادن الدقيقة.</p>
+
+   <div className="feed-subpanel">
+    <div className="feed-panel-heading"><div><h2>حساب إضافة الأحماض الأمينية الصناعية</h2><p>حساب كمية الاستبدال للوصول إلى احتياج SID مع الحفاظ على وزن الخلطة الحالي.</p></div></div>
+    <div className="feed-settings-grid">
+     <label>الحمض الأميني المطلوب<select value={supplementNutrient} onChange={(e)=>setSupplementNutrient(e.target.value as NutrientKey)}>{phase.requirements.filter((x)=>x.key.startsWith('sid_')).map((x)=><option key={x.key} value={x.key}>{x.label}</option>)}</select></label>
+     <label>المنتج الصناعي<select value={supplementProductId} onChange={(e)=>setSupplementProductId(e.target.value)}>{ingredients.filter((x)=>x.category==='أحماض أمينية صناعية').map((x)=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+     <label>الخامة الحاملة التي سيتم استبدالها<select value={carrierId} onChange={(e)=>setCarrierId(e.target.value)}>{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId);return item?<option key={item.id} value={item.id}>{item.name} · {line.kg.toFixed(3)} kg</option>:null;})}</select></label>
+     <label>الاحتياج المستهدف<input value={supplementTarget===null?'غير متاح':supplementTarget+' %'} readOnly/></label>
+    </div>
+    <p className="feed-warning">يتطلب الحساب قيمة SID للمنتج الصناعي وللخامة الحاملة. نسبة الهضم العامة في مواصفة المصنع أو Total Amino Acid لا تُعامل تلقائيًا كـ SID.</p>
+    <div className={supplementPlan.status==='ready'?'feed-optimal-result':'feed-error-result'}><strong>{supplementPlan.status==='ready'?'كمية الإضافة المحسوبة':supplementPlan.status==='already_met'?'الاحتياج متحقق':'تعذر حساب الإضافة'}</strong><p>{supplementPlan.message}</p>{supplementPlan.kg!==null?<p>الكمية: {supplementPlan.kg.toFixed(4)} kg من المنتج، مع خفض الخامة الحاملة بنفس الكمية.</p>:null}</div>
+    <p className="feed-reference-note" dir="ltr">x (kg) = (Target SID % − Current SID %) × Current batch kg ÷ (Product SID % − Carrier SID %)</p>
+    <button className="feed-primary-btn" disabled={supplementPlan.status!=='ready'||supplementProductId===carrierId} onClick={()=>{
+     if(supplementPlan.status!=='ready'||supplementPlan.kg===null||supplementProductId===carrierId)return;
+     setLines((old)=>{
+      let productFound=false;
+      const next=old.map((line)=>{
+       if(line.ingredientId===carrierId)return {...line,kg:line.kg-supplementPlan.kg!};
+       if(line.ingredientId===supplementProductId){productFound=true;return {...line,kg:line.kg+supplementPlan.kg!};}
+       return line;
+      }).filter((line)=>line.kg>1e-9);
+      if(!productFound)next.push({ingredientId:supplementProductId,kg:supplementPlan.kg!});
+      return next;
+     });
+     setNotice('تم تطبيق الإضافة باستبدال نفس الكمية من الخامة الحاملة؛ أُعيد حساب كل العناصر الغذائية والتكلفة.');
+    }}>تطبيق الإضافة وإعادة حساب العليقة</button>
+   </div>
   </section>}
   {tab==='sources'&&<section className="feed-panel"><h2>المراجع والمنهجية</h2><div className="feed-source-list">{SOURCE_REFERENCES.map((s)=><article key={s.url}><div><strong>{s.title}</strong><p>{s.details}</p></div><a href={s.url} target="_blank" rel="noreferrer">فتح المصدر ↗</a></article>)}</div><h3>نسب توازن البروتين المثالي – Ross Appendix 1</h3><div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العمر</th><th>Met+Cys</th><th>Met</th><th>Thr</th><th>Val</th><th>Ile</th><th>Arg</th><th>Trp</th><th>Leu</th></tr></thead><tbody>{ROSS_AA_RATIOS.map((r)=><tr key={r.age}><td>{r.age}</td><td>{r.metCys}%</td><td>{r.met}%</td><td>{r.thr}%</td><td>{r.val}%</td><td>{r.ile}%</td><td>{r.arg}%</td><td>{r.trp}%</td><td>{r.leu}%</td></tr>)}</tbody></table></div><h3>المعادلات</h3><div className="feed-equations" dir="ltr"><code>Mix nutrient = Σ(quantity kg × nutrient per kg) / total kg</code><code>Cost = Σ(quantity kg × price per kg)</code><code>AMEn as-fed = AMEn (MJ/kg DM) × DM fraction × 239.005736</code><code>DM nutrient as-fed = DM value × DM fraction</code></div><ul className="feed-method-list"><li>تحويل القيم من DM إلى as-fed باستخدام DM المنشور لنفس بطاقة الخام.</li><li>الأحماض الأمينية المنشورة كنسبة من البروتين تُحسب كأحماض أمينية كلية؛ لا تتحول إلى SID.</li><li>لا يُستنتج الفوسفور المتاح من الفوسفور الكلي دون معامل موثق لنوع المصدر.</li><li>القيم غير المنشورة تبقى فارغة. لا يمكن إعلان تركيبة كاملة التوازن حتى استكمال بيانات SID والمضافات الدقيقة.</li></ul></section>}
  </div>;
