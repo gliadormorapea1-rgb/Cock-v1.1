@@ -19,7 +19,10 @@ try {
 
   const sourceIds = new Set(knowledge.GLOBAL_SOURCES.map((item) => item.id));
   const diseaseIds = new Set(knowledge.GLOBAL_DISEASES.map((item) => item.id));
-  assert.ok(knowledge.GLOBAL_DISEASES.length >= 10, 'global library should contain at least ten independently sourced diseases');
+  const allFindingIds = knowledge.GLOBAL_DISEASES.flatMap((d) => [...d.clinical, ...d.gross].map((f) => f.id));
+  assert.equal(new Set(allFindingIds).size, allFindingIds.length, 'finding IDs must be unique across the global library');
+  assert.equal(diseaseIds.size, knowledge.GLOBAL_DISEASES.length, 'disease IDs must be unique');
+  assert.ok(knowledge.GLOBAL_DISEASES.length >= 14, 'global library should contain at least ten independently sourced diseases');
   assert.ok(knowledge.GLOBAL_SOURCES.length >= 10, 'global library should cite multiple external references');
   assert.ok(knowledge.GLOBAL_DISEASES.every((d) => d.sourceIds.length > 0 && d.sourceIds.every((id) => sourceIds.has(id))), 'every disease must cite valid sources');
   assert.ok(knowledge.GLOBAL_DISEASES.every((d) => [...d.clinical, ...d.gross].every((f) => f.sourceIds.length > 0 && f.sourceIds.every((id) => sourceIds.has(id)))), 'every clinical/gross finding must cite a valid source');
@@ -31,6 +34,10 @@ try {
   assert.ok(coccidiaAndNE.some((item) => item.disease.id === 'global-cocci-tenella'), 'cecal hemorrhage should support E tenella');
   assert.ok(coccidiaAndNE.some((item) => item.disease.id === 'global-ne'), 'small-intestinal pseudomembrane should support necrotic enteritis');
   assert.deepEqual(knowledge.scoreGlobalCase([]), [], 'empty cases must not produce candidate diseases');
+  const histomoniasis = knowledge.scoreGlobalCase(['histo-cecal-ulcers', 'histo-liver-target']);
+  assert.equal(histomoniasis[0]?.disease.id, 'global-histomoniasis', 'cecal and liver lesions should rank the sourced histomoniasis pattern first');
+  const ilt = knowledge.scoreGlobalCase(['ilt-bloody-mucus', 'ilt-tracheal-hemorrhage']);
+  assert.equal(ilt[0]?.disease.id, 'global-ilt', 'bloody mucus with hemorrhagic tracheal lesions should rank the sourced ILT pattern first');
   console.log(JSON.stringify({
     diseases: knowledge.GLOBAL_DISEASES.length,
     sources: knowledge.GLOBAL_SOURCES.length,
