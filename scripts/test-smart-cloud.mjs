@@ -14,6 +14,12 @@ for (const token of ['signInWithPassword', 'signUp', 'cloudPush', 'cloudPull', '
 assert.match(migration, /enable row level security/i);
 assert.match(migration, /using \(auth\.uid\(\) = user_id\)/i);
 assert.match(migration, /with check \(auth\.uid\(\) = user_id\)/i);
+assert.match(syncMigration, /security invoker/i);
+assert.match(syncMigration, /revision = p_expected_revision/i);
+assert.match(syncMigration, /REVISION_CONFLICT/i);
+assert.match(syncMigration, /grant execute .*authenticated/i);
+assert.match(component, /cloudNeedsPull/);
+assert.match(component, /p_expected_revision: cloudRevision/);
 assert.match(client, /VITE_SUPABASE_URL/);
 assert.match(client, /VITE_SUPABASE_ANON_KEY/);
 assert.doesNotMatch(client, /service_role/i);
