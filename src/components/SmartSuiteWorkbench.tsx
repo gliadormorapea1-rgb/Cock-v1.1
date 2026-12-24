@@ -134,18 +134,18 @@ export const SmartSuiteWorkbench: React.FC = () => {
     if (cloudNeedsPull) { setCloudMessage('توجد نسخة سحابية سابقة. حمّلها أولًا أو راجعها قبل الرفع حتى لا تستبدل بيانات أحدث.'); return; }
     setCloudBusy(true); setCloudMessage('');
     try {
-      const { data: remote, error: revisionError } = await supabase.from('smart_workspaces').select('revision').eq('user_id', cloudUser.id).maybeSingle();
-      if (revisionError) throw revisionError;
-      const currentRevision = remote?.revision ?? 0;
-      if (currentRevision !== (cloudRevision ?? 0)) {
-        setCloudRevision(currentRevision);
-        setCloudNeedsPull(Boolean(remote));
-        throw new Error('تغيرت النسخة السحابية منذ آخر مزامنة. حمّل النسخة الأحدث قبل محاولة الرفع.');
+      const { data: nextRevision, error } = await supabase.rpc('save_smart_workspace', {
+        p_payload: workspace,
+        p_expected_revision: cloudRevision ?? 0,
+      });
+      if (error) {
+        if (error.code === '40001' || error.message?.includes('REVISION_CONFLICT')) {
+          setCloudNeedsPull(true);
+          throw new Error('تغيرت النسخة السحابية منذ آخر مزامنة. حمّل النسخة الأحدث قبل محاولة الرفع.');
+        }
+        throw error;
       }
-      const nextRevision = currentRevision + 1;
-      const { error } = await supabase.from('smart_workspaces').upsert({ user_id: cloudUser.id, payload: workspace, revision: nextRevision, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-      if (error) throw error;
-      setCloudRevision(nextRevision);
+      setCloudRevision(Number(nextRevision));
       setCloudNeedsPull(false);
       setCloudMessage('تم رفع نسخة من مساحة العمل إلى حسابك السحابي.');
     } catch (error) { setCloudMessage(error instanceof Error ? error.message : 'فشل رفع النسخة. تأكد من تطبيق SQL وسياسات RLS.'); }
