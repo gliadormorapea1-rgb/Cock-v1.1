@@ -40,7 +40,7 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  constraintsUsed.forEach((r)=>{bounds[r.key]=r.kind==='range'?{min:r.value*batchKg,max:(r.max??r.value)*batchKg}:{min:r.value*batchKg};});
  const variables:Record<string,Record<string,number>>={};
  items.forEach((item)=>{
-  const c:Record<string,number>={batch:1,min_ingredient:0,cost:item.priceEgpKg as number};
+  const c:Record<string,number>={batch:1,cost:item.priceEgpKg as number};
   c['min_'+item.id]=1;c['max_'+item.id]=1;
   constraintsUsed.forEach((r)=>{c[r.key]=item.nutrients[r.key] as number;});
   variables[item.id]=c;
