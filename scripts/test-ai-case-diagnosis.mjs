@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const source = fs.readFileSync('supabase/functions/poultry-case-diagnosis/index.ts', 'utf8');
 const browserCatalog = fs.readFileSync('src/data/globalPoultryKnowledge.ts', 'utf8');
-const serverCatalog = fs.readFileSync('supabase/functions/_shared/globalPoultryKnowledge.ts', 'utf8');
+const serverCatalog = fs.readFileSync('supabase/functions/poultry-case-diagnosis/_shared/globalPoultryKnowledge.ts', 'utf8');
 assert.equal(serverCatalog, browserCatalog, 'Server disease catalog must match the reviewed browser catalog.');
 for (const token of [
   'DIAGNOSIS_API_URL', 'DIAGNOSIS_API_KEY', 'DIAGNOSIS_MODEL',
