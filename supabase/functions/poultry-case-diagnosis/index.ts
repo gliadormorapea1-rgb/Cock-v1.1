@@ -97,6 +97,9 @@ Deno.serve(async (request) => {
     if (typeof content !== 'string') return reply({ error: 'AI provider returned an invalid response.' }, request, 502);
     let result: Record<string, unknown>;
     try { result = JSON.parse(content); } catch { return reply({ error: 'AI response was not valid JSON.' }, request, 502); }
+    const mixed = result.mixedInfection && typeof result.mixedInfection === 'object' && !Array.isArray(result.mixedInfection)
+      ? result.mixedInfection as Record<string, unknown>
+      : {};
     const allowedIds = new Set(candidates.map((x) => x.id));
     const ranked = Array.isArray(result.rankedDifferentials) ? result.rankedDifferentials.slice(0, 5)
       .filter((x: unknown): x is Record<string, unknown> => Boolean(x) && typeof x === 'object' && !Array.isArray(x))
@@ -114,8 +117,8 @@ Deno.serve(async (request) => {
       summary: str(result.summary, 1200),
       rankedDifferentials: ranked,
       mixedInfection: {
-        plausible: result.mixedInfection?.plausible === true,
-        reasoning: str(result.mixedInfection?.reasoning, 800),
+        plausible: mixed.plausible === true,
+        reasoning: str(mixed.reasoning, 800),
       },
       missingObservations: Array.isArray(result.missingObservations) ? result.missingObservations.slice(0, 12).map((v: unknown) => str(v, 300)).filter(Boolean) : [],
       redFlags: Array.isArray(result.redFlags) ? result.redFlags.slice(0, 12).map((v: unknown) => str(v, 300)).filter(Boolean) : [],
