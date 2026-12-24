@@ -4,13 +4,14 @@ import '../styles/feed-formulation.css';
 import {createXlsxWorkbook} from '../utils/xlsxExport';
 import {getSupabaseClient} from '../lib/supabase';
 import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,ROSS_AA_RATIOS,SOURCE_REFERENCES,type Ingredient,type NutrientKey} from '../data/feedFormulationData';
+import {estimateFlockFeed,type FeedCurveSex} from '../data/feedConsumptionData';
 import {calculateFormula,calculateSupplementAmount,convertFromCanonical,convertToCanonical,fmt,massFromKg,massToKg,optimizeLeastCost,requirementStatus,type FormulaLine,type NutrientInputUnit} from '../utils/feedFormulationEngine';
 
 type NutrientProvenance={source:string;sourceUrl:string;updatedAt:string;basis:string};
 type RequirementOverride={value?:number;source?:string;sourceUrl?:string;updatedAt?:string;basis?:string};
 type LabAnalysis={id:string;ingredientId:string;sampleDate:string;labName:string;reportNumber:string;method:string;notes:string;values:Partial<Record<NutrientKey,number>>;createdAt:string};
 type Tab='formula'|'ingredients'|'requirements'|'amino'|'additives'|'lab'|'sources';
-type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string;massUnit?:'kg'|'g';amenTarget?:number|null;amenTargetSource?:string;amenTargetUrl?:string;labAnalyses?:LabAnalysis[];requirementOverrides?:Record<string,Partial<Record<NutrientKey,RequirementOverride>>>};
+type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string;massUnit?:'kg'|'g';amenTarget?:number|null;amenTargetSource?:string;amenTargetUrl?:string;labAnalyses?:LabAnalysis[];requirementOverrides?:Record<string,Partial<Record<NutrientKey,RequirementOverride>>>;flock?:{liveBirds:number;currentAgeDays:number;daysToFeed:number;sex:FeedCurveSex;expectedMortalityPct:number;wastePct:number}};
 const KEY='cock-broiler-feed-v1';
 const LIBRARY_UPDATED='2026-12-24';
 const defaults=():Ingredient[]=>REFERENCE_INGREDIENTS.map((x)=>({...x,nutrients:{...x.nutrients},nutrientMeta:Object.fromEntries(Object.entries(x.nutrients).filter(([,v])=>v!==null&&v!==undefined).map(([key])=>[key,{source:key.startsWith('sid_')?(x.sidSource||x.source):x.source,sourceUrl:key.startsWith('sid_')?(x.sidSourceUrl||x.sourceUrl):x.sourceUrl,updatedAt:LIBRARY_UPDATED,basis:x.sourceBasis}])) as Partial<Record<NutrientKey,NutrientProvenance>>}));
@@ -37,7 +38,13 @@ export const FeedFormulationPage:React.FC=()=>{
  const [ingredientCategory,setIngredientCategory]=useState('all');
  const [ingredients,setIngredients]=useState<Ingredient[]>(defaults);
  const [lines,setLines]=useState<FormulaLine[]>([{ingredientId:'yellow-maize',kg:0},{ingredientId:'soybean-meal-48',kg:0}]);
- const [batchKg,setBatchKg]=useState(1000);
+ const [batchKg,setBatchKg]=useState(0);
+ const [liveBirds,setLiveBirds]=useState(0);
+ const [currentAgeDays,setCurrentAgeDays]=useState(0);
+ const [daysToFeed,setDaysToFeed]=useState(7);
+ const [flockSex,setFlockSex]=useState<FeedCurveSex>('as_hatched');
+ const [expectedMortalityPct,setExpectedMortalityPct]=useState(0);
+ const [wastePct,setWastePct]=useState(0);
  const [massUnit,setMassUnit]=useState<'kg'|'g'>('kg');
  const [energyUnit,setEnergyUnit]=useState<'kcal/kg'|'MJ/kg'>('kcal/kg');
  const [percentUnit,setPercentUnit]=useState<'%'|'g/kg'>('%');
@@ -72,7 +79,8 @@ export const FeedFormulationPage:React.FC=()=>{
  const carrierLine=lines.find((x)=>x.ingredientId===carrierId);
  const supplementTarget=activeRequirements.find((x)=>x.key===supplementNutrient)?.value??null;
  const supplementPlan=useMemo(()=>calculateSupplementAmount(analysis.nutrients[supplementNutrient]?.value??null,supplementTarget,supplementProduct?.nutrients[supplementNutrient]??null,carrier?.nutrients[supplementNutrient]??null,analysis.totalKg,carrierLine?.kg??0),[analysis,supplementNutrient,supplementTarget,supplementProduct,carrier,carrierLine]);
- const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides};
+ const flockEstimate=useMemo(()=>estimateFlockFeed({profileId,sex:flockSex,currentAgeDays,daysToFeed,liveBirds,expectedMortalityPct,wastePct}),[profileId,flockSex,currentAgeDays,daysToFeed,liveBirds,expectedMortalityPct,wastePct]);
+ const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,flock:{liveBirds,currentAgeDays,daysToFeed,sex:flockSex,expectedMortalityPct,wastePct}};
 
  function applySaved(value:Partial<Workspace>){
   if(Array.isArray(value.ingredients))setIngredients(value.ingredients.map((item:any)=>({...item,nutrientMeta:item.nutrientMeta||{}})));
@@ -80,6 +88,7 @@ export const FeedFormulationPage:React.FC=()=>{
   if(value.requirementOverrides&&typeof value.requirementOverrides==='object')setRequirementOverrides(value.requirementOverrides);
   if(Array.isArray(value.lines))setLines(value.lines);
   if(typeof value.batchKg==='number')setBatchKg(value.batchKg);
+  if(value.flock){setLiveBirds(value.flock.liveBirds??0);setCurrentAgeDays(value.flock.currentAgeDays??0);setDaysToFeed(value.flock.daysToFeed??7);setFlockSex(value.flock.sex??'as_hatched');setExpectedMortalityPct(value.flock.expectedMortalityPct??0);setWastePct(value.flock.wastePct??0);}
   if(value.massUnit==='kg'||value.massUnit==='g')setMassUnit(value.massUnit);
   if(typeof value.amenTarget==='number')setAmenTarget(value.amenTarget);else setAmenTarget(null);
   if(typeof value.amenTargetSource==='string')setAmenTargetSource(value.amenTargetSource);
@@ -119,7 +128,7 @@ export const FeedFormulationPage:React.FC=()=>{
    return()=>window.clearTimeout(timer);
   }
   setCloudLabel('محفوظ محليًا في المتصفح');
- },[loaded,ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,cloudUser]);
+ },[loaded,ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,liveBirds,currentAgeDays,daysToFeed,flockSex,expectedMortalityPct,wastePct,cloudUser]);
 
  useEffect(()=>{
   if(!profile.phases.some((x)=>x.id===phaseId))setPhaseId(profile.phases[0].id);
@@ -201,6 +210,7 @@ export const FeedFormulationPage:React.FC=()=>{
 
  const run=()=>{
   if(!constraints.length){setNotice('اختر قيدًا غذائيًا واحدًا على الأقل.');return;}
+  if(!Number.isFinite(batchKg)||batchKg<=0){setNotice('احسب احتياج القطيع واعتمد كمية الخلطة أولًا قبل تشغيل التحسين.');return;}
   if(amenTarget!==null&&constraints.includes('amen_kcal_kg')&&(!amenTargetSource.trim()||!amenTargetUrl.trim())){setNotice('أدخل اسم مصدر ورابط موثوق لهدف AMEn قبل استخدامه في التحسين.');return;}
   const res=optimizeLeastCost(ingredients,batchKg,displayRequirements,constraints);setResult(res);
   if(res.status==='optimal'){setLines(res.lines);setNotice('تم إيجاد حل أمثل للقيود المفعّلة فقط؛ راجع اكتمال بقية الاحتياجات.');}
@@ -230,14 +240,33 @@ export const FeedFormulationPage:React.FC=()=>{
   {notice&&<div className="feed-notice"><AlertTriangle size={16}/><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
   {tab==='formula'&&<>
    <section className="feed-panel">
-    <div className="feed-panel-heading"><div><h2>إعداد الخلطة</h2><p>حدد السلالة وفئة وزن التسويق والمرحلة والوزن الكلي.</p></div></div>
+    <div className="feed-panel-heading"><div><h2>إعداد الخلطة</h2><p>حدد السلالة والمرحلة، ثم احسب كمية العلف من بيانات القطيع.</p></div></div>
     <div className="feed-settings-grid">
      <label>اسم العليقة<input value={formulaName} onChange={(e)=>setFormulaName(e.target.value)}/></label>
      <label>السلالة / وزن التسويق<select value={profileId} onChange={(e)=>setProfileId(e.target.value)}>{REQUIREMENT_PROFILES.map((x)=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
      <label>مرحلة التغذية<select value={phaseId} onChange={(e)=>setPhaseId(e.target.value)}>{profile.phases.map((x)=><option key={x.id} value={x.id}>{x.label} · {x.age}</option>)}</select></label>
-     <label>وزن الخلطة <div className="feed-unit-input"><input type="number" min="0.001" step="any" value={massFromKg(batchKg,massUnit)} onChange={(e)=>setBatchKg(Math.max(0,massToKg(Number(e.target.value),massUnit)))}/><select value={massUnit} onChange={(e)=>setMassUnit(e.target.value as 'kg'|'g')}><option value="kg">kg</option><option value="g">g</option></select></div></label>
+     <label>وزن خلطة التحسين (kg)<input type="number" min="0" step="any" value={batchKg||''} onChange={(e)=>setBatchKg(Math.max(0,Number(e.target.value)||0))} placeholder="احسبه من بيانات القطيع"/></label>
     </div>
-    <p className="feed-reference-note">المواصفة: {profile.weightLabel} · {profile.edition}. نظام الطاقة في هذا الملف: {energyLabel}. لا تخلط ME مع AMEn؛ القيم لكل kg علف وليست استهلاك الطائر اليومي.</p>
+    <p className="feed-reference-note">المواصفة: {profile.weightLabel} · {profile.edition}. نظام الطاقة: {energyLabel}. وزن خلطة التحسين لا يُفترض تلقائيًا؛ احسبه من القطيع أو أدخله يدويًا.</p>
+   </section>
+   <section className="feed-panel">
+    <div className="feed-panel-heading"><div><h2>بيانات القطيع واحتياج العلف</h2><p>توقع كمية العلف للفترة القادمة اعتمادًا على استهلاك الطائر حسب العمر والجنس.</p></div></div>
+    <div className="feed-settings-grid">
+     <label>عدد الطيور الحية حاليًا<input type="number" min="1" step="1" value={liveBirds||''} onChange={(e)=>setLiveBirds(Math.max(0,Math.floor(Number(e.target.value)||0)))} placeholder="مثال: 10000"/></label>
+     <label>العمر الحالي (يوم)<input type="number" min="0" max="55" step="1" value={currentAgeDays} onChange={(e)=>setCurrentAgeDays(Math.max(0,Math.min(55,Math.floor(Number(e.target.value)||0)))}/></label>
+     <label>عدد أيام التغذية المطلوبة<input type="number" min="1" max="56" step="1" value={daysToFeed} onChange={(e)=>setDaysToFeed(Math.max(1,Math.min(56,Math.floor(Number(e.target.value)||1)))}/></label>
+     <label>نوع القطيع / منحنى الاستهلاك<select value={flockSex} onChange={(e)=>setFlockSex(e.target.value as FeedCurveSex)}><option value="as_hatched">مختلط (As-hatched)</option><option value="male">ذكور</option><option value="female">إناث</option></select></label>
+     <label>نفوق متوقع خلال الفترة (%)<input type="number" min="0" max="100" step="0.1" value={expectedMortalityPct} onChange={(e)=>setExpectedMortalityPct(Math.max(0,Math.min(100,Number(e.target.value)||0)))}/></label>
+     <label>هدر العلف (%)<input type="number" min="0" max="100" step="0.1" value={wastePct} onChange={(e)=>setWastePct(Math.max(0,Math.min(100,Number(e.target.value)||0)))}/></label>
+    </div>
+    {flockEstimate?<><div className="feed-summary-grid" style={{marginTop:14}}>
+     <div className="feed-metric"><span>استهلاك الطائر في أول يوم</span><strong>{flockEstimate.days[0].gramsPerBird.toFixed(0)} g</strong><em>اليوم {flockEstimate.startAgeDays}</em></div>
+     <div className="feed-metric"><span>احتياج القطيع في أول يوم</span><strong>{flockEstimate.dailyKg.toFixed(2)} kg</strong><em>بعد توزيع النفوق المتوقع</em></div>
+     <div className="feed-metric"><span>إجمالي العلف للفترة</span><strong>{flockEstimate.totalKg.toFixed(2)} kg</strong><em>{(flockEstimate.totalKg/1000).toFixed(3)} طن · شامل الهدر</em></div>
+    </div>
+    <div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العمر</th><th>استهلاك الطائر (g/day)</th><th>الطيور المقدرة</th><th>علف القطيع (kg/day)</th></tr></thead><tbody>{flockEstimate.days.map((day)=><tr key={day.ageDay}><td>{day.ageDay}</td><td>{day.gramsPerBird}</td><td>{Math.round(day.birds).toLocaleString('en')}</td><td>{day.feedKg.toFixed(2)}</td></tr>)}</tbody><tfoot><tr><td colSpan={3}>الإجمالي شامل الهدر {wastePct}%</td><td>{flockEstimate.totalKg.toFixed(2)} kg</td></tr></tfoot></table></div>
+    <div className="feed-actions"><button className="feed-primary-btn" onClick={()=>{setBatchKg(Number(flockEstimate.totalKg.toFixed(2)));setNotice('تم اعتماد كمية العلف المحسوبة كوزن خلطة التحسين.');}}>اعتماد الكمية كوزن خلطة التحسين</button></div>
+    <p className="feed-reference-note">المنحنى: {flockEstimate.curve.label} · {flockEstimate.curve.source}. الاستهلاك التراكمي في المرجع محسوب للطائر الحي. افتراض الحساب: توزيع النفوق المتوقع خطيًا خلال الفترة، والهدر يضاف بعد حساب الاستهلاك. هذه أهداف أداء وليست ضمانًا لاستهلاك المزرعة الفعلي.</p></>:<p className="feed-warning">{profileId.startsWith('ross_')?'أدخل عدد الطيور الحية، وتأكد أن العمر + أيام التغذية لا يتجاوز 56 يومًا.':'لا يوجد حاليًا منحنى استهلاك موثق لهذه السلالة داخل المكتبة؛ لن نستخدم منحنى Ross بدلًا منها.'}</p>}
    </section>
    <section className="feed-panel">
     <div className="feed-panel-heading"><div><h2>كميات الخامات</h2><p>تغيير أي كمية يعيد حساب النسب والتحليل فورًا.</p></div><button className="feed-secondary-btn" onClick={()=>setTab('ingredients')}>إدارة الخامات</button></div>
