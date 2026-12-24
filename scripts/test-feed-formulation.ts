@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {calculateFeedStock,dailyFeedPerBirdGrams,cumulativeMortalityPct,calculateLiveweightFcr,validateDailyRecord} from '../src/utils/flockManagement.ts';
-import {estimateFlockFeed,FEED_CONSUMPTION_CURVES} from '../src/data/feedConsumptionData.ts';
+import {estimateFlockFeed,FEED_CONSUMPTION_CURVES,getPhaseAgeBounds} from '../src/data/feedConsumptionData.ts';
 const dailyRecord={date:'2026-12-24',ageDays:10,liveBirds:9850,deadBirds:15,feedKg:490,averageWeightG:350};
 assert.deepEqual(validateDailyRecord(dailyRecord),[]);
 assert.ok(validateDailyRecord({...dailyRecord,ageDays:0}).length>0);
@@ -41,6 +41,17 @@ assert.equal(estimateFlockFeed({profileId:'cobb500_medium_large',sex:'as_hatched
 assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:56,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0}),null);
 assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:9,daysToFeed:1,liveBirds:0,expectedMortalityPct:0,wastePct:0}),null);
 assert.equal(FEED_CONSUMPTION_CURVES.length,3);
+const starterBounds=getPhaseAgeBounds('0–10 أيام','11–24 يومًا')!;
+assert.deepEqual(starterBounds,{startDay:0,endDay:10});
+const growerBounds=getPhaseAgeBounds('11–24 يومًا','25–39 يومًا')!;
+assert.deepEqual(growerBounds,{startDay:11,endDay:24});
+assert.deepEqual(getPhaseAgeBounds('40 يومًا–التسويق',undefined,56),{startDay:40,endDay:56});
+assert.deepEqual(getPhaseAgeBounds('>50 days',undefined,56),{startDay:51,endDay:56});
+assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:7,daysToFeed:3,liveBirds:10000,expectedMortalityPct:0,wastePct:0,phaseStartAgeDay:0,phaseEndAgeDay:10})?.endAgeDays,10);
+assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:7,daysToFeed:4,liveBirds:10000,expectedMortalityPct:0,wastePct:0,phaseStartAgeDay:0,phaseEndAgeDay:10}),null,'starter estimate must reject days beyond its phase');
+assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:10,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0,phaseStartAgeDay:0,phaseEndAgeDay:10}),null,'starter must reject a flock whose next feeding day is after phase end');
+assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:10,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0,phaseStartAgeDay:11,phaseEndAgeDay:24})?.startAgeDays,11,'grower begins at its configured first age day');
+
 
 import {strFromU8,unzipSync} from 'fflate';
 import {createXlsxWorkbook} from '../src/utils/xlsxExport.ts';
