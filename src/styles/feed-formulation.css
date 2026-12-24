@@ -97,3 +97,5 @@
 .feed-meter-missing{background:var(--amber-soft)}
 .feed-meter-empty{color:var(--text-muted)}
 @media(max-width:600px){.feed-composition-row{grid-template-columns:100px minmax(60px,1fr) 55px;gap:6px;font-size:.7rem}.feed-meter{width:75px}}
+
+.feed-ingredients-table td:first-child input{display:block;width:160px;max-width:100%;margin:4px 0;padding:5px 6px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font:500 .72rem var(--font-sans)}
