@@ -22,7 +22,7 @@ export function calculateFeedStock(movements: FeedStockMovement[]): number {
 }
 export function validateDailyRecord(record: Omit<FlockDailyRecord, 'id'>): string[] {
   const errors: string[] = [];
-  if (!record.date || !/^\\d{4}-\\d{2}-\\d{2}$/.test(record.date)) errors.push('تاريخ التسجيل غير صالح.');
+  if (!record.date || !/^\d{4}-\d{2}-\d{2}$/.test(record.date)) errors.push('تاريخ التسجيل غير صالح.');
   if (!Number.isInteger(record.ageDays) || record.ageDays < 1 || record.ageDays > 70) errors.push('العمر يجب أن يكون بين 1 و70 يومًا.');
   if (!Number.isInteger(record.liveBirds) || record.liveBirds < 0) errors.push('عدد الطيور الحية غير صالح.');
   if (!Number.isInteger(record.deadBirds) || record.deadBirds < 0) errors.push('عدد النافق غير صالح.');
