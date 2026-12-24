@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Bookmark,
   BookOpen,
@@ -29,6 +29,8 @@ export const Header: React.FC = () => {
     readingProgress,
   } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isLivestock = location.pathname.startsWith('/livestock');
 
   return (
     <>
@@ -53,8 +55,8 @@ export const Header: React.FC = () => {
               </svg>
             </div>
             <div className="brand-text">
-              <span className="brand-title">موسوعة أمراض الدواجن</span>
-              <span className="brand-sub">المرجع العلمي الشامل</span>
+              <span className="brand-title">منصة الإنتاج الحيواني</span>
+              <span className="brand-sub">{isLivestock ? "الإنتاج الحيواني" : "الدواجن والإنتاج الحيواني"}</span>
             </div>
           </Link>
         </div>
@@ -90,9 +92,9 @@ export const Header: React.FC = () => {
           )}
 
           <Link
-            to="/assistant"
-            aria-label="المساعد الحواري AI"
-            title="افتح المساعد الحواري للدواجن"
+            to={isLivestock ? "/livestock" : "/assistant"}
+            aria-label={isLivestock ? "قسم الإنتاج الحيواني" : "المساعد الحواري AI"}
+            title={isLivestock ? "العودة إلى الإنتاج الحيواني" : "افتح المساعد الحواري للدواجن"}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -108,9 +110,10 @@ export const Header: React.FC = () => {
             }}
           >
             <MessageCircle size={17} />
-            <span>اسأل المساعد AI</span>
+            <span>{isLivestock ? "الإنتاج الحيواني" : "اسأل المساعد AI"}</span>
           </Link>
 
+          {!isLivestock && <>
           <Link
             to="/diagnosis"
             className="icon-btn bordered"
@@ -155,6 +158,8 @@ export const Header: React.FC = () => {
           >
             <ImageIcon size={18} />
           </Link>
+
+          </>}
 
           <Link
             to="/favorites"

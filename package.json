@@ -19,7 +19,8 @@
     "test:ai-diagnosis": "node scripts/test-ai-case-diagnosis.mjs",
     "test:ai-ui": "node scripts/test-ai-diagnosis-ui.mjs",
     "test:openai-vision": "node scripts/test-openai-vision.mjs",
-    "test:feed-formulation": "tsx scripts/test-feed-formulation.ts"
+    "test:feed-formulation": "tsx scripts/test-feed-formulation.ts",
+    "test:livestock": "tsx scripts/test-livestock-engine.ts"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",

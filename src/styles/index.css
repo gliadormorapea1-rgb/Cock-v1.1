@@ -5919,3 +5919,78 @@ mark.hl {
   }
 }
 
+
+
+/* ===== Dual-specialty landing and livestock workspace ===== */
+.specialty-page{max-width:1120px;padding-top:clamp(28px,7vh,76px)}
+.specialty-hero{text-align:center;max-width:760px;margin:0 auto 34px}
+.specialty-kicker{display:inline-flex;padding:7px 14px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-weight:850;font-size:.82rem}
+.specialty-hero h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.35;margin:18px 0 10px;font-weight:950}
+.specialty-hero p{color:var(--text-muted);font-size:1.03rem;line-height:1.9;margin:0}
+.specialty-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.specialty-card{display:flex;flex-direction:column;align-items:flex-start;gap:13px;text-align:right;padding:30px;border-radius:22px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--text);font-family:inherit;cursor:pointer;min-height:310px;box-shadow:var(--shadow-sm);transition:transform .2s,border-color .2s,box-shadow .2s}
+.specialty-card:hover{transform:translateY(-4px);border-color:var(--primary);box-shadow:var(--shadow-md)}
+.specialty-card .specialty-icon{width:68px;height:68px;border-radius:19px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary)}
+.specialty-card.livestock .specialty-icon{background:#e8f3e7;color:#287a43}
+.specialty-label{font-size:.78rem;font-weight:850;color:var(--text-muted)}
+.specialty-card>strong{font-size:1.65rem;font-weight:950}
+.specialty-description{font-size:.94rem;line-height:1.9;color:var(--text-secondary);flex:1}
+.specialty-action{display:inline-flex;align-items:center;gap:8px;color:var(--primary);font-weight:900}
+.specialty-capabilities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.specialty-capabilities>div{display:grid;grid-template-columns:28px 1fr;gap:5px 10px;align-items:center;padding:15px;border:1px solid var(--border);border-radius:14px;background:var(--bg-elevated)}
+.specialty-capabilities svg{grid-row:span 2;color:var(--primary)}
+.specialty-capabilities span,.specialty-footnote{font-size:.82rem;color:var(--text-muted);line-height:1.7}
+.specialty-footnote{text-align:center;margin:22px auto 0}
+.livestock-page{--livestock-accent:#287a43}
+.livestock-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.livestock-heading small{font-weight:900;color:var(--livestock-accent)}
+.livestock-heading h1{font-size:clamp(1.6rem,3vw,2.2rem);margin:5px 0;font-weight:950}
+.livestock-heading p{margin:0;color:var(--text-muted)}
+.livestock-switch{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;color:var(--text);background:var(--bg-elevated);font-weight:800;text-decoration:none}
+.livestock-species-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:18px 0}
+.livestock-species-strip button{display:grid;gap:4px;text-align:right;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-elevated);color:var(--text);font-family:inherit;cursor:pointer}
+.livestock-species-strip button.active,.livestock-tabs button.active{border-color:var(--livestock-accent);background:color-mix(in srgb,var(--livestock-accent) 10%,var(--bg-elevated));color:var(--livestock-accent)}
+.livestock-species-strip small{font-size:.72rem;color:var(--text-muted)}
+.livestock-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;margin-bottom:18px;border-bottom:1px solid var(--border)}
+.livestock-tabs button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:10px 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-secondary);font-family:inherit;font-weight:800;cursor:pointer}
+.livestock-notice{padding:12px 15px;border:1px solid var(--livestock-accent);border-radius:12px;color:var(--livestock-accent);font-weight:850;margin:10px 0 16px;background:var(--bg-elevated)}
+.livestock-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.livestock-kpis article{display:flex;flex-direction:column;gap:6px}
+.livestock-kpis article strong{font-size:1.55rem;font-weight:950}
+.livestock-kpis article small{color:var(--text-muted)}
+.livestock-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.livestock-two-col h2,.livestock-page h2{font-size:1.15rem;font-weight:900;margin:0 0 10px}
+.livestock-page article p{color:var(--text-secondary);line-height:1.8}
+.livestock-bar-row{display:grid;grid-template-columns:90px 1fr 28px;align-items:center;gap:9px;margin:13px 0;font-size:.85rem}
+.livestock-bar-row>div{height:9px;background:var(--bg-subtle);border-radius:999px;overflow:hidden}
+.livestock-bar-row i{display:block;height:100%;background:var(--livestock-accent);border-radius:999px}
+.livestock-event-row{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.livestock-event-row span{color:var(--livestock-accent);font-weight:800}
+.livestock-event-row small{color:var(--text-muted)}
+.livestock-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+.livestock-section-head h2{margin:0}
+.livestock-section-head p{margin:5px 0 0;color:var(--text-muted)}
+.livestock-actions{display:flex;gap:8px;flex-wrap:wrap}
+.livestock-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.livestock-form-grid label,.livestock-filter-row label{display:grid;gap:6px;font-size:.84rem;font-weight:800;color:var(--text-secondary)}
+.livestock-form-grid .wide{grid-column:1/-1}
+.livestock-filter-row{display:flex;gap:12px;align-items:end;margin:14px 0}
+.livestock-filter-row label{min-width:180px;flex:1}
+.livestock-table-wrap{width:100%;overflow:auto;border:1px solid var(--border);border-radius:13px;background:var(--bg-elevated)}
+.livestock-table{width:100%;border-collapse:collapse;min-width:760px;text-align:right;font-size:.83rem}
+.livestock-table th{background:var(--bg-subtle);color:var(--text-secondary);font-weight:900;white-space:nowrap}
+.livestock-table th,.livestock-table td{padding:11px 12px;border-bottom:1px solid var(--border)}
+.livestock-table tr:last-child td{border-bottom:0}
+.livestock-ration-row{display:grid;grid-template-columns:minmax(120px,1fr) 110px 120px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.livestock-ration-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:16px}
+.livestock-ration-summary>div{padding:12px;border:1px solid var(--border);border-radius:10px;display:grid;gap:5px}
+.livestock-ration-summary small{color:var(--text-muted)}
+.livestock-ration-summary b{font-size:1.1rem}
+.livestock-warning{color:#b45309!important;font-weight:850}
+.livestock-success{color:var(--livestock-accent)!important;font-weight:850}
+.livestock-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.livestock-library-grid h3{margin:0 0 8px;font-size:1rem}
+.livestock-library-grid p{margin:0}
+.livestock-footer{margin-top:22px;padding:14px;border-radius:12px;background:var(--bg-subtle);color:var(--text-muted);font-size:.8rem;line-height:1.8}
+@media(max-width:760px){.specialty-grid,.livestock-two-col,.livestock-library-grid{grid-template-columns:1fr}.specialty-capabilities{grid-template-columns:1fr}.livestock-species-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.livestock-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.livestock-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.livestock-ration-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.livestock-event-row{grid-template-columns:1fr 1fr}.livestock-event-row small{grid-column:1/-1}}
+@media(max-width:460px){.specialty-card{padding:22px;min-height:0}.livestock-form-grid{grid-template-columns:1fr}.livestock-filter-row{flex-direction:column;align-items:stretch}.livestock-filter-row label{min-width:0}.livestock-ration-row{grid-template-columns:1fr 90px}.livestock-ration-row span{grid-column:1/-1}}
