@@ -81,6 +81,39 @@ export const LivestockRequirementsCalculator: React.FC = () => {
           <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>هذه قيم متطلبات مرجعية وليست تركيبة عليقة جاهزة. لا تُحوّل NE إلى ME أو MP إلى CP بمعامل ثابت، ولا تستخدم النتائج لأنواع أو مراحل إنتاج أخرى.</p>
         </div>
       )}
+      <section style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid var(--border)' }}>
+        <h3>حاسبة الكميات اليومية المرجعية للأبقار الحلاب – NASEM 2021</h3>
+        <p>اختَر مرحلة الإنتاج المطابقة للحيوان المرجعي في جدول NASEM. الأداة تحول تركيز العناصر في المادة الجافة إلى كميات يومية باستخدام DMI المنشور لنفس الحيوان؛ ولا تدّعي أنها نموذج فردي كامل.</p>
+        <label style={{ display: 'block', maxWidth: 520 }}>
+          مرحلة الإنتاج / الحيوان المرجعي
+          <select value={dairyProfileId} onChange={(event) => { setDairyProfileId(event.target.value); setDairyResult(null); }} style={field}>
+            {dairyProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.stage}</option>)}
+          </select>
+        </label>
+        <button type="button" onClick={() => setDairyResult(calculateDairyReferenceDailyAmounts(dairyProfileId))} style={{ border: 0, borderRadius: 9, padding: '10px 16px', marginTop: 12, background: 'var(--primary)', color: '#fff', fontFamily: 'inherit', fontWeight: 800, cursor: 'pointer' }}>
+          احسب الكميات اليومية المرجعية
+        </button>
+        {dairyResult?.status === 'unavailable' && <p role="status">{dairyResult.reason}</p>}
+        {dairyResult?.status === 'calculated' && (
+          <div role="status" style={{ marginTop: 14 }}>
+            <p><b>الحيوان المرجعي:</b> {dairyResult.profile.referenceAnimal}</p>
+            <p><b>الاستهلاك المرجعي للمادة الجافة DMI:</b> {dairyResult.dryMatterIntakeKgDay.toFixed(2)} كجم مادة جافة/يوم</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 10 }}>
+              {dairyResult.dailyMetrics.map((metric) => (
+                <div key={metric.key} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12 }}>
+                  <small>{metric.labelAr}</small>
+                  <div style={{ fontSize: 19, fontWeight: 800, marginTop: 5 }}>{metric.dailyAmount.toFixed(3)} {metric.dailyUnit}</div>
+                  <small>تركيز المرجع: {metric.concentration} {metric.concentrationUnit}</small>
+                </div>
+              ))}
+            </div>
+            <p><b>طريقة التحويل:</b> {dairyResult.method}</p>
+            <p><b>حدود الاستخدام:</b> {dairyResult.profile.applicability} {dairyResult.profile.limitations}</p>
+            <p><a href={dairyResult.profile.sourceUrl} target="_blank" rel="noreferrer">{dairyResult.profile.sourceName} – فتح المصدر</a></p>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>هذه كميات يومية محسوبة للحيوان المرجعي المنشور فقط. لا تضربها أو تقسمها بنسبة الوزن لتقدير بقرة أخرى؛ ولا تعتبرها وصفة عليقة نهائية. قيم NDF والنشا التي تظهر كنطاقات تظل تركيزات مرجعية ولا نحولها إلى أرقام يومية مصطنعة.</p>
+          </div>
+        )}
+      </section>
     </article>
   );
 };
