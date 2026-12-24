@@ -12,6 +12,9 @@ const analysis=calculateFormula(
  [{...maize,priceEgpKg:20},{...soy,priceEgpKg:30}]
 );
 assert.equal(analysis.totalKg,200);
+const invalidLineAnalysis=calculateFormula([{ingredientId:maize.id,kg:-2},{ingredientId:'missing-ingredient',kg:3}],[maize]);
+assert.equal(invalidLineAnalysis.totalKg,0);
+assert.ok(invalidLineAnalysis.warnings.some((x)=>x.includes('سالبة')));
 assert.equal(analysis.nutrients.me_kcal_kg,undefined);
 assert.equal(soy.nutrients.sid_lysine_pct,2.53);
 assert.equal(soy.nutrients.sid_methionine_cystine_pct,1.14);
