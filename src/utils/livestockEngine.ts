@@ -78,7 +78,7 @@ export interface LivestockLeastCostResult {
  status:'optimal'|'blocked'|'infeasible'|'unbounded'|'cycled'|'timedout';
  lines:LivestockLeastCostLine[];costEgp:number|null;costPerKg:number|null;message:string;details:string[];
 }
-export function optimizeLivestockLeastCost(ingredients:LivestockFeedIngredient[],batchKg:number,requirements:LivestockLeastCostConstraints):LivestockLeastCostResult {
+export function optimizeLivestockLeastCost(ingredients:LivestockFeedIngredient[],batchKg:number,requirements:LivestockLeastCostConstraints,speciesId:LivestockSpeciesId='cattle'):LivestockLeastCostResult {
  const fields=['minCrudeProteinPctDM','minMeMcalKgDM','minNdfPctDM','maxNdfPctDM','minCalciumPctDM','minPhosphorusPctDM'] as const;
  const activeConstraints=fields.filter(key=>requirements[key]!==undefined);
  const empty=(status:LivestockLeastCostResult['status'],message:string,details:string[]=[]):LivestockLeastCostResult=>({status,lines:[],costEgp:null,costPerKg:null,message,details});
@@ -113,10 +113,12 @@ export function optimizeLivestockLeastCost(ingredients:LivestockFeedIngredient[]
  });
  const invalid=prepared.filter(x=>x.error);
  if(invalid.length)return empty('blocked','التحسين متوقف لأن بعض الخامات الممكن استخدامها ينقصها سعر أو تحليل أو أساس بيانات واضح.',invalid.map(x=>x.item.name+': '+x.error));
+ type NormalizedIngredient={item:LivestockFeedIngredient;minPct:number;maxPct:number;dm:number;cp:number|null;ndf:number|null;ca:number|null;phosphorus:number|null;me:number|null;error:string|null};
+ const normalized=prepared as unknown as NormalizedIngredient[];
  const bounds:Record<string,Constraint>={batch:{equal:batchKg}};
- prepared.forEach(x=>{bounds['min_'+x.item.id]={min:batchKg*x.minPct/100};bounds['max_'+x.item.id]={max:batchKg*x.maxPct/100};});
+ normalized.forEach(x=>{bounds['min_'+x.item.id]={min:batchKg*x.minPct/100};bounds['max_'+x.item.id]={max:batchKg*x.maxPct/100};});
  const constraints:Record<string,number[]>={};
- const addConstraint=(key:string,coeff:(x:typeof prepared[number])=>number)=>{constraints[key]=prepared.map(coeff);bounds[key]={min:0};};
+ const addConstraint=(key:string,coeff:(x:NormalizedIngredient)=>number)=>{constraints[key]=normalized.map(coeff);bounds[key]={min:0};};
  if(requirements.minCrudeProteinPctDM!==undefined)addConstraint('cp',x=>(x.cp??0)-requirements.minCrudeProteinPctDM!/100*x.dm);
  if(requirements.minMeMcalKgDM!==undefined)addConstraint('me',x=>(x.me??0)-requirements.minMeMcalKgDM!*x.dm);
  if(requirements.minNdfPctDM!==undefined)addConstraint('ndf_min',x=>(x.ndf??0)-requirements.minNdfPctDM!/100*x.dm);
@@ -124,7 +126,7 @@ export function optimizeLivestockLeastCost(ingredients:LivestockFeedIngredient[]
  if(requirements.minCalciumPctDM!==undefined)addConstraint('ca',x=>(x.ca??0)-requirements.minCalciumPctDM!/100*x.dm);
  if(requirements.minPhosphorusPctDM!==undefined)addConstraint('p',x=>(x.phosphorus??0)-requirements.minPhosphorusPctDM!/100*x.dm);
  const variables:Record<string,Record<string,number>>={};
- prepared.forEach((x,i)=>{
+ normalized.forEach((x,i)=>{
   const row:Record<string,number>={batch:1,cost:x.item.priceEgpPerKg as number,['min_'+x.item.id]:1,['max_'+x.item.id]:1};
   Object.entries(constraints).forEach(([key,coefficients])=>row[key]=coefficients[i]);
   variables[x.item.id]=row;
@@ -135,7 +137,7 @@ export function optimizeLivestockLeastCost(ingredients:LivestockFeedIngredient[]
  const lines=solution.variables.filter((entry)=>entry[1]>1e-7).map(([ingredientId,kg])=>({ingredientId,kg,inclusionPct:kg/batchKg*100}));
  const total=lines.reduce((sum,line)=>sum+line.kg,0);
  if(Math.abs(total-batchKg)>Math.max(.001,batchKg*1e-7))return empty('blocked','فشل التحقق المستقل من وزن الخلطة.');
- const actual=calculateLivestockRation(lines.map(line=>({speciesId:'cattle' as LivestockSpeciesId,ingredientId:line.ingredientId,inclusionPct:line.inclusionPct})),ingredients,batchKg);
+ const actual=calculateLivestockRation(lines.map(line=>({speciesId,ingredientId:line.ingredientId,inclusionPct:line.inclusionPct})),ingredients,batchKg);
  if(!actual.isComplete)return empty('blocked','الحل الرياضي لم يجتز فحص اكتمال بيانات العليقة.',actual.missingData);
  const cost=lines.reduce((sum,line)=>sum+line.kg*(ingredients.find(item=>item.id===line.ingredientId)!.priceEgpPerKg as number),0);
  if(!Number.isFinite(cost)||Math.abs(cost-(solution.result??cost))>Math.max(.01,cost*1e-7))return empty('blocked','فشل التحقق المستقل من التكلفة.');
