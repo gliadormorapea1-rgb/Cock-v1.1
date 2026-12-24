@@ -6,6 +6,7 @@ import {
   GLOBAL_SOURCES,
   getGlobalSources,
   scoreGlobalCase,
+  type GlobalDisease,
   type GlobalFinding,
 } from '../data/globalPoultryKnowledge';
 
@@ -43,7 +44,7 @@ function FindingList({ title, items }: { title: string; items: GlobalFinding[] }
   </div>;
 }
 
-function DiseaseCard({ disease, expanded, onToggle }: { disease: GlobalDisease; expanded: boolean; onToggle: () => void }) {
+function DiseaseCard({ disease, expanded, onToggle, compareSelected, onCompare }: { disease: GlobalDisease; expanded: boolean; onToggle: () => void; compareSelected: boolean; onCompare: () => void }) {
   const sourceIds = [...new Set([...disease.sourceIds, ...disease.clinical.flatMap((x) => x.sourceIds), ...disease.gross.flatMap((x) => x.sourceIds)])];
   return <article style={{ border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden', background: 'var(--bg)' }}>
     <button type="button" onClick={onToggle} aria-expanded={expanded} style={{ width: '100%', textAlign: 'right', padding: 13, border: 0, background: expanded ? 'var(--primary-soft)' : 'transparent', color: 'var(--text)', cursor: 'pointer', font: 'inherit' }}>
@@ -65,8 +66,8 @@ function DiseaseCard({ disease, expanded, onToggle }: { disease: GlobalDisease; 
       {disease.cautions.length > 0 && <div style={{ padding: 10, border: '1px solid var(--border)', borderRadius: 9 }}><strong style={{ fontSize: 11 }}>ملاحظات وحدود التفسير</strong>{disease.cautions.map((note) => <p key={note} style={{ margin: '5px 0 0', fontSize: 11, lineHeight: 1.8 }}>{note}</p>)}</div>}
       <div><h4 style={sectionTitle}>المراجع المستخدمة</h4><SourceLinks ids={sourceIds} /></div>
       <div style={{ padding: 10, borderTop: '1px solid var(--border)' }}>
-        <button type="button" style={button(compareIds.includes(disease.id))} onClick={() => setCompareIds((current) => current.includes(disease.id) ? current.filter((id) => id !== disease.id) : current.length < 3 ? [...current, disease.id] : current)}>
-          {compareIds.includes(disease.id) ? 'إزالة من المقارنة' : compareIds.length < 3 ? 'أضف للمقارنة العلمية' : 'اكتملت 3 اختيارات'}
+        <button type="button" style={button(compareSelected)} onClick={onCompare}>
+          {compareSelected ? 'إزالة من المقارنة' : 'أضف للمقارنة العلمية'}
         </button>
       </div>
     </div>}
@@ -156,7 +157,7 @@ export const GlobalPoultryKnowledge: React.FC = () => {
     {view === 'library' && <>
       <div style={{ position: 'relative' }}><Search size={15} style={{ position: 'absolute', right: 12, top: 13, color: 'var(--text-muted)' }} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث عن مرض أو مسبب أو عرض أو آفة أو عضو..." aria-label="البحث في الدليل العالمي" style={{ width: '100%', height: 42, boxSizing: 'border-box', border: '1px solid var(--border-strong)', borderRadius: 9, background: 'var(--bg)', color: 'var(--text)', padding: '0 36px 0 10px', font: 'inherit' }} /></div>
       <div style={{ display: 'grid', gap: 8 }}>
-        {diseases.map((disease) => <DiseaseCard key={disease.id} disease={disease} expanded={expandedDisease === disease.id} onToggle={() => setExpandedDisease(expandedDisease === disease.id ? null : disease.id)} />)}
+        {diseases.map((disease) => <DiseaseCard key={disease.id} disease={disease} expanded={expandedDisease === disease.id} onToggle={() => setExpandedDisease(expandedDisease === disease.id ? null : disease.id)} compareSelected={compareIds.includes(disease.id)} onCompare={() => setCompareIds((current) => current.includes(disease.id) ? current.filter((id) => id !== disease.id) : current.length < 3 ? [...current, disease.id] : current)} />)}
         {!diseases.length && <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>لا توجد نتائج مطابقة.</p>}
       </div>
       <div style={{ ...panel, padding: 12 }}>
