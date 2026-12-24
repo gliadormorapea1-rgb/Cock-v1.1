@@ -7,7 +7,7 @@ import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,ROSS_AA_RATIO
 import {calculateFormula,calculateSupplementAmount,convertFromCanonical,convertToCanonical,fmt,massFromKg,massToKg,optimizeLeastCost,requirementStatus,type FormulaLine,type NutrientInputUnit} from '../utils/feedFormulationEngine';
 
 type Tab='formula'|'ingredients'|'requirements'|'sources';
-type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string;massUnit?:'kg'|'g'};
+type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string;massUnit?:'kg'|'g';amenTarget?:number|null;amenTargetSource?:string;amenTargetUrl?:string};
 const KEY='cock-broiler-feed-v1';
 const defaults=():Ingredient[]=>REFERENCE_INGREDIENTS.map((x)=>({...x,nutrients:{...x.nutrients}}));
 const makeId=()=>globalThis.crypto?.randomUUID?.()||('custom-'+Date.now());
@@ -25,6 +25,9 @@ export const FeedFormulationPage:React.FC=()=>{
  const [formulaName,setFormulaName]=useState('عليقة بداري تسمين');
  const [profileId,setProfileId]=useState('ross_2_3_5kg');
  const [phaseId,setPhaseId]=useState('starter');
+ const [amenTarget,setAmenTarget]=useState<number|null>(null);
+ const [amenTargetSource,setAmenTargetSource]=useState('');
+ const [amenTargetUrl,setAmenTargetUrl]=useState('');
  const [notice,setNotice]=useState('');
  const [loaded,setLoaded]=useState(false);
  const [cloudUser,setCloudUser]=useState<string|null>(null);
@@ -37,6 +40,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const importRef=useRef<HTMLInputElement>(null);
  const profile=REQUIREMENT_PROFILES.find((x)=>x.id===profileId)||REQUIREMENT_PROFILES[1];
  const phase=profile.phases.find((x)=>x.id===phaseId)||profile.phases[0];
+ const displayRequirements=useMemo(()=>{const rows=[...phase.requirements];if(amenTarget!==null&&Number.isFinite(amenTarget)&&amenTarget>0)rows.push({key:'amen_kcal_kg' as NutrientKey,label:'AMEn (هدف مضاف من المستخدم)',labelEn:'AMEn (user-provided target)',value:amenTarget,unit:'kcal/kg',kind:'minimum' as const});return rows;},[phase,amenTarget]);
  const analysis=useMemo(()=>calculateFormula(lines,ingredients),[lines,ingredients]);
  const included=lines.filter((x)=>x.kg>0);
  const supplementProduct=ingredients.find((x)=>x.id===supplementProductId);
@@ -44,13 +48,16 @@ export const FeedFormulationPage:React.FC=()=>{
  const carrierLine=lines.find((x)=>x.ingredientId===carrierId);
  const supplementTarget=phase.requirements.find((x)=>x.key===supplementNutrient)?.value??null;
  const supplementPlan=useMemo(()=>calculateSupplementAmount(analysis.nutrients[supplementNutrient]?.value??null,supplementTarget,supplementProduct?.nutrients[supplementNutrient]??null,carrier?.nutrients[supplementNutrient]??null,analysis.totalKg,carrierLine?.kg??0),[analysis,supplementNutrient,supplementTarget,supplementProduct,carrier,carrierLine]);
- const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit};
+ const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl};
 
  function applySaved(value:Partial<Workspace>){
   if(Array.isArray(value.ingredients))setIngredients(value.ingredients);
   if(Array.isArray(value.lines))setLines(value.lines);
   if(typeof value.batchKg==='number')setBatchKg(value.batchKg);
   if(value.massUnit==='kg'||value.massUnit==='g')setMassUnit(value.massUnit);
+  if(typeof value.amenTarget==='number')setAmenTarget(value.amenTarget);else setAmenTarget(null);
+  if(typeof value.amenTargetSource==='string')setAmenTargetSource(value.amenTargetSource);
+  if(typeof value.amenTargetUrl==='string')setAmenTargetUrl(value.amenTargetUrl);
   if(typeof value.formulaName==='string')setFormulaName(value.formulaName);
   if(value.profileId)setProfileId(value.profileId);
   if(value.phaseId)setPhaseId(value.phaseId);
@@ -86,7 +93,7 @@ export const FeedFormulationPage:React.FC=()=>{
    return()=>window.clearTimeout(timer);
   }
   setCloudLabel('محفوظ محليًا في المتصفح');
- },[loaded,ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,cloudUser]);
+ },[loaded,ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,cloudUser]);
 
  useEffect(()=>{if(!profile.phases.some((x)=>x.id===phaseId))setPhaseId(profile.phases[0].id);},[profileId]);
  const updateLine=(id:string,kg:number)=>setLines((old)=>old.some((x)=>x.ingredientId===id)?old.map((x)=>x.ingredientId===id?{...x,kg}:x):[...old,{ingredientId:id,kg}]);
@@ -115,11 +122,12 @@ export const FeedFormulationPage:React.FC=()=>{
    [],['INGREDIENTS'],['Ingredient','Quantity kg','Inclusion %','Price EGP/kg','Line cost EGP','Source','SID source','SID source URL'],
    ...included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return[item.nameEn||item.name,String(line.kg),String(analysis.totalKg?line.kg/analysis.totalKg*100:0),String(item.priceEgpKg??''),String(item.priceEgpKg===null?'':line.kg*item.priceEgpKg),item.source,item.sidSource||'',item.sidSourceUrl||''];}),
    [],['NUTRIENT ANALYSIS'],['Nutrient','Calculated value','Unit'],
-   ...phase.requirements.map((r)=>[r.label,String(analysis.nutrients[r.key]?.value??''),r.unit]),
+   ...displayRequirements.map((r)=>[r.label,String(analysis.nutrients[r.key]?.value??''),r.unit]),
    [],['REQUIREMENT COMPARISON'],['Nutrient','Target','Calculated','Difference','Unit','Kind'],
-   ...phase.requirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;return[r.label,String(r.value)+(r.max?' - '+r.max:''),String(v??''),String(v===null?'':v-r.value),r.unit,r.kind];}),
+   ...displayRequirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;return[r.label,String(r.value)+(r.max?' - '+r.max:''),String(v??''),String(v===null?'':v-r.value),r.unit,r.kind];}),
    [],['SOURCES'],['Source','URL','SID source','SID source URL','Basis / notes'],
    ...ingredients.filter((x)=>included.some((line)=>line.ingredientId===x.id)).map((x)=>[x.source,x.sourceUrl,x.sidSource||'',x.sidSourceUrl||'',x.sourceBasis+' '+x.notes]),
+   ...(amenTarget!==null&&amenTargetSource?[[amenTargetSource,amenTargetUrl,'User-defined AMEn minimum: '+amenTarget+' kcal/kg']]:[]),
    ...SOURCE_REFERENCES.map((x)=>[x.title,x.url,x.details]),
    [],['WARNINGS'],...analysis.warnings.map((x)=>[x])
   ];
@@ -130,7 +138,7 @@ export const FeedFormulationPage:React.FC=()=>{
    const item=ingredients.find((x)=>x.id===line.ingredientId)!;
    return[item.name,item.nameEn,item.category,line.kg,analysis.totalKg?line.kg/analysis.totalKg*100:0,item.priceEgpKg??'',item.priceEgpKg===null?'':line.kg*item.priceEgpKg,item.source,item.sourceUrl,item.sidSource||'',item.sidSourceUrl||''];
   });
-  const nutritionRows=phase.requirements.map((r)=>{
+  const nutritionRows=displayRequirements.map((r)=>{
    const value=analysis.nutrients[r.key]?.value??null;
    return[r.label,r.labelEn,r.value,r.max??'',value??'',value===null?'':value-r.value,r.unit,r.kind];
   });
@@ -152,7 +160,8 @@ export const FeedFormulationPage:React.FC=()=>{
 
  const run=()=>{
   if(!constraints.length){setNotice('اختر قيدًا غذائيًا واحدًا على الأقل.');return;}
-  const res=optimizeLeastCost(ingredients,batchKg,phase.requirements,constraints);setResult(res);
+  if(constraints.includes('amen_kcal_kg')&&(!amenTargetSource.trim()||!amenTargetUrl.trim())){setNotice('أدخل اسم مصدر ورابط موثوق لهدف AMEn قبل استخدامه في التحسين.');return;}
+  const res=optimizeLeastCost(ingredients,batchKg,displayRequirements,constraints);setResult(res);
   if(res.status==='optimal'){setLines(res.lines);setNotice('تم إيجاد حل أمثل للقيود المفعّلة فقط؛ راجع اكتمال بقية الاحتياجات.');}
   else setNotice(res.message);
  };
@@ -163,8 +172,8 @@ export const FeedFormulationPage:React.FC=()=>{
    <h1>تقرير تركيب علائق بداري التسمين</h1><p>{formulaName} · {profile.label} · {phase.label} · {phase.age}</p>
    <p>وزن الخلطة المطلوب: {batchKg} kg | الوزن الحالي: {analysis.totalKg.toFixed(2)} kg | التكلفة: {analysis.costEgp===null?'غير مكتملة':analysis.costEgp.toFixed(2)+' ج.م'} | تكلفة kg: {analysis.costPerKg===null?'غير مكتملة':analysis.costPerKg.toFixed(2)+' ج.م'}</p>
    <h2>مكونات العليقة</h2><table><thead><tr><th>الخامة</th><th>kg</th><th>%</th><th>ج.م/kg</th><th>التكلفة</th></tr></thead><tbody>{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return <tr key={line.ingredientId}><td>{item.name}</td><td>{line.kg.toFixed(3)}</td><td>{analysis.totalKg?(line.kg/analysis.totalKg*100).toFixed(3):'0'}</td><td>{item.priceEgpKg??'—'}</td><td>{item.priceEgpKg===null?'—':(line.kg*item.priceEgpKg).toFixed(2)}</td><td>{item.source}</td><td>{item.sidSource||'—'}</td></tr>;})}</tbody></table>
-   <h2>التحليل الغذائي ومقارنة الاحتياجات</h2><table><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الفرق</th><th>الوحدة</th></tr></thead><tbody>{phase.requirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;return <tr key={r.key}><td>{r.label} ({r.labelEn})</td><td>{r.value}{r.max?'–'+r.max:''}</td><td>{fmt(v,4)}</td><td>{v===null?'—':(v-r.value).toFixed(4)}</td><td>{r.unit}</td></tr>;})}</tbody></table>
-   <h2>المراجع</h2><ul>{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return <li key={item.id}>{item.source} — {item.sourceUrl}{item.sidSource?' | '+item.sidSource+' — '+item.sidSourceUrl:''}</li>;})}{SOURCE_REFERENCES.map((x)=><li key={x.url}>{x.title} — {x.url}</li>)}</ul>
+   <h2>التحليل الغذائي ومقارنة الاحتياجات</h2><table><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الفرق</th><th>الوحدة</th></tr></thead><tbody>{displayRequirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;return <tr key={r.key}><td>{r.label} ({r.labelEn})</td><td>{r.value}{r.max?'–'+r.max:''}</td><td>{fmt(v,4)}</td><td>{v===null?'—':(v-r.value).toFixed(4)}</td><td>{r.unit}</td></tr>;})}</tbody></table>
+   <h2>المراجع</h2><ul>{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return <li key={item.id}>{item.source} — {item.sourceUrl}{item.sidSource?' | '+item.sidSource+' — '+item.sidSourceUrl:''}</li>;})}{amenTarget!==null&&amenTargetSource?<li>{amenTargetSource} — {amenTargetUrl} (AMEn target {amenTarget} kcal/kg)</li>:null}{SOURCE_REFERENCES.map((x)=><li key={x.url}>{x.title} — {x.url}</li>)}</ul>
    <h2>التحذيرات</h2><ul>{analysis.warnings.map((x)=><li key={x}>{x}</li>)}<li>التركيبة لا تعتبر مكتملة التوازن ما لم تكتمل بيانات SID والمضافات الدقيقة والقيود المطلوبة.</li></ul>
   </section>
   <section className="feed-hero"><div className="feed-kicker"><FlaskConical size={16}/> Broiler Feed Formulation System</div><h1>نظام تركيب علائق بداري التسمين</h1><p>حساب غذائي فعلي من كميات الخامات، قاعدة بيانات قابلة للتعديل، مقارنة بالاحتياجات، وتحسين رياضي للتكلفة.</p><div className="feed-hero-meta"><span>Ross 2022</span><span>Feedipedia</span><span>{cloudLabel}</span></div></section>
@@ -201,7 +210,18 @@ export const FeedFormulationPage:React.FC=()=>{
    </section>
    <section className="feed-panel"><h2>التوزيع النسبي للخامات</h2><div className="feed-composition-chart">{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId);const pct=analysis.totalKg?line.kg/analysis.totalKg*100:0;return item?<div className="feed-composition-row" key={line.ingredientId}><span>{item.name}</span><div className="feed-composition-track"><div style={{width:Math.min(100,pct)+'%'}}/></div><strong>{pct.toFixed(2)}%</strong></div>:null;})}</div></section>
    <section className="feed-panel"><h2>التحليل الغذائي للعليقة</h2><div className="feed-nutrient-grid">{[['me_kcal_kg','طاقة ME حسب Ross'],['amen_kcal_kg','طاقة AMEn من Feedipedia'],['dm_pct','المادة الجافة DM'],['moisture_pct','الرطوبة'],['cp_pct','البروتين CP'],['ee_pct','الدهون EE'],['cf_pct','الألياف CF'],['ca_pct','الكالسيوم'],['p_total_pct','الفوسفور الكلي'],['p_available_pct','الفوسفور المتاح'],['sid_lysine_pct','لايسين SID'],['sid_methionine_pct','ميثيونين SID'],['sid_threonine_pct','ثريونين SID']].map(([key,label])=><div className="feed-nutrient-card" key={key}><span>{label}</span><strong>{fmt(analysis.nutrients[key]?.value??null,(key==='me_kcal_kg'||key==='amen_kcal_kg')?0:4)}</strong></div>)}</div>{analysis.warnings.map((x)=><p className="feed-warning" key={x}>{x}</p>)}</section>
-   <section className="feed-panel"><div className="feed-panel-heading"><div><h2><TrendingDown size={18}/> Least-Cost Optimization</h2><p>حل برمجة خطية حقيقي باستخدام YALPS.</p></div></div><div className="feed-constraints"><strong>القيود المطلوب فرضها:</strong>{phase.requirements.filter((x)=>x.kind==='minimum'||x.kind==='range').map((r)=><label key={r.key}><input type="checkbox" checked={constraints.includes(r.key)} onChange={(e)=>toggle(r.key,e.target.checked)}/>{r.label} · {r.value}{r.max?'–'+r.max:''} {r.unit}</label>)}</div><p className="feed-warning">إذا كانت قيمة قيد غذائي مفقودة في خامة مسعّرة، سيوقف النظام التحسين بدل افتراض صفر. لا توجد SID كاملة لكل الخامات بعد.</p><button className="feed-optimize-btn" onClick={run}><TrendingDown size={16}/> تشغيل التحسين</button>{result&&<div className={result.status==='optimal'?'feed-optimal-result':'feed-error-result'}><strong>{result.status==='optimal'?'حل أمثل':'لم يتم اعتماد حل'}</strong><p>{result.message}</p>{result.details.map((x)=><small key={x}>{x}؛ </small>)}</div>}</section>
+   <section className="feed-panel"><div className="feed-panel-heading"><div><h2><TrendingDown size={18}/> Least-Cost Optimization</h2><p>حل برمجة خطية حقيقي باستخدام YALPS.</p></div></div>
+   <div className="feed-subpanel">
+    <h3>قيد طاقة AMEn اختياري</h3>
+    <p>مواصفة Ross تعرض طاقة ME، بينما بيانات Feedipedia هنا AMEn. لا تنسخ قيمة ME إلى AMEn. أدخل هدف AMEn من مرجع موثوق إذا كنت تريد تشغيل التحسين على أساس AMEn بدلًا من ME.</p>
+    <div className="feed-settings-grid">
+     <label>الحد الأدنى AMEn (kcal/kg)<input type="number" min="0" step="1" value={amenTarget??''} onChange={(e)=>setAmenTarget(e.target.value===''?null:Number(e.target.value))}/></label>
+     <label>اسم مصدر هدف AMEn<input value={amenTargetSource} onChange={(e)=>setAmenTargetSource(e.target.value)} placeholder="اسم المرجع أو المواصفة"/></label>
+     <label>رابط المصدر<input value={amenTargetUrl} onChange={(e)=>setAmenTargetUrl(e.target.value)} placeholder="https://..."/></label>
+    </div>
+    <p className="feed-reference-note">عند إدخال الهدف، يظهر كقيد مستقل. أزل تحديد ME من قيود التحسين إذا اخترت AMEn، ولا تفعّل الأساسين معًا إلا إذا كانت جميع بيانات الخامات موثقة على الأساسين.</p>
+   </div>
+   <div className="feed-constraints"><strong>القيود المطلوب فرضها:</strong>{displayRequirements.filter((x)=>x.kind==='minimum'||x.kind==='range').map((r)=><label key={r.key}><input type="checkbox" checked={constraints.includes(r.key)} onChange={(e)=>toggle(r.key,e.target.checked)}/>{r.label} · {r.value}{r.max?'–'+r.max:''} {r.unit}</label>)}</div><p className="feed-warning">إذا كانت قيمة قيد غذائي مفقودة في خامة مسعّرة، سيوقف النظام التحسين بدل افتراض صفر. لا توجد SID كاملة لكل الخامات بعد.</p><button className="feed-optimize-btn" onClick={run}><TrendingDown size={16}/> تشغيل التحسين</button>{result&&<div className={result.status==='optimal'?'feed-optimal-result':'feed-error-result'}><strong>{result.status==='optimal'?'حل أمثل':'لم يتم اعتماد حل'}</strong><p>{result.message}</p>{result.details.map((x)=><small key={x}>{x}؛ </small>)}</div>}</section>
   </>}
   {tab==='ingredients'&&<section className="feed-panel">
    <div className="feed-panel-heading"><div><h2>قاعدة الخامات</h2><p>القيمة الفارغة غير متاحة؛ لا تعني صفرًا. القيم تُخزن داخليًا بوحدات موحدة.</p><div className="feed-unit-selectors"><label>وحدة الطاقة<select value={energyUnit} onChange={(e)=>setEnergyUnit(e.target.value as 'kcal/kg'|'MJ/kg')}><option value="kcal/kg">kcal/kg</option><option value="MJ/kg">MJ/kg</option></select></label><label>وحدة النسب الغذائية<select value={percentUnit} onChange={(e)=>setPercentUnit(e.target.value as '%'|'g/kg')}><option value="%">%</option><option value="g/kg">g/kg</option></select></label></div></div><div className="feed-actions-inline"><button className="feed-primary-btn" onClick={addIngredient}><Plus size={15}/> إضافة خامة</button><button className="feed-secondary-btn" onClick={restore}><RotateCcw size={15}/> استعادة الأصل</button><button className="feed-secondary-btn" onClick={exportJson}><Download size={15}/> تصدير JSON</button><button className="feed-secondary-btn" onClick={()=>importRef.current?.click()}><Upload size={15}/> استيراد JSON</button><input ref={importRef} hidden type="file" accept=".json,application/json" onChange={(e)=>{const f=e.target.files?.[0];if(f)importJson(f);e.currentTarget.value='';}}/></div></div>
