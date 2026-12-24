@@ -205,3 +205,33 @@ export function calculateDairyReferenceDailyAmounts(profileId: string): DairyRef
     method: 'كمية العنصر اليومية المرجعية = DMI المنشور للحيوان المرجعي × تركيز العنصر في المادة الجافة. للطاقة: DMI × Mcal/kg DM. للمعادن: النسبة المئوية × DMI × 10 للتحويل إلى g/day.',
   };
 }
+
+export interface SmallRuminantReferenceResponse {
+  status: 'available';
+  profile: LivestockRequirementProfile;
+  note: string;
+}
+export interface SmallRuminantReferenceUnavailable {
+  status: 'unavailable';
+  reason: string;
+}
+export type SmallRuminantReferenceResult = SmallRuminantReferenceResponse | SmallRuminantReferenceUnavailable;
+
+/**
+ * Returns the published species-specific guidance profile as-is.
+ * Does not invent daily requirements or infer values from body weight.
+ */
+export function getSmallRuminantReferenceProfile(profileId: string): SmallRuminantReferenceResult {
+  const profile = LIVESTOCK_REQUIREMENT_PROFILES.find((item) => item.id === profileId);
+  if (!profile || (profile.speciesId !== 'sheep' && profile.speciesId !== 'goat')) {
+    return { status: 'unavailable', reason: 'اختر ملفًا مرجعيًا للأغنام أو الماعز.' };
+  }
+  if (profile.status === 'not_available') {
+    return { status: 'unavailable', reason: 'لا توجد بيانات رقمية معتمدة لهذا الملف.' };
+  }
+  return {
+    status: 'available',
+    profile,
+    note: 'يعرض هذا القسم التركيزات والإرشادات المنشورة كما وردت في المصدر. لا يحولها إلى كجم/يوم دون DMI موثق، ولا يستنتج ME أو MP من نسب CP أو TDN.',
+  };
+}
