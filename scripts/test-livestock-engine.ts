@@ -111,18 +111,18 @@ assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-sheep-2025'&&s.url.
 assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-goat-2026'&&s.url.includes('/nutrition-goats/')));
 console.log('Sheep and goat reference profile tests passed');
 
-assert.ok(LIVESTOCK_DISEASES.length>=18,'disease library should include the expanded source-reviewed set');
-for(const id of ['brucellosis','orf','caseous-lymphadenitis','coccidiosis-sheep','coccidiosis-goat','mastitis-cattle','milk-fever','bloat','footrot-sheep','small-ruminant-pneumonia','haemorrhagic-septicaemia','theileriosis-cattle','surra-camel']){
- assert.ok(LIVESTOCK_DISEASES.some(d=>d.id===id),'missing disease record: '+id);
+assert.equal(LIVESTOCK_DISEASES.length,8,'disease library is limited to cattle and buffalo');
+for(const id of ['fmd','lsd','brucellosis','mastitis-cattle','milk-fever','bloat','haemorrhagic-septicaemia','theileriosis-cattle']){
+ assert.ok(LIVESTOCK_DISEASES.some(d=>d.id===id),'missing cattle/buffalo disease: '+id);
 }
-assert.ok(LIVESTOCK_DISEASES.find(d=>d.id==='brucellosis')?.zoonotic.includes('مشترك'),'brucellosis must be marked zoonotic');
-assert.deepEqual(LIVESTOCK_DISEASES.find(d=>d.id==='coccidiosis-sheep')?.speciesIds,['sheep']);
-assert.deepEqual(LIVESTOCK_DISEASES.find(d=>d.id==='coccidiosis-goat')?.speciesIds,['goat']);
-assert.ok(LIVESTOCK_DISEASES.find(d=>d.id==='orf')?.zoonotic.includes('مشترك'));
-assert.ok(LIVESTOCK_DISEASES.find(d=>d.id==='milk-fever')?.urgency==='emergency');
+for(const excluded of ['ppr','goat-enterotoxemia','goat-pregnancy-toxemia','orf','caseous-lymphadenitis','coccidiosis-sheep','coccidiosis-goat','footrot-sheep','small-ruminant-pneumonia','surra-camel']){
+ assert.ok(!LIVESTOCK_DISEASES.some(d=>d.id===excluded),'excluded species disease remains: '+excluded);
+}
+for(const disease of LIVESTOCK_DISEASES) assert.ok(disease.speciesIds.every(id=>id==='cattle'||id==='buffalo'),'disease species must be cattle or buffalo only');
+assert.deepEqual(LIVESTOCK_DISEASES.find(d=>d.id==='fmd')?.speciesIds,['cattle','buffalo']);
 assert.deepEqual(LIVESTOCK_DISEASES.find(d=>d.id==='haemorrhagic-septicaemia')?.speciesIds,['cattle','buffalo']);
-assert.deepEqual(LIVESTOCK_DISEASES.find(d=>d.id==='theileriosis-cattle')?.speciesIds,['cattle']);
-assert.deepEqual(LIVESTOCK_DISEASES.find(d=>d.id==='surra-camel')?.speciesIds,['camel']);
+assert.ok(LIVESTOCK_DISEASES.find(d=>d.id==='brucellosis')?.zoonotic.includes('مشترك'),'brucellosis must be marked zoonotic');
+assert.ok(LIVESTOCK_DISEASES.find(d=>d.id==='milk-fever')?.urgency==='emergency');
 
 assert.ok(LIVESTOCK_DISEASES.length>=5,'disease library should include at least five reviewed records');
 assert.equal(new Set(LIVESTOCK_DISEASES.map(d=>d.id)).size,LIVESTOCK_DISEASES.length,'disease ids must be unique');
