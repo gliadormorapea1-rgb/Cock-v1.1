@@ -1,5 +1,21 @@
 import assert from 'node:assert/strict';
+import {calculateFeedStock,dailyFeedPerBirdGrams,cumulativeMortalityPct,validateDailyRecord} from '../src/utils/flockManagement.ts';
 import {estimateFlockFeed,FEED_CONSUMPTION_CURVES} from '../src/data/feedConsumptionData.ts';
+const dailyRecord={date:'2026-12-24',ageDays:10,liveBirds:9850,deadBirds:15,feedKg:490,averageWeightG:350};
+assert.deepEqual(validateDailyRecord(dailyRecord),[]);
+assert.ok(validateDailyRecord({...dailyRecord,ageDays:0}).length>0);
+assert.ok(validateDailyRecord({...dailyRecord,feedKg:-1}).length>0);
+assert.ok(Math.abs((dailyFeedPerBirdGrams(490,9850)??0)-49.7461928934)<1e-8);
+assert.equal(dailyFeedPerBirdGrams(100,0),null);
+assert.ok(Math.abs((cumulativeMortalityPct(10000,9850)??0)-1.5)<1e-9);
+assert.equal(cumulativeMortalityPct(10000,10001),null);
+assert.equal(calculateFeedStock([
+ {id:'1',date:'2026-12-20',kind:'opening',quantityKg:1000,note:'opening'},
+ {id:'2',date:'2026-12-21',kind:'receipt',quantityKg:500,note:'receipt'},
+ {id:'3',date:'2026-12-22',kind:'issue',quantityKg:250,note:'use'}
+]),1250);
+assert.equal(calculateFeedStock([{id:'bad',date:'x',kind:'issue',quantityKg:-20,note:'bad'}]),0);
+
 const ah=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:9,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0})!;
 assert.equal(ah.days[0].gramsPerBird,48);assert.equal(ah.totalKg,480);
 const male=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'male',currentAgeDays:9,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0})!;
