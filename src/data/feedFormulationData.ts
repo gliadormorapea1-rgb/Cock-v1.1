@@ -182,7 +182,7 @@ function ref(id:string,name:string,en:string,cat:string,dm:number,cp:number|null
 }
 
 const marketOnly=(id:string,name:string,nameEn:string,category:string,priceEgpKg:number|null,priceSource:string,priceSourceUrl:string,notes:string,phaseMaxInclusionPct?:Record<string,number|null>,inclusionBasis?:string):Ingredient=>({
- id,name,nameEn,category,priceEgpKg,priceSource,priceSourceUrl,priceUpdatedAt:'2026-12-24',minInclusionPct:0,maxInclusionPct:0,
+ id,name,nameEn,category,priceEgpKg,priceSource,priceSourceUrl,priceUpdatedAt:priceSource.includes('21-12-2026')?'2026-12-21':'2026-12-24',minInclusionPct:0,maxInclusionPct:0,
  recommendedPhaseMaxInclusionPct:phaseMaxInclusionPct,inclusionSource:phaseMaxInclusionPct?'Aviagen – Alternative Feed Ingredients (2017)':undefined,
  inclusionSourceUrl:phaseMaxInclusionPct?'https://aviagen.com/assets/Tech_Center/Ross_Tech_Articles/RossTechNote-AltFeedIngredients-2017-EN.pdf':undefined,
  inclusionBasis,nutrients:{},source:'Market listing only – nutrient matrix not verified for this exact product',sourceUrl:priceSourceUrl,
