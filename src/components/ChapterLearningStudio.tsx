@@ -33,6 +33,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
   const [sourceManifest, setSourceManifest] = useState<Array<{ type: string; title: string; ref?: string }>>([]);
   const [notebookId, setNotebookId] = useState<string | null>(null);
   const [sources, setSources] = useState<SavedSource[]>([]);
+  const [expandedSourceId, setExpandedSourceId] = useState<string | null>(null);
   const [sourceText, setSourceText] = useState('');
   const [sourceTitle, setSourceTitle] = useState('');
   const [sourceBusy, setSourceBusy] = useState(false);
@@ -171,7 +172,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       const response = await fetch(baseUrl + '/functions/v1/poultry-learning-studio', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + session.access_token, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY || '', 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ artifactType: type, chapter: { slug: chapter.slug, title: chapter.title, description: chapter.description, blocks: chapter.blocks }, sources: sources.slice(0, 8).map((source) => ({ title: source.title, type: source.source_type, ref: source.source_ref, text: source.extracted_text.slice(0, 3500) })) }),
+        body: JSON.stringify({ artifactType: type, chapter: { slug: chapter.slug, title: chapter.title, description: chapter.description, blocks: chapter.blocks }, sources: sources.slice(0, 8).map((source) => ({ title: source.title, type: source.source_type, ref: source.source_ref, text: source.extracted_text.slice(0, 10000) })) }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(typeof payload?.error === 'string' ? payload.error : 'فشل إنشاء المحتوى (' + response.status + ').');
@@ -206,6 +207,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       // @ts-ignore - browser-loaded ESM package
       const module = await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/nabra-tts@0/+esm');
       ttsEngineRef.current = await module.NabraTTS.load({
+        dtype: 'fp16',
         onProgress: ({ loaded, total }: { loaded: number; total: number }) => {
           const percent = total > 0 ? Math.round((loaded / total) * 100) : 0;
           setMediaProgress('تحميل مكونات الصوت: ' + percent + '%');
@@ -430,7 +432,9 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
         <strong style={{ fontSize: 11 }}>المصادر المضافة ({sources.length})</strong>
         {sources.map((source) => <div key={source.id} style={{ ...panel, padding: '7px 9px', display: 'flex', alignItems: 'center', gap: 8 }}>
           <FileText size={14} color="var(--primary)" /><span style={{ flex: 1, minWidth: 0, fontSize: 11 }}>{source.title}<small style={{ display: 'block', color: 'var(--text-muted)' }}>{source.source_type === 'pdf' ? 'ملف PDF' : 'نص مضاف'} · {Math.ceil(source.extracted_text.length / 1000)} ألف حرف تقريبًا</small></span>
+          <button type="button" onClick={() => setExpandedSourceId((current) => current === source.id ? null : source.id)} style={{ ...buttonStyle, padding: '5px 7px', fontSize: 10 }}>{expandedSourceId === source.id ? 'إخفاء النص' : 'معاينة النص'}</button>
           <button type="button" onClick={() => void removeSource(source)} style={{ ...buttonStyle, padding: '5px 7px', fontSize: 10 }}>حذف</button>
+          {expandedSourceId === source.id && <pre style={{ gridColumn: '1 / -1', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 260, overflow: 'auto', margin: '7px 0 0', padding: 9, borderRadius: 8, background: 'var(--bg-subtle)', fontSize: 10, lineHeight: 1.7 }}>{source.extracted_text}</pre>}
         </div>)}
       </div>}
     </div>
@@ -444,7 +448,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       {renderArtifact()}
       {(activeType === 'audio_script' || activeType === 'video_storyboard') && <div style={{ ...panel, padding: 12, display: 'grid', gap: 9 }}>
         <strong style={{ fontSize: 13 }}>{activeType === 'audio_script' ? 'إنشاء ملف صوتي فعلي' : 'إنشاء فيديو تعليمي فعلي'}</strong>
-        <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 11, lineHeight: 1.8 }}>{activeType === 'audio_script' ? 'سيتم تحويل النص إلى كلام عربي على جهازك، ثم توفير ملف WAV للتشغيل والتنزيل. أول مرة يتم تحميل نموذج الصوت (حوالي 30 ميجابايت).' : 'سيتم إنشاء فيديو WebM متحرك من المشاهد مع تعليق صوتي عربي، باستخدام موارد جهازك دون خدمة فيديو مدفوعة.'}</p>
+        <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 11, lineHeight: 1.8 }}>{activeType === 'audio_script' ? 'سيتم تحويل النص إلى كلام عربي على جهازك، ثم توفير ملف WAV للتشغيل والتنزيل. أول مرة يتم تحميل نموذج الصوت (حوالي 16 ميجابايت عند دعم fp16).' : 'سيتم إنشاء فيديو WebM متحرك من المشاهد مع تعليق صوتي عربي، باستخدام موارد جهازك دون خدمة فيديو مدفوعة.'}</p>
         <button type="button" disabled={!!mediaBusy} onClick={() => void (activeType === 'audio_script' ? createAudioFile() : createVideoFile())} className="btn-primary" style={{ justifySelf: 'start', padding: '9px 14px' }}>{mediaBusy ? <><LoaderCircle className="spin" size={15} /> {mediaProgress || 'جاري تجهيز الوسائط...'}</> : activeType === 'audio_script' ? 'حوّل النص إلى ملف صوتي WAV' : 'أنشئ الفيديو مع التعليق الصوتي'}</button>
         {mediaProgress && !mediaBusy && <small style={{ color: 'var(--text-muted)' }}>{mediaProgress}</small>}
         {activeType === 'audio_script' && audioUrl && <div style={{ display: 'grid', gap: 7 }}><audio controls src={audioUrl} style={{ width: '100%' }} /><a href={audioUrl} download={(artifact.title || 'cock-audio') + '.wav'} style={{ color: 'var(--primary)', fontSize: 12 }}>تنزيل الملف الصوتي WAV</a></div>}
