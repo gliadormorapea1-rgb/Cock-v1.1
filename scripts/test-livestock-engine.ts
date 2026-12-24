@@ -178,11 +178,11 @@ assert.equal(buffaloDaily.status,'calculated');
 if(buffaloDaily.status==='calculated'){
  assert.equal(buffaloDaily.maintenance.meMcalDay,14.2);
  assert.equal(buffaloDaily.milkProduction.meMcalDay,12.4);
- assert.equal(buffaloDaily.total.meMcalDay,26.6);
- assert.equal(buffaloDaily.total.tdnKgDay,6.9);
+ assert.ok(Math.abs(buffaloDaily.total.meMcalDay-26.6)<1e-9);
+ assert.ok(Math.abs(buffaloDaily.total.tdnKgDay-6.9)<1e-9);
  assert.equal(buffaloDaily.total.crudeProteinGDay,1264);
- assert.equal(buffaloDaily.total.calciumGDay,47.3);
- assert.equal(buffaloDaily.total.phosphorusGDay,30.8);
+ assert.ok(Math.abs(buffaloDaily.total.calciumGDay-47.3)<1e-9);
+ assert.ok(Math.abs(buffaloDaily.total.phosphorusGDay-30.8)<1e-9);
 }
 assert.equal(calculateBuffaloDairyRequirements({bodyWeightKg:400,fatCorrectedMilk4PctKgDay:10}).status,'unavailable');
 assert.equal(calculateBuffaloDairyRequirements({bodyWeightKg:650,fatCorrectedMilk4PctKgDay:10}).status,'unavailable');
