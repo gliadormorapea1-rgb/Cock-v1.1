@@ -1,7 +1,7 @@
 # Smart Suite cloud setup
 
 1. Create a Supabase project.
-2. In SQL Editor, run `migrations/0001_smart_workspaces.sql`, then `migrations/20261224004500_atomic_smart_workspace_save.sql`.
+2. In SQL Editor, run `migrations/0001_smart_workspaces.sql`, then `migrations/20261224004104_add_atomic_smart_workspace_save.sql`.
 3. In Authentication settings, enable Email auth and configure email confirmation / SMTP before inviting real users.
 4. Copy the project URL and public anon/publishable key into deployment environment variables:
    - `VITE_SUPABASE_URL`
