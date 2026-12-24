@@ -33,6 +33,7 @@ export type GlobalSource = {
 
 export const GLOBAL_SOURCES: GlobalSource[] = [
   { id: 'woah-nd', organization: 'WOAH', title: 'Newcastle disease', year: 2026, url: 'https://www.woah.org/en/disease/newcastle-disease/', evidenceScope: 'Clinical variability by strain, bird species, age, concurrent infection and immune status; respiratory, nervous and digestive signs.', reuse: 'مرجع مرتبط؛ لا ننسخ نصوصه أو صوره.' },
+  { id: 'woah-nd-factsheet', organization: 'WOAH', title: 'Newcastle disease factsheet', year: 2021, url: 'https://www.woah.org/app/uploads/2021/03/newcastle-disease.pdf', evidenceScope: 'Gross lesions that may occur in virulent Newcastle disease; no pathognomonic gross lesion.', reuse: 'مرجع مرتبط؛ لا ننسخ نصوصه أو صوره.' },
   { id: 'woah-ib', organization: 'WOAH', title: 'Avian infectious bronchitis', year: 2026, url: 'https://www.woah.org/en/disease/avian-infectious-bronchitis/', evidenceScope: 'Respiratory disease, reproductive tract damage in young birds, nephropathogenic forms and urolithiasis.', reuse: 'مرجع مرتبط؛ لا ننسخ نصوصه أو صوره.' },
   { id: 'merck-ibd', organization: 'Merck Veterinary Manual', title: 'Infectious Bursal Disease in Poultry', year: 2024, url: 'https://www.merckvetmanual.com/poultry/infectious-bursal-disease/infectious-bursal-disease-in-poultry', evidenceScope: 'Age susceptibility, clinical course, bursal edema/hemorrhage/atrophy and muscle hemorrhages.', reuse: 'تلخيص وصفي مع رابط؛ الصور محفوظة الحقوق وتُفتح من المصدر.' },
   { id: 'merck-ai', organization: 'Merck Veterinary Manual', title: 'Avian Influenza in Poultry and Wild Birds', year: 2026, url: 'https://www.merckvetmanual.com/poultry/avian-influenza-in-poultry-and-wild-birds/avian-influenza-in-poultry-and-wild-birds', evidenceScope: 'Variable low- and high-pathogenicity clinical forms; cyanosis, edema, ischemic necrosis and hemorrhages.', reuse: 'تلخيص وصفي مع رابط؛ الصور محفوظة الحقوق وتُفتح من المصدر.' },
@@ -66,7 +67,7 @@ export const GLOBAL_DISEASES: GlobalDisease[] = [
       g('nd-gross-no-pathognomonic', 'لا توجد آفة عيانية واحدة نوعية تثبت النيوكاسل في كل الحالات', 'عدة أجهزة', ['woah-nd']),
     ],
     differentials: ['إنفلونزا الطيور', 'التهاب الشعب الهوائية المعدي', 'التهاب الحنجرة والقصبة المعدي', 'الميكوبلازما'],
-    cautions: ['تشابه الصورة السريرية مع إنفلونزا الطيور كبير؛ لا يمكن تأكيد النيوكاسل أو استبعاد إنفلونزا الطيور بالأعراض والتشريح وحدهما.', 'عند الاشتباه بمرض واجب الإبلاغ، تواصل فورًا مع الطبيب والجهة البيطرية المختصة.'],
+    cautions: ['لا توجد آفة عيانية نوعية واحدة تثبت النيوكاسل في جميع الحالات؛ التغيرات العيانية تختلف باختلاف العترة.', 'تشابه الصورة السريرية مع إنفلونزا الطيور كبير؛ لا يمكن تأكيد النيوكاسل أو استبعاد إنفلونزا الطيور بالأعراض والتشريح وحدهما.', 'عند الاشتباه بمرض واجب الإبلاغ، تواصل فورًا مع الطبيب والجهة البيطرية المختصة.'],
     sourceIds: ['woah-nd'],
   },
   {
