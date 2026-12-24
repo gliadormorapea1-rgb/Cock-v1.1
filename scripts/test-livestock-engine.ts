@@ -112,8 +112,8 @@ assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-sheep-2025'&&s.url.
 assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-goat-2026'&&s.url.includes('/nutrition-goats/')));
 console.log('Sheep and goat reference profile tests passed');
 
-assert.equal(LIVESTOCK_DISEASES.length,8,'disease library is limited to cattle and buffalo');
-for(const id of ['fmd','lsd','brucellosis','mastitis-cattle','milk-fever','bloat','haemorrhagic-septicaemia','theileriosis-cattle']){
+assert.equal(LIVESTOCK_DISEASES.length,11,'disease library is limited to cattle and buffalo');
+for(const id of ['fmd','lsd','brucellosis','mastitis-cattle','milk-fever','bloat','haemorrhagic-septicaemia','theileriosis-cattle','anthrax','mammalian-tuberculosis','bovine-babesiosis']){
  assert.ok(LIVESTOCK_DISEASES.some(d=>d.id===id),'missing cattle/buffalo disease: '+id);
 }
 for(const excluded of ['ppr','goat-enterotoxemia','goat-pregnancy-toxemia','orf','caseous-lymphadenitis','coccidiosis-sheep','coccidiosis-goat','footrot-sheep','small-ruminant-pneumonia','surra-camel']){
