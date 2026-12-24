@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { HashRouter, Link, Route, Routes } from 'react-router-dom';
 import { ArrowUp, Bot } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/Header';
@@ -23,7 +23,6 @@ import { AssistantChatPage } from './pages/AssistantChatPage';
 const AppShell: React.FC = () => {
   const { toast } = useApp();
   const [showTop, setShowTop] = useState(false);
-  const location = useLocation();
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 420);
