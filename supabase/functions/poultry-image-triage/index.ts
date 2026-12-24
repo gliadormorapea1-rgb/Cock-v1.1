@@ -31,9 +31,10 @@ Deno.serve(async (request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-  const providerUrl = Deno.env.get('VISION_API_URL');
-  const providerKey = Deno.env.get('VISION_API_KEY');
-  if (!supabaseUrl || !anonKey || !providerUrl || !providerKey) {
+  const providerUrl = Deno.env.get('VISION_API_URL') || 'https://api.openai.com/v1/chat/completions';
+  const providerKey = Deno.env.get('OPENAI_API_KEY') || Deno.env.get('VISION_API_KEY');
+  const model = Deno.env.get('VISION_MODEL') || 'gpt-6.3-astra';
+  if (!supabaseUrl || !anonKey || !providerKey) {
     return json({ error: 'Vision service is not configured on the server.' }, request, 503);
   }
 
@@ -57,20 +58,44 @@ Deno.serve(async (request) => {
     if (file.size < 1 || file.size > 8 * 1024 * 1024) return json({ error: 'Each image must be no larger than 8 MB.' }, request, 413);
   }
 
-  const outbound = new FormData();
-  for (const file of files) outbound.append('images', file, file.name);
-  outbound.append('task', 'poultry_gross_lesion_triage');
-  outbound.append('constraints', 'Describe only visible gross clinical findings and anatomical lesions. Return findings only when kind is exactly "gross". Exclude histopathology, histology, microscopy, and microscopic findings entirely. Do not diagnose disease from images alone. Return JSON {model, findings:[{label, organ, kind, confidence, note}]} with kind="gross" for every finding.');
   try {
+    const content: Array<Record<string, unknown>> = [{
+      type: 'text',
+      text: 'Inspect poultry necropsy photographs. Describe ONLY directly visible gross clinical findings and macroscopic anatomical lesions. Do not diagnose a disease from images alone. Exclude histopathology, histology, microscopy, microscopic findings, and anything not directly visible. Return JSON only with shape {"findings":[{"label":"...","organ":"...","kind":"gross","confidence":0.0,"note":"..."}]}. Every returned finding must have kind exactly "gross". If no clear gross lesion is visible, return an empty findings array.'
+    }];
+    for (const file of files) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = '';
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+      }
+      content.push({
+        type: 'image_url',
+        image_url: { url: 'data:' + file.type + ';base64,' + btoa(binary), detail: 'high' },
+      });
+    }
     const upstream = await fetch(providerUrl, {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + providerKey, Accept: 'application/json' },
-      body: outbound,
+      headers: { Authorization: 'Bearer ' + providerKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        model,
+        reasoning_effort: 'high',
+        response_format: { type: 'json_object' },
+        store: false,
+        messages: [
+          { role: 'system', content: 'You are a cautious veterinary gross-lesion image triage assistant. Report only observable macroscopic evidence. Never infer microscopic pathology. Output JSON only.' },
+          { role: 'user', content },
+        ],
+      }),
       signal: AbortSignal.timeout(60000),
     });
     if (!upstream.ok) return json({ error: 'Image provider returned status ' + upstream.status }, request, 502);
-    const result = await upstream.json();
-    if (!result || !Array.isArray(result.findings)) return json({ error: 'Image provider returned an invalid response.' }, request, 502);
+    const completion = await upstream.json();
+    const contentText = completion?.choices?.[0]?.message?.content;
+    if (typeof contentText !== 'string') return json({ error: 'Image provider returned an invalid response.' }, request, 502);
+    let result: Record<string, unknown>;
+    try { result = JSON.parse(contentText); } catch { return json({ error: 'Image provider returned invalid JSON.' }, request, 502); }
+    if (!Array.isArray(result.findings)) return json({ error: 'Image provider returned an invalid response.' }, request, 502);
 
     // Require an explicit gross classification; never silently relabel an unknown or microscopic finding.
     const findings = result.findings
@@ -91,7 +116,7 @@ Deno.serve(async (request) => {
           ? Math.max(0, Math.min(1, item.confidence)) : undefined,
         note: typeof item.note === 'string' ? item.note.slice(0, 1000) : undefined,
       }));
-    return json({ model: typeof result.model === 'string' ? result.model.slice(0, 120) : 'Vision provider', findings }, request);
+    return json({ model, findings }, request);
   } catch {
     return json({ error: 'Could not reach the configured image provider.' }, request, 502);
   }
