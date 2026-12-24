@@ -3,7 +3,7 @@ import {calculateLivestockRation,summarizeHerd,validateAnimalTag,summarizeEvents
 import type {LivestockAnimal,LivestockFeedIngredient,LivestockEvent} from '../src/data/livestockData.ts';
 import {LIVESTOCK_SCIENTIFIC_SOURCES,SCIENTIFIC_FEED_REFERENCES} from '../src/data/livestockScientificData.ts';
 import {LIVESTOCK_REQUIREMENT_PROFILES,BEEF_GROWTH_REFERENCE} from '../src/data/livestockRequirementsData.ts';
-import {calculateBeefGrowthRequirements} from '../src/utils/livestockRequirementsEngine.ts';
+import {calculateBeefGrowthRequirements,calculateDairyReferenceDailyAmounts} from '../src/utils/livestockRequirementsEngine.ts';
 const ingredients:LivestockFeedIngredient[]=[
 {id:'a',name:'علف أ',dryMatterPct:90,crudeProteinPct:20,meMcalKg:2.5,ndfPct:30,calciumPct:1,phosphorusPct:.5,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:10},
 {id:'b',name:'علف ب',dryMatterPct:88,crudeProteinPct:10,meMcalKg:2.8,ndfPct:20,calciumPct:.5,phosphorusPct:.3,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:8}
@@ -70,3 +70,20 @@ assert.equal(outOfRangeGain.status,'unavailable','must refuse ADG extrapolation'
 const invalidInput=calculateBeefGrowthRequirements({bodyWeightKg:0,averageDailyGainKg:-0.1});
 assert.equal(invalidInput.status,'unavailable');
 console.log('Livestock requirements interpolation tests passed');
+
+const dairyReference = calculateDairyReferenceDailyAmounts('dairy-early-lactation');
+assert.equal(dairyReference.status,'calculated');
+if(dairyReference.status==='calculated'){
+ assert.equal(dairyReference.dryMatterIntakeKgDay,25.8);
+ assert.ok(Math.abs(dairyReference.dailyMetrics.find(m=>m.key==='cp')!.dailyAmount-4.4892)<1e-9);
+ assert.ok(Math.abs(dairyReference.dailyMetrics.find(m=>m.key==='mp')!.dailyAmount-2.6316)<1e-9);
+ assert.ok(Math.abs(dairyReference.dailyMetrics.find(m=>m.key==='nel')!.dailyAmount-46.44)<1e-9);
+ assert.ok(Math.abs(dairyReference.dailyMetrics.find(m=>m.key==='ca')!.dailyAmount-165.12)<1e-9);
+ assert.equal(dairyReference.dailyMetrics.find(m=>m.key==='ca')!.dailyUnit,'g/day');
+ assert.ok(dairyReference.profile.sourceUrl.includes('merckvetmanual.com'));
+}
+const wrongSpeciesReference=calculateDairyReferenceDailyAmounts('sheep-maintenance');
+assert.equal(wrongSpeciesReference.status,'unavailable','dairy reference calculator must reject other species');
+const missingDairyReference=calculateDairyReferenceDailyAmounts('missing-profile');
+assert.equal(missingDairyReference.status,'unavailable');
+console.log('Dairy reference daily amount tests passed');
