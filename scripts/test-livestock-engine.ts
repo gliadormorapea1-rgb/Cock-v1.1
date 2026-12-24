@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {calculateLivestockRation,summarizeHerd,validateAnimalTag,summarizeEvents} from '../src/utils/livestockEngine.ts';
 import type {LivestockAnimal,LivestockFeedIngredient,LivestockEvent} from '../src/data/livestockData.ts';
 import {LIVESTOCK_SCIENTIFIC_SOURCES,SCIENTIFIC_FEED_REFERENCES} from '../src/data/livestockScientificData.ts';
+import {LIVESTOCK_REQUIREMENT_PROFILES,BEEF_GROWTH_REFERENCE} from '../src/data/livestockRequirementsData.ts';
 const ingredients:LivestockFeedIngredient[]=[
 {id:'a',name:'علف أ',dryMatterPct:90,crudeProteinPct:20,meMcalKg:2.5,ndfPct:30,calciumPct:1,phosphorusPct:.5,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:10},
 {id:'b',name:'علف ب',dryMatterPct:88,crudeProteinPct:10,meMcalKg:2.8,ndfPct:20,calciumPct:.5,phosphorusPct:.3,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:8}
@@ -34,3 +35,12 @@ assert.equal(mixed.mixedSpecies,true,'one ration cannot mix species');
 assert.equal(mixed.isComplete,false);
 const noPrice=calculateLivestockRation([{speciesId:'cattle',ingredientId:'x',inclusionPct:100}],[{...ingredients[0],id:'x',priceEgpPerKg:null}],100);
 assert.equal(noPrice.totalCostEgp,null,'cost must be unavailable if a price is missing');
+
+assert.equal(LIVESTOCK_REQUIREMENT_PROFILES.some(p=>p.id==='dairy-early-lactation'&&p.metrics.some(m=>m.key==='dmi'&&m.value===25.8)),true);
+assert.equal(LIVESTOCK_REQUIREMENT_PROFILES.some(p=>p.id==='sheep-maintenance'),true);
+assert.equal(LIVESTOCK_REQUIREMENT_PROFILES.some(p=>p.id==='goat-general'),true);
+assert.equal(LIVESTOCK_REQUIREMENT_PROFILES.find(p=>p.id==='camel-maintenance')?.metrics.find(m=>m.key==='me')?.value,104);
+assert.equal(LIVESTOCK_REQUIREMENT_PROFILES.find(p=>p.id==='buffalo-research-needed')?.status,'not_available');
+assert.equal(BEEF_GROWTH_REFERENCE.rows.length,7);
+for(const row of BEEF_GROWTH_REFERENCE.rows){assert.equal(row.neGain.length,5);assert.equal(row.mpKgDay.length,5);assert.equal(row.cpKgDay.length,5);}
+for(const profile of LIVESTOCK_REQUIREMENT_PROFILES){if(profile.status!=='not_available')assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id===profile.sourceId),profile.id+' must have a registered source');}
