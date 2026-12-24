@@ -23,7 +23,7 @@ The browser must not hold a model-provider secret. Host an inference API separat
 
 ## Deploy the secured image inference proxy
 
-1. Implement a provider adapter that accepts multipart fields `images`, `task`, and `constraints`, then returns JSON with a `findings` array. Each finding should include a short `label`, optional `organ`, `kind` (gross or histopathology), `confidence` from 0 to 1, and a cautious `note`.
+1. Implement a provider adapter that accepts multipart fields `images`, `task`, and `constraints`, then returns JSON with a `findings` array. Every returned finding must be an explicitly classified gross clinical or anatomical observation (`kind: "gross"`); histopathology, histology, microscopy, and microscopic findings are excluded.
 2. Configure the provider URL and secret on Supabase, never in frontend build variables:
    ```sh
    supabase secrets set VISION_API_URL="https://your-private-vision-service.example/analyze"
@@ -31,7 +31,8 @@ The browser must not hold a model-provider secret. Host an inference API separat
    supabase secrets set APP_ORIGIN="https://your-domain.example"
    supabase functions deploy poultry-image-triage
    ```
-3. The Edge Function requires a valid Supabase user JWT, allows at most four JPEG/PNG/WebP images, caps each at 8 MiB, and limits the returned findings.
-4. The provider must be configured to inspect gross poultry lesions only. Histopathology may be labeled separately but must never be represented as a gross lesion. Image suggestions are not disease diagnoses.
+3. The Edge Function requires a valid Supabase user JWT, allows at most four JPEG/PNG/WebP images, caps each at 8 MiB, limits the returned findings, and only passes through findings whose `kind` is explicitly `gross`.
+4. Browser CORS responses are restricted to the configured `APP_ORIGIN`, the project's GitHub Pages origin, and local development at `http://localhost:5173`. CORS is not a substitute for JWT authentication or rate limiting.
+5. Image suggestions are not disease diagnoses. The system must not use laboratory results or microscopic findings as diagnosis inputs.
 
 The repository does not include provider credentials or a hosted model. The Edge Function is deployable infrastructure; image inference becomes live only after you configure and deploy a compatible provider endpoint and secrets.
