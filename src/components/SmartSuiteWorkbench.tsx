@@ -159,7 +159,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
     setCloudBusy(true); setCloudMessage('');
     try {
       const { data: nextRevision, error } = await supabase.rpc('save_smart_workspace', {
-        p_payload: { ...workspace, cases: workspace.cases.map((item) => ({ ...item, imageAttachments: [], imageNames: [] })) },
+        p_payload: { ...workspace, cases: workspace.cases.map((item) => ({ ...item, imageAttachments: [] })) },
         p_expected_revision: cloudRevision ?? 0,
       });
       if (error) {
@@ -184,8 +184,10 @@ export const SmartSuiteWorkbench: React.FC = () => {
       if (error) throw error;
       const payload = data?.payload as WorkspaceData | undefined;
       if (!payload || payload.version !== 1 || !Array.isArray(payload.cases) || !Array.isArray(payload.customDiseases)) throw new Error('لا توجد نسخة سحابية صالحة لهذا الحساب.');
-      setWorkspace(payload);
-      if (!saveWorkspace(payload)) throw new Error('تم تحميل البيانات لكن تعذر حفظ النسخة المحلية.');
+      const localAttachments = new Map(workspace.cases.map((item) => [item.id, item.imageAttachments || []]));
+      const restoredPayload = { ...payload, cases: payload.cases.map((item) => ({ ...item, imageAttachments: localAttachments.get(item.id) || [] })) };
+      setWorkspace(restoredPayload);
+      if (!saveWorkspace(restoredPayload)) throw new Error('تم تحميل البيانات لكن تعذر حفظ النسخة المحلية.');
       setCloudRevision(data?.revision ?? 0);
       setCloudNeedsPull(false);
       setCloudMessage('تم تحميل النسخة السحابية واستبدال النسخة المحلية.');
@@ -378,7 +380,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><strong style={{ fontSize: 12 }}>{item.flock} · {item.age || 'العمر غير محدد'}</strong><small style={{ color: 'var(--text-muted)' }}>{new Date(item.createdAt).toLocaleString('ar-EG')}</small></div>
         <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>القطيع: {item.population || '—'} · مريض: {item.sick || '—'} · نافق: {item.dead || '—'} · النفوق: {item.mortality || '—'}</div>
         <div style={{ fontSize: 11 }}>علامات موجودة: {item.signs.map((id) => findingCatalog.find((f) => f.id === id)?.label || id).join('، ') || 'لم تسجل'}</div>
-        {!!(item.imageAttachments?.length || item.imageNames.length) && <div style={{ display: 'grid', gap: 6 }}><strong style={{ fontSize: 11 }}>صور الحالة ({item.imageAttachments?.length || item.imageNames.length})</strong><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{(caseImageUrls[item.id] || []).map((image) => <a key={image.url} href={image.url} target="_blank" rel="noreferrer" style={{ display: 'grid', gap: 3, color: 'var(--primary)', fontSize: 10 }}><img src={image.url} alt={image.name} loading="lazy" style={{ width: 112, height: 88, objectFit: 'cover', borderRadius: 7, border: '1px solid var(--border)' }} />{image.name}</a>)}{(item.imageAttachments || []).filter((ref) => !(caseImageUrls[item.id] || []).some((image) => image.name === ref.name)).map((ref) => <small key={ref.id} style={{ color: 'var(--text-muted)' }}>{ref.name} · الصورة غير متاحة على هذا الجهاز</small>)}</div></div>}
+        {!!(item.imageAttachments?.length || item.imageNames.length) && <div style={{ display: 'grid', gap: 6 }}><strong style={{ fontSize: 11 }}>صور الحالة ({item.imageNames.length || item.imageAttachments?.length || 0})</strong><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{(caseImageUrls[item.id] || []).map((image) => <a key={image.url} href={image.url} target="_blank" rel="noreferrer" style={{ display: 'grid', gap: 3, color: 'var(--primary)', fontSize: 10 }}><img src={image.url} alt={image.name} loading="lazy" style={{ width: 112, height: 88, objectFit: 'cover', borderRadius: 7, border: '1px solid var(--border)' }} />{image.name}</a>)}{(item.imageAttachments || []).filter((ref) => !(caseImageUrls[item.id] || []).some((image) => image.name === ref.name)).map((ref) => <small key={ref.id} style={{ color: 'var(--text-muted)' }}>{ref.name} · الصورة غير متاحة على هذا الجهاز</small>)}{item.imageNames.filter((name) => !(item.imageAttachments || []).some((ref) => ref.name === name)).map((name, index) => <small key={name + index} style={{ color: 'var(--text-muted)' }}>{name} · اسم محفوظ فقط، الملف غير مرفق</small>)}</div></div>}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
           <button type="button" style={action()} onClick={() => downloadJson(item.id + '.json', item)}><FileJson size={13} /> تصدير الحالة</button>
           <button type="button" style={action()} onClick={() => { const blob = new Blob([report(item)], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = item.id + '-report.txt'; a.click(); URL.revokeObjectURL(url); }}><Download size={13} /> التقرير النصي</button>
