@@ -12,8 +12,8 @@ const analysis=calculateFormula(
  [{...maize,priceEgpKg:20},{...soy,priceEgpKg:30}]
 );
 assert.equal(analysis.totalKg,200);
-assert.ok(analysis.nutrients.me_kcal_kg?.value!==null);
-const expectedEnergy=((maize.nutrients.me_kcal_kg as number)+(soy.nutrients.me_kcal_kg as number))/2;
+assert.ok(analysis.nutrients.amen_kcal_kg?.value!==null);
+const expectedEnergy=((maize.nutrients.amen_kcal_kg as number)+(soy.nutrients.amen_kcal_kg as number))/2;
 assert.ok(Math.abs((analysis.nutrients.me_kcal_kg?.value as number)-expectedEnergy)<1e-9);
 assert.equal(analysis.costEgp,5000);
 assert.equal(analysis.costPerKg,25);
