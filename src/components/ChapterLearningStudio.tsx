@@ -206,7 +206,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       // @ts-ignore - browser-loaded ESM package
       const module = await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/nabra-tts@0/+esm');
       ttsEngineRef.current = await module.NabraTTS.load({
-        onProgress: ({ file, loaded, total }: { file: string; loaded: number; total: number }) => {
+        onProgress: ({ loaded, total }: { loaded: number; total: number }) => {
           const percent = total > 0 ? Math.round((loaded / total) * 100) : 0;
           setMediaProgress('تحميل مكونات الصوت: ' + percent + '%');
         },
