@@ -1,11 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { BrainCircuit, Camera, Download, FileJson, Image as ImageIcon, Plus, Printer, Save, ShieldAlert, Trash2, Upload } from 'lucide-react';
-import { GLOBAL_DISEASES, type GlobalFinding } from '../data/globalPoultryKnowledge';
+import { GLOBAL_DISEASES, scoreGlobalCase, type GlobalFinding } from '../data/globalPoultryKnowledge';
 
 type Tab = 'flock' | 'cases' | 'vision' | 'admin';
 type CaseRecord = {
   id: string; createdAt: string; flock: string; age: string; breed: string;
   population: string; sick: string; dead: string; mortality: string; onset: string;
+  feedIntake: string; waterIntake: string; vaccination: string; medications: string;
   signs: string[]; absent: string[]; notes: string; imageNames: string[];
 };
 type CustomDisease = {
@@ -50,6 +51,10 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [sick, setSick] = useState('');
   const [dead, setDead] = useState('');
   const [onset, setOnset] = useState('');
+  const [feedIntake, setFeedIntake] = useState('');
+  const [waterIntake, setWaterIntake] = useState('');
+  const [vaccination, setVaccination] = useState('');
+  const [medications, setMedications] = useState('');
   const [notes, setNotes] = useState('');
   const [selectedSigns, setSelectedSigns] = useState<string[]>([]);
   const [absentSigns, setAbsentSigns] = useState<string[]>([]);
@@ -68,6 +73,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [customAge, setCustomAge] = useState('');
   const [customSummary, setCustomSummary] = useState('');
   const [customSource, setCustomSource] = useState('');
+  const [editingDiseaseId, setEditingDiseaseId] = useState<string | null>(null);
   const [importError, setImportError] = useState('');
   const importRef = useRef<HTMLInputElement>(null);
 
@@ -93,7 +99,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const buildCase = (): CaseRecord => ({
     id: 'case-' + Date.now().toString(36), createdAt: new Date().toISOString(), flock, age, breed,
     population, sick, dead, mortality: population && dead && Number(population) > 0 ? ((Number(dead) / Number(population)) * 100).toFixed(2) + '%' : '',
-    onset, signs: selectedSigns, absent: absentSigns, notes, imageNames: imageFiles.map((file) => file.name),
+    onset, feedIntake, waterIntake, vaccination, medications, signs: selectedSigns, absent: absentSigns, notes, imageNames: imageFiles.map((file) => file.name),
   });
   const saveCase = () => {
     if (!selectedSigns.length && !notes.trim()) { setMessage('سجّل علامة واحدة على الأقل أو أضف ملاحظات قبل حفظ الحالة.'); return; }
@@ -118,13 +124,14 @@ export const SmartSuiteWorkbench: React.FC = () => {
       setImportError('أدخل اسم المرض والملخص ورابط مرجع HTTPS صالحًا قبل الإضافة.'); return;
     }
     const disease: CustomDisease = {
-      id: 'custom-' + Date.now().toString(36), name: customName.trim(), nameEn: customNameEn.trim(),
+      id: editingDiseaseId || 'custom-' + Date.now().toString(36), name: customName.trim(), nameEn: customNameEn.trim(),
       group: customGroup, agent: customAgent.trim(), hosts: customHosts.trim(), age: customAge.trim(),
       summary: customSummary.trim(), sourceUrl: customSource.trim(), reviewed: false,
     };
-    save({ ...workspace, customDiseases: [disease, ...workspace.customDiseases] });
+    save({ ...workspace, customDiseases: editingDiseaseId ? workspace.customDiseases.map((item) => item.id === editingDiseaseId ? disease : item) : [disease, ...workspace.customDiseases] });
+    setEditingDiseaseId(null);
     setCustomName(''); setCustomNameEn(''); setCustomAgent(''); setCustomAge(''); setCustomSummary(''); setCustomSource('');
-    setImportError('أُضيف السجل كمسودة محلية؛ لم يدخل محرك التشخيص قبل المراجعة العلمية.');
+    setImportError(editingDiseaseId ? 'تم تحديث المسودة المحلية؛ ما زالت خارج محرك التشخيص حتى المراجعة.' : 'أُضيف السجل كمسودة محلية؛ لم يدخل محرك التشخيص قبل المراجعة العلمية.');
   };
   const deleteCustomDisease = (id: string) => save({ ...workspace, customDiseases: workspace.customDiseases.filter((item) => item.id !== id) });
   const analyzeImage = async () => {
@@ -155,8 +162,11 @@ export const SmartSuiteWorkbench: React.FC = () => {
     'القطيع: ' + item.flock + ' | السلالة: ' + (item.breed || 'غير محددة') + ' | العمر: ' + (item.age || 'غير محدد'),
     'إجمالي القطيع: ' + (item.population || 'غير محدد') + ' | مريض: ' + (item.sick || 'غير محدد') + ' | نافق: ' + (item.dead || 'غير محدد') + ' | النفوق: ' + (item.mortality || 'غير محسوب'),
     'بداية المشكلة: ' + (item.onset || 'غير محددة'),
+    'استهلاك العلف: ' + (item.feedIntake || 'غير مسجل'), 'استهلاك المياه: ' + (item.waterIntake || 'غير مسجل'),
+    'التحصينات السابقة: ' + (item.vaccination || 'غير مسجلة'), 'الأدوية/التدخلات: ' + (item.medications || 'غير مسجلة'),
     'العلامات الموجودة: ' + item.signs.map((id) => findingCatalog.find((f) => f.id === id)?.label || id).join('؛ '),
     'العلامات التي فُحصت ولم تُلاحظ: ' + item.absent.map((id) => findingCatalog.find((f) => f.id === id)?.label || id).join('؛ '),
+    'مرشحات مبنية على العلامات المرصودة فقط: ' + (scoreGlobalCase(item.signs).slice(0, 5).map((entry) => entry.disease.name + ' (' + entry.supportCount + ' تطابقات)').join('؛ ') || 'لا توجد مطابقة مسجلة'),
     'ملاحظات: ' + (item.notes || 'لا توجد'),
     'الصور: ' + (item.imageNames.join('، ') || 'لا توجد'),
     'تنبيه: هذا سجل وصفي مساعد وليس تشخيصًا نهائيًا. العلامات المرئية لا تثبت المسبب وحدها.',
@@ -184,6 +194,10 @@ export const SmartSuiteWorkbench: React.FC = () => {
         <Field label="عدد الطيور المريضة" value={sick} onChange={setSick} type="number" />
         <Field label="عدد النافق" value={dead} onChange={setDead} type="number" />
         <Field label="بداية ظهور المشكلة" value={onset} onChange={setOnset} placeholder="منذ يومين..." />
+        <Field label="تغير استهلاك العلف" value={feedIntake} onChange={setFeedIntake} placeholder="طبيعي/انخفاض/كمية" />
+        <Field label="تغير استهلاك المياه" value={waterIntake} onChange={setWaterIntake} placeholder="طبيعي/انخفاض/كمية" />
+        <Field label="التحصينات السابقة" value={vaccination} onChange={setVaccination} placeholder="اللقاح والعمر والتاريخ" />
+        <Field label="الأدوية أو التدخلات" value={medications} onChange={setMedications} placeholder="المادة/التاريخ/المدة" />
       </div>
       <div style={{ ...panel, background: 'var(--bg-subtle)' }}>
         <strong style={{ fontSize: 12 }}>مؤشرات القطيع المحسوبة</strong>
@@ -272,7 +286,8 @@ export const SmartSuiteWorkbench: React.FC = () => {
       <label style={{ display: 'grid', gap: 5, fontSize: 11 }}>ملخص علمي *</label><textarea value={customSummary} onChange={(e) => setCustomSummary(e.target.value)} rows={3} style={{ ...control, resize: 'vertical' }} />
       <Field label="رابط المرجع العلمي HTTPS *" value={customSource} onChange={setCustomSource} placeholder="https://..." />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
-        <button type="button" style={action(true)} onClick={addCustomDisease}><Plus size={14} /> إضافة كمسودة</button>
+        <button type="button" style={action(true)} onClick={addCustomDisease}><Plus size={14} /> {editingDiseaseId ? 'حفظ تعديل المسودة' : 'إضافة كمسودة'}</button>
+        {editingDiseaseId && <button type="button" style={action()} onClick={() => { setEditingDiseaseId(null); setCustomName(''); setCustomNameEn(''); setCustomAgent(''); setCustomAge(''); setCustomSummary(''); setCustomSource(''); }}>إلغاء التعديل</button>}
         <button type="button" style={action()} onClick={exportWorkspace}><Download size={14} /> تصدير قاعدة العمل</button>
         <button type="button" style={action()} onClick={() => importRef.current?.click()}><Upload size={14} /> استيراد نسخة</button>
         <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={(e) => void importWorkspace(e.target.files?.[0])} />
@@ -281,7 +296,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
       <div style={{ display: 'grid', gap: 7 }}>
         <strong style={{ fontSize: 12 }}>المسودات المحلية ({workspace.customDiseases.length})</strong>
         {workspace.customDiseases.map((disease) => <article key={disease.id} style={{ ...panel, background: 'var(--bg)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><strong style={{ fontSize: 12 }}>{disease.name}</strong><button type="button" style={action()} onClick={() => deleteCustomDisease(disease.id)}><Trash2 size={13} /> حذف</button></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><strong style={{ fontSize: 12 }}>{disease.name}</strong><span style={{ display: 'flex', gap: 5 }}><button type="button" style={action()} onClick={() => { setEditingDiseaseId(disease.id); setCustomName(disease.name); setCustomNameEn(disease.nameEn); setCustomGroup(disease.group); setCustomAgent(disease.agent); setCustomHosts(disease.hosts); setCustomAge(disease.age); setCustomSummary(disease.summary); setCustomSource(disease.sourceUrl); setTab('admin'); }}>تعديل</button><button type="button" style={action()} onClick={() => deleteCustomDisease(disease.id)}><Trash2 size={13} /> حذف</button></span></div>
           <p style={{ margin: '5px 0', fontSize: 11 }}>{disease.summary}</p>
           <a href={disease.sourceUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--primary)', fontSize: 10 }}>فتح المرجع</a>
           <small style={{ display: 'block', color: 'var(--text-muted)', marginTop: 5 }}>مسودة غير مراجعة · لا تدخل في الترتيب التشخيصي</small>
