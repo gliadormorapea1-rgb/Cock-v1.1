@@ -48,6 +48,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
   const [mediaError, setMediaError] = useState('');
   const [mediaProgress, setMediaProgress] = useState('');
   const ttsEngineRef = useRef<any>(null);
+  const sourceItemRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const mediaObjectUrlsRef = useRef<string[]>([]);
 
   useEffect(() => {
@@ -348,12 +349,25 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
     URL.revokeObjectURL(url);
   };
 
+  const openCitationSource = (citation: string) => {
+    const normalized = citation.replace(/^\[|\]$/g, '').trim().toLocaleLowerCase('ar');
+    const source = sources.find((item) => {
+      const title = item.title.trim().toLocaleLowerCase('ar');
+      const firstPart = normalized.split(/[،,؛;]/)[0].trim();
+      return title && (normalized.includes(title) || firstPart.includes(title) || title.includes(firstPart));
+    });
+    if (!source) return false;
+    setExpandedSourceId(source.id);
+    window.setTimeout(() => sourceItemRefs.current[source.id]?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    return true;
+  };
+
   const renderArtifact = () => {
     if (!artifact || !activeType) return null;
     if (activeType === 'study_guide') {
       const lines = String(artifact.markdown || 'لم يتم إنشاء نص الملخص.').split(/\r?\n/);
       const renderInline = (value: string) => value.split(/(\[[^\]]+\]|\*\*[^*]+\*\*)/g).map((part, index) => {
-        if (part.startsWith('[') && part.endsWith(']')) return <span key={index} title="إحالة مصدرية" style={{ display: 'inline-block', margin: '0 2px', padding: '1px 6px', borderRadius: 6, background: 'var(--primary-soft)', color: 'var(--primary)', fontSize: '.88em' }}>{part}</span>;
+        if (part.startsWith('[') && part.endsWith(']')) { const citation = part.slice(1, -1).toLocaleLowerCase('ar'); const linked = sources.some((source) => { const title = source.title.trim().toLocaleLowerCase('ar'); const firstPart = citation.split(/[،,؛;]/)[0].trim(); return !!title && (citation.includes(title) || firstPart.includes(title) || title.includes(firstPart)); }); return <button key={index} type="button" onClick={() => openCitationSource(part)} disabled={!linked} title={linked ? 'اضغط لفتح المصدر الأصلي' : 'إحالة غير مرتبطة بمصدر محفوظ'} style={{ display: 'inline-block', margin: '0 2px', padding: '1px 6px', border: 0, borderRadius: 6, background: 'var(--primary-soft)', color: 'var(--primary)', fontSize: '.88em', cursor: linked ? 'pointer' : 'default', opacity: linked ? 1 : .7, font: 'inherit' }}>{part}{linked ? ' ↗' : ''}</button>; }
         if (part.startsWith('**') && part.endsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
         return <React.Fragment key={index}>{part}</React.Fragment>;
       });
@@ -431,7 +445,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       </div>
       {sources.length > 0 && <div style={{ display: 'grid', gap: 6 }}>
         <strong style={{ fontSize: 11 }}>المصادر المضافة ({sources.length})</strong>
-        {sources.map((source) => <div key={source.id} style={{ ...panel, padding: '7px 9px', display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) auto auto', alignItems: 'center', gap: 8 }}>
+        {sources.map((source) => <div key={source.id} ref={(node) => { sourceItemRefs.current[source.id] = node; }} style={{ ...panel, padding: '7px 9px', display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) auto auto', alignItems: 'center', gap: 8 }}>
           <FileText size={14} color="var(--primary)" /><span style={{ flex: 1, minWidth: 0, fontSize: 11 }}>{source.title}<small style={{ display: 'block', color: 'var(--text-muted)' }}>{source.source_type === 'pdf' ? 'ملف PDF' : 'نص مضاف'} · {Math.ceil(source.extracted_text.length / 1000)} ألف حرف تقريبًا</small></span>
           <button type="button" onClick={() => setExpandedSourceId((current) => current === source.id ? null : source.id)} style={{ ...buttonStyle, padding: '5px 7px', fontSize: 10 }}>{expandedSourceId === source.id ? 'إخفاء النص' : 'معاينة النص'}</button>
           <button type="button" onClick={() => void removeSource(source)} style={{ ...buttonStyle, padding: '5px 7px', fontSize: 10 }}>حذف</button>
