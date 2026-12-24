@@ -21,5 +21,6 @@ jobs:
       - run: npm run test:smart-knowledge
       - run: npm run test:global-knowledge
       - run: npm run test:smart-suite
+      - run: npm run test:smart-cloud
       - run: npm run typecheck
       - run: npm run build
