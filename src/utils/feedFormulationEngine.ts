@@ -95,3 +95,23 @@ export function convertFromCanonical(value:number,key:NutrientKey,unit:NutrientI
 }
 export function massToKg(value:number,unit:'kg'|'g'):number{return unit==='g'?value/1000:value;}
 export function massFromKg(value:number,unit:'kg'|'g'):number{return unit==='g'?value*1000:value;}
+
+export type SupplementAmountResult={status:'ready'|'already_met'|'blocked';kg:number|null;message:string};
+export function calculateSupplementAmount(
+ currentValue:number|null,
+ targetValue:number|null,
+ productValue:number|null,
+ carrierValue:number|null,
+ batchKg:number,
+ carrierAvailableKg:number
+):SupplementAmountResult{
+ const values=[currentValue,targetValue,productValue,carrierValue,batchKg,carrierAvailableKg];
+ if(values.some((value)=>value===null||value===undefined||!Number.isFinite(value)))return{status:'blocked',kg:null,message:'لا يمكن الحساب: قيمة SID الحالية أو الهدف أو المنتج أو الخامة الحاملة غير متاحة.'};
+ if((currentValue as number)>=(targetValue as number))return{status:'already_met',kg:0,message:'القيمة الحالية تحقق الهدف أو تتجاوزه؛ لا تحتاج إضافة.'};
+ if((productValue as number)<=(carrierValue as number))return{status:'blocked',kg:null,message:'تركيز الحمض الأميني في المنتج يجب أن يكون أعلى من تركيزه في الخامة التي سيتم استبدالها.'};
+ if(batchKg<=0||carrierAvailableKg<=0)return{status:'blocked',kg:null,message:'وزن الخلطة أو كمية الخامة الحاملة غير كافٍ.'};
+ const amount=((targetValue as number)-(currentValue as number))*batchKg/((productValue as number)-(carrierValue as number));
+ if(!Number.isFinite(amount)||amount<=0)return{status:'blocked',kg:null,message:'تعذر حساب كمية إضافة موجبة.'};
+ if(amount>carrierAvailableKg+1e-9)return{status:'blocked',kg:amount,message:'كمية الإضافة المحسوبة أكبر من كمية الخامة الحاملة المتاحة؛ اختر خامة حاملة أخرى أو راجع التحليل.'};
+ return{status:'ready',kg:amount,message:'كمية محسوبة باستبدال نفس الكمية من الخامة الحاملة للحفاظ على وزن الخلطة. ستُعاد جميع الحسابات بعد التطبيق.'};
+}
