@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpenText, Brain, CheckCircle2, ClipboardList, Download, FileText, Headphones, Image, LoaderCircle, Network, Presentation, RefreshCw, Sparkles, Video } from 'lucide-react';
 import { getSupabaseClient } from '../lib/supabase';
-import { useApp } from '../context/AppContext';
 import type { ChapterData } from '../types/encyclopedia';
 
 type ArtifactType = 'study_guide' | 'mind_map' | 'flashcards' | 'quiz' | 'slides' | 'infographic' | 'audio_script' | 'video_storyboard' | 'data_table';
@@ -25,7 +24,6 @@ const buttonStyle: React.CSSProperties = { border: '1px solid var(--border)', ba
 
 export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chapter }) => {
   const supabase = useMemo(() => getSupabaseClient(), []);
-  const { showToast } = useApp();
   const [busy, setBusy] = useState<ArtifactType | null>(null);
   const [error, setError] = useState('');
   const [artifact, setArtifact] = useState<Artifact | null>(null);
