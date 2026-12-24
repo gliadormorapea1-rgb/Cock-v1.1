@@ -16,7 +16,10 @@ export const FeedFormulationPage:React.FC=()=>{
  const [tab,setTab]=useState<Tab>('formula');
  const [ingredients,setIngredients]=useState<Ingredient[]>(defaults);
  const [lines,setLines]=useState<FormulaLine[]>([{ingredientId:'yellow-maize',kg:0},{ingredientId:'soybean-meal-48',kg:0}]);
- const [batchKg,setBatchKg]=useState(1000);\n const [massUnit,setMassUnit]=useState<'kg'|'g'>('kg');\n const [energyUnit,setEnergyUnit]=useState<'kcal/kg'|'MJ/kg'>('kcal/kg');\n const [percentUnit,setPercentUnit]=useState<'%'|'g/kg'>('%');
+ const [batchKg,setBatchKg]=useState(1000);
+ const [massUnit,setMassUnit]=useState<'kg'|'g'>('kg');
+ const [energyUnit,setEnergyUnit]=useState<'kcal/kg'|'MJ/kg'>('kcal/kg');
+ const [percentUnit,setPercentUnit]=useState<'%'|'g/kg'>('%');
  const [formulaName,setFormulaName]=useState('عليقة بداري تسمين');
  const [profileId,setProfileId]=useState('ross_2_3_5kg');
  const [phaseId,setPhaseId]=useState('starter');
@@ -36,7 +39,8 @@ export const FeedFormulationPage:React.FC=()=>{
  function applySaved(value:Partial<Workspace>){
   if(Array.isArray(value.ingredients))setIngredients(value.ingredients);
   if(Array.isArray(value.lines))setLines(value.lines);
-  if(typeof value.batchKg==='number')setBatchKg(value.batchKg);\n  if(value.massUnit==='kg'||value.massUnit==='g')setMassUnit(value.massUnit);
+  if(typeof value.batchKg==='number')setBatchKg(value.batchKg);
+  if(value.massUnit==='kg'||value.massUnit==='g')setMassUnit(value.massUnit);
   if(typeof value.formulaName==='string')setFormulaName(value.formulaName);
   if(value.profileId)setProfileId(value.profileId);
   if(value.phaseId)setPhaseId(value.phaseId);
