@@ -101,8 +101,20 @@ export const FeedFormulationPage:React.FC=()=>{
   const reader=new FileReader();reader.onload=()=>{try{const value=JSON.parse(String(reader.result));if(!Array.isArray(value.ingredients)||!Array.isArray(value.lines))throw Error('invalid');applySaved(value);setNotice('تم استيراد مساحة العمل.');}catch{setNotice('ملف غير صالح؛ استخدم ملف JSON صادرًا من النظام.');}};reader.readAsText(file);
  };
  const exportCsv=()=>{
-  const rows=[['Ingredient','Quantity kg','Inclusion %','Price EGP/kg'],...included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return[item.nameEn||item.name,String(line.kg),String(analysis.totalKg?line.kg/analysis.totalKg*100:0),String(item.priceEgpKg??'')];})];
-  saveFile('broiler-feed-formula.csv','\uFEFF'+rows.map((r)=>r.map((v)=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');
+  const rows:string[][]=[
+   ['BROILER FEED FORMULATION REPORT'],['Formula',formulaName],['Profile',profile.label],['Phase',phase.label],['Age',phase.age],['Batch target kg',String(batchKg)],['Actual formula kg',String(analysis.totalKg)],['Total cost EGP',String(analysis.costEgp??'')],['Cost per kg EGP',String(analysis.costPerKg??'')],
+   [],['INGREDIENTS'],['Ingredient','Quantity kg','Inclusion %','Price EGP/kg','Line cost EGP','Source'],
+   ...included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return[item.nameEn||item.name,String(line.kg),String(analysis.totalKg?line.kg/analysis.totalKg*100:0),String(item.priceEgpKg??''),String(item.priceEgpKg===null?'':line.kg*item.priceEgpKg),item.source];}),
+   [],['NUTRIENT ANALYSIS'],['Nutrient','Calculated value','Unit'],
+   ...phase.requirements.map((r)=>[r.label,String(analysis.nutrients[r.key]?.value??''),r.unit]),
+   [],['REQUIREMENT COMPARISON'],['Nutrient','Target','Calculated','Difference','Unit','Kind'],
+   ...phase.requirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;return[r.label,String(r.value)+(r.max?' - '+r.max:''),String(v??''),String(v===null?'':v-r.value),r.unit,r.kind];}),
+   [],['SOURCES'],['Source','URL','Basis / notes'],
+   ...ingredients.filter((x)=>included.some((line)=>line.ingredientId===x.id)).map((x)=>[x.source,x.sourceUrl,x.sourceBasis+' '+x.notes]),
+   ...SOURCE_REFERENCES.map((x)=>[x.title,x.url,x.details]),
+   [],['WARNINGS'],...analysis.warnings.map((x)=>[x])
+  ];
+  saveFile('broiler-feed-formulation-report.csv','\uFEFF'+rows.map((r)=>r.map((v)=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');
  };
  const run=()=>{
   if(!constraints.length){setNotice('اختر قيدًا غذائيًا واحدًا على الأقل.');return;}
@@ -113,6 +125,14 @@ export const FeedFormulationPage:React.FC=()=>{
  const toggle=(key:NutrientKey,checked:boolean)=>setConstraints((old)=>checked?[...old,key]:old.filter((x)=>x!==key));
 
  return <div className="page-container feed-page" dir="rtl">
+  <section className="feed-print-report" aria-hidden="true">
+   <h1>تقرير تركيب علائق بداري التسمين</h1><p>{formulaName} · {profile.label} · {phase.label} · {phase.age}</p>
+   <p>وزن الخلطة المطلوب: {batchKg} kg | الوزن الحالي: {analysis.totalKg.toFixed(2)} kg | التكلفة: {analysis.costEgp===null?'غير مكتملة':analysis.costEgp.toFixed(2)+' ج.م'} | تكلفة kg: {analysis.costPerKg===null?'غير مكتملة':analysis.costPerKg.toFixed(2)+' ج.م'}</p>
+   <h2>مكونات العليقة</h2><table><thead><tr><th>الخامة</th><th>kg</th><th>%</th><th>ج.م/kg</th><th>التكلفة</th></tr></thead><tbody>{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return <tr key={line.ingredientId}><td>{item.name}</td><td>{line.kg.toFixed(3)}</td><td>{analysis.totalKg?(line.kg/analysis.totalKg*100).toFixed(3):'0'}</td><td>{item.priceEgpKg??'—'}</td><td>{item.priceEgpKg===null?'—':(line.kg*item.priceEgpKg).toFixed(2)}</td></tr>;})}</tbody></table>
+   <h2>التحليل الغذائي ومقارنة الاحتياجات</h2><table><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الفرق</th><th>الوحدة</th></tr></thead><tbody>{phase.requirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;return <tr key={r.key}><td>{r.label} ({r.labelEn})</td><td>{r.value}{r.max?'–'+r.max:''}</td><td>{fmt(v,4)}</td><td>{v===null?'—':(v-r.value).toFixed(4)}</td><td>{r.unit}</td></tr>;})}</tbody></table>
+   <h2>المراجع</h2><ul>{SOURCE_REFERENCES.map((x)=><li key={x.url}>{x.title} — {x.url}</li>)}</ul>
+   <h2>التحذيرات</h2><ul>{analysis.warnings.map((x)=><li key={x}>{x}</li>)}<li>التركيبة لا تعتبر مكتملة التوازن ما لم تكتمل بيانات SID والمضافات الدقيقة والقيود المطلوبة.</li></ul>
+  </section>
   <section className="feed-hero"><div className="feed-kicker"><FlaskConical size={16}/> Broiler Feed Formulation System</div><h1>نظام تركيب علائق بداري التسمين</h1><p>حساب غذائي فعلي من كميات الخامات، قاعدة بيانات قابلة للتعديل، مقارنة بالاحتياجات، وتحسين رياضي للتكلفة.</p><div className="feed-hero-meta"><span>Ross 2022</span><span>Feedipedia</span><span>{cloudLabel}</span></div></section>
   <div className="feed-tabs">
    <button className={tab==='formula'?'active':''} onClick={()=>setTab('formula')}><Calculator size={16}/> تركيب العليقة</button>
