@@ -22,7 +22,7 @@ try {
   assert.ok(knowledge.GLOBAL_DISEASES.length >= 10, 'global library should contain at least ten independently sourced diseases');
   assert.ok(knowledge.GLOBAL_SOURCES.length >= 10, 'global library should cite multiple external references');
   assert.ok(knowledge.GLOBAL_DISEASES.every((d) => d.sourceIds.length > 0 && d.sourceIds.every((id) => sourceIds.has(id))), 'every disease must cite valid sources');
-  assert.ok(knowledge.GLOBAL_DISEASES.every((d) => [...d.clinical, ...d.gross].every((f) => f.sourceIds.length > 0 && f.sourceIds.every((id) => sourceIds.has(id))), 'every clinical/gross finding must cite a valid source');
+  assert.ok(knowledge.GLOBAL_DISEASES.every((d) => [...d.clinical, ...d.gross].every((f) => f.sourceIds.length > 0 && f.sourceIds.every((id) => sourceIds.has(id)))), 'every clinical/gross finding must cite a valid source');
   assert.ok(knowledge.GLOBAL_DISEASES.every((d) => d.clinical.every((f) => f.kind === 'clinical') && d.gross.every((f) => f.kind === 'gross')), 'clinical signs and gross lesions must remain separate');
   assert.ok(knowledge.GLOBAL_SOURCES.every((s) => s.url.startsWith('https://')), 'all external references must use HTTPS');
   assert.ok(knowledge.GLOBAL_CO_INFECTION_NOTES.every((note) => note.diseases.every((id) => diseaseIds.has(id)) && note.sourceIds.every((id) => sourceIds.has(id))), 'coinfection notes must point to known diseases and sources');
