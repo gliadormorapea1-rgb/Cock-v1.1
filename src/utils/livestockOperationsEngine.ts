@@ -16,10 +16,13 @@ export function calculateExpectedDate(serviceDate:string,gestationDays:number):s
   return date.toISOString().slice(0,10);
 }
 
-export function summarizeMilkProduction(events:LivestockEvent[],fromDate:string):{total:number;records:number;animalCount:number;averagePerRecord:number} {
+export function summarizeMilkProduction(events:LivestockEvent[],fromDate:string):{total:number|null;records:number;animalCount:number;averagePerRecord:number|null;totalsByUnit:Array<{unit:string;total:number;records:number}>} {
   const rows=events.filter(e=>e.type==='milk'&&e.date>=fromDate&&typeof e.quantity==='number'&&Number.isFinite(e.quantity)&&e.quantity>=0);
-  const total=rows.reduce((sum,e)=>sum+(e.quantity??0),0);
-  return {total,records:rows.length,animalCount:new Set(rows.filter(e=>e.animalId).map(e=>e.animalId)).size,averagePerRecord:rows.length?total/rows.length:0};
+  const byUnit=new Map<string,{unit:string;total:number;records:number}>();
+  for(const event of rows){const unit=event.unit.trim()||'وحدة غير محددة';const current=byUnit.get(unit)??{unit,total:0,records:0};current.total+=event.quantity??0;current.records+=1;byUnit.set(unit,current);}
+  const totalsByUnit=[...byUnit.values()].sort((a,b)=>a.unit.localeCompare(b.unit));
+  const oneUnit=totalsByUnit.length===1?totalsByUnit[0]:null;
+  return {total:oneUnit?.total??null,records:rows.length,animalCount:new Set(rows.filter(e=>e.animalId).map(e=>e.animalId)).size,averagePerRecord:oneUnit&&oneUnit.records?oneUnit.total/oneUnit.records:null,totalsByUnit};
 }
 
 export function summarizeFinancials(events:LivestockEvent[],fromDate:string,toDate:string):FinancialSummary {
@@ -48,4 +51,20 @@ export function calculateWeightChange(events:LivestockEvent[],animalId:string):{
   if(!Number.isFinite(days)||days<=0)return null;
   const change=(latest.quantity??0)-(previous.quantity??0);
   return {previous:previous.quantity??0,latest:latest.quantity??0,change,days,kgPerDay:change/days};
+}
+
+export function getUpcomingCalvingDates(events:LivestockEvent[],today:string):Array<LivestockEvent&{expectedDate:string}> {
+  return events.flatMap(event=>{
+    if(event.type!=='reproduction'||event.title!=='تلقيح')return [];
+    const match=event.details.match(/موعد الولادة التقديري:\s*(\d{4}-\d{2}-\d{2})/);
+    if(!match||match[1]<today)return [];
+    return [{...event,expectedDate:match[1]}];
+  }).sort((a,b)=>a.expectedDate.localeCompare(b.expectedDate));
+}
+
+export function calculateExpensePerMilkUnit(events:LivestockEvent[],fromDate:string,toDate:string):number|null {
+  const expense=events.filter(e=>e.type==='expense'&&e.date>=fromDate&&e.date<=toDate&&typeof e.amount==='number'&&e.amount>=0).reduce((sum,e)=>sum+(e.amount??0),0);
+  const milk=summarizeMilkProduction(events,fromDate);
+  if(!milk.total||milk.total<=0||milk.totalsByUnit.length!==1)return null;
+  return expense/milk.total;
 }
