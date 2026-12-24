@@ -101,7 +101,8 @@ export const SmartSuiteWorkbench: React.FC = () => {
     };
     void supabase.auth.getSession().then(({ data }) => syncSession(data.session));
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      void syncSession(session);
+      // Defer database work until the auth callback releases Supabase's internal auth lock.
+      void Promise.resolve().then(() => syncSession(session));
     });
     return () => listener.subscription.unsubscribe();
   }, [supabase]);
