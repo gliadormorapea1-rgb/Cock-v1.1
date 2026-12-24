@@ -151,8 +151,7 @@ export const LIVESTOCK_DISEASES:LivestockDisease[]=[
   urgency:'high',sourceIds:['merck-theileriosis'],
   sourceLinks:[{label:'MSD Veterinary Manual – Theileriosis in Animals',url:'https://www.msdvetmanual.com/circulatory-system/blood-parasites/theileriosis-in-animals'}],
   limitations:'هذا السجل يخص الثيليريوز البقري الاستوائي المرتبط بـT. annulata؛ لا يخلط مع أنواع Theileria في الأغنام والماعز.'
- }
-
+ },
  {
   id:'anthrax',nameAr:'الجمرة الخبيثة',nameEn:'Anthrax',category:'bacterial_toxin',
   speciesIds:['cattle','buffalo'],agent:'Bacillus anthracis؛ بكتيريا مكوّنة للأبواغ شديدة المقاومة في البيئة.',
