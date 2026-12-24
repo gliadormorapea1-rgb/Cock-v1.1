@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {LIVESTOCK_DISEASES} from '../src/data/livestockDiseasesData.ts';
-import {calculateLivestockRation,summarizeHerd,validateAnimalTag,summarizeEvents} from '../src/utils/livestockEngine.ts';
+import {calculateLivestockRation,optimizeLivestockLeastCost,summarizeHerd,validateAnimalTag,summarizeEvents} from '../src/utils/livestockEngine.ts';
 import type {LivestockAnimal,LivestockFeedIngredient,LivestockEvent} from '../src/data/livestockData.ts';
 import {LIVESTOCK_SCIENTIFIC_SOURCES,SCIENTIFIC_FEED_REFERENCES} from '../src/data/livestockScientificData.ts';
 import {LIVESTOCK_REQUIREMENT_PROFILES,BEEF_GROWTH_REFERENCE} from '../src/data/livestockRequirementsData.ts';
@@ -189,3 +189,17 @@ assert.equal(calculateBuffaloDairyRequirements({bodyWeightKg:650,fatCorrectedMil
 assert.equal(calculateBuffaloDairyRequirements({bodyWeightKg:500,fatCorrectedMilk4PctKgDay:-1}).status,'unavailable');
 assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='icar-ccari-buffalo'&&s.url==='https://ccari.res.in/dss/buffalo.html'));
 console.log('Buffalo dairy source-bounded requirement calculator tests passed');
+
+const leastCost=optimizeLivestockLeastCost(ingredients,100,{
+ minCrudeProteinPctDM:14,minMeMcalKgDM:2.6,maxNdfPctDM:45,minCalciumPctDM:.7,minPhosphorusPctDM:.4
+},'cattle');
+assert.equal(leastCost.status,'optimal',leastCost.message);
+assert.ok(leastCost.costEgp!==null&&leastCost.costEgp>0);
+assert.ok(leastCost.costPerKg!==null&&leastCost.costPerKg>0);
+assert.ok(Math.abs(leastCost.lines.reduce((sum,line)=>sum+line.kg,0)-100)<1e-5);
+assert.ok(leastCost.lines.every(line=>line.kg>0&&line.inclusionPct>0));
+assert.equal(optimizeLivestockLeastCost(ingredients,100,{minCrudeProteinPctDM:14},'cattle').status,'blocked');
+assert.equal(optimizeLivestockLeastCost(ingredients,100,{minMeMcalKgDM:4},'cattle').status,'infeasible');
+const missingNutrientIngredients:LivestockFeedIngredient[]=[...ingredients,{id:'c',name:'خامة ج',dryMatterPct:90,crudeProteinPct:15,meMcalKg:2.7,ndfPct:30,calciumPct:null,phosphorusPct:.4,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:7}];
+assert.equal(optimizeLivestockLeastCost(missingNutrientIngredients,100,{minMeMcalKgDM:2.5,minCalciumPctDM:.5},'buffalo').status,'blocked');
+console.log('Livestock least-cost optimization tests passed');
