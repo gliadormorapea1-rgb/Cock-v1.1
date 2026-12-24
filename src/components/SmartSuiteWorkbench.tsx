@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Archive, BrainCircuit, Camera, CheckCircle2, Download, FileJson, Image as ImageIcon, Plus, Printer, Save, Settings2, ShieldAlert, Trash2, Upload, X } from 'lucide-react';
-import { GLOBAL_DISEASES, type GlobalDisease, type GlobalFinding } from '../data/globalPoultryKnowledge';
+import { BrainCircuit, Camera, Download, FileJson, Image as ImageIcon, Plus, Printer, Save, ShieldAlert, Trash2, Upload } from 'lucide-react';
+import { GLOBAL_DISEASES, type GlobalFinding } from '../data/globalPoultryKnowledge';
 
 type Tab = 'flock' | 'cases' | 'vision' | 'admin';
 type CaseRecord = {
