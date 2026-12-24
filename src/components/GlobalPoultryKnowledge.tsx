@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, BookOpen, Camera, ClipboardCheck, ExternalLink, FileText, Search, ShieldCheck } from 'lucide-react';
+import { Activity, AlertTriangle, BookOpen, Camera, ClipboardCheck, ExternalLink, FileText, Search, ShieldCheck } from 'lucide-react';
 import {
   GLOBAL_CO_INFECTION_NOTES,
   GLOBAL_DISEASES,
-  GLOBAL_FINDING_KIND,
   GLOBAL_SOURCES,
   getGlobalSources,
   scoreGlobalCase,
