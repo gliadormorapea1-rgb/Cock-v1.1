@@ -49,6 +49,13 @@ assert.ok(cobb.phases[0].requirements.some((x)=>x.key==='digestible_lysine_pct')
 assert.ok(!cobb.phases[0].requirements.some((x)=>x.key==='sid_lysine_pct'),'Cobb digestible AA must not be mislabeled as SID');
 const hubbard=REQUIREMENT_PROFILES.find((x)=>x.id==='hubbard_efficiency_plus_1_8_2_2')!;
 assert.ok(hubbard.phases[0].requirements.some((x)=>x.key==='sid_lysine_pct'&&x.kind==='guidance'),'Hubbard Dig. values are display-only, not SID optimizer constraints');
+const pricedReference=[{...maize,priceEgpKg:20},{...soy,priceEgpKg:30}];
+const rossRealMatrixGuard=optimizeLeastCost(pricedReference,1000,lightProfile.phases[0].requirements,['me_kcal_kg','sid_lysine_pct']);
+assert.equal(rossRealMatrixGuard.status,'blocked','Ross formulation must stop when ME/SID ingredient data are missing');
+assert.ok(rossRealMatrixGuard.details.some((x)=>x.includes(maize.name)));
+const cobbRealMatrixGuard=optimizeLeastCost(pricedReference,1000,cobb.phases[0].requirements,['amen_kcal_kg','digestible_lysine_pct']);
+assert.equal(cobbRealMatrixGuard.status,'blocked','Cobb formulation must stop until digestible-AA ingredient data exist');
+assert.ok(cobbRealMatrixGuard.details.some((x)=>x.includes('Digestible')));
 
 const missingSid=calculateFormula(
  [{ingredientId:'maize',kg:50},{ingredientId:'soy',kg:50}],
