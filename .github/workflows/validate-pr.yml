@@ -25,5 +25,6 @@ jobs:
       - run: npm run test:ai-diagnosis
       - run: npm run test:openai-vision
       - run: npm run test:ai-ui
+      - run: npm run test:livestock
       - run: npm run typecheck
       - run: npm run build
