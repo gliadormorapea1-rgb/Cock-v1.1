@@ -14,8 +14,8 @@ const fcrExample=calculateLiveweightFcr([
  {id:'f1',date:'2026-12-20',ageDays:1,liveBirds:10000,deadBirds:0,feedKg:100,averageWeightG:null},
  {id:'f2',date:'2026-12-24',ageDays:10,liveBirds:9850,deadBirds:15,feedKg:39900,averageWeightG:2500}
 ],10000,40);
-assert.ok(Math.abs((fcrExample.fcr??0)-(40000/24250))<1e-10);
-assert.ok(Math.abs((fcrExample.gainKg??0)-24250)<1e-9);
+assert.ok(Math.abs((fcrExample.fcr??0)-(40000/24225))<1e-10);
+assert.ok(Math.abs((fcrExample.gainKg??0)-24225)<1e-9);
 assert.equal(calculateLiveweightFcr([{id:'z',date:'2026-12-24',ageDays:10,liveBirds:10000,deadBirds:0,feedKg:0,averageWeightG:2500}],10000,40).fcr,null);
 assert.equal(calculateLiveweightFcr([{id:'m',date:'2026-12-24',ageDays:10,liveBirds:10000,deadBirds:0,feedKg:100,averageWeightG:null}],10000,40).fcr,null);
 assert.equal(calculateLiveweightFcr([{id:'n',date:'2026-12-24',ageDays:10,liveBirds:10000,deadBirds:0,feedKg:100,averageWeightG:2500}],10000,2600).fcr,null);
