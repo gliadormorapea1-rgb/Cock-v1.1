@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { calculateBeefGrowthRequirements, calculateDairyReferenceDailyAmounts, type BeefGrowthRequirementResponse, type DairyReferenceResponse } from '../utils/livestockRequirementsEngine';
+import { calculateBeefGrowthRequirements, calculateDairyReferenceDailyAmounts, getSmallRuminantReferenceProfile, type BeefGrowthRequirementResponse, type DairyReferenceResponse, type SmallRuminantReferenceResult } from '../utils/livestockRequirementsEngine';
 import { LIVESTOCK_REQUIREMENT_PROFILES } from '../data/livestockRequirementsData';
 
 const panel: React.CSSProperties = {
@@ -26,6 +26,9 @@ export const LivestockRequirementsCalculator: React.FC = () => {
   const [result, setResult] = useState<BeefGrowthRequirementResponse | null>(null);
   const [dairyProfileId, setDairyProfileId] = useState('dairy-early-lactation');
   const [dairyResult, setDairyResult] = useState<DairyReferenceResponse | null>(null);
+  const [smallRuminantProfileId, setSmallRuminantProfileId] = useState('sheep-maintenance');
+  const [smallRuminantResult, setSmallRuminantResult] = useState<SmallRuminantReferenceResult | null>(null);
+  const smallRuminantProfiles = LIVESTOCK_REQUIREMENT_PROFILES.filter((profile) => profile.speciesId === 'sheep' || profile.speciesId === 'goat');
   const dairyProfiles = LIVESTOCK_REQUIREMENT_PROFILES.filter((profile) => profile.id.startsWith('dairy-'));
 
   const calculate = () => {
@@ -114,6 +117,41 @@ export const LivestockRequirementsCalculator: React.FC = () => {
           </div>
         )}
       </section>
-    </article>
+
+      <section style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid var(--border)' }}>
+        <h3>مرجع احتياجات الأغنام والماعز – NRC 2007 ومراجعات Merck</h3>
+        <p>اختر النوع لعرض الإرشادات المنشورة الخاصة به. لا نستخدم نفس أرقام الأغنام للماعز أو العكس، ولا نحوّل نسب التركيز إلى كميات يومية من غير استهلاك مادة جافة موثق.</p>
+        <label style={{ display: 'block', maxWidth: 520 }}>
+          النوع / الملف المرجعي
+          <select value={smallRuminantProfileId} onChange={(event) => { setSmallRuminantProfileId(event.target.value); setSmallRuminantResult(null); }} style={field}>
+            {smallRuminantProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.speciesNameAr} – {profile.stage}</option>)}
+          </select>
+        </label>
+        <button type="button" onClick={() => setSmallRuminantResult(getSmallRuminantReferenceProfile(smallRuminantProfileId))} style={{ border: 0, borderRadius: 9, padding: '10px 16px', marginTop: 12, background: 'var(--primary)', color: '#fff', fontFamily: 'inherit', fontWeight: 800, cursor: 'pointer' }}>
+          اعرض الاحتياجات المرجعية
+        </button>
+        {smallRuminantResult?.status === 'unavailable' && <p role="status">{smallRuminantResult.reason}</p>}
+        {smallRuminantResult?.status === 'available' && (
+          <div role="status" style={{ marginTop: 14 }}>
+            <p><b>{smallRuminantResult.profile.speciesNameAr} – {smallRuminantResult.profile.stage}</b></p>
+            <p>{smallRuminantResult.profile.applicability}</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 10 }}>
+              {smallRuminantResult.profile.metrics.map((metric) => (
+                <div key={metric.key} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12 }}>
+                  <small>{metric.labelAr}</small>
+                  <div style={{ fontSize: 19, fontWeight: 800, marginTop: 5 }}>{metric.value} {metric.unit}</div>
+                  <small>الأساس: {metric.basis}</small>
+                  {metric.note && <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>{metric.note}</p>}
+                </div>
+              ))}
+            </div>
+            <p><b>حدود الاستخدام:</b> {smallRuminantResult.profile.limitations}</p>
+            <p>{smallRuminantResult.note}</p>
+            <p><a href={smallRuminantResult.profile.sourceUrl} target="_blank" rel="noreferrer">{smallRuminantResult.profile.sourceName} – فتح المصدر</a></p>
+            <p><a href="https://www.nationalacademies.org/publications/11654" target="_blank" rel="noreferrer">NRC 2007 – Nutrient Requirements of Small Ruminants</a></p>
+          </div>
+        )}
+      </section>
+      </article>
   );
 };
