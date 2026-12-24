@@ -106,7 +106,7 @@ export const LIVESTOCK_REQUIREMENT_PROFILES:LivestockRequirementProfile[]=[
  {id:'buffalo-research-needed',speciesId:'buffalo',speciesNameAr:'الجاموس',productionClass:'جاموس مصري / جاموس لبن ولحم',stage:'جميع المراحل',
  referenceAnimal:'لا توجد في هذه النسخة مجموعة أرقام متحققة ومحددة السلالة والمرحلة',
  metrics:[],
- sourceName:'مطلوب مرجع جاموس متخصص',sourceUrl:'https://www.fao.org/',sourceId:'buffalo-reference-pending',status:'not_available',
+ sourceName:'لا يوجد مرجع جاموس رقمي معتمد في المكتبة حتى الآن',sourceUrl:'',sourceId:'',status:'not_available',
  applicability:'لا تستخدم جداول الأبقار الحلاب أو اللحم كبديل تلقائي للجاموس.',
  limitations:'يجب إضافة مراجع جاموس موثوقة تراعي السلالة والوزن واللبن ومكوناته والحمل والظروف الحرارية ونظام التربية قبل تفعيل حساب الاحتياجات.'}
 ];
