@@ -162,6 +162,10 @@ export const FeedFormulationPage:React.FC=()=>{
  },[loaded,ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,liveBirds,currentAgeDays,daysToFeed,flockSex,expectedMortalityPct,wastePct,placedBirds,placementDate,placementWeightG,dailyRecords,stockMovements,houseName,cloudUser]);
 
  useEffect(()=>{
+  if(phaseAgeValid&&daysToFeed>remainingPhaseDays)setDaysToFeed(remainingPhaseDays);
+ },[phaseAgeValid,remainingPhaseDays,daysToFeed]);
+
+ useEffect(()=>{
   if(!profile.phases.some((x)=>x.id===phaseId))setPhaseId(profile.phases[0].id);
   const firstRequirements=profile.phases[0]?.requirements||[];
   const nextEnergy=firstRequirements.find((r)=>r.key==='me_kcal_kg'||r.key==='amen_kcal_kg')?.key;
