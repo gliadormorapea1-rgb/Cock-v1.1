@@ -155,8 +155,8 @@ const tk:NutrientKey[]=['total_lysine_pct','total_methionine_pct','total_methion
 const sk:NutrientKey[]=['sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_threonine_pct'];
 const ti=tk.indexOf(r.key),si=sk.indexOf(r.key);
 if(r.key==='me_kcal_kg')q.value=d.energy;
-else if(ti>=0)q.value=d.aa[ti][0];
-else if(si>=0)q.value=d.aa[si][1];
+else if(ti>=0){q.value=d.aa[ti][0];q.kind='guidance';q.label='Total '+r.label;q.note='قيمة الأحماض الكلية الواردة في دليل Hubbard؛ للعرض المرجعي وليست القيد الأساسي المقترح للتحسين.';}
+else if(si>=0){q.value=d.aa[si][1];q.kind='guidance';q.label='Digestible '+r.label;q.labelEn='Digestible amino acid (Hubbard; not explicitly SID)';q.note='Hubbard يسمي هذه القيمة Dig. ولا يصرح في هذا الجدول بأنها SID؛ لذلك تُعرض للمراجعة ولا تُستخدم كقيد SID في التحسين.';}
 else if(r.key==='cp_pct'){q.value=d.cp[0];q.max=d.cp[1];q.kind='range';}
 else if(r.key==='ca_pct'){q.value=d.ca[0];q.max=d.ca[1];q.kind='range';}
 else if(r.key==='p_available_pct'){q.value=d.p[0];q.max=d.p[1];q.kind='range';}
