@@ -48,11 +48,13 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       .then(({ data }) => { if (alive && data) setSaved(data as SavedArtifact[]); });
     const loadSources = async () => {
       const description = 'chapter:' + chapter.slug;
+      const { data: authData } = await supabase.auth.getUser();
+      if (!authData.user) return;
       let { data: notebook } = await supabase.from('poultry_notebooks').select('id')
         .eq('description', description).maybeSingle();
       if (!notebook) {
         const { data: created } = await supabase.from('poultry_notebooks')
-          .insert({ title: 'مصادر: ' + chapter.title, description }).select('id').single();
+          .insert({ user_id: authData.user.id, title: 'مصادر: ' + chapter.title, description }).select('id').single();
         notebook = created;
       }
       if (!alive || !notebook?.id) return;
@@ -160,7 +162,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       const response = await fetch(baseUrl + '/functions/v1/poultry-learning-studio', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + session.access_token, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY || '', 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ artifactType: type, chapter: { slug: chapter.slug, title: chapter.title, description: chapter.description, blocks: chapter.blocks }, sources: sources.map((source) => ({ title: source.title, type: source.source_type, text: source.extracted_text.slice(0, 10000) })) }),
+        body: JSON.stringify({ artifactType: type, chapter: { slug: chapter.slug, title: chapter.title, description: chapter.description, blocks: chapter.blocks }, sources.slice(0, 8).map((source) => ({ title: source.title, type: source.source_type, text: source.extracted_text.slice(0, 3500) })) }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(typeof payload?.error === 'string' ? payload.error : 'فشل إنشاء المحتوى (' + response.status + ').');
