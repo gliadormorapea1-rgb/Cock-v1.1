@@ -151,8 +151,8 @@ function hProfile(id:string,label:string,weightLabel:string,ds:HP[]):Requirement
 const base=REQUIREMENT_PROFILES.find(p=>p.breed==='Ross 308'&&p.weightLabel==='> 3.5 kg')!;
 return {id,label,breed:'Hubbard Efficiency Plus',weightLabel,reference:HUBBARD,edition:'V-2026-09',phases:ds.map((d,i)=>({id:d.id,label:d.label,age:d.age,requirements:base.phases[Math.min(i,4)].requirements.map((r):Requirement=>{
 const q={...r,source:HUBBARD,sourceUrl:HUBBARD_URL,updatedAt:'2026-12-24',basis:'Hubbard Efficiency Plus Broiler Guide V-2026-09, Appendix 3; example diet specifications.'};
-const tk:NutrientKey[]=['total_lysine_pct','total_methionine_pct','total_methionine_cystine_pct','total_valine_pct','total_isoleucine_pct','total_arginine_pct','total_tryptophan_pct','total_threonine_pct'];
-const sk:NutrientKey[]=['sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_threonine_pct'];
+const tk:NutrientKey[]=['total_lysine_pct','total_methionine_pct','total_methionine_cystine_pct','total_threonine_pct','total_valine_pct','total_isoleucine_pct','total_arginine_pct','total_tryptophan_pct'];
+const sk:NutrientKey[]=['sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct'];
 const ti=tk.indexOf(r.key),si=sk.indexOf(r.key);
 if(r.key==='me_kcal_kg')q.value=d.energy;
 else if(ti>=0){q.value=d.aa[ti][0];q.kind='guidance';q.label='Total '+r.label;q.note='قيمة الأحماض الكلية الواردة في دليل Hubbard؛ للعرض المرجعي وليست القيد الأساسي المقترح للتحسين.';}
