@@ -31,6 +31,7 @@ assert.ok(edge.includes('image/jpeg'));
 assert.ok(edge.includes('findings'));
 assert.ok(edge.includes('allowedOrigins'));
 assert.ok(edge.includes("Deno.env.get('APP_ORIGIN')"));
+assert.ok(edge.includes('if (origin && !allowedOrigins.has(origin))'));
 assert.ok(!edge.includes("Deno.env.get('APP_ORIGIN') || '*'"));
 assert.ok(edge.includes("kind.trim().toLowerCase() === 'gross'"));
 assert.ok(edge.includes('Exclude histopathology'));
