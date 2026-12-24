@@ -22,9 +22,11 @@ const json = (body: unknown, request: Request, status = 200) => new Response(JSO
 });
 
 Deno.serve(async (request) => {
+  const origin = request.headers.get('Origin');
   if (request.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders(request.headers.get('Origin')) });
+    return new Response('ok', { headers: corsHeaders(origin) });
   }
+  if (origin && !allowedOrigins.has(origin)) return json({ error: 'Origin not allowed.' }, request, 403);
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, request, 405);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
