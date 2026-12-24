@@ -6,7 +6,9 @@ const ingredients:LivestockFeedIngredient[]=[
 {id:'b',name:'علف ب',dryMatterPct:88,crudeProteinPct:10,meMcalKg:2.8,ndfPct:20,calciumPct:.5,phosphorusPct:.3}
 ];
 const result=calculateLivestockRation([{ingredientId:'a',inclusionPct:60},{ingredientId:'b',inclusionPct:40}],ingredients,1000);
-assert.equal(result.isComplete,true);assert.equal(result.totalInclusionPct,100);assert.equal(result.crudeProteinPct,16);assert.equal(result.batchKg,1000);assert.equal(result.ingredientResults[0].kg,600);
+assert.equal(result.isComplete,true);
+const withUnused=calculateLivestockRation([{ingredientId:'a',inclusionPct:100},{ingredientId:'empty',inclusionPct:0}],ingredients,100);
+assert.equal(withUnused.crudeProteinPct,20,'zero-inclusion ingredients must not invalidate weighted nutrient averages');assert.equal(result.totalInclusionPct,100);assert.equal(result.crudeProteinPct,16);assert.equal(result.batchKg,1000);assert.equal(result.ingredientResults[0].kg,600);
 assert.equal(calculateLivestockRation([{ingredientId:'a',inclusionPct:80}],ingredients).isComplete,false);
 assert.equal(calculateLivestockRation([{ingredientId:'a',inclusionPct:100}],[{...ingredients[0],meMcalKg:null}]).missingData.includes('علف أ: الطاقة الممثلة ME'),true);
 const animals=[{id:'1',tag:'C-01',speciesId:'cattle',breed:'بلدي',sex:'female',birthDate:'2024-01-01',weightKg:400,status:'active',purpose:'dairy',source:'',notes:'',createdAt:''}] as LivestockAnimal[];
