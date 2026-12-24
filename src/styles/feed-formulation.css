@@ -149,3 +149,23 @@
 .feed-ingredient-empty{grid-column:1/-1;padding:30px;text-align:center;border:1px dashed var(--border-strong);border-radius:12px;color:var(--text-muted);font-size:.85rem}
 @media(max-width:900px){.feed-ingredient-list{grid-template-columns:1fr}.feed-ingredient-toolbar{grid-template-columns:1fr 1fr}.feed-ingredient-count{grid-column:1/-1;align-items:flex-start}}
 @media(max-width:600px){.feed-ingredients-panel{padding:13px}.feed-ingredient-toolbar{grid-template-columns:1fr}.feed-ingredient-count{grid-column:auto;align-items:center}.feed-ingredient-quick-grid{grid-template-columns:1fr 1fr}.feed-ingredient-quick-grid label:first-child{grid-column:1/-1}.feed-nutrient-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feed-ingredient-fields{grid-template-columns:1fr}.feed-ingredient-fields .feed-field-wide{grid-column:auto}.feed-ingredient-card{padding:12px}.feed-ingredient-card-top{align-items:flex-start}.feed-ingredient-tags{width:100%}.feed-ingredient-card-footer{align-items:flex-start;flex-direction:column}}
+
+/* In-app source explorer and embedded ingredient reference lookup */
+.feed-source-explorer{display:grid;gap:12px;margin:14px 0 18px}
+.feed-source-explorer>label{display:flex;flex-direction:column;gap:6px;font-size:.8rem;font-weight:800;color:var(--text-secondary)}
+.feed-source-explorer>label input{width:100%;border:1px solid var(--border-strong);border-radius:9px;background:var(--bg);color:var(--text);padding:11px 12px;font:500 .86rem var(--font-sans)}
+.feed-source-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.feed-source-ingredient{min-width:0;border:1px solid var(--border);border-radius:12px;padding:13px;background:var(--bg-elevated)}
+.feed-source-ingredient-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.feed-source-ingredient-head strong,.feed-source-ingredient-head small{display:block}
+.feed-source-ingredient-head small{font-size:.7rem;color:var(--text-muted);margin-top:3px}
+.feed-source-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.feed-source-values span{display:flex;flex-direction:column;gap:3px;padding:8px;border-radius:8px;background:var(--bg-subtle)}
+.feed-source-values small{font-size:.67rem;color:var(--text-muted)}
+.feed-source-values b{font-size:.8rem;direction:ltr;text-align:right}
+.feed-source-ingredient>p{font-size:.72rem;color:var(--text-muted);margin:8px 0}
+.feed-source-links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.7rem;color:var(--text-muted)}
+.feed-source-links a{color:var(--primary);font-weight:800}
+.feed-source-notice{padding:13px;border:1px solid var(--border);border-radius:11px;background:var(--bg-subtle);margin:16px 0}
+.feed-source-notice p{font-size:.78rem;color:var(--text-secondary);margin:5px 0 0}
+@media(max-width:700px){.feed-source-results{grid-template-columns:1fr}.feed-source-ingredient-head{align-items:flex-start;flex-direction:column}}
