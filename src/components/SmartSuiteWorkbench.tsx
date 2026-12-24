@@ -15,7 +15,7 @@ type CustomDisease = {
   age: string; summary: string; clinicalFindings: string[]; grossLesions: string[]; sourceUrl: string; reviewed: boolean;
 };
 type WorkspaceData = { version: 1; cases: CaseRecord[]; customDiseases: CustomDisease[] };
-type VisionFinding = { label: string; confidence?: number; organ?: string; kind?: string; note?: string };
+type VisionFinding = { label: string; imageIndex?: number; organ?: string; kind?: string; note?: string };
 type VisionResponse = { findings?: VisionFinding[]; model?: string; disclaimer?: string };
 type DiagnosisResponse = {
   summary: string;
@@ -244,7 +244,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
     try {
       const form = new FormData(); imageFiles.slice(0, 4).forEach((file) => form.append('images', file, file.name));
       form.append('task', 'poultry_gross_lesion_triage');
-      form.append('constraints', 'Return only visible gross clinical and anatomical findings. Every finding must explicitly set kind to gross. Exclude histopathology, histology, microscopy, and microscopic findings. Never diagnose disease from image alone.');
+      form.append('constraints', 'Analyze every image independently. Return only directly visible gross lesions with a matching visible organ and the correct zero-based imageIndex. Do not guess organs or invent lesions. If uncertain or normal, return no finding. Do not diagnose disease or return uncalibrated confidence scores.');
       const headers: Record<string, string> = { Accept: 'application/json' };
       const supabaseVisionUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '') + '/functions/v1/poultry-image-triage';
       if (supabase && visionEndpoint === supabaseVisionUrl) {
@@ -419,7 +419,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
         <strong style={{ fontSize: 12 }}>اقتراحات النموذج: {visionModel}</strong>
         {visionFindings.map((finding, index) => <div key={index} style={{ ...panel, background: 'var(--bg)' }}>
           <strong style={{ fontSize: 12 }}>{finding.label}</strong>
-          <p style={{ margin: '4px 0', fontSize: 10, color: 'var(--text-muted)' }}>الموضع: {finding.organ || 'غير محدد'} · النوع: {finding.kind || 'غير محدد'} · درجة النموذج: {typeof finding.confidence === 'number' ? (finding.confidence * 100).toFixed(0) + '%' : 'غير متاحة'}</p>
+          <p style={{ margin: '4px 0', fontSize: 10, color: 'var(--text-muted)' }}>الصورة: {typeof finding.imageIndex === 'number' ? imageFiles[finding.imageIndex]?.name || (finding.imageIndex + 1) : 'غير محددة'} · الموضع: {finding.organ || 'غير محدد'} · النوع: {finding.kind || 'غير محدد'}</p>
           {finding.note && <p style={{ margin: 0, fontSize: 11 }}>{finding.note}</p>}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 7 }}>
             <button type="button" style={action(acceptedVisionFindingIndexes.includes(index))} onClick={() => setAcceptedVisionFindingIndexes((items) => items.includes(index) ? items.filter((value) => value !== index) : [...items, index])}>{acceptedVisionFindingIndexes.includes(index) ? 'تم اعتمادها للتشخيص' : 'اعتماد الآفة للتشخيص'}</button>
