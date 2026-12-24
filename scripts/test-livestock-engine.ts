@@ -3,7 +3,7 @@ import {calculateLivestockRation,summarizeHerd,validateAnimalTag,summarizeEvents
 import type {LivestockAnimal,LivestockFeedIngredient,LivestockEvent} from '../src/data/livestockData.ts';
 import {LIVESTOCK_SCIENTIFIC_SOURCES,SCIENTIFIC_FEED_REFERENCES} from '../src/data/livestockScientificData.ts';
 import {LIVESTOCK_REQUIREMENT_PROFILES,BEEF_GROWTH_REFERENCE} from '../src/data/livestockRequirementsData.ts';
-import {calculateBeefGrowthRequirements,calculateDairyReferenceDailyAmounts} from '../src/utils/livestockRequirementsEngine.ts';
+import {calculateBeefGrowthRequirements,calculateDairyReferenceDailyAmounts,getSmallRuminantReferenceProfile} from '../src/utils/livestockRequirementsEngine.ts';
 const ingredients:LivestockFeedIngredient[]=[
 {id:'a',name:'علف أ',dryMatterPct:90,crudeProteinPct:20,meMcalKg:2.5,ndfPct:30,calciumPct:1,phosphorusPct:.5,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:10},
 {id:'b',name:'علف ب',dryMatterPct:88,crudeProteinPct:10,meMcalKg:2.8,ndfPct:20,calciumPct:.5,phosphorusPct:.3,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:8}
@@ -87,3 +87,25 @@ assert.equal(wrongSpeciesReference.status,'unavailable','dairy reference calcula
 const missingDairyReference=calculateDairyReferenceDailyAmounts('missing-profile');
 assert.equal(missingDairyReference.status,'unavailable');
 console.log('Dairy reference daily amount tests passed');
+
+const sheepProfile = getSmallRuminantReferenceProfile('sheep-maintenance');
+assert.equal(sheepProfile.status,'available');
+if(sheepProfile.status==='available'){
+ assert.equal(sheepProfile.profile.speciesId,'sheep');
+ assert.equal(sheepProfile.profile.sourceId,'merck-sheep-2025');
+ assert.equal(sheepProfile.profile.metrics.find(m=>m.key==='cp')?.value,7);
+ assert.equal(sheepProfile.profile.metrics.find(m=>m.key==='tdn')?.value,50);
+}
+const goatProfile = getSmallRuminantReferenceProfile('goat-general');
+assert.equal(goatProfile.status,'available');
+if(goatProfile.status==='available'){
+ assert.equal(goatProfile.profile.speciesId,'goat');
+ assert.equal(goatProfile.profile.sourceId,'merck-goat-2026');
+ assert.equal(goatProfile.profile.metrics.find(m=>m.key==='cp-kid-young')?.value,16);
+ assert.equal(goatProfile.profile.metrics.find(m=>m.key==='cp-early-lact')?.value,20);
+ assert.equal(goatProfile.profile.metrics.find(m=>m.key==='ca-lact')?.value,.65);
+}
+assert.equal(getSmallRuminantReferenceProfile('dairy-early-lactation').status,'unavailable','small-ruminant lookup must reject dairy cattle profiles');
+assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-sheep-2025'&&s.url.includes('/nutrition-sheep/')));
+assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-goat-2026'&&s.url.includes('/nutrition-goats/')));
+console.log('Sheep and goat reference profile tests passed');
