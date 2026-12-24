@@ -25,6 +25,7 @@ type DiagnosisResponse = {
   redFlags: string[];
   abstain: boolean;
   disclaimer: string;
+  recommendedConfirmatoryTests?: string[];
   model?: string;
 };
 
@@ -300,7 +301,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          flock, age, population, sick, dead, onset,
+          flock, age, breed, population, sick, dead, onset, feedIntake, waterIntake, vaccination, medications,
           signs: selectedClinical.map((finding) => finding.label),
           absent: absentClinical.map((finding) => finding.label),
           grossFindings: [
@@ -421,7 +422,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
     {tab === 'vision' && <>
       <div style={{ padding: 11, border: '1px solid var(--border)', borderRadius: 9, background: 'var(--bg-subtle)' }}>
         <strong style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12 }}><ShieldAlert size={15} /> موصل تحليل صور اختياري — ليس نموذجًا مستضافًا</strong>
-        <p style={{ fontSize: 11, lineHeight: 1.8, color: 'var(--text-secondary)', marginBottom: 0 }}>يمكنك استخدام Edge Function المرفقة مع Supabase بعد نشرها وضبط VISION_API_URL وVISION_API_KEY كأسرار على الخادم، أو إدخال عنوان خدمة موثوقة تملكها. لا يوضع مفتاح مزود النموذج داخل المتصفح. لا ترسل صورًا حساسة أو بيانات مزرعة دون موافقة. النتائج اقتراحات بصرية تحتاج مراجعة بشرية ولا تثبت المرض.</p>
+        <p style={{ fontSize: 11, lineHeight: 1.8, color: 'var(--text-secondary)', marginBottom: 0 }}>تستخدم هذه الخدمة Gemini عبر مفتاح GEMINI_API_KEY المحفوظ كسر داخل Supabase. لا تحتاج إلى وضع مفتاح النموذج في المتصفح أو إضافة وسيلة دفع. يمكنك تغيير عنوان الخدمة فقط إذا كنت تستخدم خادمًا آخر موثوقًا. لا ترسل صورًا حساسة أو بيانات مزرعة دون موافقة. النتائج اقتراحات بصرية تحتاج مراجعة بشرية ولا تثبت المرض.</p>
       </div>
       <Field label="عنوان API لخدمة تحليل الصور (HTTPS)" value={visionEndpoint} onChange={setVisionEndpoint} placeholder="https://your-server.example/api/poultry-image-triage" />
       <label style={{ display: 'grid', gap: 6, fontSize: 11 }}>اختر حتى 4 صور للتشريح العياني<input type="file" accept="image/*" multiple onChange={(e) => setImageFiles(Array.from(e.target.files || []).slice(0, 4))} style={{ ...control, padding: 7 }} /></label>
@@ -477,7 +478,8 @@ export const SmartSuiteWorkbench: React.FC = () => {
           <strong style={{ fontSize: 12 }}>احتمال العدوى المختلطة</strong>
           <p style={{ margin: '5px 0 0', fontSize: 11, lineHeight: 1.7 }}>{diagnosisResult.mixedInfection?.plausible ? 'محتملة وفق الأدلة المدخلة.' : 'لا توجد أدلة كافية لترجيح عدوى مختلطة.'} {diagnosisResult.mixedInfection?.reasoning || ''}</p>
         </div>
-        {diagnosisResult.missingObservations.length > 0 && <div style={panel}><strong style={{ fontSize: 12 }}>ملاحظات وفحوص عيانية/سريرية ناقصة</strong><ul style={{ margin: '5px 0 0', paddingInlineStart: 20, fontSize: 11, lineHeight: 1.8 }}>{diagnosisResult.missingObservations.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
+        {diagnosisResult.missingObservations.length > 0 && <div style={panel}><strong style={{ fontSize: 12 }}>ملاحظات سريرية وعيانية ناقصة</strong><ul style={{ margin: '5px 0 0', paddingInlineStart: 20, fontSize: 11, lineHeight: 1.8 }}>{diagnosisResult.missingObservations.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
+        {Boolean(diagnosisResult.recommendedConfirmatoryTests?.length) && <div style={panel}><strong style={{ fontSize: 12 }}>فحوص تأكيدية مقترحة (لم تُجرَ بعد)</strong><ul style={{ margin: '5px 0 0', paddingInlineStart: 20, fontSize: 11, lineHeight: 1.8 }}>{diagnosisResult.recommendedConfirmatoryTests?.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
         {diagnosisResult.redFlags.length > 0 && <div style={{ ...panel, borderColor: 'var(--danger, #b45309)' }}><strong style={{ fontSize: 12 }}>تنبيهات مهمة</strong><ul style={{ margin: '5px 0 0', paddingInlineStart: 20, fontSize: 11, lineHeight: 1.8 }}>{diagnosisResult.redFlags.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
         <small style={{ color: 'var(--text-muted)', fontSize: 10, lineHeight: 1.7 }}>{diagnosisResult.disclaimer} هذه أداة دعم قرار وليست تشخيصًا بيطريًا مؤكدًا.</small>
       </div>}
