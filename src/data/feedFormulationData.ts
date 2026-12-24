@@ -124,7 +124,11 @@ export const SOURCE_REFERENCES=[
  {title:'Feedtables – SID methionine + cystine in poultry feed ingredients',url:'https://www.feedtables.com/content/methionine-cystine-ileal-standardized-poultry',details:'قيم SID Met+Cys في الدواجن بوحدة g/kg as-fed.'},
  {title:'Feedtables – SID threonine in poultry feed ingredients',url:'https://feedtables.com/content/threonine-ileal-standardized-poultry',details:'قيم SID threonine في الدواجن بوحدة g/kg as-fed.'},
  {title:'Feedtables – SID valine in poultry feed ingredients',url:'https://www.feedtables.com/content/valine-ileal-standardized-poultry',details:'قيم SID valine في الدواجن بوحدة g/kg as-fed.'},
- {title:'Feedtables – SID tryptophan in poultry feed ingredients',url:'https://www.feedtables.com/content/tryptophan-ileal-standardized-poultry',details:'قيم SID tryptophan في الدواجن بوحدة g/kg as-fed.'}
+ {title:'Feedtables – SID tryptophan in poultry feed ingredients',url:'https://www.feedtables.com/content/tryptophan-ileal-standardized-poultry',details:'قيم SID tryptophan في الدواجن بوحدة g/kg as-fed.'},
+ {title:'Feedtables – L-Lysine HCl',url:'https://www.feedtables.com/content/l-lysine-hcl',details:'تحليل منتج L-Lysine HCl، AMEn، والـ SID lysine بوحدة g/kg as-fed.'},
+ {title:'Feedtables – DL-Methionine',url:'https://www.feedtables.com/content/dl-methionine',details:'تحليل DL-Methionine، AMEn، وSID methionine وMet+Cys.'},
+ {title:'Feedtables – L-Threonine',url:'https://www.feedtables.com/content/l-threonine',details:'تحليل L-Threonine، AMEn، وSID threonine.'},
+ {title:'Feedtables – L-Tryptophan',url:'https://www.feedtables.com/content/l-tryptophan',details:'تحليل L-Tryptophan، AMEn، وSID tryptophan.'}
 ];
 
 export const ROSS_AA_RATIOS = [
