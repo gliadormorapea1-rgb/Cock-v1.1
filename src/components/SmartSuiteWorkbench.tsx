@@ -282,7 +282,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
       if (!token) throw new Error('سجّل الدخول إلى حسابك أولًا لاستخدام التشخيص بالذكاء الاصطناعي.');
-      const baseUrl = import.meta.env.VITE_SUPABASE_URL.trim().replace(/\\/$/, '');
+      const baseUrl = import.meta.env.VITE_SUPABASE_URL.trim().replace(/\/$/, '');
       const response = await fetch(baseUrl + '/functions/v1/poultry-case-diagnosis', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
