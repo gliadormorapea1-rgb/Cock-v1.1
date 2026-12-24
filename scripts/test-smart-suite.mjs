@@ -16,7 +16,11 @@ assert.ok(page.includes('<SmartSuiteWorkbench />'), 'Smart suite must be mounted
 assert.ok(source.includes('https:'), 'Image endpoint must require secure HTTPS except local development.');
 assert.ok(source.includes('FormData'), 'Image connector must send images as multipart data.');
 assert.ok(source.includes("item.kind.trim().toLowerCase() === 'gross'"), 'The browser must reject findings not explicitly classified as gross.');
-assert.ok(source.includes('Exclude histopathology, histology, microscopy'), 'The image provider prompt must exclude microscopic findings.');
+assert.ok(source.includes('correct zero-based imageIndex'), 'Image findings must be traceable to the correct uploaded image.');
+assert.ok(source.includes('Do not guess organs or invent lesions'), 'The image provider prompt must discourage guessed anatomy and invented lesions.');
+assert.ok(source.includes('imageFiles[finding.imageIndex]'), 'The UI must show which uploaded image produced each finding.');
+assert.ok(source.includes('type VisionFinding = { label: string; imageIndex?: number;'), 'Image findings must carry an image index.');
+assert.ok(!source.includes('finding.confidence'), 'The UI must not present uncalibrated model confidence as a diagnostic score.');
 assert.ok(source.includes('reviewed: false'), 'New knowledge must start unreviewed.');
 assert.ok(source.includes('scoreGlobalCase(item.signs)'), 'Case reports must show transparent finding-based candidates.');
 console.log('Smart suite contract checks passed.');
