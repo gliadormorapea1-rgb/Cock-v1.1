@@ -20,3 +20,18 @@
 ## Vision model deployment
 
 The browser must not hold a model-provider secret. Host an inference API separately and configure its HTTPS URL in the image connector. Keep provider credentials server-side, enforce upload size/type limits, authenticate requests, rate-limit users, and return the documented `{ model, findings }` response. The frontend connector is optional and does not upload images until the user presses Analyze.
+
+## Deploy the secured image inference proxy
+
+1. Implement a provider adapter that accepts multipart fields `images`, `task`, and `constraints`, then returns JSON with a `findings` array. Each finding should include a short `label`, optional `organ`, `kind` (gross or histopathology), `confidence` from 0 to 1, and a cautious `note`.
+2. Configure the provider URL and secret on Supabase, never in frontend build variables:
+   ```sh
+   supabase secrets set VISION_API_URL="https://your-private-vision-service.example/analyze"
+   supabase secrets set VISION_API_KEY="your-provider-secret"
+   supabase secrets set APP_ORIGIN="https://your-domain.example"
+   supabase functions deploy poultry-image-triage
+   ```
+3. The Edge Function requires a valid Supabase user JWT, allows at most four JPEG/PNG/WebP images, caps each at 8 MiB, and limits the returned findings.
+4. The provider must be configured to inspect gross poultry lesions only. Histopathology may be labeled separately but must never be represented as a gross lesion. Image suggestions are not disease diagnoses.
+
+The repository does not include provider credentials or a hosted model. The Edge Function is deployable infrastructure; image inference becomes live only after you configure and deploy a compatible provider endpoint and secrets.
