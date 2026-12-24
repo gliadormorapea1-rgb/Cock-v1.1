@@ -36,7 +36,7 @@ Deno.serve(async (request) => {
   if (origin && !allowedOrigins.has(origin)) return reply({ error: 'Origin not allowed.' }, request, 403);
   if (request.method !== 'POST') return reply({ error: 'Method not allowed.' }, request, 405);
   const contentLength = Number(request.headers.get('Content-Length') || 0);
-  if (contentLength > 80000) return reply({ error: 'محتوى الفصل كبير جدًا؛ اختر فصلًا أقصر.' }, request, 413);
+  if (contentLength > 200000) return reply({ error: 'حجم الطلب كبير جدًا؛ قلّل عدد المصادر أو استخدم نصوصًا أقصر.' }, request, 413);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
