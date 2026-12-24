@@ -38,3 +38,27 @@ export function cumulativeMortalityPct(placedBirds: number, liveBirds: number): 
   if (!Number.isInteger(placedBirds) || placedBirds <= 0 || !Number.isInteger(liveBirds) || liveBirds < 0 || liveBirds > placedBirds) return null;
   return (placedBirds - liveBirds) / placedBirds * 100;
 }
+
+export type LiveweightFcrResult = {
+  fcr: number | null;
+  feedKg: number | null;
+  gainKg: number | null;
+  averageWeightG: number | null;
+  measurementDate: string | null;
+  reason: string | null;
+};
+export function calculateLiveweightFcr(records: FlockDailyRecord[], placedBirds: number, placementWeightG: number): LiveweightFcrResult {
+  const unavailable = (reason: string): LiveweightFcrResult => ({ fcr: null, feedKg: null, gainKg: null, averageWeightG: null, measurementDate: null, reason });
+  if (!Number.isInteger(placedBirds) || placedBirds <= 0) return unavailable('أدخل عدد الطيور عند التسكين لحساب FCR.');
+  if (!Number.isFinite(placementWeightG) || placementWeightG <= 0) return unavailable('أدخل متوسط وزن الكتكوت عند التسكين (جم) أكبر من صفر.');
+  const measured = records.filter(r => r.averageWeightG !== null && Number.isFinite(r.averageWeightG) && r.averageWeightG > 0).sort((a,b) => a.date.localeCompare(b.date));
+  const latest = measured[measured.length - 1];
+  if (!latest) return unavailable('سجّل متوسط وزن الطيور في سجل يومي أولًا.');
+  const relevant = records.filter(r => r.date <= latest.date);
+  if (relevant.some(r => !Number.isFinite(r.feedKg) || r.feedKg < 0)) return unavailable('توجد كمية علف غير صالحة في السجلات.');
+  const feedKg = relevant.reduce((sum,r) => sum + r.feedKg, 0);
+  if (feedKg <= 0) return unavailable('لا توجد كمية علف مستهلك موجبة مسجلة حتى تاريخ الوزن.');
+  const gainKg = (latest.liveBirds * (latest.averageWeightG as number) - placedBirds * placementWeightG) / 1000;
+  if (!Number.isFinite(gainKg) || gainKg <= 0) return unavailable('الزيادة في الوزن الحي غير موجبة؛ راجع عدد الطيور وأوزان البداية والنهاية.');
+  return { fcr: feedKg / gainKg, feedKg, gainKg, averageWeightG: latest.averageWeightG, measurementDate: latest.date, reason: null };
+}
