@@ -109,3 +109,19 @@ assert.equal(getSmallRuminantReferenceProfile('dairy-early-lactation').status,'u
 assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-sheep-2025'&&s.url.includes('/nutrition-sheep/')));
 assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-goat-2026'&&s.url.includes('/nutrition-goats/')));
 console.log('Sheep and goat reference profile tests passed');
+
+import {LIVESTOCK_DISEASES} from '../src/data/livestockDiseasesData.ts';
+assert.ok(LIVESTOCK_DISEASES.length>=5,'disease library should include at least five reviewed records');
+assert.equal(new Set(LIVESTOCK_DISEASES.map(d=>d.id)).size,LIVESTOCK_DISEASES.length,'disease ids must be unique');
+for(const disease of LIVESTOCK_DISEASES){
+ assert.ok(disease.nameAr&&disease.nameEn&&disease.agent&&disease.summary,'disease core fields required: '+disease.id);
+ assert.ok(disease.speciesIds.length>0,'species scope required: '+disease.id);
+ assert.ok(disease.clinicalSigns.length>0&&disease.diagnostics.length>0&&disease.prevention.length>0,'clinical, diagnostic and prevention data required: '+disease.id);
+ assert.ok(disease.sourceLinks.length>0&&disease.sourceIds.length>0,'source references required: '+disease.id);
+ for(const sourceId of disease.sourceIds) assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(source=>source.id===sourceId),'missing source registry entry '+sourceId+' for '+disease.id);
+}
+assert.deepEqual(LIVESTOCK_DISEASES.find(d=>d.id==='fmd')?.speciesIds,['cattle','buffalo','sheep','goat']);
+assert.ok(!LIVESTOCK_DISEASES.find(d=>d.id==='fmd')?.speciesIds.includes('camel'),'dromedary camels must not be added as FMD susceptible');
+assert.deepEqual(LIVESTOCK_DISEASES.find(d=>d.id==='goat-enterotoxemia')?.speciesIds,['goat'],'goat-only source must not be generalized to sheep');
+assert.ok(LIVESTOCK_DISEASES.find(d=>d.id==='ppr')?.urgency==='emergency');
+console.log('Livestock disease library validation passed');
