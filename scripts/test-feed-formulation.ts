@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {calculateFeedStock,dailyFeedPerBirdGrams,cumulativeMortalityPct,validateDailyRecord} from '../src/utils/flockManagement.ts';
+import {calculateFeedStock,dailyFeedPerBirdGrams,cumulativeMortalityPct,calculateLiveweightFcr,validateDailyRecord} from '../src/utils/flockManagement.ts';
 import {estimateFlockFeed,FEED_CONSUMPTION_CURVES} from '../src/data/feedConsumptionData.ts';
 const dailyRecord={date:'2026-12-24',ageDays:10,liveBirds:9850,deadBirds:15,feedKg:490,averageWeightG:350};
 assert.deepEqual(validateDailyRecord(dailyRecord),[]);
@@ -9,6 +9,17 @@ assert.ok(Math.abs((dailyFeedPerBirdGrams(490,9850)??0)-49.7461928934)<1e-8);
 assert.equal(dailyFeedPerBirdGrams(100,0),null);
 assert.ok(Math.abs((cumulativeMortalityPct(10000,9850)??0)-1.5)<1e-9);
 assert.equal(cumulativeMortalityPct(10000,10001),null);
+assert.equal(calculateLiveweightFcr([],10000,40).fcr,null);
+const fcrExample=calculateLiveweightFcr([
+ {id:'f1',date:'2026-12-20',ageDays:1,liveBirds:10000,deadBirds:0,feedKg:100,averageWeightG:null},
+ {id:'f2',date:'2026-12-24',ageDays:10,liveBirds:9850,deadBirds:15,feedKg:39900,averageWeightG:2500}
+],10000,40);
+assert.ok(Math.abs((fcrExample.fcr??0)-(40000/24250))<1e-10);
+assert.ok(Math.abs((fcrExample.gainKg??0)-24250)<1e-9);
+assert.equal(calculateLiveweightFcr([{id:'z',date:'2026-12-24',ageDays:10,liveBirds:10000,deadBirds:0,feedKg:0,averageWeightG:2500}],10000,40).fcr,null);
+assert.equal(calculateLiveweightFcr([{id:'m',date:'2026-12-24',ageDays:10,liveBirds:10000,deadBirds:0,feedKg:100,averageWeightG:null}],10000,40).fcr,null);
+assert.equal(calculateLiveweightFcr([{id:'n',date:'2026-12-24',ageDays:10,liveBirds:10000,deadBirds:0,feedKg:100,averageWeightG:2500}],10000,2600).fcr,null);
+
 assert.equal(calculateFeedStock([
  {id:'1',date:'2026-12-20',kind:'opening',quantityKg:1000,note:'opening'},
  {id:'2',date:'2026-12-21',kind:'receipt',quantityKg:500,note:'receipt'},
