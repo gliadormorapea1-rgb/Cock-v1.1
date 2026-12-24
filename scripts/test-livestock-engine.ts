@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {LIVESTOCK_DISEASES} from '../src/data/livestockDiseasesData.ts';
 import {calculateLivestockRation,summarizeHerd,validateAnimalTag,summarizeEvents} from '../src/utils/livestockEngine.ts';
 import type {LivestockAnimal,LivestockFeedIngredient,LivestockEvent} from '../src/data/livestockData.ts';
 import {LIVESTOCK_SCIENTIFIC_SOURCES,SCIENTIFIC_FEED_REFERENCES} from '../src/data/livestockScientificData.ts';
@@ -110,7 +111,6 @@ assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-sheep-2025'&&s.url.
 assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-goat-2026'&&s.url.includes('/nutrition-goats/')));
 console.log('Sheep and goat reference profile tests passed');
 
-import {LIVESTOCK_DISEASES} from '../src/data/livestockDiseasesData.ts';
 assert.ok(LIVESTOCK_DISEASES.length>=5,'disease library should include at least five reviewed records');
 assert.equal(new Set(LIVESTOCK_DISEASES.map(d=>d.id)).size,LIVESTOCK_DISEASES.length,'disease ids must be unique');
 for(const disease of LIVESTOCK_DISEASES){
