@@ -123,8 +123,12 @@ export const FeedFormulationPage:React.FC=()=>{
 
  useEffect(()=>{
   if(!profile.phases.some((x)=>x.id===phaseId))setPhaseId(profile.phases[0].id);
-  const nextEnergy=profile.phases[0]?.requirements.find((r)=>r.key==='me_kcal_kg'||r.key==='amen_kcal_kg')?.key;
-  if(nextEnergy)setConstraints((old)=>{const hadEnergy=old.includes('me_kcal_kg')||old.includes('amen_kcal_kg');const withoutEnergy=old.filter((key)=>key!=='me_kcal_kg'&&key!=='amen_kcal_kg');return hadEnergy?[...withoutEnergy,nextEnergy]:withoutEnergy;});
+  const firstRequirements=profile.phases[0]?.requirements||[];
+  const nextEnergy=firstRequirements.find((r)=>r.key==='me_kcal_kg'||r.key==='amen_kcal_kg')?.key;
+  const digestibleKeys:NutrientKey[]=['digestible_lysine_pct','digestible_methionine_cystine_pct','digestible_methionine_pct','digestible_threonine_pct','digestible_valine_pct','digestible_isoleucine_pct','digestible_arginine_pct','digestible_tryptophan_pct','digestible_leucine_pct'];
+  const sidKeys:NutrientKey[]=['sid_lysine_pct','sid_methionine_cystine_pct','sid_methionine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct'];
+  const targetAminoKeys=firstRequirements.map((r)=>r.key).filter((key)=>sidKeys.includes(key)||digestibleKeys.includes(key));
+  setConstraints((old)=>{const hadEnergy=old.includes('me_kcal_kg')||old.includes('amen_kcal_kg');const withoutEnergy=old.filter((key)=>key!=='me_kcal_kg'&&key!=='amen_kcal_kg');const hadAmino=old.some((key)=>sidKeys.includes(key)||digestibleKeys.includes(key));const withoutAmino=withoutEnergy.filter((key)=>!sidKeys.includes(key)&&!digestibleKeys.includes(key));return [...(hadEnergy&&nextEnergy?[...withoutAmino,nextEnergy]:withoutAmino),...(hadAmino?targetAminoKeys:[])];});
   setResult(null);
  },[profileId]);
  const updateLine=(id:string,kg:number)=>setLines((old)=>old.some((x)=>x.ingredientId===id)?old.map((x)=>x.ingredientId===id?{...x,kg}:x):[...old,{ingredientId:id,kg}]);
