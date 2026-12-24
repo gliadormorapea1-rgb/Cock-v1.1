@@ -15,6 +15,8 @@ for (const token of [
 assert.ok(page.includes('<SmartSuiteWorkbench />'), 'Smart suite must be mounted in the Smart Section.');
 assert.ok(source.includes('https:'), 'Image endpoint must require secure HTTPS except local development.');
 assert.ok(source.includes('FormData'), 'Image connector must send images as multipart data.');
+assert.ok(source.includes("item.kind.trim().toLowerCase() === 'gross'"), 'The browser must reject findings not explicitly classified as gross.');
+assert.ok(source.includes('Exclude histopathology, histology, microscopy'), 'The image provider prompt must exclude microscopic findings.');
 assert.ok(source.includes('reviewed: false'), 'New knowledge must start unreviewed.');
 assert.ok(source.includes('scoreGlobalCase(item.signs)'), 'Case reports must show transparent finding-based candidates.');
 console.log('Smart suite contract checks passed.');

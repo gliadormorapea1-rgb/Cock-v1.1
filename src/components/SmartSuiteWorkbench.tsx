@@ -230,7 +230,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
     try {
       const form = new FormData(); imageFiles.slice(0, 4).forEach((file) => form.append('images', file, file.name));
       form.append('task', 'poultry_gross_lesion_triage');
-      form.append('constraints', 'Return only visible gross findings. Separate gross lesions from histopathology. Never diagnose disease from image alone.');
+      form.append('constraints', 'Return only visible gross clinical and anatomical findings. Every finding must explicitly set kind to gross. Exclude histopathology, histology, microscopy, and microscopic findings. Never diagnose disease from image alone.');
       const headers: Record<string, string> = { Accept: 'application/json' };
       const supabaseVisionUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '') + '/functions/v1/poultry-image-triage';
       if (supabase && visionEndpoint === supabaseVisionUrl) {
@@ -244,7 +244,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
       if (!response.ok) throw new Error('خدمة التحليل ردت برمز ' + response.status);
       const payload = await response.json() as VisionResponse;
       if (!Array.isArray(payload.findings)) throw new Error('استجابة الخدمة لا تطابق الصيغة المطلوبة: findings[]');
-      setVisionFindings(payload.findings.filter((item) => item && typeof item.label === 'string').slice(0, 30));
+      setVisionFindings(payload.findings.filter((item) => item && typeof item.label === 'string' && typeof item.kind === 'string' && item.kind.trim().toLowerCase() === 'gross').slice(0, 30).map((item) => ({ ...item, kind: 'gross' })));
       setVisionModel(payload.model || 'نموذج غير محدد');
       setMessage('وصلت اقتراحات النموذج. راجعها يدويًا قبل إضافتها للحالة.');
     } catch (error) { setVisionError(error instanceof Error ? error.message : 'تعذر الاتصال بخدمة تحليل الصور.'); }
