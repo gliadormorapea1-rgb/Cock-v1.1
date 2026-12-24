@@ -63,7 +63,8 @@ function ref(id:string,name:string,en:string,cat:string,dm:number,cp:number|null
  const mm:Record<string,NutrientKey>={ca:'ca_pct',p:'p_total_pct',k:'k_pct',na:'na_pct',cl:'cl_pct',mg:'magnesium_pct'};
  Object.entries(minerals).forEach(([k,v])=>n[mm[k]]=gkg(v,dm));
  const am:Record<string,NutrientKey>={lys:'total_lysine_pct',met:'total_methionine_pct',cys:'total_cystine_pct',thr:'total_threonine_pct',val:'total_valine_pct',ile:'total_isoleucine_pct',arg:'total_arginine_pct',trp:'total_tryptophan_pct',leu:'total_leucine_pct'};
- Object.entries(amino).forEach(([k,v])=>n[am[k]]=aa(v,cp||0,dm));\n Object.entries(sid).forEach(([k,v])=>n[k as NutrientKey]=v);
+ Object.entries(amino).forEach(([k,v])=>n[am[k]]=aa(v,cp||0,dm));
+ Object.entries(sid).forEach(([k,v])=>n[k as NutrientKey]=v);
  if(n.total_methionine_pct!==undefined&&n.total_cystine_pct!==undefined)n.total_methionine_cystine_pct=(n.total_methionine_pct as number)+(n.total_cystine_pct as number);
  return {id,name,nameEn:en,category:cat,priceEgpKg:null,minInclusionPct:0,maxInclusionPct:100,nutrients:n,source:'Feedipedia – INRAE/CIRAD/AFZ/FAO',sourceUrl:url,sidSource,sidSourceUrl,sourceBasis:'Average composition; DM-basis values converted to as-fed with published DM. Poultry energy is AMEn, stored separately from Ross ME. Total AA are not SID.',notes,isReference:true};
 }
