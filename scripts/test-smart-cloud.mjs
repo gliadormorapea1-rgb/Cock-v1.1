@@ -1,0 +1,28 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+
+const component = fs.readFileSync('src/components/SmartSuiteWorkbench.tsx', 'utf8');
+const client = fs.readFileSync('src/lib/supabase.ts', 'utf8');
+const migration = fs.readFileSync('supabase/migrations/0001_smart_workspaces.sql', 'utf8');
+const edge = fs.readFileSync('supabase/functions/poultry-image-triage/index.ts', 'utf8');
+const docs = fs.readFileSync('supabase/README.md', 'utf8');
+
+for (const token of ['signInWithPassword', 'signUp', 'cloudPush', 'cloudPull', 'onConflict', 'auth.uid()']) {
+  assert.ok(component.includes(token) || migration.includes(token), 'Missing cloud sync feature: ' + token);
+}
+assert.match(migration, /enable row level security/i);
+assert.match(migration, /using \(auth\.uid\(\) = user_id\)/i);
+assert.match(migration, /with check \(auth\.uid\(\) = user_id\)/i);
+assert.match(client, /VITE_SUPABASE_URL/);
+assert.match(client, /VITE_SUPABASE_ANON_KEY/);
+assert.doesNotMatch(client, /service_role/i);
+assert.match(edge, /auth\.getUser\(\)/);
+assert.match(edge, /VISION_API_KEY/);
+assert.match(edge, /file\.size > 8 \* 1024 \* 1024/);
+assert.match(edge, /files\.length > 4/);
+assert.match(edge, /image\/jpeg/);
+assert.match(edge, /findings/);
+assert.match(docs, /supabase functions deploy poultry-image-triage/);
+assert.match(component, /رفع النسخة الحالية للسحابة/);
+assert.match(component, /تحميل النسخة السحابية/);
+console.log('Smart cloud backend security contract checks passed.');
