@@ -10,7 +10,7 @@ import {
   type GlobalFinding,
 } from '../data/globalPoultryKnowledge';
 
-type View = 'library' | 'necropsy';
+type View = 'library' | 'necropsy' | 'compare';
 type FindingState = 'present' | 'absent';
 
 const panel: React.CSSProperties = { border: '1px solid var(--border)', borderRadius: 15, background: 'var(--bg-elevated)', padding: 15 };
@@ -65,6 +65,11 @@ function DiseaseCard({ disease, expanded, onToggle }: { disease: GlobalDisease; 
       <div><h4 style={sectionTitle}>أهم التشخيصات التفريقية</h4><p style={{ margin: '5px 0', fontSize: 12, lineHeight: 1.8 }}>{disease.differentials.join('، ')}</p></div>
       {disease.cautions.length > 0 && <div style={{ padding: 10, border: '1px solid var(--border)', borderRadius: 9 }}><strong style={{ fontSize: 11 }}>ملاحظات وحدود التفسير</strong>{disease.cautions.map((note) => <p key={note} style={{ margin: '5px 0 0', fontSize: 11, lineHeight: 1.8 }}>{note}</p>)}</div>}
       <div><h4 style={sectionTitle}>المراجع المستخدمة</h4><SourceLinks ids={sourceIds} /></div>
+      <div style={{ padding: 10, borderTop: '1px solid var(--border)' }}>
+        <button type="button" style={button(compareIds.includes(disease.id))} onClick={() => setCompareIds((current) => current.includes(disease.id) ? current.filter((id) => id !== disease.id) : current.length < 3 ? [...current, disease.id] : current)}>
+          {compareIds.includes(disease.id) ? 'إزالة من المقارنة' : compareIds.length < 3 ? 'أضف للمقارنة العلمية' : 'اكتملت 3 اختيارات'}
+        </button>
+      </div>
     </div>}
   </article>;
 }
@@ -73,6 +78,7 @@ export const GlobalPoultryKnowledge: React.FC = () => {
   const [view, setView] = useState<View>('library');
   const [query, setQuery] = useState('');
   const [expandedDisease, setExpandedDisease] = useState<string | null>('global-newcastle');
+  const [compareIds, setCompareIds] = useState<string[]>([]);
   const [findingStates, setFindingStates] = useState<Record<string, FindingState>>({});
   const [flock, setFlock] = useState('دجاج تسمين');
   const [age, setAge] = useState('');
@@ -144,6 +150,7 @@ export const GlobalPoultryKnowledge: React.FC = () => {
     </div>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
       <button type="button" style={button(view === 'library')} onClick={() => setView('library')}><BookOpen size={14} /> الدليل العلمي</button>
+      <button type="button" style={button(view === 'compare')} onClick={() => setView('compare')}><Activity size={14} /> مقارنة علمية ({compareIds.length}/3)</button>
       <button type="button" style={button(view === 'necropsy')} onClick={() => setView('necropsy')}><ClipboardCheck size={14} /> مساعد التشريح وبناء الحالة</button>
     </div>
 
@@ -161,6 +168,32 @@ export const GlobalPoultryKnowledge: React.FC = () => {
         <h3 style={sectionTitle}>المصادر الخارجية المستخدمة</h3>
         <div style={{ display: 'grid', gap: 6, marginTop: 8 }}>{GLOBAL_SOURCES.map((source) => <div key={source.id} style={{ padding: 8, borderBottom: '1px solid var(--border)' }}><a href={source.url} target="_blank" rel="noreferrer" style={sourceStyle}><strong>{source.organization}</strong> — {source.title} ({source.year}) <ExternalLink size={11} style={{ verticalAlign: 'middle' }} /></a><p style={{ margin: '3px 0', fontSize: 10, color: 'var(--text-muted)' }}>{source.evidenceScope}</p><small style={{ color: 'var(--text-muted)' }}>{source.reuse}</small></div>)}</div>
       </div>
+    </>}
+
+    {view === 'compare' && <>
+      <div style={{ display: 'grid', gap: 7 }}>
+        <strong style={sectionTitle}>اختيار الأمراض للمقارنة</strong>
+        <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 10 }}>اختر حتى ثلاثة أمراض من الدليل الخارجي. افتح ملف المرض في الدليل واضغط «أضف للمقارنة العلمية».</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {GLOBAL_DISEASES.map((disease) => <button key={disease.id} type="button" style={button(compareIds.includes(disease.id))} onClick={() => setCompareIds((current) => current.includes(disease.id) ? current.filter((id) => id !== disease.id) : current.length < 3 ? [...current, disease.id] : current)}>{disease.name}</button>)}
+        </div>
+        <button type="button" style={{ ...button(), justifySelf: 'start' }} onClick={() => setCompareIds([])}>مسح المقارنة</button>
+      </div>
+      {compareIds.length >= 2 ? <div style={{ overflowX: 'auto', border: '1px solid var(--border)', borderRadius: 10 }}>
+        <table style={{ width: '100%', minWidth: 650, borderCollapse: 'collapse', fontSize: 11 }}>
+          <thead><tr><th style={{ textAlign: 'right', padding: 9, borderBottom: '1px solid var(--border)' }}>وجه المقارنة</th>{GLOBAL_DISEASES.filter((d) => compareIds.includes(d.id)).map((d) => <th key={d.id} style={{ textAlign: 'right', padding: 9, borderBottom: '1px solid var(--border)' }}>{d.name}</th>)}</tr></thead>
+          <tbody>{[
+            { label: 'المجموعة', value: (d: typeof GLOBAL_DISEASES[number]) => d.group },
+            { label: 'المسبب', value: (d: typeof GLOBAL_DISEASES[number]) => d.agent },
+            { label: 'العائل', value: (d: typeof GLOBAL_DISEASES[number]) => d.hosts },
+            { label: 'العمر', value: (d: typeof GLOBAL_DISEASES[number]) => d.age },
+            { label: 'العلامات السريرية', value: (d: typeof GLOBAL_DISEASES[number]) => d.clinical.map((x) => x.label).join('؛ ') },
+            { label: 'الآفات العيانية', value: (d: typeof GLOBAL_DISEASES[number]) => d.gross.map((x) => x.label).join('؛ ') },
+            { label: 'التشخيصات التفريقية', value: (d: typeof GLOBAL_DISEASES[number]) => d.differentials.join('، ') },
+          ].map((row) => <tr key={row.label}><th style={{ textAlign: 'right', verticalAlign: 'top', padding: 9, borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>{row.label}</th>{GLOBAL_DISEASES.filter((d) => compareIds.includes(d.id)).map((d) => <td key={d.id} style={{ verticalAlign: 'top', padding: 9, borderBottom: '1px solid var(--border)', lineHeight: 1.8 }}>{row.value(d)}</td>)}</tr>)}</tbody>
+        </table>
+        <div style={{ padding: 10, display: 'flex', flexWrap: 'wrap', gap: 12 }}>{GLOBAL_DISEASES.filter((d) => compareIds.includes(d.id)).map((d) => <div key={d.id}><strong style={{ fontSize: 10 }}>{d.name}</strong><SourceLinks ids={d.sourceIds} /></div>)}</div>
+      </div> : <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>اختر مرضين على الأقل لعرض المقارنة.</p>}
     </>}
 
     {view === 'necropsy' && <>
