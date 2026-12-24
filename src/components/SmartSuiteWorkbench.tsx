@@ -87,6 +87,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [diagnosisBusy, setDiagnosisBusy] = useState(false);
   const [diagnosisResult, setDiagnosisResult] = useState<DiagnosisResponse | null>(null);
   const [diagnosisError, setDiagnosisError] = useState('');
+  const [acceptedVisionFindingIndexes, setAcceptedVisionFindingIndexes] = useState<number[]>([]);
   const [customName, setCustomName] = useState('');
   const [customNameEn, setCustomNameEn] = useState('');
   const [customGroup, setCustomGroup] = useState('غير مصنف');
@@ -233,7 +234,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
   };
   const deleteCustomDisease = (id: string) => save({ ...workspace, customDiseases: workspace.customDiseases.filter((item) => item.id !== id) });
   const analyzeImage = async () => {
-    setVisionError(''); setVisionFindings([]);
+    setVisionError(''); setVisionFindings([]); setAcceptedVisionFindingIndexes([]);
     if (!imageFiles.length) { setVisionError('ارفع صورة واحدة على الأقل أولًا.'); return; }
     if (imageFiles.some((file) => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024)) { setVisionError('استخدم صور JPEG أو PNG أو WebP، بحجم لا يتجاوز 8 ميجابايت للصورة.'); return; }
     if (!/^https:\/\//i.test(visionEndpoint) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(visionEndpoint)) {
@@ -272,7 +273,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
     const selectedClinical = selectedSigns.map((id) => findingCatalog.find((finding) => finding.id === id)).filter((finding): finding is GlobalFinding => Boolean(finding && finding.kind === 'clinical'));
     const selectedGross = selectedSigns.map((id) => findingCatalog.find((finding) => finding.id === id)).filter((finding): finding is GlobalFinding => Boolean(finding && finding.kind === 'gross'));
     const absentClinical = absentSigns.map((id) => findingCatalog.find((finding) => finding.id === id)).filter((finding): finding is GlobalFinding => Boolean(finding && finding.kind === 'clinical'));
-    const imageGross = visionFindings.filter((finding) => finding.kind === 'gross' && finding.label.trim());
+    const imageGross = visionFindings.filter((finding, index) => acceptedVisionFindingIndexes.includes(index) && finding.kind === 'gross' && finding.label.trim());
     if (!selectedClinical.length && !selectedGross.length && !imageGross.length) {
       setDiagnosisError('سجّل علامة سريرية أو آفة عيانية، أو حلّل صورة وراجع آفة عيانية مقترحة أولًا.'); return;
     }
@@ -435,7 +436,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, fontSize: 11 }}>
         <span>العلامات السريرية الموجودة: <b>{selectedSigns.filter((id) => findingCatalog.find((f) => f.id === id)?.kind === 'clinical').length}</b></span>
-        <span>الآفات العيانية المحددة: <b>{selectedSigns.filter((id) => findingCatalog.find((f) => f.id === id)?.kind === 'gross').length + visionFindings.filter((f) => f.kind === 'gross').length}</b></span>
+        <span>الآفات العيانية المحددة: <b>{selectedSigns.filter((id) => findingCatalog.find((f) => f.id === id)?.kind === 'gross').length + visionFindings.filter((f, index) => f.kind === 'gross' && acceptedVisionFindingIndexes.includes(index)).length}</b></span>
         <span>العلامات السريرية الغائبة: <b>{absentSigns.filter((id) => findingCatalog.find((f) => f.id === id)?.kind === 'clinical').length}</b></span>
       </div>
       <button type="button" disabled={diagnosisBusy} onClick={() => void runAiDiagnosis()} style={{ ...action(true), opacity: diagnosisBusy ? .6 : 1 }}>
