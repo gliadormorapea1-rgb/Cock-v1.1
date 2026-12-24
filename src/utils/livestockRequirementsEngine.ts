@@ -54,18 +54,6 @@ function lerp(a: number, b: number, fraction: number): number {
   return a + (b - a) * fraction;
 }
 
-function bilinear(
-  lowerWeight: number,
-  upperWeight: number,
-  lowerAdg: number,
-  upperAdg: number,
-  weightFraction: number,
-  adgFraction: number,
-): number {
-  const atLowerAdg = lerp(lowerWeight, upperWeight, weightFraction);
-  return lerp(atLowerAdg, atLowerAdg, adgFraction);
-}
-
 /**
  * Interpolates only within the published NASEM-derived reference grid.
  * It deliberately refuses extrapolation outside the table.
