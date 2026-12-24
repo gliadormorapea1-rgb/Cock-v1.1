@@ -15,8 +15,8 @@ const tools: { type: ArtifactType; label: string; icon: React.ElementType; descr
   { type: 'quiz', label: 'اختبار تفاعلي', icon: ClipboardList, description: 'أسئلة اختيار من متعدد' },
   { type: 'slides', label: 'عرض تقديمي', icon: Presentation, description: 'شرائح جاهزة للعرض' },
   { type: 'infographic', label: 'إنفوجرافيك', icon: Image, description: 'معلومات مختصرة بصريًا' },
-  { type: 'audio_script', label: 'سيناريو بودكاست', icon: Headphones, description: 'حوار صوتي قابل للتحويل لصوت' },
-  { type: 'video_storyboard', label: 'سيناريو فيديو', icon: Video, description: 'مشاهد ونص تعليق صوتي' },
+  { type: 'audio_script', label: 'بودكاست صوتي', icon: Headphones, description: 'إنشاء ملف WAV بصوت عربي' },
+  { type: 'video_storyboard', label: 'فيديو تعليمي', icon: Video, description: 'فيديو متحرك مع تعليق صوتي' },
   { type: 'data_table', label: 'جدول علمي', icon: BookOpenText, description: 'تلخيص ومقارنة' },
 ];
 
@@ -39,6 +39,11 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
   const [flipped, setFlipped] = useState<number[]>([]);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [showAnswers, setShowAnswers] = useState(false);
+  const [expandedBranches, setExpandedBranches] = useState<number[]>([0]);
+  const [mediaBusy, setMediaBusy] = useState<'audio' | 'video' | null>(null);
+  const [audioUrl, setAudioUrl] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
+  const [mediaError, setMediaError] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -185,6 +190,129 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
     setArtifact(item.content); setActiveType(item.artifact_type); setSourceManifest(item.source_manifest || []); setError(''); setFlipped([]); setAnswers({}); setShowAnswers(false);
   };
 
+  const narrationText = () => activeType === 'audio_script'
+    ? String(artifact?.script || '').replace(/(?:المقدم الأول|المقدم الثاني|المذيع الأول|المذيع الثاني|المقدم|الضيف)\s*[:：]/g, '')
+    : (artifact?.scenes || []).map((scene: any) => String(scene.narration || '')).filter(Boolean).join('\n\n');
+
+  const synthesizeArabic = async (text: string) => {
+    // Nabra runs locally in the browser; the text is not sent to a speech API.
+    // @ts-ignore - browser-loaded ESM package
+    const module = await import(/* @vite-ignore */ 'https://esm.sh/nabra-tts@latest');
+    const engine = await module.NabraTTS.load();
+    const result = await engine.generate(text.slice(0, 9000));
+    return engine.toWav(result.audio);
+  };
+
+  const createAudioFile = async () => {
+    if (!artifact || mediaBusy) return;
+    const text = narrationText();
+    if (text.trim().length < 30) { setMediaError('لا يوجد نص صوتي كافٍ في المادة الحالية.'); return; }
+    setMediaBusy('audio'); setMediaError('');
+    try {
+      const wav = await synthesizeArabic(text);
+      const url = URL.createObjectURL(wav);
+      setAudioUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
+    } catch (cause) {
+      setMediaError(cause instanceof Error ? cause.message : 'تعذر إنشاء الملف الصوتي على هذا الجهاز.');
+    } finally { setMediaBusy(null); }
+  };
+
+  const createVideoFile = async () => {
+    if (!artifact || mediaBusy) return;
+    const scenes = (artifact.scenes || []).filter((scene: any) => scene.title || scene.narration);
+    if (!scenes.length) { setMediaError('لا توجد مشاهد كافية لإنشاء الفيديو.'); return; }
+    if (!('MediaRecorder' in window) || !HTMLCanvasElement.prototype.captureStream) {
+      setMediaError('المتصفح الحالي لا يدعم تسجيل الفيديو. جرّب Chrome أو Edge على الكمبيوتر.');
+      return;
+    }
+    setMediaBusy('video'); setMediaError('');
+    let audioContext: AudioContext | null = null;
+    let animationFrame = 0;
+    try {
+      const narration = scenes.map((scene: any) => String(scene.narration || '')).join('\n\n');
+      const wav = await synthesizeArabic(narration);
+      audioContext = new AudioContext();
+      const audioBuffer = await audioContext.decodeAudioData(await wav.arrayBuffer());
+      const canvas = document.createElement('canvas');
+      canvas.width = 1280; canvas.height = 720;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('تعذر تجهيز لوحة الفيديو.');
+      const videoStream = canvas.captureStream(24);
+      const audioDestination = audioContext.createMediaStreamDestination();
+      const audioSource = audioContext.createBufferSource();
+      audioSource.buffer = audioBuffer;
+      audioSource.connect(audioDestination);
+      videoStream.addTrack(audioDestination.stream.getAudioTracks()[0]);
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+        ? 'video/webm;codecs=vp9,opus' : 'video/webm';
+      const recorder = new MediaRecorder(videoStream, { mimeType, videoBitsPerSecond: 2400000 });
+      const chunks: BlobPart[] = [];
+      const drawWrapped = (value: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines: number) => {
+        const words = value.split(/\s+/); let line = ''; let count = 0;
+        for (const word of words) {
+          const test = line ? line + ' ' + word : word;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            ctx.fillText(line, x, y + count * lineHeight); count++; line = word;
+            if (count >= maxLines) break;
+          } else line = test;
+        }
+        if (line && count < maxLines) ctx.fillText(line, x, y + count * lineHeight);
+      };
+      const drawScene = (index: number, progress: number) => {
+        const scene = scenes[index];
+        const gradient = ctx.createLinearGradient(0, 0, 1280, 720);
+        gradient.addColorStop(0, '#102c27'); gradient.addColorStop(1, '#174e43');
+        ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1280, 720);
+        ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.arc(1110, 110, 250, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#8be0bd'; ctx.font = 'bold 25px sans-serif'; ctx.textAlign = 'right'; ctx.direction = 'rtl';
+        ctx.fillText('COCK · LEARNING STUDIO', 1170, 68);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 48px sans-serif';
+        drawWrapped(String(scene.title || 'شرح علمي'), 1160, 210, 1030, 64, 2);
+        ctx.fillStyle = '#e3f3ed'; ctx.font = '30px sans-serif';
+        drawWrapped(String(scene.narration || scene.visual || ''), 1160, 340, 1030, 48, 5);
+        if (scene.visual) {
+          ctx.fillStyle = '#a8d9c6'; ctx.font = '20px sans-serif';
+          drawWrapped('مشهد توضيحي: ' + String(scene.visual), 1160, 600, 1030, 30, 2);
+        }
+        ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(70, 670, 1140, 8);
+        ctx.fillStyle = '#7de0b4'; ctx.fillRect(70, 670, 1140 * progress, 8);
+        ctx.fillStyle = '#ffffff'; ctx.font = '18px sans-serif'; ctx.textAlign = 'left'; ctx.direction = 'ltr';
+        ctx.fillText((index + 1) + ' / ' + scenes.length, 70, 640);
+      };
+      recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      const completed = new Promise<void>((resolve, reject) => {
+        recorder.onerror = () => reject(new Error('حدث خطأ أثناء تسجيل الفيديو.'));
+        recorder.onstop = () => resolve();
+      });
+      const startedAt = performance.now();
+      const totalDuration = audioBuffer.duration;
+      const paint = () => {
+        const elapsed = Math.min((performance.now() - startedAt) / 1000, totalDuration);
+        const index = Math.min(scenes.length - 1, Math.floor(elapsed / totalDuration * scenes.length));
+        drawScene(index, elapsed / totalDuration);
+        if (elapsed < totalDuration) animationFrame = requestAnimationFrame(paint);
+      };
+      drawScene(0, 0);
+      recorder.start(1000);
+      animationFrame = requestAnimationFrame(paint);
+      await audioContext.resume();
+      audioSource.onended = () => recorder.stop();
+      audioSource.start();
+      await completed;
+      cancelAnimationFrame(animationFrame);
+      videoStream.getTracks().forEach((track) => track.stop());
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      if (!blob.size) throw new Error('لم يتم إنتاج ملف فيديو صالح.');
+      const url = URL.createObjectURL(blob);
+      setVideoUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
+    } catch (cause) {
+      setMediaError(cause instanceof Error ? cause.message : 'تعذر إنشاء الفيديو على هذا الجهاز.');
+    } finally {
+      if (audioContext && audioContext.state !== 'closed') await audioContext.close();
+      setMediaBusy(null);
+    }
+  };
+
   const exportText = () => {
     if (!artifact) return;
     const text = JSON.stringify(artifact, null, 2);
@@ -198,8 +326,12 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
     if (!artifact || !activeType) return null;
     if (activeType === 'study_guide') return <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.9, fontSize: 13 }}>{artifact.markdown || 'لم يتم إنشاء نص الملخص.'}</div>;
     if (activeType === 'mind_map') return <div style={{ display: 'grid', gap: 10 }}>
-      <div style={{ margin: '0 auto', padding: '10px 18px', borderRadius: 999, background: 'var(--primary-soft)', color: 'var(--primary)', fontWeight: 900, textAlign: 'center' }}>{artifact.root}</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 9 }}>{(artifact.branches || []).map((branch: any, i: number) => <div key={i} style={{ ...panel, padding: 11 }}><strong style={{ color: 'var(--primary)', fontSize: 13 }}>{branch.title}</strong><ul style={{ margin: '7px 0 0', paddingInlineStart: 18, fontSize: 12, lineHeight: 1.8 }}>{(branch.children || []).map((x: string, j: number) => <li key={j}>{x}</li>)}</ul></div>)}</div>
+      <div style={{ margin: '0 auto', padding: '12px 22px', borderRadius: 999, background: 'var(--primary-soft)', color: 'var(--primary)', fontWeight: 900, textAlign: 'center', border: '1px solid var(--primary)' }}>{artifact.root}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(210px,1fr))', gap: 9 }}>{(artifact.branches || []).map((branch: any, i: number) => <div key={i} style={{ ...panel, padding: 11, alignSelf: 'start' }}>
+        <button type="button" aria-expanded={expandedBranches.includes(i)} onClick={() => setExpandedBranches((v) => v.includes(i) ? v.filter((x) => x !== i) : [...v, i])} style={{ ...buttonStyle, width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--primary)', fontWeight: 800 }}><span>{branch.title}</span><span>{expandedBranches.includes(i) ? '−' : '+'}</span></button>
+        {expandedBranches.includes(i) && <ul style={{ margin: '9px 0 0', paddingInlineStart: 18, fontSize: 12, lineHeight: 1.9 }}>{(branch.children || []).map((x: string, j: number) => <li key={j}>{x}</li>)}</ul>}
+      </div>)}</div>
+      <small style={{ color: 'var(--text-muted)' }}>اضغط على أي فرع لفتح تفاصيله أو إخفائها.</small>
     </div>;
     if (activeType === 'flashcards') return <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 9 }}>{(artifact.cards || []).map((card: any, i: number) => <button key={i} type="button" onClick={() => setFlipped((v) => v.includes(i) ? v.filter((x) => x !== i) : [...v, i])} style={{ ...panel, padding: 14, minHeight: 105, textAlign: 'center', color: 'var(--text)', cursor: 'pointer' }}><small style={{ color: 'var(--text-muted)' }}>بطاقة {i + 1} · اضغط للقلب</small><div style={{ marginTop: 8, fontWeight: 700, fontSize: 13, lineHeight: 1.8 }}>{flipped.includes(i) ? card.back : card.front}</div></button>)}</div>;
     if (activeType === 'quiz') return <div style={{ display: 'grid', gap: 12 }}>{(artifact.questions || []).map((q: any, i: number) => <div key={i} style={{ ...panel, padding: 12 }}><strong style={{ fontSize: 13 }}>{i + 1}. {q.question}</strong><div style={{ display: 'grid', gap: 6, marginTop: 9 }}>{(q.options || []).map((option: string, j: number) => <button key={j} type="button" onClick={() => setAnswers((v) => ({ ...v, [i]: j }))} style={{ ...buttonStyle, borderColor: answers[i] === j ? 'var(--primary)' : 'var(--border)', background: answers[i] === j ? 'var(--primary-soft)' : 'var(--bg)', fontSize: 12 }}>{String.fromCharCode(65 + j)}. {option}</button>)}</div>{showAnswers && <p style={{ fontSize: 12, lineHeight: 1.8, color: 'var(--text-secondary)', marginBottom: 0 }}>الإجابة: {q.options?.[q.answerIndex]}<br />{q.explanation}</p>}</div>)}<button type="button" className="btn-primary" onClick={() => setShowAnswers(true)} style={{ justifySelf: 'start' }}>إظهار الإجابات والتفسير</button></div>;
@@ -244,11 +376,19 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
     {artifact && <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'grid', gap: 11 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><CheckCircle2 size={17} color="var(--primary)" /><h3 style={{ margin: 0, flex: 1, fontSize: 16 }}>{artifact.title}</h3><button type="button" onClick={exportText} style={{ ...buttonStyle, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 9px', fontSize: 11 }}><Download size={14} /> تصدير JSON</button><button type="button" onClick={() => window.print()} style={{ ...buttonStyle, padding: '7px 9px', fontSize: 11 }}>طباعة</button></div>
       {renderArtifact()}
+      {(activeType === 'audio_script' || activeType === 'video_storyboard') && <div style={{ ...panel, padding: 12, display: 'grid', gap: 9 }}>
+        <strong style={{ fontSize: 13 }}>{activeType === 'audio_script' ? 'إنشاء ملف صوتي فعلي' : 'إنشاء فيديو تعليمي فعلي'}</strong>
+        <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 11, lineHeight: 1.8 }}>{activeType === 'audio_script' ? 'سيتم تحويل النص إلى كلام عربي على جهازك، ثم توفير ملف WAV للتشغيل والتنزيل. أول مرة يتم تحميل نموذج الصوت (حوالي 30 ميجابايت).' : 'سيتم إنشاء فيديو WebM متحرك من المشاهد مع تعليق صوتي عربي، باستخدام موارد جهازك دون خدمة فيديو مدفوعة.'}</p>
+        <button type="button" disabled={!!mediaBusy} onClick={() => void (activeType === 'audio_script' ? createAudioFile() : createVideoFile())} className="btn-primary" style={{ justifySelf: 'start', padding: '9px 14px' }}>{mediaBusy ? <><LoaderCircle className="spin" size={15} /> جاري تجهيز الوسائط...</> : activeType === 'audio_script' ? 'حوّل النص إلى ملف صوتي WAV' : 'أنشئ الفيديو مع التعليق الصوتي'}</button>
+        {activeType === 'audio_script' && audioUrl && <div style={{ display: 'grid', gap: 7 }}><audio controls src={audioUrl} style={{ width: '100%' }} /><a href={audioUrl} download={(artifact.title || 'cock-audio') + '.wav'} style={{ color: 'var(--primary)', fontSize: 12 }}>تنزيل الملف الصوتي WAV</a></div>}
+        {activeType === 'video_storyboard' && videoUrl && <div style={{ display: 'grid', gap: 7 }}><video controls src={videoUrl} style={{ width: '100%', borderRadius: 10, background: '#111' }} /><a href={videoUrl} download={(artifact.title || 'cock-video') + '.webm'} style={{ color: 'var(--primary)', fontSize: 12 }}>تنزيل الفيديو WebM</a></div>}
+        {mediaError && <div role="alert" style={{ color: 'var(--danger, #b45309)', fontSize: 11 }}>{mediaError}</div>}
+      </div>}
       <div style={{ borderTop: '1px solid var(--border)', paddingTop: 9, display: 'grid', gap: 5 }}>
         <strong style={{ fontSize: 11 }}>المراجع المستخدمة في الإنشاء</strong>
         {sourceManifest.map((source, i) => <div key={i} style={{ fontSize: 10, color: 'var(--text-muted)' }}>• {source.title} · {source.type === 'encyclopedia_chapter' ? 'موسوعة Cock' : source.type === 'pdf' ? 'ملف PDF' : 'نص مضاف'}</div>)}
       </div>
-      <small style={{ color: 'var(--text-muted)', fontSize: 10 }}>السيناريو الصوتي والفيديو هنا نصوص تحضيرية وليست ملفات صوت أو فيديو فعلية.</small>
+      <small style={{ color: 'var(--text-muted)', fontSize: 10 }}>الملفات الصوتية والفيديو يتم توليدها محليًا في المتصفح عند الطلب؛ لا يتم رفع نصوصك إلى خدمة تحويل صوت خارجية.</small>
     </div>}
     {saved.length > 0 && <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, display: 'grid', gap: 7 }}><strong style={{ fontSize: 12 }}>المواد المحفوظة لهذا الفصل</strong>{saved.map((item) => <button key={item.id} type="button" onClick={() => loadSaved(item)} style={{ ...buttonStyle, display: 'flex', alignItems: 'center', gap: 8, fontSize: 11 }}><RefreshCw size={13} color="var(--primary)" /><span style={{ flex: 1 }}>{item.title}</span><small style={{ color: 'var(--text-muted)' }}>{new Date(item.created_at).toLocaleDateString('ar-EG')}</small></button>)}</div>}
   </section>;
