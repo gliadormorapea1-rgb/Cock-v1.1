@@ -67,7 +67,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [absentSigns, setAbsentSigns] = useState<string[]>([]);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [message, setMessage] = useState('');
-  const [visionEndpoint, setVisionEndpoint] = useState(() => import.meta.env.VITE_SUPABASE_URL?.trim() ? import.meta.env.VITE_SUPABASE_URL.trim().replace(/\\/$/, '') + '/functions/v1/poultry-image-triage' : '');
+  const [visionEndpoint, setVisionEndpoint] = useState(() => import.meta.env.VITE_SUPABASE_URL?.trim() ? import.meta.env.VITE_SUPABASE_URL.trim().replace(/\/$/, '') + '/functions/v1/poultry-image-triage' : '');
   const [visionBusy, setVisionBusy] = useState(false);
   const [visionFindings, setVisionFindings] = useState<VisionFinding[]>([]);
   const [visionModel, setVisionModel] = useState('');
@@ -206,7 +206,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
       form.append('task', 'poultry_gross_lesion_triage');
       form.append('constraints', 'Return only visible gross findings. Separate gross lesions from histopathology. Never diagnose disease from image alone.');
       const headers: Record<string, string> = { Accept: 'application/json' };
-      const supabaseVisionUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\\/$/, '') + '/functions/v1/poultry-image-triage';
+      const supabaseVisionUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '') + '/functions/v1/poultry-image-triage';
       if (supabase && visionEndpoint === supabaseVisionUrl) {
         const { data } = await supabase.auth.getSession();
         const token = data.session?.access_token;
