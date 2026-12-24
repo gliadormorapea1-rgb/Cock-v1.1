@@ -35,7 +35,8 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
 
   useEffect(() => {
     let alive = true;
-    if (!supabase) return;
+    setArtifact(null); setActiveType(null); setSaved([]); setError('');
+    if (!supabase) return () => { alive = false; };
     supabase.from('poultry_learning_artifacts').select('id,artifact_type,title,content,created_at')
       .eq('chapter_slug', chapter.slug).order('created_at', { ascending: false }).limit(8)
       .then(({ data }) => { if (alive && data) setSaved(data as SavedArtifact[]); });
