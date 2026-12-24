@@ -7,9 +7,10 @@ import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,ROSS_AA_RATIO
 import {calculateFormula,calculateSupplementAmount,convertFromCanonical,convertToCanonical,fmt,massFromKg,massToKg,optimizeLeastCost,requirementStatus,type FormulaLine,type NutrientInputUnit} from '../utils/feedFormulationEngine';
 
 type NutrientProvenance={source:string;sourceUrl:string;updatedAt:string;basis:string};
+type RequirementOverride={value?:number;source?:string;sourceUrl?:string;updatedAt?:string;basis?:string};
 type LabAnalysis={id:string;ingredientId:string;sampleDate:string;labName:string;reportNumber:string;method:string;notes:string;values:Partial<Record<NutrientKey,number>>;createdAt:string};
 type Tab='formula'|'ingredients'|'requirements'|'amino'|'additives'|'lab'|'sources';
-type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string;massUnit?:'kg'|'g';amenTarget?:number|null;amenTargetSource?:string;amenTargetUrl?:string;labAnalyses?:LabAnalysis[]};
+type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string;massUnit?:'kg'|'g';amenTarget?:number|null;amenTargetSource?:string;amenTargetUrl?:string;labAnalyses?:LabAnalysis[];requirementOverrides?:Record<string,Partial<Record<NutrientKey,RequirementOverride>>>};
 const KEY='cock-broiler-feed-v1';
 const LIBRARY_UPDATED='2026-12-24';
 const defaults=():Ingredient[]=>REFERENCE_INGREDIENTS.map((x)=>({...x,nutrients:{...x.nutrients},nutrientMeta:Object.fromEntries(Object.entries(x.nutrients).filter(([,v])=>v!==null&&v!==undefined).map(([key])=>[key,{source:key.startsWith('sid_')?(x.sidSource||x.source):x.source,sourceUrl:key.startsWith('sid_')?(x.sidSourceUrl||x.sourceUrl):x.sourceUrl,updatedAt:LIBRARY_UPDATED,basis:x.sourceBasis}])) as Partial<Record<NutrientKey,NutrientProvenance>>}));
@@ -23,6 +24,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const [sourceSearch,setSourceSearch]=useState('');
  const [aminoSearch,setAminoSearch]=useState('');
  const [labAnalyses,setLabAnalyses]=useState<LabAnalysis[]>([]);
+ const [requirementOverrides,setRequirementOverrides]=useState<Record<string,Partial<Record<NutrientKey,RequirementOverride>>>>({});
  const [labIngredientId,setLabIngredientId]=useState('yellow-maize');
  const [labSampleDate,setLabSampleDate]=useState(new Date().toISOString().slice(0,10));
  const [labName,setLabName]=useState('');
@@ -57,20 +59,22 @@ export const FeedFormulationPage:React.FC=()=>{
  const importRef=useRef<HTMLInputElement>(null);
  const profile=REQUIREMENT_PROFILES.find((x)=>x.id===profileId)||REQUIREMENT_PROFILES[1];
  const phase=profile.phases.find((x)=>x.id===phaseId)||profile.phases[0];
- const displayRequirements=useMemo(()=>{const rows=[...phase.requirements];if(amenTarget!==null&&Number.isFinite(amenTarget)&&amenTarget>0)rows.push({key:'amen_kcal_kg' as NutrientKey,label:'AMEn (هدف مضاف من المستخدم)',labelEn:'AMEn (user-provided target)',value:amenTarget,unit:'kcal/kg',kind:'minimum' as const});return rows;},[phase,amenTarget]);
+ const activeRequirements=useMemo(()=>phase.requirements.map((r)=>{const override=requirementOverrides[profileId+'::'+phaseId]?.[r.key];return override?{...r,...override}:r;}),[phase,profileId,phaseId,requirementOverrides]);
+ const displayRequirements=useMemo(()=>{const rows=[...activeRequirements];if(amenTarget!==null&&Number.isFinite(amenTarget)&&amenTarget>0)rows.push({key:'amen_kcal_kg' as NutrientKey,label:'AMEn (هدف مضاف من المستخدم)',labelEn:'AMEn (user-provided target)',value:amenTarget,unit:'kcal/kg',kind:'minimum' as const});return rows;},[activeRequirements,amenTarget]);
  const analysis=useMemo(()=>calculateFormula(lines,ingredients),[lines,ingredients]);
  const formulaWarnings=useMemo(()=>{const warnings=[...analysis.warnings];if(analysis.totalKg>0&&Math.abs(analysis.totalKg-batchKg)>0.01)warnings.push('وزن الخلطة الحالي '+analysis.totalKg.toFixed(2)+' kg لا يساوي الوزن المستهدف '+batchKg+' kg؛ راجع الكميات قبل اعتماد التقرير.');return warnings;},[analysis,batchKg]);
  const included=lines.filter((x)=>x.kg>0);
  const supplementProduct=ingredients.find((x)=>x.id===supplementProductId);
  const carrier=ingredients.find((x)=>x.id===carrierId);
  const carrierLine=lines.find((x)=>x.ingredientId===carrierId);
- const supplementTarget=phase.requirements.find((x)=>x.key===supplementNutrient)?.value??null;
+ const supplementTarget=activeRequirements.find((x)=>x.key===supplementNutrient)?.value??null;
  const supplementPlan=useMemo(()=>calculateSupplementAmount(analysis.nutrients[supplementNutrient]?.value??null,supplementTarget,supplementProduct?.nutrients[supplementNutrient]??null,carrier?.nutrients[supplementNutrient]??null,analysis.totalKg,carrierLine?.kg??0),[analysis,supplementNutrient,supplementTarget,supplementProduct,carrier,carrierLine]);
- const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses};
+ const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides};
 
  function applySaved(value:Partial<Workspace>){
   if(Array.isArray(value.ingredients))setIngredients(value.ingredients.map((item:any)=>({...item,nutrientMeta:item.nutrientMeta||{}})));
   if(Array.isArray(value.labAnalyses))setLabAnalyses(value.labAnalyses);
+  if(value.requirementOverrides&&typeof value.requirementOverrides==='object')setRequirementOverrides(value.requirementOverrides);
   if(Array.isArray(value.lines))setLines(value.lines);
   if(typeof value.batchKg==='number')setBatchKg(value.batchKg);
   if(value.massUnit==='kg'||value.massUnit==='g')setMassUnit(value.massUnit);
@@ -112,11 +116,12 @@ export const FeedFormulationPage:React.FC=()=>{
    return()=>window.clearTimeout(timer);
   }
   setCloudLabel('محفوظ محليًا في المتصفح');
- },[loaded,ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,cloudUser]);
+ },[loaded,ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,cloudUser]);
 
  useEffect(()=>{if(!profile.phases.some((x)=>x.id===phaseId))setPhaseId(profile.phases[0].id);},[profileId]);
  const updateLine=(id:string,kg:number)=>setLines((old)=>old.some((x)=>x.ingredientId===id)?old.map((x)=>x.ingredientId===id?{...x,kg}:x):[...old,{ingredientId:id,kg}]);
  const updateIngredient=(id:string,patch:Partial<Ingredient>)=>setIngredients((old)=>old.map((x)=>x.id===id?{...x,...patch}:x));
+ const updateRequirementOverride=(key:NutrientKey,patch:RequirementOverride)=>{const group=profileId+'::'+phaseId;setRequirementOverrides((old)=>({...old,[group]:{...old[group],[key]:{...old[group]?.[key],...patch}}}));};
  const updateNutrientMeta=(id:string,key:NutrientKey,patch:Partial<NutrientProvenance>)=>setIngredients((old)=>old.map((item)=>{if(item.id!==id)return item;const current=item.nutrientMeta?.[key]||{source:item.source||'إدخال يدوي',sourceUrl:item.sourceUrl||'',updatedAt:LIBRARY_UPDATED,basis:item.sourceBasis||''};return {...item,nutrientMeta:{...item.nutrientMeta,[key]:{...current,...patch}}};}));
  const addCatalogItem=(category:string)=>{const name=window.prompt('اسم المنتج أو الإضافة؟');if(!name?.trim())return;const item:Ingredient={id:makeId(),name:name.trim(),nameEn:'',category,priceEgpKg:null,minInclusionPct:0,maxInclusionPct:category==='بريمكس'?2:5,nutrients:{},nutrientMeta:{},source:'بيانات المورد مطلوبة',sourceUrl:'',sourceBasis:'أدخل شهادة TDS/COA ومعدل الإضافة الفعلي للمنتج.',notes:'لا تستخدم في عليقة فعلية قبل إدخال ضمانات المورد ومعدل الإضافة.',isReference:false};setIngredients((old)=>[...old,item]);setIngredientSearch(item.name);setTab('ingredients');};
  const addLabValue=()=>{if(labValue.trim()===''||!Number.isFinite(Number(labValue))){setNotice('أدخل قيمة رقمية صحيحة للتحليل.');return;}setLabValues((old)=>({...old,[labSelectedNutrient]:Number(labValue)}));setLabValue('');};
@@ -326,13 +331,13 @@ export const FeedFormulationPage:React.FC=()=>{
    <div className="feed-settings-grid"><label>وزن التسويق<select value={profileId} onChange={(e)=>setProfileId(e.target.value)}>{REQUIREMENT_PROFILES.map((x)=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label><label>المرحلة<select value={phaseId} onChange={(e)=>setPhaseId(e.target.value)}>{profile.phases.map((x)=><option key={x.id} value={x.id}>{x.label} · {x.age}</option>)}</select></label></div>
    <p className="feed-reference-note">السلالة: {profile.breed} · فئة وزن التسويق: {profile.weightLabel} · {profile.reference} · {profile.edition}. الاحتياجات لكل kg علف. قاعدة الاحتياجات الحالية تحتوي ملف Ross 308 فقط؛ أضفنا حقل السلالة لتوسعتها بمراجع السلالات الأخرى عند توفر مواصفاتها الرسمية.</p>
    <div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الفرق</th><th>الحالة</th><th>المؤشر</th><th>النوع</th><th>مصدر الاحتياج / تاريخ التحديث</th></tr></thead><tbody>
-    {phase.requirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;const state=r.kind==='guidance'?(v===null?'missing':'ok'):requirementStatus(v,r);const delta=v===null?null:v-r.value;const label=r.kind==='guidance'?(v===null?'بيانات ناقصة':'إرشادي'):state==='missing'?'بيانات ناقصة':state==='low'?'ناقص':state==='high'?'زائد':'مطابق';return <tr key={r.key}><td><strong>{r.label}</strong><small>{r.labelEn}</small></td><td>{r.value}{r.max?'–'+r.max:''} {r.unit}</td><td>{fmt(v,4)}</td><td>{delta===null?'—':(delta>0?'+':'')+delta.toFixed(4)+' '+r.unit}</td><td><span className={'feed-state feed-state-'+state}>{label}</span></td><td>{v===null||r.kind==='guidance'?<span className="feed-meter-empty">—</span>:<div className={'feed-meter feed-meter-'+state}><div style={{width:Math.min(100,Math.max(0,v/r.value*100))+'%'}}/></div>}</td><td>{r.kind==='guidance'?'إرشادي':r.kind==='added'?'إضافة/kg':r.kind==='range'?'نطاق':'حد أدنى'}</td><td>{r.sourceUrl?<a href={r.sourceUrl} target="_blank" rel="noreferrer">{r.source||profile.reference}</a>:r.source||profile.reference}<small>{r.updatedAt||profile.edition}</small></td></tr>;})}
+    {activeRequirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;const state=r.kind==='guidance'?(v===null?'missing':'ok'):requirementStatus(v,r);const delta=v===null?null:v-r.value;const label=r.kind==='guidance'?(v===null?'بيانات ناقصة':'إرشادي'):state==='missing'?'بيانات ناقصة':state==='low'?'ناقص':state==='high'?'زائد':'مطابق';return <tr key={r.key}><td><strong>{r.label}</strong><small>{r.labelEn}</small></td><td><input className="feed-number" type="number" step="any" value={r.value} onChange={(e)=>{const value=Number(e.target.value);if(Number.isFinite(value))updateRequirementOverride(r.key,{value,updatedAt:new Date().toISOString().slice(0,10)});}}/> {r.max?'–'+r.max:''} {r.unit}</td><td>{fmt(v,4)}</td><td>{delta===null?'—':(delta>0?'+':'')+delta.toFixed(4)+' '+r.unit}</td><td><span className={'feed-state feed-state-'+state}>{label}</span></td><td>{v===null||r.kind==='guidance'?<span className="feed-meter-empty">—</span>:<div className={'feed-meter feed-meter-'+state}><div style={{width:Math.min(100,Math.max(0,v/r.value*100))+'%'}}/></div>}</td><td>{r.kind==='guidance'?'إرشادي':r.kind==='added'?'إضافة/kg':r.kind==='range'?'نطاق':'حد أدنى'}</td><td><details className="feed-requirement-provenance"><summary>{r.source||profile.reference}<small>{r.updatedAt||profile.edition}</small></summary><label>المصدر<input value={r.source||''} onChange={(e)=>updateRequirementOverride(r.key,{source:e.target.value})}/></label><label>رابط المصدر<input value={r.sourceUrl||''} onChange={(e)=>updateRequirementOverride(r.key,{sourceUrl:e.target.value})}/></label><label>تاريخ التحديث<input type="date" value={r.updatedAt||''} onChange={(e)=>updateRequirementOverride(r.key,{updatedAt:e.target.value})}/></label><label>أساس القيمة<input value={r.basis||''} onChange={(e)=>updateRequirementOverride(r.key,{basis:e.target.value})}/></label></details></td></tr>;})}
    </tbody></table></div><p className="feed-warning">لا يُحسب الفرق عند غياب تحليل أي خامة مشاركة. CP إرشادي وفق ملاحظة Ross وليس قيدًا مستقلًا. بيانات الـ premix لازمة لتقييم الفيتامينات والمعادن الدقيقة.</p>
 
    <div className="feed-subpanel">
     <div className="feed-panel-heading"><div><h2>حساب إضافة الأحماض الأمينية الصناعية</h2><p>حساب كمية الاستبدال للوصول إلى احتياج SID مع الحفاظ على وزن الخلطة الحالي.</p></div></div>
     <div className="feed-settings-grid">
-     <label>الحمض الأميني المطلوب<select value={supplementNutrient} onChange={(e)=>setSupplementNutrient(e.target.value as NutrientKey)}>{phase.requirements.filter((x)=>x.key.startsWith('sid_')).map((x)=><option key={x.key} value={x.key}>{x.label}</option>)}</select></label>
+     <label>الحمض الأميني المطلوب<select value={supplementNutrient} onChange={(e)=>setSupplementNutrient(e.target.value as NutrientKey)}>{activeRequirements.filter((x)=>x.key.startsWith('sid_')).map((x)=><option key={x.key} value={x.key}>{x.label}</option>)}</select></label>
      <label>المنتج الصناعي<select value={supplementProductId} onChange={(e)=>setSupplementProductId(e.target.value)}>{ingredients.filter((x)=>x.category==='أحماض أمينية صناعية').map((x)=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
      <label>الخامة الحاملة التي سيتم استبدالها<select value={carrierId} onChange={(e)=>setCarrierId(e.target.value)}>{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId);return item?<option key={item.id} value={item.id}>{item.name} · {line.kg.toFixed(3)} kg</option>:null;})}</select></label>
      <label>الاحتياج المستهدف<input value={supplementTarget===null?'غير متاح':supplementTarget+' %'} readOnly/></label>
