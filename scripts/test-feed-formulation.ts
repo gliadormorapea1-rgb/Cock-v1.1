@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import { REFERENCE_INGREDIENTS } from '../src/data/feedFormulationData.ts';
+import type { Ingredient, Requirement } from '../src/data/feedFormulationData.ts';
+import { calculateFormula, convertFromCanonical, convertToCanonical, massToKg, optimizeLeastCost } from '../src/utils/feedFormulationEngine.ts';
+
+const maize=REFERENCE_INGREDIENTS.find((x)=>x.id==='yellow-maize')!;
+const soy=REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-meal-48')!;
+const analysis=calculateFormula(
+ [{ingredientId:maize.id,kg:100},{ingredientId:soy.id,kg:100}],
+ [{...maize,priceEgpKg:20},{...soy,priceEgpKg:30}]
+);
+assert.equal(analysis.totalKg,200);
+assert.ok(analysis.nutrients.me_kcal_kg?.value!==null);
+const expectedEnergy=((maize.nutrients.me_kcal_kg as number)+(soy.nutrients.me_kcal_kg as number))/2;
+assert.ok(Math.abs((analysis.nutrients.me_kcal_kg?.value as number)-expectedEnergy)<1e-9);
+assert.equal(analysis.costEgp,5000);
+assert.equal(analysis.costPerKg,25);
+
+const missingSid=calculateFormula(
+ [{ingredientId:'maize',kg:50},{ingredientId:'soy',kg:50}],
+ [
+  {...maize,id:'maize',nutrients:{...maize.nutrients,sid_lysine_pct:0.5}},
+  {...soy,id:'soy',nutrients:{...soy.nutrients,sid_lysine_pct:null}}
+ ]
+);
+assert.equal(missingSid.nutrients.sid_lysine_pct?.value,null);
+assert.deepEqual(missingSid.nutrients.sid_lysine_pct?.missingIngredients,['كسب فول الصويا 48%']);
+
+const synthetic=(id:string,name:string,price:number,energy:number,lys:number,max=100):Ingredient=>({
+ id,name,nameEn:name,category:'test',priceEgpKg:price,minInclusionPct:0,maxInclusionPct:max,
+ nutrients:{me_kcal_kg:energy,sid_lysine_pct:lys},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false
+});
+const testIngredients=[synthetic('a','A',1,3000,0.8),synthetic('b','B',2,4000,1.5)];
+const requirements:Requirement[]=[
+ {key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:3500,kind:'minimum'},
+ {key:'sid_lysine_pct',label:'SID Lysine',labelEn:'SID Lysine',unit:'%',value:1,kind:'minimum'}
+];
+const optimal=optimizeLeastCost(testIngredients,100,requirements,['me_kcal_kg','sid_lysine_pct']);
+assert.equal(optimal.status,'optimal');
+const mix=Object.fromEntries(optimal.lines.map((x)=>[x.ingredientId,x.kg]));
+assert.ok(Math.abs((mix.a??0)-50)<1e-6);
+assert.ok(Math.abs((mix.b??0)-50)<1e-6);
+assert.ok(Math.abs((optimal.costEgp??0)-150)<1e-6);
+
+const impossible=optimizeLeastCost([testIngredients[0],synthetic('b','B',2,4000,1.5,40)],100,requirements,['me_kcal_kg','sid_lysine_pct']);
+assert.equal(impossible.status,'infeasible');
+
+const blocked=optimizeLeastCost([testIngredients[0],{...testIngredients[1],nutrients:{me_kcal_kg:4000}}],100,requirements,['me_kcal_kg','sid_lysine_pct']);
+assert.equal(blocked.status,'blocked');
+
+assert.ok(Math.abs(convertToCanonical(1,'me_kcal_kg','MJ/kg')-239.005736)<1e-9);
+assert.ok(Math.abs(convertFromCanonical(239.005736,'me_kcal_kg','MJ/kg')-1)<1e-9);
+assert.equal(convertToCanonical(10,'cp_pct','g/kg'),1);
+assert.equal(massToKg(500,'g'),0.5);
+
+console.log('Feed formulation engine tests passed: weighted analysis, missing SID guard, LP optimum, infeasible LP, and unit conversions.');
