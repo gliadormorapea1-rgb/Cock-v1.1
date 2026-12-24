@@ -105,7 +105,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,flock:{liveBirds,currentAgeDays,daysToFeed,sex:flockSex,expectedMortalityPct,wastePct,placedBirds,placementDate,placementWeightG},dailyRecords,stockMovements,houseName};
 
  function applySaved(value:Partial<Workspace>){
-  if(Array.isArray(value.ingredients))setIngredients(value.ingredients.map((item:any)=>({...item,nutrientMeta:item.nutrientMeta||{}})));
+  if(Array.isArray(value.ingredients))setIngredients(value.ingredients.map((item:any)=>{const base=REFERENCE_INGREDIENTS.find((x)=>x.id===item.id);return {...base,...item,priceEgpKg:item.priceEgpKg??base?.priceEgpKg??null,priceSource:item.priceSource||base?.priceSource,priceSourceUrl:item.priceSourceUrl||base?.priceSourceUrl,priceUpdatedAt:item.priceUpdatedAt||base?.priceUpdatedAt,phaseMaxInclusionPct:base?.phaseMaxInclusionPct||item.phaseMaxInclusionPct,inclusionSource:base?.inclusionSource||item.inclusionSource,inclusionSourceUrl:base?.inclusionSourceUrl||item.inclusionSourceUrl,inclusionBasis:base?.inclusionBasis||item.inclusionBasis,nutrientMeta:item.nutrientMeta||{}};}));
   if(Array.isArray(value.labAnalyses))setLabAnalyses(value.labAnalyses);
   if(value.requirementOverrides&&typeof value.requirementOverrides==='object')setRequirementOverrides(value.requirementOverrides);
   if(Array.isArray(value.lines))setLines(value.lines);
@@ -254,7 +254,7 @@ export const FeedFormulationPage:React.FC=()=>{
   if(!constraints.length){setNotice('اختر قيدًا غذائيًا واحدًا على الأقل.');return;}
   if(!Number.isFinite(batchKg)||batchKg<=0){setNotice('احسب احتياج القطيع واعتمد كمية الخلطة أولًا قبل تشغيل التحسين.');return;}
   if(amenTarget!==null&&constraints.includes('amen_kcal_kg')&&(!amenTargetSource.trim()||!amenTargetUrl.trim())){setNotice('أدخل اسم مصدر ورابط موثوق لهدف AMEn قبل استخدامه في التحسين.');return;}
-  const res=optimizeLeastCost(ingredients,batchKg,displayRequirements,constraints);setResult(res);
+  const res=optimizeLeastCost(ingredients,batchKg,displayRequirements,constraints,phaseId);setResult(res);
   if(res.status==='optimal'){setLines(res.lines);setNotice('تم إيجاد حل أمثل للقيود المفعّلة فقط؛ راجع اكتمال بقية الاحتياجات.');}
   else setNotice(res.message);
  };
@@ -426,8 +426,9 @@ export const FeedFormulationPage:React.FC=()=>{
       <div className="feed-ingredient-quick-grid">
        <label>السعر (ج.م / كجم)<input className="feed-number" type="number" min="0" step="any" value={item.priceEgpKg??''} placeholder="أدخل السعر" onChange={(e)=>updateIngredient(item.id,{priceEgpKg:e.target.value===''?null:Number(e.target.value)})}/></label>
        <label>أقل نسبة استخدام %<input className="feed-number" type="number" min="0" max="100" step="any" value={item.minInclusionPct} onChange={(e)=>updateIngredient(item.id,{minInclusionPct:Number(e.target.value)})}/></label>
-       <label>أعلى نسبة استخدام %<input className="feed-number" type="number" min="0" max="100" step="any" value={item.maxInclusionPct} onChange={(e)=>updateIngredient(item.id,{maxInclusionPct:Number(e.target.value)})}/></label>
+       <label>أعلى نسبة استخدام %<input className="feed-number" type="number" min="0" max="100" step="any" value={item.phaseMaxInclusionPct?.[phaseId]??item.maxInclusionPct} onChange={(e)=>updateIngredient(item.id,item.phaseMaxInclusionPct?{phaseMaxInclusionPct:{...item.phaseMaxInclusionPct,[phaseId]:Number(e.target.value)}}:{maxInclusionPct:Number(e.target.value)})}/></label>
       </div>
+      {(item.priceSource||item.inclusionSource)?<p className="feed-reference-note">{item.priceSource?`مصدر السعر: ${item.priceSource} · ${item.priceUpdatedAt||""}. `:""}{item.inclusionSource?`مصدر حد الاستخدام: ${item.inclusionSource}. ${item.inclusionBasis||""}`:""}{item.priceSourceUrl?<a href={item.priceSourceUrl} target="_blank" rel="noreferrer"> مصدر السعر</a>:null}{item.inclusionSourceUrl?<a href={item.inclusionSourceUrl} target="_blank" rel="noreferrer"> مرجع حد الاستخدام</a>:null}</p>:null}
       <details className="feed-ingredient-details">
        <summary><span>تفاصيل الخامة والتركيب الغذائي والمصادر</span><span className="feed-details-hint">فتح / إغلاق</span></summary>
        <div className="feed-ingredient-detail-body">
