@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,Trash2,TrendingDown,Upload,AlertTriangle} from 'lucide-react';
 import '../styles/feed-formulation.css';
 import {getSupabaseClient} from '../lib/supabase';
-import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,SOURCE_REFERENCES,type Ingredient,type NutrientKey,type Requirement} from '../data/feedFormulationData';
+import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,SOURCE_REFERENCES,type Ingredient,type NutrientKey} from '../data/feedFormulationData';
 import {calculateFormula,fmt,optimizeLeastCost,requirementStatus,type FormulaLine} from '../utils/feedFormulationEngine';
 
 type Tab='formula'|'ingredients'|'requirements'|'sources';
@@ -89,7 +89,6 @@ export const FeedFormulationPage:React.FC=()=>{
   setIngredients((old)=>[...old,item]);setTab('ingredients');
  };
  const removeIngredient=(item:Ingredient)=>{
-  if(item.isReference){setNotice('الخامات المرجعية لا تُحذف؛ يمكنك فقط استعادة بياناتها أو إزالتها من التركيبة.');return;}
   if(!window.confirm('حذف '+item.name+'؟'))return;
   setIngredients((old)=>old.filter((x)=>x.id!==item.id));setLines((old)=>old.filter((x)=>x.ingredientId!==item.id));
  };
@@ -160,7 +159,7 @@ export const FeedFormulationPage:React.FC=()=>{
    <div className="feed-settings-grid"><label>وزن التسويق<select value={profileId} onChange={(e)=>setProfileId(e.target.value)}>{REQUIREMENT_PROFILES.map((x)=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label><label>المرحلة<select value={phaseId} onChange={(e)=>setPhaseId(e.target.value)}>{profile.phases.map((x)=><option key={x.id} value={x.id}>{x.label} · {x.age}</option>)}</select></label></div>
    <p className="feed-reference-note">{profile.reference} · {profile.edition}. مواصفات لكل kg علف.</p>
    <div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الفرق</th><th>الحالة</th><th>النوع</th></tr></thead><tbody>
-    {phase.requirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;const state=requirementStatus(v,r);const delta=v===null?null:v-r.value;const label=state==='missing'?'بيانات ناقصة':state==='low'?'ناقص':state==='high'?'زائد':'مطابق';return <tr key={r.key}><td><strong>{r.label}</strong><small>{r.labelEn}</small></td><td>{r.value}{r.max?'–'+r.max:''} {r.unit}</td><td>{fmt(v,4)}</td><td>{delta===null?'—':(delta>0?'+':'')+delta.toFixed(4)+' '+r.unit}</td><td><span className={'feed-state feed-state-'+state}>{label}</span></td><td>{r.kind==='guidance'?'إرشادي':r.kind==='added'?'إضافة/kg':r.kind==='range'?'نطاق':'حد أدنى'}</td></tr>;})}
+    {phase.requirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;const state=r.kind==='guidance'?(v===null?'missing':'ok'):requirementStatus(v,r);const delta=v===null?null:v-r.value;const label=r.kind==='guidance'?(v===null?'بيانات ناقصة':'إرشادي'):state==='missing'?'بيانات ناقصة':state==='low'?'ناقص':state==='high'?'زائد':'مطابق';return <tr key={r.key}><td><strong>{r.label}</strong><small>{r.labelEn}</small></td><td>{r.value}{r.max?'–'+r.max:''} {r.unit}</td><td>{fmt(v,4)}</td><td>{delta===null?'—':(delta>0?'+':'')+delta.toFixed(4)+' '+r.unit}</td><td><span className={'feed-state feed-state-'+state}>{label}</span></td><td>{r.kind==='guidance'?'إرشادي':r.kind==='added'?'إضافة/kg':r.kind==='range'?'نطاق':'حد أدنى'}</td></tr>;})}
    </tbody></table></div><p className="feed-warning">لا يُحسب الفرق عند غياب تحليل أي خامة مشاركة. CP إرشادي وفق ملاحظة Ross وليس قيدًا مستقلًا. بيانات الـ premix لازمة لتقييم الفيتامينات والمعادن الدقيقة.</p>
   </section>}
   {tab==='sources'&&<section className="feed-panel"><h2>المراجع والمنهجية</h2><div className="feed-source-list">{SOURCE_REFERENCES.map((s)=><article key={s.url}><div><strong>{s.title}</strong><p>{s.details}</p></div><a href={s.url} target="_blank" rel="noreferrer">فتح المصدر ↗</a></article>)}</div><h3>المعادلات</h3><div className="feed-equations" dir="ltr"><code>Mix nutrient = Σ(quantity kg × nutrient per kg) / total kg</code><code>Cost = Σ(quantity kg × price per kg)</code><code>AMEn as-fed = AMEn (MJ/kg DM) × DM fraction × 239.005736</code><code>DM nutrient as-fed = DM value × DM fraction</code></div><ul className="feed-method-list"><li>تحويل القيم من DM إلى as-fed باستخدام DM المنشور لنفس بطاقة الخام.</li><li>الأحماض الأمينية المنشورة كنسبة من البروتين تُحسب كأحماض أمينية كلية؛ لا تتحول إلى SID.</li><li>لا يُستنتج الفوسفور المتاح من الفوسفور الكلي دون معامل موثق لنوع المصدر.</li><li>القيم غير المنشورة تبقى فارغة. لا يمكن إعلان تركيبة كاملة التوازن حتى استكمال بيانات SID والمضافات الدقيقة.</li></ul></section>}
