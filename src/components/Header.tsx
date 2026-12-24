@@ -113,6 +113,7 @@ export const Header: React.FC = () => {
             <span>{isLivestock ? "الإنتاج الحيواني" : "اسأل المساعد AI"}</span>
           </Link>
 
+          {!isLivestock && <>
           <Link
             to="/diagnosis"
             className="icon-btn bordered"
@@ -157,6 +158,8 @@ export const Header: React.FC = () => {
           >
             <ImageIcon size={18} />
           </Link>
+
+          </>}
 
           <Link
             to="/favorites"
