@@ -6,7 +6,7 @@ const client = fs.readFileSync('src/lib/supabase.ts', 'utf8');
 const migration = fs.readFileSync('supabase/migrations/0001_smart_workspaces.sql', 'utf8');
 const edge = fs.readFileSync('supabase/functions/poultry-image-triage/index.ts', 'utf8');
 const docs = fs.readFileSync('supabase/README.md', 'utf8');
-const syncMigration = fs.readFileSync('supabase/migrations/20261224004500_atomic_smart_workspace_save.sql', 'utf8');
+const syncMigration = fs.readFileSync('supabase/migrations/20261224004104_add_atomic_smart_workspace_save.sql', 'utf8');
 
 for (const token of ['signInWithPassword', 'signUp', 'cloudPush', 'cloudPull', 'save_smart_workspace', 'auth.uid()']) {
   assert.ok(component.includes(token) || migration.includes(token), 'Missing cloud sync feature: ' + token);
