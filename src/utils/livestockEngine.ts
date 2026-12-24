@@ -1,6 +1,6 @@
 import {solve} from 'yalps';
 import type {Model,Constraint} from 'yalps';
-import type {LivestockAnimal,LivestockEvent,LivestockFeedIngredient,LivestockRationLine} from '../data/livestockData';
+import type {LivestockAnimal,LivestockEvent,LivestockFeedIngredient,LivestockRationLine,LivestockSpeciesId} from '../data/livestockData';
 export interface RationResult {
  totalInclusionPct:number; isComplete:boolean; missingData:string[]; mixedSpecies:boolean;
  dryMatterPct:number|null; crudeProteinPct:number|null; meMcalKg:number|null;
