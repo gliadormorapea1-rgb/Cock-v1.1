@@ -118,8 +118,8 @@ export const FeedFormulationPage:React.FC=()=>{
    ...phase.requirements.map((r)=>[r.label,String(analysis.nutrients[r.key]?.value??''),r.unit]),
    [],['REQUIREMENT COMPARISON'],['Nutrient','Target','Calculated','Difference','Unit','Kind'],
    ...phase.requirements.map((r)=>{const v=analysis.nutrients[r.key]?.value??null;return[r.label,String(r.value)+(r.max?' - '+r.max:''),String(v??''),String(v===null?'':v-r.value),r.unit,r.kind];}),
-   [],['SOURCES'],['Source','URL','Basis / notes'],
-   ...ingredients.filter((x)=>included.some((line)=>line.ingredientId===x.id)).map((x)=>[x.source,x.sourceUrl,x.sourceBasis+' '+x.notes]),
+   [],['SOURCES'],['Source','URL','SID source','SID source URL','Basis / notes'],
+   ...ingredients.filter((x)=>included.some((line)=>line.ingredientId===x.id)).map((x)=>[x.source,x.sourceUrl,x.sidSource||'',x.sidSourceUrl||'',x.sourceBasis+' '+x.notes]),
    ...SOURCE_REFERENCES.map((x)=>[x.title,x.url,x.details]),
    [],['WARNINGS'],...analysis.warnings.map((x)=>[x])
   ];
@@ -128,7 +128,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const exportXlsx=()=>{
   const formulaRows=(included.length?included:[]).map((line)=>{
    const item=ingredients.find((x)=>x.id===line.ingredientId)!;
-   return[item.name,item.nameEn,item.category,line.kg,analysis.totalKg?line.kg/analysis.totalKg*100:0,item.priceEgpKg??'',item.priceEgpKg===null?'':line.kg*item.priceEgpKg,item.source,item.sourceUrl];
+   return[item.name,item.nameEn,item.category,line.kg,analysis.totalKg?line.kg/analysis.totalKg*100:0,item.priceEgpKg??'',item.priceEgpKg===null?'':line.kg*item.priceEgpKg,item.source,item.sourceUrl,item.sidSource||'',item.sidSourceUrl||''];
   });
   const nutritionRows=phase.requirements.map((r)=>{
    const value=analysis.nutrients[r.key]?.value??null;
