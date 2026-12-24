@@ -65,7 +65,7 @@ export const Sidebar: React.FC = () => {
   return <>
     <div className={`sidebar-backdrop ${sidebarOpen ? 'visible' : ''}`} onClick={() => setSidebarOpen(false)} aria-hidden="true" />
     <aside className={`sidebar ${sidebarOpen ? '' : 'collapsed'}`} aria-label="فهرس الموسوعة">
-      <div className="sidebar-top">
+      {!isLivestock && <div className="sidebar-top">
         <div className="sidebar-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'all'} className={`sidebar-tab ${tab === 'all' ? 'active' : ''}`} onClick={() => setTab('all')}>جميع الفصول</button>
           <button type="button" role="tab" aria-selected={tab === 'favs'} className={`sidebar-tab ${tab === 'favs' ? 'active' : ''}`} onClick={() => setTab('favs')}>المفضلة ({bookmarks.length})</button>
@@ -74,7 +74,7 @@ export const Sidebar: React.FC = () => {
           <Search size={15} />
           <input type="search" className="sidebar-filter-input" placeholder="تصفية الفصول..." value={filterText} onChange={(e) => setFilterText(e.target.value)} />
         </div>
-      </div>
+      </div>}
       <nav className="sidebar-scroll">
         <Link to="/" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/' ? 'active' : ''}`}><Home size={17} /><span>اختيار التخصص</span></Link>
         <Link to="/poultry" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/poultry' ? 'active' : ''}`}><Wheat size={17} /><span>قسم الدواجن</span></Link>
