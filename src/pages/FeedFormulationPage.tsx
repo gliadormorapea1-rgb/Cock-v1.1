@@ -31,7 +31,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const [cloudLabel,setCloudLabel]=useState('حفظ محلي');
  const [result,setResult]=useState<ReturnType<typeof optimizeLeastCost>|null>(null);
  const [constraints,setConstraints]=useState<NutrientKey[]>(['me_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_threonine_pct','ca_pct','p_available_pct']);
- const [supplementProductId,setSupplementProductId]=useState('l-lysine-hcl');
+ const [supplementProductId,setSupplementProductId]=useState('l-lysine-hcl-feedtables');
  const [supplementNutrient,setSupplementNutrient]=useState<NutrientKey>('sid_lysine_pct');
  const [carrierId,setCarrierId]=useState('yellow-maize');
  const importRef=useRef<HTMLInputElement>(null);
