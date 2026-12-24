@@ -1,4 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getSupabaseClient, isCloudConfigured } from '../lib/supabase';
 import { BrainCircuit, Camera, Download, FileJson, Image as ImageIcon, Plus, Printer, Save, ShieldAlert, Trash2, Upload } from 'lucide-react';
 import { GLOBAL_DISEASES, scoreGlobalCase, type GlobalFinding } from '../data/globalPoultryKnowledge';
 
@@ -44,6 +45,12 @@ function Field({ label, value, onChange, placeholder = '', type = 'text' }: { la
 export const SmartSuiteWorkbench: React.FC = () => {
   const [tab, setTab] = useState<Tab>('flock');
   const [workspace, setWorkspace] = useState<WorkspaceData>(loadWorkspace);
+  const supabase = useMemo(() => getSupabaseClient(), []);
+  const [cloudUser, setCloudUser] = useState<{ id: string; email?: string } | null>(null);
+  const [cloudEmail, setCloudEmail] = useState('');
+  const [cloudPassword, setCloudPassword] = useState('');
+  const [cloudBusy, setCloudBusy] = useState(false);
+  const [cloudMessage, setCloudMessage] = useState('');
   const [flock, setFlock] = useState('دجاج تسمين');
   const [age, setAge] = useState('');
   const [breed, setBreed] = useState('');
@@ -60,7 +67,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [absentSigns, setAbsentSigns] = useState<string[]>([]);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [message, setMessage] = useState('');
-  const [visionEndpoint, setVisionEndpoint] = useState('');
+  const [visionEndpoint, setVisionEndpoint] = useState(() => import.meta.env.VITE_SUPABASE_URL?.trim() ? import.meta.env.VITE_SUPABASE_URL.trim().replace(/\/$/, '') + '/functions/v1/poultry-image-triage' : '');
   const [visionBusy, setVisionBusy] = useState(false);
   const [visionFindings, setVisionFindings] = useState<VisionFinding[]>([]);
   const [visionModel, setVisionModel] = useState('');
@@ -79,6 +86,15 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [importError, setImportError] = useState('');
   const importRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    if (!supabase) return;
+    void supabase.auth.getSession().then(({ data }) => setCloudUser(data.session?.user ? { id: data.session.user.id, email: data.session.user.email } : null));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setCloudUser(session?.user ? { id: session.user.id, email: session.user.email } : null);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, [supabase]);
+
   const findingCatalog = useMemo(() => {
     const map = new Map<string, GlobalFinding>();
     GLOBAL_DISEASES.forEach((disease) => [...disease.clinical, ...disease.gross].forEach((finding) => map.set(finding.id, finding)));
@@ -89,6 +105,46 @@ export const SmartSuiteWorkbench: React.FC = () => {
     setWorkspace(next);
     setMessage(saveWorkspace(next) ? 'تم الحفظ على هذا الجهاز والمتصفح.' : 'تعذر الحفظ؛ مساحة التخزين قد تكون ممتلئة.');
   };
+  const cloudSignIn = async (createAccount = false) => {
+    if (!supabase) return;
+    setCloudBusy(true); setCloudMessage('');
+    try {
+      const result = createAccount
+        ? await supabase.auth.signUp({ email: cloudEmail.trim(), password: cloudPassword })
+        : await supabase.auth.signInWithPassword({ email: cloudEmail.trim(), password: cloudPassword });
+      if (result.error) throw result.error;
+      if (createAccount && !result.data.session) setCloudMessage('تم إنشاء الحساب. راجع بريدك لتأكيده ثم سجّل الدخول.');
+      else setCloudMessage('تم تسجيل الدخول. بياناتك السحابية منفصلة عن حسابات المستخدمين الآخرين.');
+    } catch (error) { setCloudMessage(error instanceof Error ? error.message : 'تعذر إتمام تسجيل الدخول.'); }
+    finally { setCloudBusy(false); }
+  };
+  const cloudPush = async () => {
+    if (!supabase || !cloudUser) return;
+    setCloudBusy(true); setCloudMessage('');
+    try {
+      const { error } = await supabase.from('smart_workspaces').upsert({ user_id: cloudUser.id, payload: workspace, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      if (error) throw error;
+      setCloudMessage('تم رفع نسخة من مساحة العمل إلى حسابك السحابي.');
+    } catch (error) { setCloudMessage(error instanceof Error ? error.message : 'فشل رفع النسخة. تأكد من تطبيق SQL وسياسات RLS.'); }
+    finally { setCloudBusy(false); }
+  };
+  const cloudPull = async () => {
+    if (!supabase || !cloudUser) return;
+    if (!window.confirm('سيتم استبدال بيانات هذا المتصفح بالنسخة السحابية. صدّر نسخة احتياطية أولًا إذا كنت تحتاج البيانات الحالية.')) return;
+    setCloudBusy(true); setCloudMessage('');
+    try {
+      const { data, error } = await supabase.from('smart_workspaces').select('payload').eq('user_id', cloudUser.id).maybeSingle();
+      if (error) throw error;
+      const payload = data?.payload as WorkspaceData | undefined;
+      if (!payload || payload.version !== 1 || !Array.isArray(payload.cases) || !Array.isArray(payload.customDiseases)) throw new Error('لا توجد نسخة سحابية صالحة لهذا الحساب.');
+      setWorkspace(payload);
+      if (!saveWorkspace(payload)) throw new Error('تم تحميل البيانات لكن تعذر حفظ النسخة المحلية.');
+      setCloudMessage('تم تحميل النسخة السحابية واستبدال النسخة المحلية.');
+    } catch (error) { setCloudMessage(error instanceof Error ? error.message : 'فشل تحميل النسخة.'); }
+    finally { setCloudBusy(false); }
+  };
+  const cloudSignOut = async () => { if (!supabase) return; const { error } = await supabase.auth.signOut(); setCloudMessage(error?.message || 'تم تسجيل الخروج؛ النسخة المحلية لم تُحذف.'); };
+
   const toggle = (id: string, present: boolean) => {
     if (present) {
       setSelectedSigns((items) => items.includes(id) ? items.filter((x) => x !== id) : [...items, id]);
@@ -140,15 +196,25 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const analyzeImage = async () => {
     setVisionError(''); setVisionFindings([]);
     if (!imageFiles.length) { setVisionError('ارفع صورة واحدة على الأقل أولًا.'); return; }
+    if (imageFiles.some((file) => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024)) { setVisionError('استخدم صور JPEG أو PNG أو WebP، بحجم لا يتجاوز 8 ميجابايت للصورة.'); return; }
     if (!/^https:\/\//i.test(visionEndpoint) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(visionEndpoint)) {
-      setVisionError('أدخل عنوان HTTPS لخدمة تحليل تملكها أو تثق بها. لا يوجد نموذج مستضاف مدمج في GitHub Pages.'); return;
+      setVisionError('أدخل عنوان HTTPS لخدمة تحليل تملكها أو تثق بها. خدمة التحليل تحتاج نشرًا وضبطًا منفصلًا.'); return;
     }
     setVisionBusy(true);
     try {
       const form = new FormData(); imageFiles.slice(0, 4).forEach((file) => form.append('images', file, file.name));
       form.append('task', 'poultry_gross_lesion_triage');
       form.append('constraints', 'Return only visible gross findings. Separate gross lesions from histopathology. Never diagnose disease from image alone.');
-      const response = await fetch(visionEndpoint, { method: 'POST', body: form, headers: { Accept: 'application/json' } });
+      const headers: Record<string, string> = { Accept: 'application/json' };
+      const supabaseVisionUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '') + '/functions/v1/poultry-image-triage';
+      if (supabase && visionEndpoint === supabaseVisionUrl) {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        if (!token) throw new Error('سجّل الدخول إلى حساب السحابة أولًا لاستخدام خدمة تحليل الصور.');
+        headers.Authorization = 'Bearer ' + token;
+        headers.apikey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+      }
+      const response = await fetch(visionEndpoint, { method: 'POST', body: form, headers });
       if (!response.ok) throw new Error('خدمة التحليل ردت برمز ' + response.status);
       const payload = await response.json() as VisionResponse;
       if (!Array.isArray(payload.findings)) throw new Error('استجابة الخدمة لا تطابق الصيغة المطلوبة: findings[]');
@@ -187,6 +253,15 @@ export const SmartSuiteWorkbench: React.FC = () => {
       ] as [Tab, string][]).map(([key, label]) => <button key={key} type="button" onClick={() => setTab(key)} style={action(tab === key)}>{label}</button>)}
     </nav>
     {message && <div role="status" style={{ padding: 9, borderRadius: 8, background: 'var(--primary-soft)', color: 'var(--text)', fontSize: 11 }}>{message}</div>}
+    <section style={{ ...panel, display: 'grid', gap: 8 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><strong style={{ fontSize: 12 }}>مزامنة سحابية آمنة</strong><span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{!isCloudConfigured() ? 'غير مهيأة' : cloudUser ? 'متصل: ' + (cloudUser.email || 'حسابك') : 'غير مسجل الدخول'}</span></div>
+      {!isCloudConfigured() ? <p style={{ margin: 0, fontSize: 11, lineHeight: 1.8, color: 'var(--text-secondary)' }}>للتفعيل، أنشئ مشروع Supabase وطبّق ملف SQL الموجود في supabase/migrations، ثم أضف VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY إلى إعدادات الاستضافة. لا تضع مفتاح service_role في الواجهة.</p> : !cloudUser ? <>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 7 }}><Field label="البريد الإلكتروني" value={cloudEmail} onChange={setCloudEmail} placeholder="name@example.com" /><label style={{ display: 'grid', gap: 5, fontSize: 11 }}>كلمة المرور<input type="password" autoComplete="current-password" value={cloudPassword} onChange={(e) => setCloudPassword(e.target.value)} style={control} /></label></div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}><button type="button" disabled={cloudBusy || !cloudEmail.trim() || cloudPassword.length < 8} style={action(true)} onClick={() => void cloudSignIn(false)}>تسجيل الدخول</button><button type="button" disabled={cloudBusy || !cloudEmail.trim() || cloudPassword.length < 8} style={action()} onClick={() => void cloudSignIn(true)}>إنشاء حساب</button></div>
+      </> : <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}><button type="button" disabled={cloudBusy} style={action(true)} onClick={() => void cloudPush()}>رفع النسخة الحالية للسحابة</button><button type="button" disabled={cloudBusy} style={action()} onClick={() => void cloudPull()}>تحميل النسخة السحابية</button><button type="button" disabled={cloudBusy} style={action()} onClick={() => void cloudSignOut()}>تسجيل الخروج</button></div>}
+      {cloudMessage && <p role="status" style={{ margin: 0, fontSize: 11, lineHeight: 1.7 }}>{cloudMessage}</p>}
+      <small style={{ color: 'var(--text-muted)', fontSize: 10, lineHeight: 1.7 }}>المزامنة يدوية لتجنب الكتابة فوق نسخة أحدث دون قصد. لكل حساب مساحة خاصة تحميها سياسات RLS؛ لا توجد مشاركة بين أعضاء الفريق في هذا الإصدار.</small>
+    </section>
 
     {tab === 'flock' && <>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(155px,1fr))', gap: 9 }}>
@@ -254,7 +329,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
     {tab === 'vision' && <>
       <div style={{ padding: 11, border: '1px solid var(--border)', borderRadius: 9, background: 'var(--bg-subtle)' }}>
         <strong style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12 }}><ShieldAlert size={15} /> موصل تحليل صور اختياري — ليس نموذجًا مستضافًا</strong>
-        <p style={{ fontSize: 11, lineHeight: 1.8, color: 'var(--text-secondary)', marginBottom: 0 }}>الموقع مستضاف كصفحات ثابتة ولا يحتوي على خادم استدلال أو مفتاح API. عند إدخال عنوان خدمتك والضغط على التحليل، سترسل الصور إلى ذلك الخادم. لا ترسل صورًا حساسة أو بيانات مزرعة دون موافقة. النتائج اقتراحات بصرية تحتاج مراجعة بشرية ولا تثبت المرض.</p>
+        <p style={{ fontSize: 11, lineHeight: 1.8, color: 'var(--text-secondary)', marginBottom: 0 }}>يمكنك استخدام Edge Function المرفقة مع Supabase بعد نشرها وضبط VISION_API_URL وVISION_API_KEY كأسرار على الخادم، أو إدخال عنوان خدمة موثوقة تملكها. لا يوضع مفتاح مزود النموذج داخل المتصفح. لا ترسل صورًا حساسة أو بيانات مزرعة دون موافقة. النتائج اقتراحات بصرية تحتاج مراجعة بشرية ولا تثبت المرض.</p>
       </div>
       <Field label="عنوان API لخدمة تحليل الصور (HTTPS)" value={visionEndpoint} onChange={setVisionEndpoint} placeholder="https://your-server.example/api/poultry-image-triage" />
       <label style={{ display: 'grid', gap: 6, fontSize: 11 }}>اختر حتى 4 صور للتشريح العياني<input type="file" accept="image/*" multiple onChange={(e) => setImageFiles(Array.from(e.target.files || []).slice(0, 4))} style={{ ...control, padding: 7 }} /></label>
