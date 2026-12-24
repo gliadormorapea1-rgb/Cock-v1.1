@@ -18,7 +18,8 @@
     "test:smart-cloud": "node scripts/test-smart-cloud.mjs",
     "test:ai-diagnosis": "node scripts/test-ai-case-diagnosis.mjs",
     "test:ai-ui": "node scripts/test-ai-diagnosis-ui.mjs",
-    "test:openai-vision": "node scripts/test-openai-vision.mjs"
+    "test:openai-vision": "node scripts/test-openai-vision.mjs",
+    "test:feed-formulation": "tsx scripts/test-feed-formulation.ts"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",
@@ -33,6 +34,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "~5.7.2",
+    "tsx": "^4.19.2",
     "vite": "^6.1.0"
   }
 }
