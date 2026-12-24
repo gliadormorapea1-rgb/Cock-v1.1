@@ -185,7 +185,7 @@ if(buffaloDaily.status==='calculated'){
  assert.equal(buffaloDaily.total.phosphorusGDay,30.8);
 }
 assert.equal(calculateBuffaloDairyRequirements({bodyWeightKg:400,fatCorrectedMilk4PctKgDay:10}).status,'unavailable');
-assert.equal(calculateBuffaloDairyRequirements({bodyWeightKg:650,fatCorrectedMilk4PctDay:10} as never).status,'unavailable');
+assert.equal(calculateBuffaloDairyRequirements({bodyWeightKg:650,fatCorrectedMilk4PctKgDay:10}).status,'unavailable');
 assert.equal(calculateBuffaloDairyRequirements({bodyWeightKg:500,fatCorrectedMilk4PctKgDay:-1}).status,'unavailable');
 assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='icar-ccari-buffalo'&&s.url==='https://ccari.res.in/dss/buffalo.html'));
 console.log('Buffalo dairy source-bounded requirement calculator tests passed');
