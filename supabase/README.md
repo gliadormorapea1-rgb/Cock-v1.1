@@ -1,7 +1,7 @@
 # Smart Suite cloud setup
 
 1. Create a Supabase project.
-2. In SQL Editor, run `migrations/0001_smart_workspaces.sql`.
+2. In SQL Editor, run `migrations/0001_smart_workspaces.sql`, then `migrations/20261224004500_atomic_smart_workspace_save.sql`.
 3. In Authentication settings, enable Email auth and configure email confirmation / SMTP before inviting real users.
 4. Copy the project URL and public anon/publishable key into deployment environment variables:
    - `VITE_SUPABASE_URL`
@@ -13,7 +13,7 @@
 
 - Each account can read and write only the row whose `user_id` equals `auth.uid()`.
 - Anonymous users have no table privileges.
-- Cloud sync is explicit: upload local workspace or download cloud backup. It does not silently overwrite either copy.
+- Cloud sync is explicit: download an existing cloud workspace before uploading local changes. Uploads use an authenticated, security-invoker RPC with an atomic revision check; stale copies are rejected instead of silently overwriting a newer cloud revision.
 - The browser keeps its local copy; sign-out does not delete local records.
 - This is per-account backup, not collaborative multi-user flock sharing. Team roles/audit trails require a separate schema and explicit authorization design.
 
