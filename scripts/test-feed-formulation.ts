@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {strFromU8,unzipSync} from 'fflate';
+import {createXlsxWorkbook} from '../src/utils/xlsxExport.ts';
 import { REFERENCE_INGREDIENTS } from '../src/data/feedFormulationData.ts';
 import type { Ingredient, Requirement } from '../src/data/feedFormulationData.ts';
 import { calculateFormula, calculateSupplementAmount, convertFromCanonical, convertToCanonical, massToKg, optimizeLeastCost } from '../src/utils/feedFormulationEngine.ts';
@@ -58,4 +60,8 @@ assert.equal(supplement.status,'ready');
 assert.ok(Math.abs((supplement.kg??0)-2.80147)<0.0001);
 assert.equal(calculateSupplementAmount(null,1.32,78.8,0.27,1000,100).status,'blocked');
 
-console.log('Feed formulation engine tests passed: weighted analysis, missing SID guard, LP optimum, infeasible LP, and unit conversions.');
+const workbook=createXlsxWorkbook([{name:'اختبار',rows:[['العنصر','القيمة'],['عليقة',1000]]}]);
+const archive=unzipSync(workbook);
+assert.ok(archive['xl/workbook.xml']);
+assert.ok(strFromU8(archive['xl/worksheets/sheet1.xml']).includes('عليقة'));
+console.log('Feed formulation tests passed: weighted analysis, missing SID guard, LP optimum/infeasibility, unit conversions, supplementation, and XLSX archive.');
