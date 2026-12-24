@@ -84,12 +84,12 @@ export function requirementStatus(value:number|null,req:Requirement):'missing'|'
 export function fmt(value:number|null,digits=3){return value===null||!Number.isFinite(value)?'غير متاح':value.toLocaleString('en-US',{maximumFractionDigits:digits});}
 export type NutrientInputUnit='kcal/kg'|'MJ/kg'|'%'|'g/kg'|'mg/kg'|'IU/kg';
 export function convertToCanonical(value:number,key:NutrientKey,unit:NutrientInputUnit):number{
- if(key==='me_kcal_kg'&&unit==='MJ/kg')return value*239.005736;
+ if((key==='me_kcal_kg'||key==='amen_kcal_kg')&&unit==='MJ/kg')return value*239.005736;
  if(unit==='g/kg')return value/10;
  return value;
 }
 export function convertFromCanonical(value:number,key:NutrientKey,unit:NutrientInputUnit):number{
- if(key==='me_kcal_kg'&&unit==='MJ/kg')return value/239.005736;
+ if((key==='me_kcal_kg'||key==='amen_kcal_kg')&&unit==='MJ/kg')return value/239.005736;
  if(unit==='g/kg')return value*10;
  return value;
 }
