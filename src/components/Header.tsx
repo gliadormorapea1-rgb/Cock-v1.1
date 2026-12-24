@@ -13,6 +13,7 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   Stethoscope,
+  MessageCircle,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -87,6 +88,28 @@ export const Header: React.FC = () => {
               <span className="resume-pill-text">متابعة القراءة</span>
             </button>
           )}
+
+          <Link
+            to="/assistant"
+            aria-label="المساعد الحواري AI"
+            title="افتح المساعد الحواري للدواجن"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '8px 11px',
+              borderRadius: 10,
+              background: 'var(--primary)',
+              color: '#fff',
+              textDecoration: 'none',
+              fontSize: 12,
+              fontWeight: 800,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <MessageCircle size={17} />
+            <span>اسأل المساعد AI</span>
+          </Link>
 
           <Link
             to="/diagnosis"
