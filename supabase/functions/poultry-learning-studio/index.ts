@@ -152,7 +152,8 @@ Deno.serve(async (request) => {
     const title = clean(source.title, 180) || 'مرجع إضافي ' + (index + 1);
     const type = clean(source.type, 30) || 'reference';
     const text = clean(source.text, 10000);
-    if (text) sourceManifest.push({ type, title });
+    const ref = clean(source.ref, 500);
+    if (text) sourceManifest.push({ type, title, ...(ref ? { ref } : {}) });
     return text ? `\\n\\n===== مصدر إضافي: ${title} (${type}) =====\\n${text}` : '';
   }).join('').slice(0, 42000);
   const sourceText = (chapterSourceText + externalText).slice(0, 70000);
@@ -164,6 +165,8 @@ Deno.serve(async (request) => {
 - لا تضف معلومات غير موجودة بالمصدر على أنها حقائق مؤكدة. إذا احتجت توضيحًا غير موجود، اكتب "غير موضح في المصدر".
 - حافظ على الفروق بين العلامات السريرية والآفات والتشخيص المعملي والوقاية والعلاج.
 - إذا كان المصدر غير كافٍ لنقطة ما، اذكر ذلك بوضوح.
+- اربط الادعاءات المهمة بالمصدر داخل النص بصيغة [اسم المصدر، صفحة رقم] عندما توجد علامة صفحة، أو [اسم المصدر] عند عدم وجود رقم صفحة. لا تخترع أرقام صفحات.
+- ميّز بوضوح بين معلومات موسوعة Cock والمراجع الإضافية.
 - أخرج JSON صالحًا فقط، دون Markdown fences أو أي نص خارج JSON.`;
   const prompt = `نوع المخرج: ${artifactType}\nالمواصفات المطلوبة: ${formats[artifactType]}\n\nعنوان الفصل: ${chapterTitle}\nالرابط المرجعي الداخلي: /chapter/${chapterSlug}\nوصف الفصل: ${description}\n\nمحتوى المصدر:\n${sourceText}`;
   try {
