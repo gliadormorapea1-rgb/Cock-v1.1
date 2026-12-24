@@ -51,6 +51,8 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [cloudPassword, setCloudPassword] = useState('');
   const [cloudBusy, setCloudBusy] = useState(false);
   const [cloudMessage, setCloudMessage] = useState('');
+  const [cloudRevision, setCloudRevision] = useState<number | null>(null);
+  const [cloudNeedsPull, setCloudNeedsPull] = useState(false);
   const [flock, setFlock] = useState('دجاج تسمين');
   const [age, setAge] = useState('');
   const [breed, setBreed] = useState('');
@@ -88,9 +90,19 @@ export const SmartSuiteWorkbench: React.FC = () => {
 
   useEffect(() => {
     if (!supabase) return;
-    void supabase.auth.getSession().then(({ data }) => setCloudUser(data.session?.user ? { id: data.session.user.id, email: data.session.user.email } : null));
+    const syncSession = async (session: Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']) => {
+      const user = session?.user;
+      setCloudUser(user ? { id: user.id, email: user.email } : null);
+      if (!user) { setCloudRevision(null); setCloudNeedsPull(false); return; }
+      const { data, error } = await supabase.from('smart_workspaces').select('revision').eq('user_id', user.id).maybeSingle();
+      if (error) { setCloudMessage('تعذر فحص نسخة السحابة: ' + error.message); return; }
+      setCloudRevision(data?.revision ?? 0);
+      setCloudNeedsPull(Boolean(data));
+    };
+    void supabase.auth.getSession().then(({ data }) => syncSession(data.session));
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setCloudUser(session?.user ? { id: session.user.id, email: session.user.email } : null);
+      // Defer database work until the auth callback releases Supabase's internal auth lock.
+      void Promise.resolve().then(() => syncSession(session));
     });
     return () => listener.subscription.unsubscribe();
   }, [supabase]);
@@ -120,10 +132,22 @@ export const SmartSuiteWorkbench: React.FC = () => {
   };
   const cloudPush = async () => {
     if (!supabase || !cloudUser) return;
+    if (cloudNeedsPull) { setCloudMessage('توجد نسخة سحابية سابقة. حمّلها أولًا أو راجعها قبل الرفع حتى لا تستبدل بيانات أحدث.'); return; }
     setCloudBusy(true); setCloudMessage('');
     try {
-      const { error } = await supabase.from('smart_workspaces').upsert({ user_id: cloudUser.id, payload: workspace, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-      if (error) throw error;
+      const { data: nextRevision, error } = await supabase.rpc('save_smart_workspace', {
+        p_payload: workspace,
+        p_expected_revision: cloudRevision ?? 0,
+      });
+      if (error) {
+        if (error.code === '40001' || error.message?.includes('REVISION_CONFLICT')) {
+          setCloudNeedsPull(true);
+          throw new Error('تغيرت النسخة السحابية منذ آخر مزامنة. حمّل النسخة الأحدث قبل محاولة الرفع.');
+        }
+        throw error;
+      }
+      setCloudRevision(Number(nextRevision));
+      setCloudNeedsPull(false);
       setCloudMessage('تم رفع نسخة من مساحة العمل إلى حسابك السحابي.');
     } catch (error) { setCloudMessage(error instanceof Error ? error.message : 'فشل رفع النسخة. تأكد من تطبيق SQL وسياسات RLS.'); }
     finally { setCloudBusy(false); }
@@ -133,17 +157,19 @@ export const SmartSuiteWorkbench: React.FC = () => {
     if (!window.confirm('سيتم استبدال بيانات هذا المتصفح بالنسخة السحابية. صدّر نسخة احتياطية أولًا إذا كنت تحتاج البيانات الحالية.')) return;
     setCloudBusy(true); setCloudMessage('');
     try {
-      const { data, error } = await supabase.from('smart_workspaces').select('payload').eq('user_id', cloudUser.id).maybeSingle();
+      const { data, error } = await supabase.from('smart_workspaces').select('payload,revision').eq('user_id', cloudUser.id).maybeSingle();
       if (error) throw error;
       const payload = data?.payload as WorkspaceData | undefined;
       if (!payload || payload.version !== 1 || !Array.isArray(payload.cases) || !Array.isArray(payload.customDiseases)) throw new Error('لا توجد نسخة سحابية صالحة لهذا الحساب.');
       setWorkspace(payload);
       if (!saveWorkspace(payload)) throw new Error('تم تحميل البيانات لكن تعذر حفظ النسخة المحلية.');
+      setCloudRevision(data?.revision ?? 0);
+      setCloudNeedsPull(false);
       setCloudMessage('تم تحميل النسخة السحابية واستبدال النسخة المحلية.');
     } catch (error) { setCloudMessage(error instanceof Error ? error.message : 'فشل تحميل النسخة.'); }
     finally { setCloudBusy(false); }
   };
-  const cloudSignOut = async () => { if (!supabase) return; const { error } = await supabase.auth.signOut(); setCloudMessage(error?.message || 'تم تسجيل الخروج؛ النسخة المحلية لم تُحذف.'); };
+  const cloudSignOut = async () => { if (!supabase) return; const { error } = await supabase.auth.signOut(); setCloudRevision(null); setCloudNeedsPull(false); setCloudMessage(error?.message || 'تم تسجيل الخروج؛ النسخة المحلية لم تُحذف.'); };
 
   const toggle = (id: string, present: boolean) => {
     if (present) {
@@ -258,9 +284,9 @@ export const SmartSuiteWorkbench: React.FC = () => {
       {!isCloudConfigured() ? <p style={{ margin: 0, fontSize: 11, lineHeight: 1.8, color: 'var(--text-secondary)' }}>للتفعيل، أنشئ مشروع Supabase وطبّق ملف SQL الموجود في supabase/migrations، ثم أضف VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY إلى إعدادات الاستضافة. لا تضع مفتاح service_role في الواجهة.</p> : !cloudUser ? <>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 7 }}><Field label="البريد الإلكتروني" value={cloudEmail} onChange={setCloudEmail} placeholder="name@example.com" /><label style={{ display: 'grid', gap: 5, fontSize: 11 }}>كلمة المرور<input type="password" autoComplete="current-password" value={cloudPassword} onChange={(e) => setCloudPassword(e.target.value)} style={control} /></label></div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}><button type="button" disabled={cloudBusy || !cloudEmail.trim() || cloudPassword.length < 8} style={action(true)} onClick={() => void cloudSignIn(false)}>تسجيل الدخول</button><button type="button" disabled={cloudBusy || !cloudEmail.trim() || cloudPassword.length < 8} style={action()} onClick={() => void cloudSignIn(true)}>إنشاء حساب</button></div>
-      </> : <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}><button type="button" disabled={cloudBusy} style={action(true)} onClick={() => void cloudPush()}>رفع النسخة الحالية للسحابة</button><button type="button" disabled={cloudBusy} style={action()} onClick={() => void cloudPull()}>تحميل النسخة السحابية</button><button type="button" disabled={cloudBusy} style={action()} onClick={() => void cloudSignOut()}>تسجيل الخروج</button></div>}
+      </> : <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}><button type="button" disabled={cloudBusy || cloudNeedsPull} style={action(true)} onClick={() => void cloudPush()}>رفع النسخة الحالية للسحابة</button><button type="button" disabled={cloudBusy} style={action()} onClick={() => void cloudPull()}>تحميل النسخة السحابية</button><button type="button" disabled={cloudBusy} style={action()} onClick={() => void cloudSignOut()}>تسجيل الخروج</button></div>}
       {cloudMessage && <p role="status" style={{ margin: 0, fontSize: 11, lineHeight: 1.7 }}>{cloudMessage}</p>}
-      <small style={{ color: 'var(--text-muted)', fontSize: 10, lineHeight: 1.7 }}>المزامنة يدوية لتجنب الكتابة فوق نسخة أحدث دون قصد. لكل حساب مساحة خاصة تحميها سياسات RLS؛ لا توجد مشاركة بين أعضاء الفريق في هذا الإصدار.</small>
+      <small style={{ color: 'var(--text-muted)', fontSize: 10, lineHeight: 1.7 }}>{cloudNeedsPull ? 'توجد نسخة سحابية محفوظة: حمّلها أولًا لمراجعتها قبل السماح بالرفع. يتم فحص رقم المراجعة لتقليل خطر استبدال نسخة أحدث.' : 'المزامنة يدوية. يتم فحص رقم المراجعة قبل الرفع لاكتشاف التعديلات السحابية الأحدث. لكل حساب مساحة خاصة تحميها سياسات RLS؛ لا توجد مشاركة بين أعضاء الفريق في هذا الإصدار.'}</small>
     </section>
 
     {tab === 'flock' && <>
@@ -384,7 +410,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
       </div>
     </>}
     <footer style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', borderTop: '1px solid var(--border)', paddingTop: 9 }}>
-      <small style={{ color: 'var(--text-muted)', fontSize: 10 }}>الإصدار 1 · تخزين محلي · لا تُرفع البيانات إلى خادم المشروع</small>
+      <small style={{ color: 'var(--text-muted)', fontSize: 10 }}>الإصدار 1 · حفظ محلي مع مزامنة سحابية اختيارية يدوية</small>
       <button type="button" style={action()} onClick={exportWorkspace}><Download size={13} /> تصدير كل البيانات</button>
     </footer>
   </section>;
