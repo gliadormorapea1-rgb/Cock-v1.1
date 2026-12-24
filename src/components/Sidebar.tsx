@@ -15,6 +15,7 @@ import {
   Stethoscope,
   BrainCircuit,
   MessageCircle,
+  Sparkles,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { normalizeArabic } from '../utils/arabic';
@@ -76,6 +77,7 @@ export const Sidebar: React.FC = () => {
         <Link to="/diagnosis" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/diagnosis' ? 'active' : ''}`}><Stethoscope size={17} /><span>برنامج التشخيص التفريقي</span></Link>
         <Link to="/smart" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/smart' ? 'active' : ''}`}><BrainCircuit size={17} /><span>القسم الذكي</span></Link>
         <Link to="/assistant" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/assistant' ? 'active' : ''}`}><MessageCircle size={17} /><span>المساعد الحواري AI</span></Link>
+        <Link to="/studio" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/studio' ? 'active' : ''}`}><Sparkles size={17} /><span>استوديو المحتوى التعليمي</span></Link>
         <Link to="/programs" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/programs' ? 'active' : ''}`}><ShieldCheck size={17} /><span>التحصين والتطهير والطوارئ</span></Link>
         <Link to="/archive" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname.startsWith('/archive') ? 'active' : ''}`}><BookOpenText size={17} /><span>الأرشيف المفرّغ (نصوص وصور)</span></Link>
         <Link to="/library" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/library' ? 'active' : ''}`}><FileText size={17} /><span>مكتبة المراجع (PDF)</span></Link>
