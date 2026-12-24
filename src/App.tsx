@@ -19,6 +19,7 @@ import { DiagnosisPage } from './pages/DiagnosisPage';
 import { ProgramsPage } from './pages/ProgramsPage';
 import { SmartSectionPage } from './pages/SmartSectionPage';
 import { AssistantChatPage } from './pages/AssistantChatPage';
+import { LearningStudioPage } from './pages/LearningStudioPage';
 
 const AppShell: React.FC = () => {
   const { toast } = useApp();
@@ -112,6 +113,7 @@ const AppShell: React.FC = () => {
             <Route path="/diagnosis" element={<DiagnosisPage />} />
             <Route path="/smart" element={<SmartSectionPage />} />
             <Route path="/assistant" element={<AssistantChatPage />} />
+            <Route path="/studio" element={<LearningStudioPage />} />
             <Route path="/programs" element={<ProgramsPage />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/search" element={<SearchPage />} />
