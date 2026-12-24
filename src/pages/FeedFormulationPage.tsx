@@ -43,7 +43,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const [liveBirds,setLiveBirds]=useState(0);
  const [placedBirds,setPlacedBirds]=useState(0);
  const [placementDate,setPlacementDate]=useState(new Date().toISOString().slice(0,10));
- const [placementWeightG,setPlacementWeightG]=useState(40);
+ const [placementWeightG,setPlacementWeightG]=useState(0);
  const [houseName,setHouseName]=useState('عنبر 1');
  const [dailyRecords,setDailyRecords]=useState<FlockDailyRecord[]>([]);
  const [stockMovements,setStockMovements]=useState<FeedStockMovement[]>([]);
@@ -110,7 +110,7 @@ export const FeedFormulationPage:React.FC=()=>{
   if(value.requirementOverrides&&typeof value.requirementOverrides==='object')setRequirementOverrides(value.requirementOverrides);
   if(Array.isArray(value.lines))setLines(value.lines);
   if(typeof value.batchKg==='number')setBatchKg(value.batchKg);
-  if(value.flock){setLiveBirds(value.flock.liveBirds??0);setCurrentAgeDays(value.flock.currentAgeDays??0);setDaysToFeed(value.flock.daysToFeed??7);setFlockSex(value.flock.sex??'as_hatched');setExpectedMortalityPct(value.flock.expectedMortalityPct??0);setWastePct(value.flock.wastePct??0);setPlacedBirds(value.flock.placedBirds??0);setPlacementDate(value.flock.placementDate??new Date().toISOString().slice(0,10));setPlacementWeightG(value.flock.placementWeightG??40);}
+  if(value.flock){setLiveBirds(value.flock.liveBirds??0);setCurrentAgeDays(value.flock.currentAgeDays??0);setDaysToFeed(value.flock.daysToFeed??7);setFlockSex(value.flock.sex??'as_hatched');setExpectedMortalityPct(value.flock.expectedMortalityPct??0);setWastePct(value.flock.wastePct??0);setPlacedBirds(value.flock.placedBirds??0);setPlacementDate(value.flock.placementDate??new Date().toISOString().slice(0,10));setPlacementWeightG(value.flock.placementWeightG??0);}
   if(Array.isArray(value.dailyRecords))setDailyRecords(value.dailyRecords);
   if(Array.isArray(value.stockMovements))setStockMovements(value.stockMovements);
   if(typeof value.houseName==='string')setHouseName(value.houseName);
