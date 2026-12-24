@@ -63,7 +63,8 @@ function ref(id:string,name:string,en:string,cat:string,dm:number,cp:number|null
  const mm:Record<string,NutrientKey>={ca:'ca_pct',p:'p_total_pct',k:'k_pct',na:'na_pct',cl:'cl_pct',mg:'magnesium_pct'};
  Object.entries(minerals).forEach(([k,v])=>n[mm[k]]=gkg(v,dm));
  const am:Record<string,NutrientKey>={lys:'total_lysine_pct',met:'total_methionine_pct',cys:'total_cystine_pct',thr:'total_threonine_pct',val:'total_valine_pct',ile:'total_isoleucine_pct',arg:'total_arginine_pct',trp:'total_tryptophan_pct',leu:'total_leucine_pct'};
- Object.entries(amino).forEach(([k,v])=>n[am[k]]=aa(v,cp||0,dm));\n if(n.total_methionine_pct!==undefined&&n.total_cystine_pct!==undefined)n.total_methionine_cystine_pct=(n.total_methionine_pct as number)+(n.total_cystine_pct as number);
+ Object.entries(amino).forEach(([k,v])=>n[am[k]]=aa(v,cp||0,dm));
+ if(n.total_methionine_pct!==undefined&&n.total_cystine_pct!==undefined)n.total_methionine_cystine_pct=(n.total_methionine_pct as number)+(n.total_cystine_pct as number);
  return {id,name,nameEn:en,category:cat,priceEgpKg:null,minInclusionPct:0,maxInclusionPct:100,nutrients:n,source:'Feedipedia – INRAE/CIRAD/AFZ/FAO',sourceUrl:url,sourceBasis:'Average composition; DM-basis values converted to as-fed with published DM. Total AA are not SID.',notes,isReference:true};
 }
 export const REFERENCE_INGREDIENTS:Ingredient[]=[
@@ -93,4 +94,11 @@ export const SOURCE_REFERENCES=[
  {title:'Feedipedia – Sunflower meal',url:'https://www.feedipedia.org/node/732',details:'تأثير التقشير والاستخلاص والألياف.'},
  {title:'ADM L-Lysine HCl specification',url:'https://robinsonbioproducts.com/wp-content/uploads/2015/01/adm/Lysine%20SPEC.pdf',details:'لايسين 78.8% وبروتين خام 94.4% حسب مواصفة المنتج.'}
 ];
-\nexport const ROSS_AA_RATIOS = [\n {age:'0–10 أيام',metCys:76,met:42,thr:67,val:76,ile:67,arg:106,trp:16,leu:110},\n {age:'11–24 يومًا',metCys:78,met:43,thr:67,val:77,ile:68,arg:108,trp:16,leu:110},\n {age:'25–39 يومًا',metCys:80,met:44,thr:67,val:78,ile:69,arg:108,trp:16,leu:110},\n {age:'40–51 يومًا',metCys:80,met:44,thr:67,val:78,ile:69,arg:110,trp:16,leu:110},\n {age:'أكثر من 52 يومًا',metCys:80,met:44,thr:67,val:80,ile:70,arg:112,trp:16,leu:110},\n];\n
+
+export const ROSS_AA_RATIOS = [
+ {age:'0–10 أيام',metCys:76,met:42,thr:67,val:76,ile:67,arg:106,trp:16,leu:110},
+ {age:'11–24 يومًا',metCys:78,met:43,thr:67,val:77,ile:68,arg:108,trp:16,leu:110},
+ {age:'25–39 يومًا',metCys:80,met:44,thr:67,val:78,ile:69,arg:108,trp:16,leu:110},
+ {age:'40–51 يومًا',metCys:80,met:44,thr:67,val:78,ile:69,arg:110,trp:16,leu:110},
+ {age:'أكثر من 52 يومًا',metCys:80,met:44,thr:67,val:80,ile:70,arg:112,trp:16,leu:110},
+];
