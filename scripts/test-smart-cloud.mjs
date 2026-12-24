@@ -24,7 +24,7 @@ assert.ok(client.includes('VITE_SUPABASE_URL'));
 assert.ok(client.includes('VITE_SUPABASE_ANON_KEY'));
 assert.ok(!client.includes('service_role'));
 assert.ok(edge.includes('auth.getUser()'));
-assert.ok(edge.includes('VISION_API_KEY'));
+assert.ok(edge.includes('GEMINI_API_KEY'));
 assert.ok(edge.includes('file.size > 8 * 1024 * 1024'));
 assert.ok(edge.includes('files.length > 4'));
 assert.ok(edge.includes('image/jpeg'));
