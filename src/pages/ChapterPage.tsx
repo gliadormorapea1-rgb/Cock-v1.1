@@ -22,6 +22,7 @@ import { formatMinutes, formatNumber } from '../utils/arabic';
 import { CategoryBadge } from '../components/CategoryBadge';
 import { ChapterTable } from '../components/ChapterTable';
 import { ChapterToc } from '../components/ChapterToc';
+import { ChapterLearningStudio } from '../components/ChapterLearningStudio';
 
 export const ChapterPage: React.FC = () => {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -431,6 +432,8 @@ export const ChapterPage: React.FC = () => {
           </div>
         </div>
       </header>
+
+      <ChapterLearningStudio chapter={chapter} />
 
       {showSavedPrompt && savedPos && (
         <div className="saved-pos-notice">
