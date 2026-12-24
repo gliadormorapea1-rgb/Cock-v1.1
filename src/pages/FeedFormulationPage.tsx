@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,Trash2,TrendingDown,Upload,AlertTriangle} from 'lucide-react';
 import '../styles/feed-formulation.css';
+import {createXlsxWorkbook} from '../utils/xlsxExport';
 import {getSupabaseClient} from '../lib/supabase';
 import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,ROSS_AA_RATIOS,SOURCE_REFERENCES,type Ingredient,type NutrientKey} from '../data/feedFormulationData';
 import {calculateFormula,calculateSupplementAmount,convertFromCanonical,convertToCanonical,fmt,massFromKg,massToKg,optimizeLeastCost,requirementStatus,type FormulaLine,type NutrientInputUnit} from '../utils/feedFormulationEngine';
@@ -11,6 +12,7 @@ const KEY='cock-broiler-feed-v1';
 const defaults=():Ingredient[]=>REFERENCE_INGREDIENTS.map((x)=>({...x,nutrients:{...x.nutrients}}));
 const makeId=()=>globalThis.crypto?.randomUUID?.()||('custom-'+Date.now());
 function saveFile(name:string,data:string,type:string){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+function saveBlob(name:string,data:Uint8Array,type:string){const blob=new Blob([data.buffer as ArrayBuffer],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 
 export const FeedFormulationPage:React.FC=()=>{
  const [tab,setTab]=useState<Tab>('formula');
@@ -123,6 +125,31 @@ export const FeedFormulationPage:React.FC=()=>{
   ];
   saveFile('broiler-feed-formulation-report.csv','\uFEFF'+rows.map((r)=>r.map((v)=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');
  };
+ const exportXlsx=()=>{
+  const formulaRows=(included.length?included:[]).map((line)=>{
+   const item=ingredients.find((x)=>x.id===line.ingredientId)!;
+   return[item.name,item.nameEn,item.category,line.kg,analysis.totalKg?line.kg/analysis.totalKg*100:0,item.priceEgpKg??'',item.priceEgpKg===null?'':line.kg*item.priceEgpKg,item.source,item.sourceUrl];
+  });
+  const nutritionRows=phase.requirements.map((r)=>{
+   const value=analysis.nutrients[r.key]?.value??null;
+   return[r.label,r.labelEn,r.value,r.max??'',value??'',value===null?'':value-r.value,r.unit,r.kind];
+  });
+  const databaseRows=ingredients.map((item)=>[
+   item.name,item.nameEn,item.category,item.priceEgpKg??'',item.minInclusionPct,item.maxInclusionPct,
+   ...NUTRIENT_FIELDS.map((field)=>item.nutrients[field.key]??''),
+   item.source,item.sourceUrl,item.sourceBasis,item.notes,(item.editedNutrients||[]).join('; ')
+  ]);
+  const sheets=[
+   {name:'ملخص',rows:[['تقرير تركيب علائق بداري التسمين'],['اسم العليقة',formulaName],['فئة Ross',profile.label],['المرحلة',phase.label],['العمر',phase.age],['وزن الخلطة المستهدف kg',batchKg],['الوزن الحالي kg',analysis.totalKg],['التكلفة الإجمالية EGP',analysis.costEgp??'غير مكتملة'],['تكلفة kg EGP',analysis.costPerKg??'غير مكتملة'],[],['تحذيرات'],...analysis.warnings.map((x)=>[x]),['ملاحظة','النتيجة لا تُعد متوازنة بالكامل إذا كانت بيانات SID أو premix أو قيود غذائية لازمة غير مكتملة.']]},
+   {name:'مكونات العليقة',rows:[['الخامة','الاسم الإنجليزي','النوع','الكمية kg','النسبة %','السعر EGP/kg','تكلفة السطر EGP','المصدر','رابط المصدر'],...formulaRows]},
+   {name:'التحليل الغذائي',rows:[['العنصر','English','الحد الأدنى','الحد الأعلى','الموجود','الفرق عن الحد الأدنى','الوحدة','نوع القيد'],...nutritionRows]},
+   {name:'قاعدة الخامات',rows:[['الخامة','English','النوع','السعر EGP/kg','أقل %','أعلى %',...NUTRIENT_FIELDS.map((field)=>field.label+' ('+field.unit+')'),'المصدر','رابط المصدر','أساس القيم','ملاحظات','حقول عُدلت يدويًا'],...databaseRows]},
+   {name:'المراجع',rows:[['المرجع','الرابط','التفاصيل'],...SOURCE_REFERENCES.map((x)=>[x.title,x.url,x.details])]}
+  ];
+  const bytes=createXlsxWorkbook(sheets);
+  saveBlob('broiler-feed-formulation-report.xlsx',bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+ };
+
  const run=()=>{
   if(!constraints.length){setNotice('اختر قيدًا غذائيًا واحدًا على الأقل.');return;}
   const res=optimizeLeastCost(ingredients,batchKg,phase.requirements,constraints);setResult(res);
@@ -165,7 +192,7 @@ export const FeedFormulationPage:React.FC=()=>{
     <div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>الخامة</th><th>الكمية ({massUnit})</th><th>النسبة</th><th>السعر/kg</th><th>التكلفة</th><th></th></tr></thead><tbody>
      {lines.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId);if(!item)return null;return <tr key={line.ingredientId}><td><strong>{item.name}</strong><small>{item.nameEn}</small></td><td><input className="feed-number" type="number" min="0" step={massUnit==='g'?'1':'0.01'} value={massFromKg(line.kg,massUnit)} onChange={(e)=>updateLine(item.id,Math.max(0,massToKg(Number(e.target.value),massUnit)))}/></td><td>{analysis.totalKg?(line.kg/analysis.totalKg*100).toFixed(2):'0.00'}%</td><td>{item.priceEgpKg??'—'}</td><td>{item.priceEgpKg===null?'—':(line.kg*item.priceEgpKg).toFixed(2)}</td><td><button className="feed-icon-btn" onClick={()=>setLines((old)=>old.filter((x)=>x.ingredientId!==item.id))}><Trash2 size={15}/></button></td></tr>;})}
     </tbody><tfoot><tr><td>الإجمالي</td><td>{analysis.totalKg.toFixed(2)} kg</td><td>{analysis.totalKg?'100%':'0%'}</td><td>—</td><td>{analysis.costEgp===null?'غير مكتمل':analysis.costEgp.toFixed(2)+' ج.م'}</td><td/></tr></tfoot></table></div>
-    <div className="feed-actions"><button className="feed-primary-btn" onClick={()=>setNotice('التحليل الغذائي يتحدث تلقائيًا عند تعديل الكميات.')}>حساب التحليل</button><button className="feed-secondary-btn" onClick={exportCsv}><Download size={15}/> Excel CSV</button><button className="feed-secondary-btn" onClick={()=>window.print()}><Printer size={15}/> طباعة / PDF</button></div>
+    <div className="feed-actions"><button className="feed-primary-btn" onClick={()=>setNotice('التحليل الغذائي يتحدث تلقائيًا عند تعديل الكميات.')}>حساب التحليل</button><button className="feed-secondary-btn" onClick={exportXlsx}><Download size={15}/> Excel (.xlsx)</button><button className="feed-secondary-btn" onClick={exportCsv}><Download size={15}/> CSV</button><button className="feed-secondary-btn" onClick={()=>window.print()}><Printer size={15}/> طباعة / PDF</button></div>
    </section>
    <section className="feed-summary-grid">
     <div className="feed-metric"><span>وزن الخلطة الحالي</span><strong>{analysis.totalKg.toFixed(2)} kg</strong><em>المستهدف {batchKg} kg</em></div>
