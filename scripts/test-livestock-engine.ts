@@ -3,6 +3,7 @@ import {calculateLivestockRation,summarizeHerd,validateAnimalTag,summarizeEvents
 import type {LivestockAnimal,LivestockFeedIngredient,LivestockEvent} from '../src/data/livestockData.ts';
 import {LIVESTOCK_SCIENTIFIC_SOURCES,SCIENTIFIC_FEED_REFERENCES} from '../src/data/livestockScientificData.ts';
 import {LIVESTOCK_REQUIREMENT_PROFILES,BEEF_GROWTH_REFERENCE} from '../src/data/livestockRequirementsData.ts';
+import {calculateBeefGrowthRequirements} from '../src/utils/livestockRequirementsEngine.ts';
 const ingredients:LivestockFeedIngredient[]=[
 {id:'a',name:'علف أ',dryMatterPct:90,crudeProteinPct:20,meMcalKg:2.5,ndfPct:30,calciumPct:1,phosphorusPct:.5,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:10},
 {id:'b',name:'علف ب',dryMatterPct:88,crudeProteinPct:10,meMcalKg:2.8,ndfPct:20,calciumPct:.5,phosphorusPct:.3,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:8}
@@ -44,3 +45,28 @@ assert.equal(LIVESTOCK_REQUIREMENT_PROFILES.find(p=>p.id==='buffalo-research-nee
 assert.equal(BEEF_GROWTH_REFERENCE.rows.length,7);
 for(const row of BEEF_GROWTH_REFERENCE.rows){assert.equal(row.neGain.length,5);assert.equal(row.mpKgDay.length,5);assert.equal(row.cpKgDay.length,5);}
 for(const profile of LIVESTOCK_REQUIREMENT_PROFILES){if(profile.status!=='not_available')assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id===profile.sourceId),profile.id+' must have a registered source');}
+
+const exactGrid = calculateBeefGrowthRequirements({bodyWeightKg:272,averageDailyGainKg:0.91});
+assert.equal(exactGrid.status,'calculated');
+if(exactGrid.status==='calculated'){
+ assert.equal(exactGrid.netEnergyMaintenanceMcalDay,5);
+ assert.equal(exactGrid.netEnergyGainMcalDay,2.58);
+ assert.equal(exactGrid.metabolizableProteinKgDay,0.51);
+ assert.equal(exactGrid.crudeProteinKgDay,0.79);
+}
+const interpolated = calculateBeefGrowthRequirements({bodyWeightKg:317.5,averageDailyGainKg:1.135});
+assert.equal(interpolated.status,'calculated');
+if(interpolated.status==='calculated'){
+ assert.ok(Math.abs(interpolated.netEnergyMaintenanceMcalDay-5.605)<1e-9);
+ assert.ok(Math.abs(interpolated.netEnergyGainMcalDay-3.535)<1e-9);
+ assert.ok(Math.abs(interpolated.metabolizableProteinKgDay-0.605)<1e-9);
+ assert.ok(Math.abs(interpolated.crudeProteinKgDay-0.94)<1e-9);
+ assert.ok(interpolated.sourceUrl.includes('msdvetmanual.com'));
+}
+const outOfRangeWeight=calculateBeefGrowthRequirements({bodyWeightKg:700,averageDailyGainKg:0.9});
+assert.equal(outOfRangeWeight.status,'unavailable','must refuse weight extrapolation');
+const outOfRangeGain=calculateBeefGrowthRequirements({bodyWeightKg:300,averageDailyGainKg:2});
+assert.equal(outOfRangeGain.status,'unavailable','must refuse ADG extrapolation');
+const invalidInput=calculateBeefGrowthRequirements({bodyWeightKg:0,averageDailyGainKg:-0.1});
+assert.equal(invalidInput.status,'unavailable');
+console.log('Livestock requirements interpolation tests passed');
