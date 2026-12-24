@@ -31,12 +31,24 @@ assert.equal(soy.nutrients.sid_lysine_pct,2.53);
 assert.equal(soy.nutrients.sid_methionine_cystine_pct,1.14);
 assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='l-lysine-hcl-feedtables')?.nutrients.sid_lysine_pct,79.8);
 
-assert.ok(analysis.warnings.some((x)=>x.includes('AMEn')));
+assert.ok(!analysis.warnings.some((x)=>x.includes('ME')||x.includes('AMEn')),'complete AMEn data must not trigger an ME warning');
 assert.ok(analysis.nutrients.amen_kcal_kg?.value!==null);
 const expectedEnergy=((maize.nutrients.amen_kcal_kg as number)+(soy.nutrients.amen_kcal_kg as number))/2;
 assert.ok(Math.abs((analysis.nutrients.amen_kcal_kg?.value as number)-expectedEnergy)<1e-9);
 assert.equal(analysis.costEgp,5000);
 assert.equal(analysis.costPerKg,25);
+const mixedEnergy=calculateFormula([{ingredientId:'m1',kg:50},{ingredientId:'m2',kg:50}],[
+ {...maize,id:'m1',nutrients:{...maize.nutrients,amen_kcal_kg:null}},
+ {...soy,id:'m2'}
+]);
+assert.ok(mixedEnergy.warnings.some((x)=>x.includes('بيانات الطاقة غير مكتملة')));
+const cobb=REQUIREMENT_PROFILES.find((x)=>x.id==='cobb500_medium_large')!;
+assert.equal(cobb.phases.length,5);
+assert.equal(cobb.phases[0].requirements.find((x)=>x.key==='amen_kcal_kg')?.value,2900);
+assert.ok(cobb.phases[0].requirements.some((x)=>x.key==='digestible_lysine_pct'));
+assert.ok(!cobb.phases[0].requirements.some((x)=>x.key==='sid_lysine_pct'),'Cobb digestible AA must not be mislabeled as SID');
+const hubbard=REQUIREMENT_PROFILES.find((x)=>x.id==='hubbard_efficiency_plus_1_8_2_2')!;
+assert.ok(hubbard.phases[0].requirements.some((x)=>x.key==='sid_lysine_pct'&&x.kind==='guidance'),'Hubbard Dig. values are display-only, not SID optimizer constraints');
 
 const missingSid=calculateFormula(
  [{ingredientId:'maize',kg:50},{ingredientId:'soy',kg:50}],
