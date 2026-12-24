@@ -10,6 +10,7 @@ import {
 } from '../data/differentialDiagnosis';
 import { runDifferentialDiagnosis } from '../utils/diagnosisEngine';
 import { SmartKnowledgeWorkbench } from '../components/SmartKnowledgeWorkbench';
+import { GlobalPoultryKnowledge } from '../components/GlobalPoultryKnowledge';
 import { clinicalOnlySummary } from '../data/knowledgeGraph';
 
 type MainTab = 'explore' | 'case' | 'compare';
@@ -103,6 +104,8 @@ export const SmartSectionPage: React.FC = () => {
     </header>
 
     <SmartKnowledgeWorkbench />
+
+    <GlobalPoultryKnowledge />
 
     <section style={{ ...panel, display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}><Network size={20} color="var(--primary)" /><div><strong>شبكة المعرفة المرضية</strong><p style={{ margin: '3px 0 0', color: 'var(--text-muted)', fontSize: 12 }}>العلاقات المعروضة مأخوذة من قاعدة الأمراض الحالية، ولا تُنشأ روابط طبية بالتخمين.</p></div></div>
