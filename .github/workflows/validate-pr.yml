@@ -23,6 +23,7 @@ jobs:
       - run: npm run test:smart-suite
       - run: npm run test:smart-cloud
       - run: npm run test:ai-diagnosis
+      - run: npm run test:openai-vision
       - run: npm run test:ai-ui
       - run: npm run typecheck
       - run: npm run build

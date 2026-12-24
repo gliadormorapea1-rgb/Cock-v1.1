@@ -30,10 +30,11 @@ Deno.serve(async (request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-  const providerUrl = Deno.env.get('DIAGNOSIS_API_URL');
-  const providerKey = Deno.env.get('DIAGNOSIS_API_KEY');
-  const model = Deno.env.get('DIAGNOSIS_MODEL');
+  const providerUrl = Deno.env.get('DIAGNOSIS_API_URL') || 'https://api.openai.com/v1/chat/completions';
+  const providerKey = Deno.env.get('OPENAI_API_KEY') || Deno.env.get('DIAGNOSIS_API_KEY');
+  const model = Deno.env.get('DIAGNOSIS_MODEL') || 'gpt-6.3-astra';
   if (!supabaseUrl || !anonKey) return reply({ error: 'Authentication service is not configured.' }, request, 503);
+  if (!providerKey) return reply({ error: 'OpenAI API key is not configured on the server.' }, request, 503);
 
   const authorization = request.headers.get('Authorization') || '';
   if (!authorization.startsWith('Bearer ')) return reply({ error: 'Authentication required.' }, request, 401);
@@ -85,8 +86,9 @@ Deno.serve(async (request) => {
       headers: { Authorization: 'Bearer ' + providerKey, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         model,
-        temperature: 0.1,
+        reasoning_effort: 'high',
         response_format: { type: 'json_object' },
+        store: false,
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
       }),
       signal: AbortSignal.timeout(60000),
