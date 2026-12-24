@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
 import {
   Activity, AlertCircle, ArrowLeft, ArrowRightLeft, BrainCircuit, ClipboardList,
   Network, RotateCcw, Search, ShieldCheck, Stethoscope
@@ -10,8 +10,10 @@ import {
 } from '../data/differentialDiagnosis';
 import { runDifferentialDiagnosis } from '../utils/diagnosisEngine';
 import { SmartKnowledgeWorkbench } from '../components/SmartKnowledgeWorkbench';
-import { GlobalPoultryKnowledge } from '../components/GlobalPoultryKnowledge';
+
 import { clinicalOnlySummary } from '../data/knowledgeGraph';
+
+const GlobalPoultryKnowledge = lazy(() => import('../components/GlobalPoultryKnowledge').then((module) => ({ default: module.GlobalPoultryKnowledge })));
 
 type MainTab = 'explore' | 'case' | 'compare';
 type FindingState = 'present' | 'absent';
@@ -105,7 +107,7 @@ export const SmartSectionPage: React.FC = () => {
 
     <SmartKnowledgeWorkbench />
 
-    <GlobalPoultryKnowledge />
+    <Suspense fallback={<section style={panel}>جاري تحميل قاعدة المعرفة العالمية...</section>}><GlobalPoultryKnowledge /></Suspense>
 
     <section style={{ ...panel, display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}><Network size={20} color="var(--primary)" /><div><strong>شبكة المعرفة المرضية</strong><p style={{ margin: '3px 0 0', color: 'var(--text-muted)', fontSize: 12 }}>العلاقات المعروضة مأخوذة من قاعدة الأمراض الحالية، ولا تُنشأ روابط طبية بالتخمين.</p></div></div>
