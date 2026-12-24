@@ -5,7 +5,7 @@ import type { ChapterData } from '../types/encyclopedia';
 
 type ArtifactType = 'study_guide' | 'mind_map' | 'flashcards' | 'quiz' | 'slides' | 'infographic' | 'audio_script' | 'video_storyboard' | 'data_table';
 type Artifact = { id?: string; artifact_type?: ArtifactType; title: string; [key: string]: any };
-type SavedArtifact = { id: string; artifact_type: ArtifactType; title: string; content: Artifact; created_at: string };
+type SavedArtifact = { id: string; artifact_type: ArtifactType; title: string; content: Artifact; source_manifest?: Array<{ type: string; title: string; ref?: string }>; created_at: string };
 type SavedSource = { id: string; source_type: string; title: string; source_ref: string; extracted_text: string; metadata: Record<string, any>; created_at: string };
 
 const tools: { type: ArtifactType; label: string; icon: React.ElementType; description: string }[] = [
@@ -30,6 +30,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const [activeType, setActiveType] = useState<ArtifactType | null>(null);
   const [saved, setSaved] = useState<SavedArtifact[]>([]);
+  const [sourceManifest, setSourceManifest] = useState<Array<{ type: string; title: string; ref?: string }>>([]);
   const [notebookId, setNotebookId] = useState<string | null>(null);
   const [sources, setSources] = useState<SavedSource[]>([]);
   const [sourceText, setSourceText] = useState('');
@@ -41,9 +42,9 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
 
   useEffect(() => {
     let alive = true;
-    setArtifact(null); setActiveType(null); setSaved([]); setSources([]); setNotebookId(null); setError('');
+    setArtifact(null); setActiveType(null); setSaved([]); setSourceManifest([]); setSources([]); setNotebookId(null); setError('');
     if (!supabase) return () => { alive = false; };
-    supabase.from('poultry_learning_artifacts').select('id,artifact_type,title,content,created_at')
+    supabase.from('poultry_learning_artifacts').select('id,artifact_type,title,content,source_manifest,created_at')
       .eq('chapter_slug', chapter.slug).order('created_at', { ascending: false }).limit(8)
       .then(({ data }) => { if (alive && data) setSaved(data as SavedArtifact[]); });
     const loadSources = async () => {
@@ -167,12 +168,12 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       const payload = await response.json();
       if (!response.ok) throw new Error(typeof payload?.error === 'string' ? payload.error : 'فشل إنشاء المحتوى (' + response.status + ').');
       const generated = payload.artifact as Artifact;
-      setArtifact(generated);
+      setArtifact(generated); setSourceManifest(payload.sourceManifest || []);
       const { data: savedRow, error: saveError } = await supabase.from('poultry_learning_artifacts').insert({
         user_id: session.user.id, chapter_slug: chapter.slug, chapter_title: chapter.title,
         artifact_type: type, title: generated.title || chapter.title, content: generated,
         source_manifest: payload.sourceManifest || [],
-      }).select('id,artifact_type,title,content,created_at').single();
+      }).select('id,artifact_type,title,content,source_manifest,created_at').single();
       if (saveError) setError('تم إنشاء المادة، لكن تعذر حفظها في حسابك: ' + saveError.message);
       else if (savedRow) setSaved((current) => [savedRow as SavedArtifact, ...current].slice(0, 8));
     } catch (cause) {
@@ -181,7 +182,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
   };
 
   const loadSaved = (item: SavedArtifact) => {
-    setArtifact(item.content); setActiveType(item.artifact_type); setError(''); setFlipped([]); setAnswers({}); setShowAnswers(false);
+    setArtifact(item.content); setActiveType(item.artifact_type); setSourceManifest(item.source_manifest || []); setError(''); setFlipped([]); setAnswers({}); setShowAnswers(false);
   };
 
   const exportText = () => {
@@ -243,7 +244,11 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
     {artifact && <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'grid', gap: 11 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><CheckCircle2 size={17} color="var(--primary)" /><h3 style={{ margin: 0, flex: 1, fontSize: 16 }}>{artifact.title}</h3><button type="button" onClick={exportText} style={{ ...buttonStyle, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 9px', fontSize: 11 }}><Download size={14} /> تصدير JSON</button><button type="button" onClick={() => window.print()} style={{ ...buttonStyle, padding: '7px 9px', fontSize: 11 }}>طباعة</button></div>
       {renderArtifact()}
-      <small style={{ color: 'var(--text-muted)', fontSize: 10 }}>المصادر: فصل «{chapter.title}» من موسوعة Cock والمصادر الإضافية التي أضفتها. السيناريو الصوتي والفيديو هنا نصوص تحضيرية وليست ملفات صوت أو فيديو فعلية.</small>
+      <div style={{ borderTop: '1px solid var(--border)', paddingTop: 9, display: 'grid', gap: 5 }}>
+        <strong style={{ fontSize: 11 }}>المراجع المستخدمة في الإنشاء</strong>
+        {sourceManifest.map((source, i) => <div key={i} style={{ fontSize: 10, color: 'var(--text-muted)' }}>• {source.title} · {source.type === 'encyclopedia_chapter' ? 'موسوعة Cock' : source.type === 'pdf' ? 'ملف PDF' : 'نص مضاف'}</div>)}
+      </div>
+      <small style={{ color: 'var(--text-muted)', fontSize: 10 }}>السيناريو الصوتي والفيديو هنا نصوص تحضيرية وليست ملفات صوت أو فيديو فعلية.</small>
     </div>}
     {saved.length > 0 && <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, display: 'grid', gap: 7 }}><strong style={{ fontSize: 12 }}>المواد المحفوظة لهذا الفصل</strong>{saved.map((item) => <button key={item.id} type="button" onClick={() => loadSaved(item)} style={{ ...buttonStyle, display: 'flex', alignItems: 'center', gap: 8, fontSize: 11 }}><RefreshCw size={13} color="var(--primary)" /><span style={{ flex: 1 }}>{item.title}</span><small style={{ color: 'var(--text-muted)' }}>{new Date(item.created_at).toLocaleDateString('ar-EG')}</small></button>)}</div>}
   </section>;
