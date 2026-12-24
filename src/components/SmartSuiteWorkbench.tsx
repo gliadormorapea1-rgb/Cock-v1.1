@@ -28,6 +28,19 @@ type DiagnosisResponse = {
   model?: string;
 };
 
+
+const arabicOrgan = (value?: string) => {
+  if (!value) return 'غير محدد';
+  const known: Record<string, string> = {
+    ceca: 'الأعوران', caeca: 'الأعوران', 'cecal pouches': 'الأعوران',
+    'small intestine': 'الأمعاء الدقيقة', duodenum: 'الاثنا عشر',
+    jejunum: 'الصائم', ileum: 'اللفائفي', 'breast muscle': 'عضلات الصدر',
+    'pectoral muscle': 'عضلات الصدر', 'skeletal muscle': 'العضلات الهيكلية',
+    'joint': 'المفصل', 'tendon sheath': 'غمد الوتر'
+  };
+  return known[value.trim().toLowerCase()] || value;
+};
+
 const STORAGE_KEY = 'cock-smart-suite-v1';
 const panel: React.CSSProperties = { border: '1px solid var(--border)', borderRadius: 13, padding: 13, background: 'var(--bg-elevated)' };
 const control: React.CSSProperties = { width: '100%', minWidth: 0, boxSizing: 'border-box', border: '1px solid var(--border-strong)', borderRadius: 9, padding: '9px 10px', background: 'var(--bg)', color: 'var(--text)', font: 'inherit', fontSize: 12 };
@@ -244,7 +257,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
     try {
       const form = new FormData(); imageFiles.slice(0, 4).forEach((file) => form.append('images', file, file.name));
       form.append('task', 'poultry_gross_lesion_triage');
-      form.append('constraints', 'Analyze every image independently. Return only directly visible gross lesions with a matching visible organ and the correct zero-based imageIndex. Do not guess organs or invent lesions. If uncertain or normal, return no finding. Do not diagnose disease or return uncalibrated confidence scores.');
+      form.append('constraints', 'Analyze every image independently. Write every user-facing finding field (label, organ, note) in clear, concise Arabic. Keep established scientific disease names such as Eimeria tenella in Latin when relevant, but do not diagnose disease from the image alone. Return only directly visible gross lesions with a matching visible organ and the correct zero-based imageIndex. Do not guess organs or invent lesions. If uncertain or normal, return no finding. Do not return confidence scores. Keep kind exactly gross for schema compatibility.');
       const headers: Record<string, string> = { Accept: 'application/json' };
       const supabaseVisionUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '') + '/functions/v1/poultry-image-triage';
       if (supabase && visionEndpoint === supabaseVisionUrl) {
@@ -419,7 +432,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
         <strong style={{ fontSize: 12 }}>اقتراحات النموذج: {visionModel}</strong>
         {visionFindings.map((finding, index) => <div key={index} style={{ ...panel, background: 'var(--bg)' }}>
           <strong style={{ fontSize: 12 }}>{finding.label}</strong>
-          <p style={{ margin: '4px 0', fontSize: 10, color: 'var(--text-muted)' }}>الصورة: {typeof finding.imageIndex === 'number' ? imageFiles[finding.imageIndex]?.name || (finding.imageIndex + 1) : 'غير محددة'} · الموضع: {finding.organ || 'غير محدد'} · النوع: {finding.kind || 'غير محدد'}</p>
+          <p style={{ margin: '4px 0', fontSize: 10, color: 'var(--text-muted)' }}>الصورة: {typeof finding.imageIndex === 'number' ? imageFiles[finding.imageIndex]?.name || (finding.imageIndex + 1) : 'غير محددة'} · العضو: {arabicOrgan(finding.organ)} · نوع الآفة: {finding.kind === 'gross' ? 'عيانية' : 'غير محدد'}</p>
           {finding.note && <p style={{ margin: 0, fontSize: 11 }}>{finding.note}</p>}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 7 }}>
             <button type="button" style={action(acceptedVisionFindingIndexes.includes(index))} onClick={() => setAcceptedVisionFindingIndexes((items) => items.includes(index) ? items.filter((value) => value !== index) : [...items, index])}>{acceptedVisionFindingIndexes.includes(index) ? 'تم اعتمادها للتشخيص' : 'اعتماد الآفة للتشخيص'}</button>
