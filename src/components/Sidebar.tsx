@@ -17,6 +17,7 @@ import {
   MessageCircle,
   Sparkles,
   Wheat,
+  Beef,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { normalizeArabic } from '../utils/arabic';
@@ -74,7 +75,9 @@ export const Sidebar: React.FC = () => {
         </div>
       </div>
       <nav className="sidebar-scroll">
-        <Link to="/" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/' ? 'active' : ''}`}><Home size={17} /><span>الصفحة الرئيسية</span></Link>
+        <Link to="/" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/' ? 'active' : ''}`}><Home size={17} /><span>اختيار التخصص</span></Link>
+        <Link to="/poultry" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/poultry' ? 'active' : ''}`}><Wheat size={17} /><span>قسم الدواجن</span></Link>
+        <Link to="/livestock" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname.startsWith('/livestock') ? 'active' : ''}`}><Beef size={17} /><span>قسم الإنتاج الحيواني</span></Link>
         <Link to="/diagnosis" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/diagnosis' ? 'active' : ''}`}><Stethoscope size={17} /><span>برنامج التشخيص التفريقي</span></Link>
         <Link to="/smart" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/smart' ? 'active' : ''}`}><BrainCircuit size={17} /><span>القسم الذكي</span></Link>
         <Link to="/assistant" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/assistant' ? 'active' : ''}`}><MessageCircle size={17} /><span>المساعد الحواري AI</span></Link>
