@@ -6,6 +6,7 @@ import {LIVESTOCK_SCIENTIFIC_SOURCES,SCIENTIFIC_FEED_REFERENCES} from '../src/da
 import {LIVESTOCK_REQUIREMENT_PROFILES,BEEF_GROWTH_REFERENCE} from '../src/data/livestockRequirementsData.ts';
 import {calculateBeefGrowthRequirements,calculateDairyReferenceDailyAmounts,getSmallRuminantReferenceProfile} from '../src/utils/livestockRequirementsEngine.ts';
 import {calculateExpectedDate,calculateExpensePerMilkUnit,calculateWeightChange,getUpcomingCalvingDates,getUpcomingHealthFollowUps,summarizeFinancials,summarizeMilkProduction} from '../src/utils/livestockOperationsEngine.ts';
+import {calculateBuffaloDairyRequirements} from '../src/utils/livestockRequirementsEngine.ts';
 const ingredients:LivestockFeedIngredient[]=[
 {id:'a',name:'علف أ',dryMatterPct:90,crudeProteinPct:20,meMcalKg:2.5,ndfPct:30,calciumPct:1,phosphorusPct:.5,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:10},
 {id:'b',name:'علف ب',dryMatterPct:88,crudeProteinPct:10,meMcalKg:2.8,ndfPct:20,calciumPct:.5,phosphorusPct:.3,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:8}
@@ -171,3 +172,20 @@ assert.equal(calculateExpensePerMilkUnit(operationEvents,'2026-12-01','2026-12-3
 const calvingEvents:LivestockEvent[]=[{id:'r1',animalId:'a1',animalTag:'A1',speciesId:'cattle',type:'reproduction',date:'2026-12-01',title:'تلقيح',details:'موعد الولادة التقديري: 2027-01-15',quantity:null,unit:'',amount:null,createdAt:''}];
 assert.equal(getUpcomingCalvingDates(calvingEvents,'2026-12-25')[0]?.expectedDate,'2027-01-15');
 console.log('Livestock production unit and calving forecast checks passed');
+
+const buffaloDaily=calculateBuffaloDairyRequirements({bodyWeightKg:500,fatCorrectedMilk4PctKgDay:10});
+assert.equal(buffaloDaily.status,'calculated');
+if(buffaloDaily.status==='calculated'){
+ assert.equal(buffaloDaily.maintenance.meMcalDay,14.2);
+ assert.equal(buffaloDaily.milkProduction.meMcalDay,12.4);
+ assert.equal(buffaloDaily.total.meMcalDay,26.6);
+ assert.equal(buffaloDaily.total.tdnKgDay,6.9);
+ assert.equal(buffaloDaily.total.crudeProteinGDay,1264);
+ assert.equal(buffaloDaily.total.calciumGDay,47.3);
+ assert.equal(buffaloDaily.total.phosphorusGDay,30.8);
+}
+assert.equal(calculateBuffaloDairyRequirements({bodyWeightKg:400,fatCorrectedMilk4PctKgDay:10}).status,'unavailable');
+assert.equal(calculateBuffaloDairyRequirements({bodyWeightKg:650,fatCorrectedMilk4PctDay:10} as never).status,'unavailable');
+assert.equal(calculateBuffaloDairyRequirements({bodyWeightKg:500,fatCorrectedMilk4PctKgDay:-1}).status,'unavailable');
+assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='icar-ccari-buffalo'&&s.url==='https://ccari.res.in/dss/buffalo.html'));
+console.log('Buffalo dairy source-bounded requirement calculator tests passed');
