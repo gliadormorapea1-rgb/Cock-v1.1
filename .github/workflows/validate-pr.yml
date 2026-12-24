@@ -1,6 +1,8 @@
 name: Validate Smart Section Pull Requests
 
 on:
+  push:
+    branches: [feature/livestock-production-hub]
   pull_request:
     branches: [main, master]
 
@@ -26,9 +28,9 @@ jobs:
       - run: npm run test:smart-cloud
       - if: ${{ env.OPENAI_API_KEY != '' }}
         run: npm run test:ai-diagnosis
-      - if: ${{ secrets.OPENAI_API_KEY != '' }}
+      - if: ${{ env.OPENAI_API_KEY != '' }}
         run: npm run test:openai-vision
-      - if: ${{ secrets.OPENAI_API_KEY != '' }}
+      - if: ${{ env.OPENAI_API_KEY != '' }}
         run: npm run test:ai-ui
       - run: npm run test:livestock
       - run: npm run typecheck
