@@ -162,7 +162,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       const response = await fetch(baseUrl + '/functions/v1/poultry-learning-studio', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + session.access_token, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY || '', 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ artifactType: type, chapter: { slug: chapter.slug, title: chapter.title, description: chapter.description, blocks: chapter.blocks }, sources.slice(0, 8).map((source) => ({ title: source.title, type: source.source_type, text: source.extracted_text.slice(0, 3500) })) }),
+        body: JSON.stringify({ artifactType: type, chapter: { slug: chapter.slug, title: chapter.title, description: chapter.description, blocks: chapter.blocks }, sources.slice(0, 8).map((source) => ({ title: source.title, type: source.source_type, ref: source.source_ref, text: source.extracted_text.slice(0, 3500) })) }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(typeof payload?.error === 'string' ? payload.error : 'فشل إنشاء المحتوى (' + response.status + ').');
