@@ -11,7 +11,7 @@ type CaseRecord = {
 };
 type CustomDisease = {
   id: string; name: string; nameEn: string; group: string; agent: string; hosts: string;
-  age: string; summary: string; sourceUrl: string; reviewed: boolean;
+  age: string; summary: string; clinicalFindings: string[]; grossLesions: string[]; sourceUrl: string; reviewed: boolean;
 };
 type WorkspaceData = { version: 1; cases: CaseRecord[]; customDiseases: CustomDisease[] };
 type VisionFinding = { label: string; confidence?: number; organ?: string; kind?: string; note?: string };
@@ -72,6 +72,8 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [customHosts, setCustomHosts] = useState('الدجاج');
   const [customAge, setCustomAge] = useState('');
   const [customSummary, setCustomSummary] = useState('');
+  const [customClinical, setCustomClinical] = useState('');
+  const [customGross, setCustomGross] = useState('');
   const [customSource, setCustomSource] = useState('');
   const [editingDiseaseId, setEditingDiseaseId] = useState<string | null>(null);
   const [importError, setImportError] = useState('');
@@ -120,17 +122,18 @@ export const SmartSuiteWorkbench: React.FC = () => {
     } catch (error) { setImportError(error instanceof Error ? error.message : 'تعذر قراءة الملف.'); }
   };
   const addCustomDisease = () => {
-    if (!customName.trim() || !customSummary.trim() || !/^https:\/\//i.test(customSource)) {
+    if (!customName.trim() || !customSummary.trim() || (!customClinical.trim() && !customGross.trim()) || !/^https:\/\//i.test(customSource)) {
       setImportError('أدخل اسم المرض والملخص ورابط مرجع HTTPS صالحًا قبل الإضافة.'); return;
     }
     const disease: CustomDisease = {
       id: editingDiseaseId || 'custom-' + Date.now().toString(36), name: customName.trim(), nameEn: customNameEn.trim(),
       group: customGroup, agent: customAgent.trim(), hosts: customHosts.trim(), age: customAge.trim(),
-      summary: customSummary.trim(), sourceUrl: customSource.trim(), reviewed: false,
+      summary: customSummary.trim(), clinicalFindings: customClinical.split('\n').map((x) => x.trim()).filter(Boolean),
+      grossLesions: customGross.split('\n').map((x) => x.trim()).filter(Boolean), sourceUrl: customSource.trim(), reviewed: false,
     };
     save({ ...workspace, customDiseases: editingDiseaseId ? workspace.customDiseases.map((item) => item.id === editingDiseaseId ? disease : item) : [disease, ...workspace.customDiseases] });
     setEditingDiseaseId(null);
-    setCustomName(''); setCustomNameEn(''); setCustomAgent(''); setCustomAge(''); setCustomSummary(''); setCustomSource('');
+    setCustomName(''); setCustomNameEn(''); setCustomAgent(''); setCustomAge(''); setCustomSummary(''); setCustomClinical(''); setCustomGross(''); setCustomSource('');
     setImportError(editingDiseaseId ? 'تم تحديث المسودة المحلية؛ ما زالت خارج محرك التشخيص حتى المراجعة.' : 'أُضيف السجل كمسودة محلية؛ لم يدخل محرك التشخيص قبل المراجعة العلمية.');
   };
   const deleteCustomDisease = (id: string) => save({ ...workspace, customDiseases: workspace.customDiseases.filter((item) => item.id !== id) });
@@ -284,10 +287,12 @@ export const SmartSuiteWorkbench: React.FC = () => {
         <Field label="العمر/المرحلة" value={customAge} onChange={setCustomAge} />
       </div>
       <label style={{ display: 'grid', gap: 5, fontSize: 11 }}>ملخص علمي *</label><textarea value={customSummary} onChange={(e) => setCustomSummary(e.target.value)} rows={3} style={{ ...control, resize: 'vertical' }} />
+      <label style={{ display: 'grid', gap: 5, fontSize: 11 }}>العلامات السريرية (علامة واحدة في كل سطر)<textarea value={customClinical} onChange={(e) => setCustomClinical(e.target.value)} rows={3} style={{ ...control, resize: 'vertical' }} /></label>
+      <label style={{ display: 'grid', gap: 5, fontSize: 11 }}>الآفات التشريحية العيانية (آفة واحدة في كل سطر)<textarea value={customGross} onChange={(e) => setCustomGross(e.target.value)} rows={3} style={{ ...control, resize: 'vertical' }} /></label>
       <Field label="رابط المرجع العلمي HTTPS *" value={customSource} onChange={setCustomSource} placeholder="https://..." />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
         <button type="button" style={action(true)} onClick={addCustomDisease}><Plus size={14} /> {editingDiseaseId ? 'حفظ تعديل المسودة' : 'إضافة كمسودة'}</button>
-        {editingDiseaseId && <button type="button" style={action()} onClick={() => { setEditingDiseaseId(null); setCustomName(''); setCustomNameEn(''); setCustomAgent(''); setCustomAge(''); setCustomSummary(''); setCustomSource(''); }}>إلغاء التعديل</button>}
+        {editingDiseaseId && <button type="button" style={action()} onClick={() => { setEditingDiseaseId(null); setCustomName(''); setCustomNameEn(''); setCustomAgent(''); setCustomAge(''); setCustomSummary(''); setCustomClinical(''); setCustomGross(''); setCustomSource(''); }}>إلغاء التعديل</button>}
         <button type="button" style={action()} onClick={exportWorkspace}><Download size={14} /> تصدير قاعدة العمل</button>
         <button type="button" style={action()} onClick={() => importRef.current?.click()}><Upload size={14} /> استيراد نسخة</button>
         <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={(e) => void importWorkspace(e.target.files?.[0])} />
@@ -296,8 +301,8 @@ export const SmartSuiteWorkbench: React.FC = () => {
       <div style={{ display: 'grid', gap: 7 }}>
         <strong style={{ fontSize: 12 }}>المسودات المحلية ({workspace.customDiseases.length})</strong>
         {workspace.customDiseases.map((disease) => <article key={disease.id} style={{ ...panel, background: 'var(--bg)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><strong style={{ fontSize: 12 }}>{disease.name}</strong><span style={{ display: 'flex', gap: 5 }}><button type="button" style={action()} onClick={() => { setEditingDiseaseId(disease.id); setCustomName(disease.name); setCustomNameEn(disease.nameEn); setCustomGroup(disease.group); setCustomAgent(disease.agent); setCustomHosts(disease.hosts); setCustomAge(disease.age); setCustomSummary(disease.summary); setCustomSource(disease.sourceUrl); setTab('admin'); }}>تعديل</button><button type="button" style={action()} onClick={() => deleteCustomDisease(disease.id)}><Trash2 size={13} /> حذف</button></span></div>
-          <p style={{ margin: '5px 0', fontSize: 11 }}>{disease.summary}</p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><strong style={{ fontSize: 12 }}>{disease.name}</strong><span style={{ display: 'flex', gap: 5 }}><button type="button" style={action()} onClick={() => { setEditingDiseaseId(disease.id); setCustomName(disease.name); setCustomNameEn(disease.nameEn); setCustomGroup(disease.group); setCustomAgent(disease.agent); setCustomHosts(disease.hosts); setCustomAge(disease.age); setCustomSummary(disease.summary); setCustomClinical(disease.clinicalFindings.join('\n')); setCustomGross(disease.grossLesions.join('\n')); setCustomSource(disease.sourceUrl); setTab('admin'); }}>تعديل</button><button type="button" style={action()} onClick={() => deleteCustomDisease(disease.id)}><Trash2 size={13} /> حذف</button></span></div>
+          <p style={{ margin: '5px 0', fontSize: 11 }}>{disease.summary}</p><div style={{ fontSize: 10, lineHeight: 1.8 }}>سريري: {disease.clinicalFindings.join('؛ ') || '—'}<br />عياني: {disease.grossLesions.join('؛ ') || '—'}</div>
           <a href={disease.sourceUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--primary)', fontSize: 10 }}>فتح المرجع</a>
           <small style={{ display: 'block', color: 'var(--text-muted)', marginTop: 5 }}>مسودة غير مراجعة · لا تدخل في الترتيب التشخيصي</small>
         </article>)}
