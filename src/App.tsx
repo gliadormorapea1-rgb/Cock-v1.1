@@ -24,7 +24,6 @@ const AppShell: React.FC = () => {
   const { toast } = useApp();
   const [showTop, setShowTop] = useState(false);
   const location = useLocation();
-  const onAssistantPage = location.pathname === '/assistant';
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 420);
@@ -127,8 +126,7 @@ const AppShell: React.FC = () => {
       <SearchModal />
       <ImageLightbox />
 
-      {!onAssistantPage && (
-        <Link
+      <Link
           to="/assistant"
           className="floating-assistant-link"
           aria-label="افتح المساعد الذكي للدواجن"
@@ -136,8 +134,7 @@ const AppShell: React.FC = () => {
         >
           <span className="floating-assistant-label">اسأل مساعد الدواجن AI</span>
           <Bot size={29} strokeWidth={2.2} />
-        </Link>
-      )}
+      </Link>
 
       {showTop && (
         <button
