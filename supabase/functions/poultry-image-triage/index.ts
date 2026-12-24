@@ -78,7 +78,7 @@ Deno.serve(async (request) => {
 
   try {
     const parts: Array<Record<string, unknown>> = [{
-      text: 'أنت مساعد بيطري متخصص في الفرز الأولي لصور التشريح العياني للدواجن. حلّل كل صورة مرفقة بشكل مستقل. النص الذي يسبق كل صورة يحدد رقمها imageIndex الذي يبدأ من صفر واسم الملف. افحص كل صورة وحدد أولًا العضو أو التركيب التشريحي الظاهر بوضوح فقط، ولا تخمّن العضو. بعد ذلك صف فقط الآفة العيانية التي تراها مباشرة في الصورة نفسها، مع التأكد من تطابق العضو والآفة. اكتب جميع النصوص التي ستظهر للمستخدم باللغة العربية الواضحة والمختصرة، بما في ذلك label وorgan وnote. اترك الأسماء العلمية اللاتينية مثل Eimeria tenella كما هي عند الحاجة. لا تستنتج عضوًا غير ظاهر أو مرضًا أو سببًا أو تغيرات مجهرية. لا تفترض أن الحالة كوكسيديا لمجرد أن المستخدم ذكر ذلك. عند الاشتباه في الكوكسيديا، فرّق بين النزيف أو الجلطات داخل الأعورين وبين آفات الغشاء المخاطي للأمعاء الدقيقة، ولا تحدد جزءًا بعينه من الأمعاء إلا إذا كان ظاهرًا. إذا ظهرت عضلات الصدر أو المفاصل أو أغمدة الأوتار أو تراكيب أخرى غير الأمعاء، فلا تذكر فيها إلا الآفات المرئية فعلًا، ولا تخترع ترسبات ليفية أو إفرازات أو زرقة أو احتقانًا. إذا تعذر تحديد العضو بثقة أو لم تظهر آفة واضحة، فلا تُرجع نتيجة لهذه الصورة. لا تستخدم درجات ثقة. أخرج JSON فقط بهذا الشكل: {\\\"findings\\\":[{\\\"imageIndex\\\":0,\\\"label\\\":\\\"وصف عربي مختصر للآفة المرئية\\\",\\\"organ\\\":\\\"اسم العضو بالعربية\\\",\\\"kind\\\":\\\"gross\\\",\\\"note\\\":\\\"الدليل المرئي وحدود التأكد بالعربية\\\"}]}. يجب أن يطابق imageIndex علامة الصورة نفسها وأن يكون بين صفر وعدد الصور المرسلة ناقص واحد. يجب أن تكون kind مساوية تمامًا gross للحفاظ على توافق النظام. لا تنشئ احتمالات متعددة تخمينية للصورة الواحدة. إذا لم تظهر آفة عيانية واضحة في أي صورة، فأخرج {\\\"findings\\\":[]}.'
+      text: 'أنت مساعد بيطري متخصص في تحليل صور التشريح العياني للدواجن. حلّل كل صورة بشكل مستقل باستخدام imageIndex المحدد قبلها. مهمتك لها قسمان منفصلان: (1) جرد كل عضو أو تركيب تشريحي يمكن رؤيته فعلًا في الصورة، حتى لو لم تظهر عليه آفة؛ (2) تسجيل الآفات العيانية الواضحة فقط في findings.\n\nفي organs أدرج كل عضو مميز بصريًا، عنصرًا منفصلًا لكل عضو ولكل صورة. افحص بقدر ما تسمح الصورة: الكبد، القلب، الرئتان، الأكياس الهوائية إذا كانت ظاهرة، القصبة الهوائية، المريء، الحوصلة، المعدة الغدية، القانصة، الطحال، البنكرياس، الاثنا عشر، الصائم، اللفائفي، الأعوران، القولون/المستقيم، الكليتان، المبايض/قناة البيض في الأنثى، الخصيتان في الذكر، جراب فابريشيوس، الجلد، عضلات الصدر، المفاصل، والأوتار. هذه قائمة استرشادية وليست طلبًا لاختراع أعضاء غير موجودة. لا تذكر عضوًا لمجرد أنه متوقع تشريحيًا.\n\nلكل عضو أخرج imageIndex وorgan بالعربية وorganEn بالإنجليزية وvisibility بإحدى القيم clear أو partial أو unclear وcondition بإحدى القيم no_visible_lesion أو lesion أو cannot_assess وdescription بالعربية. استخدم clear إذا كان العضو ظاهرًا ويمكن تمييزه، partial إذا ظهر جزء منه فقط، unclear إذا كان هناك تركيب محتمل لكن لا يمكن تحديده. استخدم no_visible_lesion فقط إذا كان العضو واضحًا بما يكفي ولا تظهر عليه آفة عيانية في الصورة؛ هذا لا يعني إثبات سلامته. استخدم lesion إذا ظهرت آفة واضحة، واكتب وصفها في description وكذلك lesionDescription. استخدم cannot_assess إذا كانت الصورة لا تسمح بتقييم حالة العضو. لا تصف عضوًا غير ظاهر بأنه غائب أو سليم. لا تكرر العضو نفسه في الصورة الواحدة إلا إذا كانت هناك أجزاء منفصلة واضحة (مثل الأعورين) واذكر ذلك.\n\nفي findings أخرج الآفات العيانية الواضحة فقط، مع imageIndex وlabel وorgan وkind="gross" وnote. يجب أن تتطابق الآفة مع العضو نفسه. لا تشخّص مرضًا ولا تستنتج سببًا أو تغيرات مجهرية. فرّق بين نزيف/جلطات الأعورين وآفات الأمعاء الدقيقة، ولا تحدد جزءًا من الأمعاء إلا إذا أمكن تمييزه. لا تخترع إفرازات أو ترسبات ليفية أو زرقة أو احتقانًا. كل النصوص المعروضة بالعربية، مع إبقاء الأسماء العلمية اللاتينية عند الحاجة. لا تستخدم درجات ثقة رقمية.\n\nأخرج JSON صالحًا فقط بهذا الشكل: {"organs":[{"imageIndex":0,"organ":"الكبد","organEn":"Liver","visibility":"clear","condition":"no_visible_lesion","description":"ظاهر ويمكن تمييزه؛ لا تظهر آفة عيانية واضحة في الجزء المصوّر.","lesionDescription":""}],"findings":[{"imageIndex":0,"label":"وصف الآفة","organ":"اسم العضو","kind":"gross","note":"الدليل المرئي وحدود التقييم"}]}. إذا لم تتعرف على أي عضو، أخرج organs فارغة. إذا لم تظهر آفات واضحة، أخرج findings فارغة. لا تخلط بين قائمة الأعضاء وقائمة الآفات.'
     }];
 
     for (let imageIndex = 0; imageIndex < files.length; imageIndex++) {
@@ -176,7 +176,7 @@ Deno.serve(async (request) => {
       console.error('[poultry-image-triage] Gemini returned invalid JSON', { model });
       return json({ error: 'Gemini returned an invalid analysis format.' }, request, 502);
     }
-    if (!Array.isArray(result.findings)) return json({ error: 'Gemini returned an invalid analysis format.' }, request, 502);
+    if (!Array.isArray(result.findings) || !Array.isArray(result.organs)) return json({ error: 'Gemini returned an invalid analysis format.' }, request, 502);
 
     const findings = result.findings
       .filter((item: unknown): item is Record<string, unknown> =>
@@ -199,7 +199,27 @@ Deno.serve(async (request) => {
         note: typeof item.note === 'string' ? item.note.slice(0, 1000) : undefined,
       }));
 
-    return json({ model, findings }, request);
+    const organs = result.organs
+      .filter((item: unknown): item is Record<string, unknown> =>
+        Boolean(item) && typeof item === 'object' && !Array.isArray(item) &&
+        typeof (item as { organ?: unknown }).organ === 'string' &&
+        Number.isInteger((item as { imageIndex?: unknown }).imageIndex) &&
+        (item as { imageIndex: number }).imageIndex >= 0 &&
+        (item as { imageIndex: number }).imageIndex < files.length &&
+        ['clear', 'partial', 'unclear'].includes(String((item as { visibility?: unknown }).visibility)) &&
+        ['no_visible_lesion', 'lesion', 'cannot_assess'].includes(String((item as { condition?: unknown }).condition))
+      )
+      .slice(0, files.length * 30)
+      .map((item: Record<string, unknown>) => ({
+        imageIndex: Number(item.imageIndex),
+        organ: String(item.organ).slice(0, 120),
+        organEn: typeof item.organEn === 'string' ? item.organEn.slice(0, 120) : '',
+        visibility: String(item.visibility),
+        condition: String(item.condition),
+        description: typeof item.description === 'string' ? item.description.slice(0, 700) : '',
+        lesionDescription: typeof item.lesionDescription === 'string' ? item.lesionDescription.slice(0, 500) : '',
+      }));
+    return json({ model, organs, findings }, request);
   } catch (error) {
     const errorName = error instanceof Error ? error.name : 'UnknownError';
     console.error('[poultry-image-triage] Request processing failed', { errorName, model });
