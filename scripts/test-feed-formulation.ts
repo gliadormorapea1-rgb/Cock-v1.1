@@ -1,4 +1,20 @@
 import assert from 'node:assert/strict';
+import {estimateFlockFeed,FEED_CONSUMPTION_CURVES} from '../src/data/feedConsumptionData.ts';
+const ah=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:9,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0})!;
+assert.equal(ah.days[0].gramsPerBird,48);assert.equal(ah.totalKg,480);
+const male=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'male',currentAgeDays:9,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0})!;
+assert.equal(male.days[0].gramsPerBird,50);
+const female=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'female',currentAgeDays:9,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0})!;
+assert.equal(female.days[0].gramsPerBird,46);
+const waste=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:9,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:5})!;
+assert.equal(waste.totalKg,504);
+const mortality=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:9,daysToFeed:2,liveBirds:10000,expectedMortalityPct:10,wastePct:0})!;
+assert.ok(mortality.days[1].birds<mortality.days[0].birds);
+assert.equal(estimateFlockFeed({profileId:'cobb500_medium_large',sex:'as_hatched',currentAgeDays:9,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0}),null);
+assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:56,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0}),null);
+assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:9,daysToFeed:1,liveBirds:0,expectedMortalityPct:0,wastePct:0}),null);
+assert.equal(FEED_CONSUMPTION_CURVES.length,3);
+
 import {strFromU8,unzipSync} from 'fflate';
 import {createXlsxWorkbook} from '../src/utils/xlsxExport.ts';
 import { REFERENCE_INGREDIENTS, REQUIREMENT_PROFILES } from '../src/data/feedFormulationData.ts';
@@ -111,4 +127,4 @@ const workbook=createXlsxWorkbook([{name:'اختبار',rows:[['العنصر','�
 const archive=unzipSync(workbook);
 assert.ok(archive['xl/workbook.xml']);
 assert.ok(strFromU8(archive['xl/worksheets/sheet1.xml']).includes('عليقة'));
-console.log('Feed formulation tests passed: weighted analysis, missing SID guard, LP optimum/infeasibility, unit conversions, supplementation, and XLSX archive.');
+console.log('Feed formulation tests passed: flock feed curves, mortality/waste forecast, weighted analysis, missing SID guard, LP optimum/infeasibility, unit conversions, supplementation, and XLSX archive.');
