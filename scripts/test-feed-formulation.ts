@@ -1,10 +1,20 @@
 import assert from 'node:assert/strict';
 import {strFromU8,unzipSync} from 'fflate';
 import {createXlsxWorkbook} from '../src/utils/xlsxExport.ts';
-import { REFERENCE_INGREDIENTS } from '../src/data/feedFormulationData.ts';
+import { REFERENCE_INGREDIENTS, REQUIREMENT_PROFILES } from '../src/data/feedFormulationData.ts';
 import type { Ingredient, Requirement } from '../src/data/feedFormulationData.ts';
 import { calculateFormula, calculateSupplementAmount, convertFromCanonical, convertToCanonical, massToKg, optimizeLeastCost } from '../src/utils/feedFormulationEngine.ts';
 
+const lightProfile=REQUIREMENT_PROFILES.find((x)=>x.id==='ross_le_2kg')!;
+const mediumProfile=REQUIREMENT_PROFILES.find((x)=>x.id==='ross_2_3_5kg')!;
+const heavyProfile=REQUIREMENT_PROFILES.find((x)=>x.id==='ross_gt_3_5kg')!;
+assert.equal(lightProfile.phases.length,3);
+assert.equal(mediumProfile.phases.length,4);
+assert.equal(heavyProfile.phases.length,5);
+assert.equal(lightProfile.phases[0].requirements.find((x)=>x.key==='sid_lysine_pct')?.value,1.32);
+assert.equal(mediumProfile.phases[3].requirements.find((x)=>x.key==='me_kcal_kg')?.value,3125);
+assert.equal(heavyProfile.phases[4].requirements.find((x)=>x.key==='me_kcal_kg')?.value,3150);
+assert.equal(heavyProfile.phases[4].requirements.find((x)=>x.key==='cp_pct')?.value,17);
 const maize=REFERENCE_INGREDIENTS.find((x)=>x.id==='yellow-maize')!;
 const soy=REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-meal-48')!;
 const analysis=calculateFormula(
