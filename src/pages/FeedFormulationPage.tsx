@@ -208,6 +208,23 @@ export const FeedFormulationPage:React.FC=()=>{
   saveBlob('broiler-feed-formulation-report.xlsx',bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
  };
 
+ const saveDailyRecord=()=>{
+  const recordWithoutId={date:logDate,ageDays:logAgeDays,liveBirds:logLiveBirds,deadBirds:logDeadBirds,feedKg:Number(logFeedKg),averageWeightG:logWeightG.trim()===''?null:Number(logWeightG)};
+  const errors=validateDailyRecord(recordWithoutId);
+  if(errors.length){setNotice(errors.join(' '));return;}
+  if(placedBirds>0&&logLiveBirds>placedBirds){setNotice('عدد الطيور الحية لا يمكن أن يتجاوز عدد التسكين.');return;}
+  const record:FlockDailyRecord={id:makeId(),...recordWithoutId};
+  setDailyRecords(old=>[record,...old.filter(x=>x.date!==record.date)]);
+  setLiveBirds(record.liveBirds);setCurrentAgeDays(record.ageDays);
+  setStockMovements(old=>[...old,{id:makeId(),date:record.date,kind:'issue',quantityKg:record.feedKg,note:'صرف استهلاك يومي - '+houseName}]);
+  setNotice('تم حفظ السجل اليومي وإضافة استهلاك العلف إلى حركة المخزون. راجع رصيد المخزن بعد التسجيل.');
+ };
+ const addStockMovement=()=>{
+  const quantity=Number(stockQty);
+  if(!Number.isFinite(quantity)||quantity<=0){setNotice('أدخل كمية مخزون أكبر من صفر.');return;}
+  setStockMovements(old=>[...old,{id:makeId(),date:stockDate,kind:stockKind,quantityKg:quantity,note:stockNote.trim()||(stockKind==='opening'?'رصيد افتتاحي':'استلام علف')}]);
+  setStockQty('');setStockNote('');setNotice('تم تسجيل حركة المخزون.');
+ };
  const run=()=>{
   if(!constraints.length){setNotice('اختر قيدًا غذائيًا واحدًا على الأقل.');return;}
   if(!Number.isFinite(batchKg)||batchKg<=0){setNotice('احسب احتياج القطيع واعتمد كمية الخلطة أولًا قبل تشغيل التحسين.');return;}
@@ -229,6 +246,7 @@ export const FeedFormulationPage:React.FC=()=>{
   </section>
   <section className="feed-hero"><div className="feed-kicker"><FlaskConical size={16}/> Broiler Feed Formulation System</div><h1>نظام تركيب علائق بداري التسمين</h1><p>حساب غذائي فعلي من كميات الخامات، قاعدة بيانات قابلة للتعديل، مقارنة بالاحتياجات، وتحسين رياضي للتكلفة.</p><div className="feed-hero-meta"><span>{profile.breed} · {profile.edition}</span><span>Feedipedia</span><span>{cloudLabel}</span></div></section>
   <div className="feed-tabs">
+   <button className={tab==='farm'?'active':''} onClick={()=>setTab('farm')}>إدارة المزرعة</button>
    <button className={tab==='formula'?'active':''} onClick={()=>setTab('formula')}><Calculator size={16}/> تركيب العليقة</button>
    <button className={tab==='ingredients'?'active':''} onClick={()=>setTab('ingredients')}><FlaskConical size={16}/> قاعدة الخامات</button>
    <button className={tab==='requirements'?'active':''} onClick={()=>setTab('requirements')}><Scale size={16}/> الاحتياجات والنقص</button>
@@ -238,6 +256,44 @@ export const FeedFormulationPage:React.FC=()=>{
    <button className={tab==='sources'?'active':''} onClick={()=>setTab('sources')}><BookOpen size={16}/> المصادر</button>
   </div>
   {notice&&<div className="feed-notice"><AlertTriangle size={16}/><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
+  {tab==='farm'&&<section className="feed-panel">
+   <div className="feed-panel-heading"><div><h2>إدارة دورة التربية والقطيع</h2><p>سجل التسكين والمتابعة اليومية وحركة العلف للعنبر. البيانات تحفظ مع مساحة العمل.</p></div></div>
+   <div className="feed-settings-grid">
+    <label>اسم العنبر<input value={houseName} onChange={e=>setHouseName(e.target.value)}/></label>
+    <label>تاريخ التسكين<input type="date" value={placementDate} onChange={e=>setPlacementDate(e.target.value)}/></label>
+    <label>عدد الكتاكيت عند التسكين<input type="number" min="1" value={placedBirds||''} onChange={e=>setPlacedBirds(Math.max(0,Math.floor(Number(e.target.value)||0)))}/></label>
+    <label>عدد الطيور الحية حاليًا<input type="number" min="0" value={liveBirds||''} onChange={e=>setLiveBirds(Math.max(0,Math.floor(Number(e.target.value)||0)))}/></label>
+   </div>
+   <div className="feed-summary-grid" style={{marginTop:14}}>
+    <div className="feed-metric"><span>عدد التسكين</span><strong>{placedBirds.toLocaleString('en')}</strong></div>
+    <div className="feed-metric"><span>الطيور الحية بآخر تسجيل</span><strong>{(lastDailyRecord?.liveBirds??liveBirds).toLocaleString('en')}</strong></div>
+    <div className="feed-metric"><span>النفوق التراكمي</span><strong>{mortalityPct===null?'—':mortalityPct.toFixed(2)+'%'}</strong></div>
+   </div>
+   <h3 style={{marginTop:20}}>السجل اليومي للعنبر</h3>
+   <div className="feed-settings-grid">
+    <label>التاريخ<input type="date" value={logDate} onChange={e=>setLogDate(e.target.value)}/></label>
+    <label>العمر (يوم)<input type="number" min="1" max="70" value={logAgeDays} onChange={e=>setLogAgeDays(Math.max(1,Math.floor(Number(e.target.value)||1)))}/></label>
+    <label>الطيور الحية<input type="number" min="0" value={logLiveBirds||''} onChange={e=>setLogLiveBirds(Math.max(0,Math.floor(Number(e.target.value)||0)))}/></label>
+    <label>النافق اليوم<input type="number" min="0" value={logDeadBirds} onChange={e=>setLogDeadBirds(Math.max(0,Math.floor(Number(e.target.value)||0)))}/></label>
+    <label>العلف المستهلك (كجم)<input type="number" min="0" step="0.01" value={logFeedKg} onChange={e=>setLogFeedKg(e.target.value)}/></label>
+    <label>متوسط الوزن (جم) - اختياري<input type="number" min="0" step="any" value={logWeightG} onChange={e=>setLogWeightG(e.target.value)}/></label>
+   </div>
+   <div className="feed-actions"><button className="feed-primary-btn" onClick={saveDailyRecord}>حفظ السجل اليومي + صرف العلف</button></div>
+   {lastDailyRecord&&<p className="feed-reference-note">آخر استهلاك فعلي مسجل: {observedDailyFeed===null?'—':observedDailyFeed.toFixed(1)+' جم/طائر/يوم'} · وزن العينة: {lastDailyRecord.averageWeightG??'غير مسجل'} جم. النفوق اليومي لا يساوي النفوق التراكمي؛ التراكمي محسوب من عدد التسكين والحي.</p>}
+   <div className="feed-table-wrap" style={{marginTop:12}}><table className="feed-table"><thead><tr><th>التاريخ</th><th>العمر</th><th>الحي</th><th>النافق</th><th>العلف kg</th><th>جم/طائر</th><th>الوزن جم</th></tr></thead><tbody>{dailyRecords.map(r=><tr key={r.id}><td>{r.date}</td><td>{r.ageDays}</td><td>{r.liveBirds.toLocaleString('en')}</td><td>{r.deadBirds}</td><td>{r.feedKg.toFixed(2)}</td><td>{dailyFeedPerBirdGrams(r.feedKg,r.liveBirds)?.toFixed(1)??'—'}</td><td>{r.averageWeightG??'—'}</td></tr>)}</tbody></table></div>
+   <h3 style={{marginTop:22}}>مخزون العلف وحركة الاستلام والصرف</h3>
+   <div className="feed-summary-grid"><div className="feed-metric"><span>الرصيد الحالي</span><strong>{feedStockKg.toFixed(2)} kg</strong></div><div className="feed-metric"><span>الرصيد بالطن</span><strong>{(feedStockKg/1000).toFixed(3)} طن</strong></div><div className="feed-metric"><span>عدد الحركات</span><strong>{stockMovements.length}</strong></div></div>
+   <div className="feed-settings-grid">
+    <label>نوع الحركة<select value={stockKind} onChange={e=>setStockKind(e.target.value as 'opening'|'receipt')}><option value="opening">رصيد افتتاحي</option><option value="receipt">استلام علف</option></select></label>
+    <label>التاريخ<input type="date" value={stockDate} onChange={e=>setStockDate(e.target.value)}/></label>
+    <label>الكمية (كجم)<input type="number" min="0" step="0.01" value={stockQty} onChange={e=>setStockQty(e.target.value)}/></label>
+    <label>ملاحظة<input value={stockNote} onChange={e=>setStockNote(e.target.value)} placeholder="نوع العلف / رقم الشحنة"/></label>
+   </div>
+   <div className="feed-actions"><button className="feed-secondary-btn" onClick={addStockMovement}>تسجيل رصيد / استلام</button></div>
+   <div className="feed-table-wrap" style={{marginTop:12}}><table className="feed-table"><thead><tr><th>التاريخ</th><th>الحركة</th><th>الكمية kg</th><th>ملاحظة</th></tr></thead><tbody>{[...stockMovements].sort((a,b)=>b.date.localeCompare(a.date)).map(m=><tr key={m.id}><td>{m.date}</td><td>{m.kind==='issue'?'صرف':m.kind==='receipt'?'استلام':'رصيد افتتاحي'}</td><td>{m.kind==='issue'?'-':''}{m.quantityKg.toFixed(2)}</td><td>{m.note}</td></tr>)}</tbody></table></div>
+   {feedStockKg<0?<p className="feed-warning">تحذير: رصيد المخزون سالب. سجل الرصيد الافتتاحي أو الاستلامات الناقصة قبل الاعتماد على الرصيد.</p>:null}
+   <p className="feed-reference-note">تنبيه محاسبي: الصرف اليومي يُسجل من بيانات الاستهلاك الفعلي، ولا يساوي بالضرورة العلف المقدم ناقص المتبقي إلا إذا سجلت الكميات على هذا الأساس. النظام لا يوزع مخزونًا بين عدة عنابر تلقائيًا في هذه النسخة.</p>
+  </section>}
   {tab==='formula'&&<>
    <section className="feed-panel">
     <div className="feed-panel-heading"><div><h2>إعداد الخلطة</h2><p>حدد السلالة والمرحلة، ثم احسب كمية العلف من بيانات القطيع.</p></div></div>
