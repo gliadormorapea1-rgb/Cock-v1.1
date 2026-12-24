@@ -16,7 +16,7 @@ export interface LivestockFeedIngredient {
   id:string; name:string; dryMatterPct:number|null; crudeProteinPct:number|null;
   meMcalKg:number|null; ndfPct:number|null; calciumPct:number|null; phosphorusPct:number|null;
 }
-export interface LivestockRationLine { ingredientId:string; inclusionPct:number }
+export interface LivestockRationLine { speciesId:LivestockSpeciesId; ingredientId:string; inclusionPct:number }
 export interface LivestockStore {
   animals:LivestockAnimal[]; events:LivestockEvent[];
   ingredients:LivestockFeedIngredient[]; rationLines:LivestockRationLine[];
