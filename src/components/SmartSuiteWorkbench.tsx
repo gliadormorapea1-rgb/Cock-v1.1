@@ -163,7 +163,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
       if (!payload || payload.version !== 1 || !Array.isArray(payload.cases) || !Array.isArray(payload.customDiseases)) throw new Error('لا توجد نسخة سحابية صالحة لهذا الحساب.');
       setWorkspace(payload);
       if (!saveWorkspace(payload)) throw new Error('تم تحميل البيانات لكن تعذر حفظ النسخة المحلية.');
-      setCloudRevision(data.revision);
+      setCloudRevision(data?.revision ?? 0);
       setCloudNeedsPull(false);
       setCloudMessage('تم تحميل النسخة السحابية واستبدال النسخة المحلية.');
     } catch (error) { setCloudMessage(error instanceof Error ? error.message : 'فشل تحميل النسخة.'); }
