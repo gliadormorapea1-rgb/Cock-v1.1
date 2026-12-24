@@ -110,3 +110,98 @@ export function calculateBeefGrowthRequirements(
     limitations: BEEF_GROWTH_REFERENCE.limitations,
   };
 }
+
+import { LIVESTOCK_REQUIREMENT_PROFILES, type LivestockRequirementProfile } from '../data/livestockRequirementsData';
+
+export interface DairyReferenceDailyMetric {
+  key: string;
+  labelAr: string;
+  concentration: number;
+  concentrationUnit: string;
+  dailyAmount: number;
+  dailyUnit: 'kg/day' | 'Mcal/day' | 'g/day';
+}
+
+export interface DairyReferenceCalculation {
+  status: 'calculated';
+  profile: LivestockRequirementProfile;
+  dryMatterIntakeKgDay: number;
+  dailyMetrics: DairyReferenceDailyMetric[];
+  method: string;
+}
+
+export interface DairyReferenceUnavailable {
+  status: 'unavailable';
+  reason: string;
+}
+
+export type DairyReferenceResponse = DairyReferenceCalculation | DairyReferenceUnavailable;
+
+/**
+ * Converts NASEM 2021-derived reference dietary concentrations to daily
+ * reference amounts using the DMI printed for that same reference animal.
+ * This is intentionally a profile lookup, not a personalized cow model.
+ */
+export function calculateDairyReferenceDailyAmounts(profileId: string): DairyReferenceResponse {
+  const profile = LIVESTOCK_REQUIREMENT_PROFILES.find((item) => item.id === profileId);
+  if (!profile || profile.speciesId !== 'cattle' || !profile.id.startsWith('dairy-') || profile.status !== 'reference_profile') {
+    return { status: 'unavailable', reason: 'اختر ملفًا مرجعيًا للأبقار الحلاب من القائمة.' };
+  }
+
+  const dmiMetric = profile.metrics.find((metric) => metric.key === 'dmi');
+  if (!dmiMetric || typeof dmiMetric.value !== 'number' || dmiMetric.value <= 0) {
+    return { status: 'unavailable', reason: 'لا توجد قيمة DMI رقمية موثقة لهذا الملف؛ لن يتم تقديرها.' };
+  }
+  const dmi = dmiMetric.value;
+  const dailyMetrics: DairyReferenceDailyMetric[] = [];
+
+  for (const key of ['cp', 'rdp', 'rup', 'mp'] as const) {
+    const metric = profile.metrics.find((item) => item.key === key);
+    if (metric && typeof metric.value === 'number') {
+      dailyMetrics.push({
+        key,
+        labelAr: metric.labelAr,
+        concentration: metric.value,
+        concentrationUnit: '% DM',
+        dailyAmount: dmi * metric.value / 100,
+        dailyUnit: 'kg/day',
+      });
+    }
+  }
+
+  for (const key of ['nel', 'me'] as const) {
+    const metric = profile.metrics.find((item) => item.key === key);
+    if (metric && typeof metric.value === 'number') {
+      dailyMetrics.push({
+        key,
+        labelAr: metric.labelAr,
+        concentration: metric.value,
+        concentrationUnit: 'Mcal/kg DM',
+        dailyAmount: dmi * metric.value,
+        dailyUnit: 'Mcal/day',
+      });
+    }
+  }
+
+  for (const key of ['ca', 'p', 'mg'] as const) {
+    const metric = profile.metrics.find((item) => item.key === key);
+    if (metric && typeof metric.value === 'number') {
+      dailyMetrics.push({
+        key,
+        labelAr: metric.labelAr,
+        concentration: metric.value,
+        concentrationUnit: '% DM',
+        dailyAmount: dmi * metric.value * 10,
+        dailyUnit: 'g/day',
+      });
+    }
+  }
+
+  return {
+    status: 'calculated',
+    profile,
+    dryMatterIntakeKgDay: dmi,
+    dailyMetrics,
+    method: 'كمية العنصر اليومية المرجعية = DMI المنشور للحيوان المرجعي × تركيز العنصر في المادة الجافة. للطاقة: DMI × Mcal/kg DM. للمعادن: النسبة المئوية × DMI × 10 للتحويل إلى g/day.',
+  };
+}
