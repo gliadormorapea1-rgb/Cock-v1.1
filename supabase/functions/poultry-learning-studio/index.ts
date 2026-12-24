@@ -154,7 +154,7 @@ Deno.serve(async (request) => {
     const text = clean(source.text, 10000);
     const ref = clean(source.ref, 500);
     if (text) sourceManifest.push({ type, title, ...(ref ? { ref } : {}) });
-    return text ? `\\n\\n===== مصدر إضافي: ${title} (${type}) =====\\n${text}` : '';
+    return text ? `\n\n===== مصدر إضافي: ${title} (${type}) =====\n${text}` : '';
   }).join('').slice(0, 42000);
   const sourceText = (chapterSourceText + externalText).slice(0, 70000);
   if (!chapterTitle || sourceText.length < 100) return reply({ error: 'لم أجد محتوى كافيًا في الفصل أو المصادر الإضافية لإنشاء المادة التعليمية.' }, request, 400);
