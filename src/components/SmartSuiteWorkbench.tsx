@@ -421,7 +421,10 @@ export const SmartSuiteWorkbench: React.FC = () => {
           <strong style={{ fontSize: 12 }}>{finding.label}</strong>
           <p style={{ margin: '4px 0', fontSize: 10, color: 'var(--text-muted)' }}>الموضع: {finding.organ || 'غير محدد'} · النوع: {finding.kind || 'غير محدد'} · درجة النموذج: {typeof finding.confidence === 'number' ? (finding.confidence * 100).toFixed(0) + '%' : 'غير متاحة'}</p>
           {finding.note && <p style={{ margin: 0, fontSize: 11 }}>{finding.note}</p>}
-          <button type="button" style={{ ...action(), marginTop: 7 }} onClick={() => setNotes((value) => value + (value ? '\n' : '') + 'مراجعة صورة: ' + finding.label + ' — يلزم تأكيد يدوي.')}>إضافة للملاحظات للمراجعة</button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 7 }}>
+            <button type="button" style={action(acceptedVisionFindingIndexes.includes(index))} onClick={() => setAcceptedVisionFindingIndexes((items) => items.includes(index) ? items.filter((value) => value !== index) : [...items, index])}>{acceptedVisionFindingIndexes.includes(index) ? 'تم اعتمادها للتشخيص' : 'اعتماد الآفة للتشخيص'}</button>
+            <button type="button" style={action()} onClick={() => setNotes((value) => value + (value ? '\n' : '') + 'مراجعة صورة: ' + finding.label + ' — يلزم تأكيد يدوي.')}>إضافة للملاحظات</button>
+          </div>
         </div>)}
         <small style={{ color: 'var(--text-muted)' }}>لا تُضاف اقتراحات الصورة تلقائيًا إلى محرك التشخيص. راجع الوصف وسجله يدويًا بعد فحص العضو.</small>
       </div>}
