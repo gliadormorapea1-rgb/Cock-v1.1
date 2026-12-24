@@ -77,8 +77,28 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  }
  const lines=solution.variables.filter((item)=>item[1]>0.000001).map((item)=>({ingredientId:item[0],kg:item[1]}));
  const total=lines.reduce((sum,line)=>sum+line.kg,0);
+ const tolerance=Math.max(.001,batchKg*1e-7);
  if(Math.abs(total-batchKg)>Math.max(.01,batchKg*1e-6))return{status:'blocked',lines:[],costEgp:null,message:'فشل فحص وزن الناتج بعد التحسين؛ لم نعتمد الحل.',details:['المطلوب '+batchKg+' kg، الناتج '+total.toFixed(4)+' kg']};
- return{status:'optimal',lines,costEgp:solution.result,message:'حل أمثل رياضيًا وفق الأسعار والقيود المفعّلة فقط. لا يعني اكتمال التوازن إذا كانت قيود SID أو الفيتامينات غير مدخلة.',details:[]};
+ const lineMap=new Map(lines.map((line)=>[line.ingredientId,line.kg]));
+ const verification:string[]=[];
+ items.forEach((item)=>{
+  const kg=lineMap.get(item.id)||0;
+  const minKg=batchKg*item.minInclusionPct/100;
+  const maxKg=batchKg*item.maxInclusionPct/100;
+  if(kg<minKg-tolerance||kg>maxKg+tolerance)verification.push(item.name+' خارج حدود الاستخدام: '+kg.toFixed(5)+' kg');
+ });
+ selected.forEach((req)=>{
+  const actual=lines.reduce((sum,line)=>sum+line.kg*(ingredients.find((item)=>item.id===line.ingredientId)!.nutrients[req.key] as number),0);
+  const lower=req.value*batchKg;
+  const upper=(req.max??req.value)*batchKg;
+  const nutrientTolerance=Math.max(1e-6,Math.abs(lower)*1e-8);
+  if(actual<lower-nutrientTolerance)verification.push(req.label+' أقل من الحد الأدنى: '+(actual/batchKg).toFixed(6)+' '+req.unit);
+  if(req.kind==='range'&&actual>upper+Math.max(1e-6,Math.abs(upper)*1e-8))verification.push(req.label+' أعلى من الحد الأقصى: '+(actual/batchKg).toFixed(6)+' '+req.unit);
+ });
+ if(verification.length)return{status:'blocked',lines:[],costEgp:null,message:'لم يجتز حل Solver التحقق المستقل من القيود؛ لم يتم اعتماد التركيبة.',details:verification};
+ const verifiedCost=lines.reduce((sum,line)=>sum+line.kg*(ingredients.find((item)=>item.id===line.ingredientId)!.priceEgpKg as number),0);
+ if(!Number.isFinite(verifiedCost)||Math.abs(verifiedCost-solution.result)>Math.max(.01,Math.abs(verifiedCost)*1e-7))return{status:'blocked',lines:[],costEgp:null,message:'فشل التحقق المستقل من التكلفة؛ لم يتم اعتماد التركيبة.',details:['تكلفة Solver: '+solution.result,'التكلفة المعاد حسابها: '+verifiedCost]};
+ return{status:'optimal',lines,costEgp:verifiedCost,message:'حل أمثل رياضيًا وفق الأسعار والقيود المفعّلة فقط، واجتاز فحص الوزن والحدود والتغذية والتكلفة. لا يعني اكتمال التوازن إذا كانت قيود SID أو الفيتامينات غير مدخلة.',details:[]};
 }
 export function requirementStatus(value:number|null,req:Requirement):'missing'|'low'|'ok'|'high'{
  if(value===null||!Number.isFinite(value))return'missing';
