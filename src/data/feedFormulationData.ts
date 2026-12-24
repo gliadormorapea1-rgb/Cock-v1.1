@@ -118,7 +118,13 @@ export const SOURCE_REFERENCES=[
  {title:'Ravindran & Bryden 1999 – Amino acid availability in poultry',url:'https://doi.org/10.1071/AR98174',details:'مراجعة منهجيات تقدير إتاحة الأحماض الأمينية وتفضيل قياسات الهضم اللفائفي على تحليل الزرق.'},
  {title:'Pesti et al. 2024 – Teaching the principles of least-cost poultry feed formulation utilizing Solver',url:'https://pubmed.ncbi.nlm.nih.gov/38547672/',details:'Poultry Science 103:103636. يشرح استخدام الروتينات الخطية في Excel Solver لتعليم تركيب علائق الدواجن الأقل تكلفة.'},
  {title:'Khulel 2020 – Using Microsoft Excel in formulating poultry rations by linear programming',url:'https://epsj.journals.ekb.eg/article_95720_79a1ffd9748c6785eaa6b18f67966cf5.pdf',details:'تطبيق برمجة خطية لتركيب علائق دواجن باستخدام خامات شائعة وSolver.'},
- {title:'Microsoft Support – Define and solve a problem by using Solver',url:'https://support.microsoft.com/en-us/excel/define-and-solve-a-problem-by-using-solver',details:'التوثيق الرسمي يحدد الخلايا المتغيرة ودالة الهدف والقيود، ويشرح اختيار Simplex LP للمسائل الخطية.'}
+ {title:'Microsoft Support – Define and solve a problem by using Solver',url:'https://support.microsoft.com/en-us/excel/define-and-solve-a-problem-by-using-solver',details:'التوثيق الرسمي يحدد الخلايا المتغيرة ودالة الهدف والقيود، ويشرح اختيار Simplex LP للمسائل الخطية.'},
+ {title:'Feedtables – SID lysine in poultry feed ingredients',url:'https://www.feedtables.com/content/lysine-ileal-standardized-poultry',details:'قيم SID lysine في الدواجن بوحدة g/kg as-fed؛ منفصلة عن إجمالي اللايسين.'},
+ {title:'Feedtables – SID methionine in poultry feed ingredients',url:'https://www.feedtables.com/content/methionine-ileal-standardized-poultry',details:'قيم SID methionine في الدواجن بوحدة g/kg as-fed.'},
+ {title:'Feedtables – SID methionine + cystine in poultry feed ingredients',url:'https://www.feedtables.com/content/methionine-cystine-ileal-standardized-poultry',details:'قيم SID Met+Cys في الدواجن بوحدة g/kg as-fed.'},
+ {title:'Feedtables – SID threonine in poultry feed ingredients',url:'https://feedtables.com/content/threonine-ileal-standardized-poultry',details:'قيم SID threonine في الدواجن بوحدة g/kg as-fed.'},
+ {title:'Feedtables – SID valine in poultry feed ingredients',url:'https://www.feedtables.com/content/valine-ileal-standardized-poultry',details:'قيم SID valine في الدواجن بوحدة g/kg as-fed.'},
+ {title:'Feedtables – SID tryptophan in poultry feed ingredients',url:'https://www.feedtables.com/content/tryptophan-ileal-standardized-poultry',details:'قيم SID tryptophan في الدواجن بوحدة g/kg as-fed.'}
 ];
 
 export const ROSS_AA_RATIOS = [
