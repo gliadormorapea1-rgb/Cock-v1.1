@@ -59,7 +59,7 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
 export function requirementStatus(value:number|null,r:Requirement):'missing'|'low'|'ok'|'high'{
  if(value===null||!Number.isFinite(value))return'missing';
  if(r.kind==='range'){if(value<r.value-1e-6)return'low';if(value>(r.max??r.value)+1e-6)return'high';return'ok';}
- if(r.kind==='guidance'||r.kind==='added')return Math.abs(value-r.value)<1e-6?'ok':value<r.value?'low':'high';
+ if(r.kind==='guidance')return 'ok';
  return value+1e-6>=r.value?'ok':'low';
 }
 export function fmt(value:number|null,digits=3){return value===null||!Number.isFinite(value)?'غير متاح':value.toLocaleString('en-US',{maximumFractionDigits:digits});}
