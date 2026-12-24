@@ -67,7 +67,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [absentSigns, setAbsentSigns] = useState<string[]>([]);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [message, setMessage] = useState('');
-  const [visionEndpoint, setVisionEndpoint] = useState('');
+  const [visionEndpoint, setVisionEndpoint] = useState(() => import.meta.env.VITE_SUPABASE_URL?.trim() ? import.meta.env.VITE_SUPABASE_URL.trim().replace(/\\/$/, '') + '/functions/v1/poultry-image-triage' : '');
   const [visionBusy, setVisionBusy] = useState(false);
   const [visionFindings, setVisionFindings] = useState<VisionFinding[]>([]);
   const [visionModel, setVisionModel] = useState('');
@@ -196,15 +196,25 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const analyzeImage = async () => {
     setVisionError(''); setVisionFindings([]);
     if (!imageFiles.length) { setVisionError('ارفع صورة واحدة على الأقل أولًا.'); return; }
+    if (imageFiles.some((file) => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024)) { setVisionError('استخدم صور JPEG أو PNG أو WebP، بحجم لا يتجاوز 8 ميجابايت للصورة.'); return; }
     if (!/^https:\/\//i.test(visionEndpoint) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(visionEndpoint)) {
-      setVisionError('أدخل عنوان HTTPS لخدمة تحليل تملكها أو تثق بها. لا يوجد نموذج مستضاف مدمج في GitHub Pages.'); return;
+      setVisionError('أدخل عنوان HTTPS لخدمة تحليل تملكها أو تثق بها. خدمة التحليل تحتاج نشرًا وضبطًا منفصلًا.'); return;
     }
     setVisionBusy(true);
     try {
       const form = new FormData(); imageFiles.slice(0, 4).forEach((file) => form.append('images', file, file.name));
       form.append('task', 'poultry_gross_lesion_triage');
       form.append('constraints', 'Return only visible gross findings. Separate gross lesions from histopathology. Never diagnose disease from image alone.');
-      const response = await fetch(visionEndpoint, { method: 'POST', body: form, headers: { Accept: 'application/json' } });
+      const headers: Record<string, string> = { Accept: 'application/json' };
+      const supabaseVisionUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\\/$/, '') + '/functions/v1/poultry-image-triage';
+      if (supabase && visionEndpoint === supabaseVisionUrl) {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        if (!token) throw new Error('سجّل الدخول إلى حساب السحابة أولًا لاستخدام خدمة تحليل الصور.');
+        headers.Authorization = 'Bearer ' + token;
+        headers.apikey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+      }
+      const response = await fetch(visionEndpoint, { method: 'POST', body: form, headers });
       if (!response.ok) throw new Error('خدمة التحليل ردت برمز ' + response.status);
       const payload = await response.json() as VisionResponse;
       if (!Array.isArray(payload.findings)) throw new Error('استجابة الخدمة لا تطابق الصيغة المطلوبة: findings[]');
@@ -319,7 +329,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
     {tab === 'vision' && <>
       <div style={{ padding: 11, border: '1px solid var(--border)', borderRadius: 9, background: 'var(--bg-subtle)' }}>
         <strong style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12 }}><ShieldAlert size={15} /> موصل تحليل صور اختياري — ليس نموذجًا مستضافًا</strong>
-        <p style={{ fontSize: 11, lineHeight: 1.8, color: 'var(--text-secondary)', marginBottom: 0 }}>الموقع مستضاف كصفحات ثابتة ولا يحتوي على خادم استدلال أو مفتاح API. عند إدخال عنوان خدمتك والضغط على التحليل، سترسل الصور إلى ذلك الخادم. لا ترسل صورًا حساسة أو بيانات مزرعة دون موافقة. النتائج اقتراحات بصرية تحتاج مراجعة بشرية ولا تثبت المرض.</p>
+        <p style={{ fontSize: 11, lineHeight: 1.8, color: 'var(--text-secondary)', marginBottom: 0 }}>يمكنك استخدام Edge Function المرفقة مع Supabase بعد نشرها وضبط VISION_API_URL وVISION_API_KEY كأسرار على الخادم، أو إدخال عنوان خدمة موثوقة تملكها. لا يوضع مفتاح مزود النموذج داخل المتصفح. لا ترسل صورًا حساسة أو بيانات مزرعة دون موافقة. النتائج اقتراحات بصرية تحتاج مراجعة بشرية ولا تثبت المرض.</p>
       </div>
       <Field label="عنوان API لخدمة تحليل الصور (HTTPS)" value={visionEndpoint} onChange={setVisionEndpoint} placeholder="https://your-server.example/api/poultry-image-triage" />
       <label style={{ display: 'grid', gap: 6, fontSize: 11 }}>اختر حتى 4 صور للتشريح العياني<input type="file" accept="image/*" multiple onChange={(e) => setImageFiles(Array.from(e.target.files || []).slice(0, 4))} style={{ ...control, padding: 7 }} /></label>
