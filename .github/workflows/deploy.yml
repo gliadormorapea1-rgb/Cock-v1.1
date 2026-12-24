@@ -34,6 +34,8 @@ jobs:
         run: npm run test:smart-suite
       - name: Test cloud backend security
         run: npm run test:smart-cloud
+      - name: Test feed formulation calculations and LP solver
+        run: npm run test:feed-formulation
       - name: Build
         env:
           VITE_SUPABASE_URL: https://psmhgpkgjjmltswwlyvj.supabase.co
