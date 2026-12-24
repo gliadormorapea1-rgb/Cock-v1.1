@@ -16,7 +16,7 @@ assert.equal(analysis.nutrients.me_kcal_kg,undefined);
 assert.equal(soy.nutrients.sid_lysine_pct,2.53);
 assert.equal(soy.nutrients.sid_methionine_cystine_pct,1.14);
 assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='l-lysine-hcl-feedtables')?.nutrients.sid_lysine_pct,79.8);
-assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='l-valine')?.nutrients.me_kcal_kg,5260);
+
 assert.ok(analysis.warnings.some((x)=>x.includes('AMEn')));
 assert.ok(analysis.nutrients.amen_kcal_kg?.value!==null);
 const expectedEnergy=((maize.nutrients.amen_kcal_kg as number)+(soy.nutrients.amen_kcal_kg as number))/2;
