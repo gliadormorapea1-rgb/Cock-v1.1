@@ -114,6 +114,8 @@ const phaseBoundItem={...synthetic('phase','Phase bound',1,3000,1),phaseMaxInclu
 const phaseBoundResult=optimizeLeastCost([phaseBoundItem,synthetic('phase2','Other',2,4000,1)],100,[{key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:3000,kind:'minimum'}],['me_kcal_kg'],'starter');
 assert.equal(phaseBoundResult.status,'optimal');
 assert.ok((phaseBoundResult.lines.find(x=>x.ingredientId==='phase')?.kg??0)<=20.000001,'phase-specific inclusion cap must be applied by optimizer');
+const invalidPhaseBound=optimizeLeastCost([{...phaseBoundItem,phaseMaxInclusionPct:{starter:101}},synthetic('phase3','Other 2',2,4000,1)],100,[{key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:3000,kind:'minimum'}],['me_kcal_kg'],'starter');
+assert.equal(invalidPhaseBound.status,'blocked','phase-specific bounds above 100% must be rejected');
 
 const synthetic=(id:string,name:string,price:number,energy:number,lys:number,max=100):Ingredient=>({
  id,name,nameEn:name,category:'test',priceEgpKg:price,minInclusionPct:0,maxInclusionPct:max,
