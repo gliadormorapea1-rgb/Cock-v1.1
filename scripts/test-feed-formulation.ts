@@ -145,6 +145,8 @@ assert.ok(impossible.details.some((x)=>x.includes('B')));
 
 const blocked=optimizeLeastCost([testIngredients[0],{...testIngredients[1],nutrients:{me_kcal_kg:4000}}],100,requirements,['me_kcal_kg','sid_lysine_pct']);
 assert.equal(blocked.status,'blocked');
+const noEnergy=optimizeLeastCost(testIngredients,100,requirements,['sid_lysine_pct']);
+assert.equal(noEnergy.status,'blocked','least-cost optimization must require an energy constraint');
 
 assert.ok(Math.abs(convertToCanonical(1,'me_kcal_kg','MJ/kg')-239.005736)<1e-9);
 assert.ok(Math.abs(convertFromCanonical(239.005736,'me_kcal_kg','MJ/kg')-1)<1e-9);
