@@ -6,9 +6,9 @@ export interface RationResult {
  batchKg:number|null; ingredientResults:{ingredientId:string;inclusionPct:number;kg:number|null}[];
 }
 const weighted=(lines:LivestockRationLine[],ingredients:LivestockFeedIngredient[],field:keyof LivestockFeedIngredient):number|null=>{
- const total=lines.reduce((s,l)=>s+l.inclusionPct,0);if(total<=0)return null;
+ const active=lines.filter(line=>line.inclusionPct>0);const total=active.reduce((s,l)=>s+l.inclusionPct,0);if(total<=0)return null;
  let sum=0,weight=0;
- for(const line of lines){const item=ingredients.find(x=>x.id===line.ingredientId);const value=item?.[field];if(typeof value!=='number'||!Number.isFinite(value))return null;sum+=value*line.inclusionPct;weight+=line.inclusionPct;}
+ for(const line of active){const item=ingredients.find(x=>x.id===line.ingredientId);const value=item?.[field];if(typeof value!=='number'||!Number.isFinite(value))return null;sum+=value*line.inclusionPct;weight+=line.inclusionPct;}
  return weight?sum/weight:null;
 };
 export function calculateLivestockRation(lines:LivestockRationLine[],ingredients:LivestockFeedIngredient[],batchKg:number|null=null):RationResult{
