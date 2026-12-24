@@ -25,6 +25,7 @@ import { normalizeArabic } from '../utils/arabic';
 export const Sidebar: React.FC = () => {
   const { manifest, bookmarks, readChapters, sidebarOpen, setSidebarOpen } = useApp();
   const location = useLocation();
+  const isLivestock = location.pathname.startsWith('/livestock');
   const { slug: activeSlug } = useParams<{ slug?: string }>();
   const [tab, setTab] = useState<'all' | 'favs'>('all');
   const [filterText, setFilterText] = useState('');
@@ -78,6 +79,7 @@ export const Sidebar: React.FC = () => {
         <Link to="/" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/' ? 'active' : ''}`}><Home size={17} /><span>اختيار التخصص</span></Link>
         <Link to="/poultry" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/poultry' ? 'active' : ''}`}><Wheat size={17} /><span>قسم الدواجن</span></Link>
         <Link to="/livestock" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname.startsWith('/livestock') ? 'active' : ''}`}><Beef size={17} /><span>قسم الإنتاج الحيواني</span></Link>
+        {!isLivestock && <>
         <Link to="/diagnosis" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/diagnosis' ? 'active' : ''}`}><Stethoscope size={17} /><span>برنامج التشخيص التفريقي</span></Link>
         <Link to="/smart" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/smart' ? 'active' : ''}`}><BrainCircuit size={17} /><span>القسم الذكي</span></Link>
         <Link to="/assistant" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/assistant' ? 'active' : ''}`}><MessageCircle size={17} /><span>المساعد الحواري AI</span></Link>
@@ -88,8 +90,9 @@ export const Sidebar: React.FC = () => {
         <Link to="/library" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/library' ? 'active' : ''}`}><FileText size={17} /><span>مكتبة المراجع (PDF)</span></Link>
         <Link to="/favorites" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/favorites' ? 'active' : ''}`}><Bookmark size={17} /><span>المفضلة وسجل القراءة</span></Link>
         <Link to="/admin/images" onClick={closeOnMobile} className={`sidebar-home-link ${location.pathname === '/admin/images' ? 'active' : ''}`}><ImageIcon size={17} /><span>إدارة الصور</span></Link>
+        </>}
 
-        {grouped.length === 0 ? <div className="center-state" style={{ padding: '28px 12px', fontSize: '0.84rem' }}><Star size={24} opacity={0.45} /><span>{tab === 'favs' ? 'لا توجد فصول محفوظة في المفضلة بعد.' : 'لا توجد فصول مطابقة.'}</span></div> :
+        {!isLivestock && (grouped.length === 0 ? <div className="center-state" style={{ padding: '28px 12px', fontSize: '0.84rem' }}><Star size={24} opacity={0.45} /><span>{tab === 'favs' ? 'لا توجد فصول محفوظة في المفضلة بعد.' : 'لا توجد فصول مطابقة.'}</span></div> :
           grouped.map(({ part, chapters }) => {
             const isOpen = normFilter.length > 0 || tab === 'favs' || !!expandedParts[part.id];
             return <div className="sidebar-part" key={part.id}>
@@ -109,7 +112,7 @@ export const Sidebar: React.FC = () => {
                 })}
               </div>}
             </div>;
-          })}
+          }))}
       </nav>
     </aside>
   </>;
