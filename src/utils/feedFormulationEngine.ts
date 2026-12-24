@@ -28,7 +28,7 @@ export function calculateFormula(lines:FormulaLine[],ingredients:Ingredient[]):F
  if(invalidLines.length)warnings.push('توجد أسطر بكميات سالبة/غير رقمية أو بخامات غير معروفة؛ لم تدخل في الحساب. راجع الأسطر قبل اعتماد النتيجة.');
  if(!totalKg)warnings.push('أدخل كميات خامات أكبر من صفر.');
  if(active.length&&!costComplete)warnings.push('سعر خامة واحدة على الأقل غير محدد؛ التكلفة غير مكتملة.');
- if(active.length&&(!nutrients.me_kcal_kg||nutrients.me_kcal_kg.value===null))warnings.push('قيمة ME غير مكتملة أو غير موحدة؛ AMEn من Feedipedia محفوظة في حقل منفصل ولا تُستخدم بديلًا تلقائيًا عن ME.');
+ if(active.length){const completeME=active.every((line)=>Number.isFinite(map.get(line.ingredientId)!.nutrients.me_kcal_kg));const completeAMEn=active.every((line)=>Number.isFinite(map.get(line.ingredientId)!.nutrients.amen_kcal_kg));if(!completeME&&!completeAMEn)warnings.push('بيانات الطاقة غير مكتملة أو مختلطة: يلزم ME لكل الخامات أو AMEn لكل الخامات؛ لا تستخدم أحد الأساسين بدل الآخر.');}
  return{totalKg,costEgp,costPerKg:costEgp!==null&&totalKg>0?costEgp/totalKg:null,nutrients,warnings};
 }
 
