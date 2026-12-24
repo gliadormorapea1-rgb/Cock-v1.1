@@ -21,6 +21,8 @@ import { SmartSectionPage } from './pages/SmartSectionPage';
 import { AssistantChatPage } from './pages/AssistantChatPage';
 import { LearningStudioPage } from './pages/LearningStudioPage';
 import { FeedFormulationPage } from './pages/FeedFormulationPage';
+import { SpecialtySelectorPage } from './pages/SpecialtySelectorPage';
+import { LivestockPage } from './pages/LivestockPage';
 
 const AppShell: React.FC = () => {
   const { toast } = useApp();
@@ -106,7 +108,9 @@ const AppShell: React.FC = () => {
         <Sidebar />
         <main className="main-area">
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<SpecialtySelectorPage />} />
+            <Route path="/poultry" element={<HomePage />} />
+            <Route path="/livestock" element={<LivestockPage />} />
             <Route path="/chapter/:slug" element={<ChapterPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/archive" element={<ArchivePage />} />
