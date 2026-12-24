@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 const source = fs.readFileSync('src/components/SmartSuiteWorkbench.tsx', 'utf8');
 const page = fs.readFileSync('src/pages/SmartSectionPage.tsx', 'utf8');
+const diagnosis = fs.readFileSync('supabase/functions/poultry-case-diagnosis/index.ts', 'utf8');
+const imageTriage = fs.readFileSync('supabase/functions/poultry-image-triage/index.ts', 'utf8');
 
 for (const token of [
   'population', 'sick', 'dead', 'feedIntake', 'waterIntake', 'vaccination',
@@ -23,4 +25,12 @@ assert.ok(source.includes('type VisionFinding = { label: string; imageIndex?: nu
 assert.ok(!source.includes('finding.confidence'), 'The UI must not present uncalibrated model confidence as a diagnostic score.');
 assert.ok(source.includes('reviewed: false'), 'New knowledge must start unreviewed.');
 assert.ok(source.includes('scoreGlobalCase(item.signs)'), 'Case reports must show transparent finding-based candidates.');
+for (const token of ['GEMINI_API_KEY', 'systemInstruction', 'GLOBAL_SOURCES', 'recommendedConfirmatoryTests', 'feedIntake', 'waterIntake', 'vaccination', 'medications']) {
+  assert.ok(diagnosis.includes(token), 'Diagnosis engine must include: ' + token);
+}
+assert.ok(!diagnosis.includes('OPENAI_API_KEY') && !diagnosis.includes('api.openai.com'), 'Diagnosis engine must not depend on paid OpenAI configuration.');
+assert.ok(diagnosis.includes('لا تتظاهر باليقين') || diagnosis.includes('لا تتظاهر'), 'Diagnosis prompt must require cautious abstention.');
+assert.ok(diagnosis.includes('مستويات الدعم وصفية'), 'Diagnosis prompt must avoid calibrated probability claims.');
+assert.ok(imageTriage.includes('GEMINI_API_KEY'), 'Image triage must use the server-side Gemini secret.');
+assert.ok(imageTriage.includes('imageIndex'), 'Image findings must preserve per-image traceability.');
 console.log('Smart suite contract checks passed.');
