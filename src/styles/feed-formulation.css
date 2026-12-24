@@ -99,3 +99,53 @@
 @media(max-width:600px){.feed-composition-row{grid-template-columns:100px minmax(60px,1fr) 55px;gap:6px;font-size:.7rem}.feed-meter{width:75px}}
 
 .feed-ingredients-table td:first-child input{display:block;width:160px;max-width:100%;margin:4px 0;padding:5px 6px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font:500 .72rem var(--font-sans)}
+
+
+/* Ingredient database: grouped cards instead of a very wide editable table */
+.feed-ingredients-panel{padding:22px}
+.feed-ingredients-heading{align-items:center}
+.feed-ingredient-actions{justify-content:flex-start;max-width:520px}
+.feed-ingredient-toolbar{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(180px,1fr) auto;gap:12px;align-items:end;padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--bg-subtle);margin:18px 0}
+.feed-ingredient-toolbar label{display:flex;flex-direction:column;gap:6px;font-size:.78rem;font-weight:800;color:var(--text-secondary)}
+.feed-ingredient-toolbar input,.feed-ingredient-toolbar select,.feed-ingredient-fields input,.feed-ingredient-fields textarea,.feed-nutrient-edit-grid input{width:100%;min-width:0;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);padding:9px 10px;font:500 .82rem var(--font-sans)}
+.feed-ingredient-count{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:110px;padding:7px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-elevated)}
+.feed-ingredient-count strong{font-size:1.2rem;color:var(--primary);font-variant-numeric:tabular-nums}
+.feed-ingredient-count span{font-size:.68rem;color:var(--text-muted);white-space:nowrap}
+.feed-ingredient-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.feed-ingredient-card{min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--bg-elevated);padding:15px;box-shadow:var(--shadow-xs)}
+.feed-ingredient-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.feed-ingredient-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.feed-ingredient-symbol{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:var(--primary-soft);color:var(--primary)}
+.feed-ingredient-identity h3{font-size:.98rem;font-weight:900;margin:0}
+.feed-ingredient-identity p{font-size:.72rem;color:var(--text-muted);margin:3px 0 0}
+.feed-ingredient-tags{display:flex;gap:6px;flex-wrap:wrap}
+.feed-ingredient-tags span{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:.67rem;font-weight:800}
+.feed-tag-reference{background:var(--primary-soft);color:var(--primary)}
+.feed-tag-custom{background:var(--bg-subtle);color:var(--text-secondary)}
+.feed-tag-price{background:var(--bg-subtle);color:var(--text-secondary);direction:rtl}
+.feed-ingredient-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.feed-ingredient-quick-grid label{display:flex;flex-direction:column;gap:5px;font-size:.7rem;font-weight:800;color:var(--text-muted)}
+.feed-ingredient-quick-grid .feed-number{width:100%;min-width:0;max-width:none;padding:8px}
+.feed-ingredient-details{border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.feed-ingredient-details summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 2px;cursor:pointer;list-style:none;font-size:.78rem;font-weight:900;color:var(--primary)}
+.feed-ingredient-details summary::-webkit-details-marker{display:none}
+.feed-ingredient-details summary:after{content:'＋';font-size:1rem}
+.feed-ingredient-details[open] summary:after{content:'−'}
+.feed-details-hint{font-size:.67rem;color:var(--text-muted);font-weight:600;margin-right:auto}
+.feed-ingredient-detail-body{display:grid;gap:14px;padding:4px 0 14px}
+.feed-ingredient-section h4{font-size:.78rem;font-weight:900;margin:0 0 9px;color:var(--text-secondary)}
+.feed-ingredient-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.feed-ingredient-fields label,.feed-nutrient-edit-grid label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:.7rem;font-weight:800;color:var(--text-muted)}
+.feed-ingredient-fields textarea{min-height:58px;resize:vertical}
+.feed-ingredient-fields .feed-field-wide{grid-column:1/-1}
+.feed-nutrient-edit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.feed-nutrient-edit-grid label{padding:8px;border:1px solid var(--border);border-radius:9px;background:var(--bg-subtle)}
+.feed-nutrient-edit-grid label>span{display:flex;justify-content:space-between;gap:4px}
+.feed-nutrient-edit-grid label small{font-size:.63rem;color:var(--text-muted);font-weight:600;direction:ltr}
+.feed-nutrient-edit-grid input{padding:7px;font-size:.76rem;direction:ltr;text-align:left}
+.feed-edited-note{font-size:.68rem;color:var(--amber);margin:8px 0 0}
+.feed-ingredient-card-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;font-size:.66rem;color:var(--text-muted)}
+.feed-danger-text{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--rose);font:800 .72rem var(--font-sans);cursor:pointer}
+.feed-ingredient-empty{grid-column:1/-1;padding:30px;text-align:center;border:1px dashed var(--border-strong);border-radius:12px;color:var(--text-muted);font-size:.85rem}
+@media(max-width:900px){.feed-ingredient-list{grid-template-columns:1fr}.feed-ingredient-toolbar{grid-template-columns:1fr 1fr}.feed-ingredient-count{grid-column:1/-1;align-items:flex-start}}
+@media(max-width:600px){.feed-ingredients-panel{padding:13px}.feed-ingredient-toolbar{grid-template-columns:1fr}.feed-ingredient-count{grid-column:auto;align-items:center}.feed-ingredient-quick-grid{grid-template-columns:1fr 1fr}.feed-ingredient-quick-grid label:first-child{grid-column:1/-1}.feed-nutrient-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feed-ingredient-fields{grid-template-columns:1fr}.feed-ingredient-fields .feed-field-wide{grid-column:auto}.feed-ingredient-card{padding:12px}.feed-ingredient-card-top{align-items:flex-start}.feed-ingredient-tags{width:100%}.feed-ingredient-card-footer{align-items:flex-start;flex-direction:column}}
