@@ -30,6 +30,10 @@ jobs:
         run: npm run validate:diagnosis
       - name: Test published diagnosis cases
         run: npm run test:diagnosis-cases
+      - name: Test Smart Suite contracts
+        run: npm run test:smart-suite
+      - name: Test cloud backend security
+        run: npm run test:smart-cloud
       - name: Build
         run: npm run build
       - name: Upload artifact
