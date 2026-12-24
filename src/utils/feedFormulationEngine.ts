@@ -48,6 +48,7 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  const invalidRequirements=selected.filter((item)=>!Number.isFinite(item.value)||item.value<0||(item.kind==='range'&&(!Number.isFinite(item.max??item.value)||(item.max??item.value)<item.value)));
  if(invalidRequirements.length)return{status:'blocked',lines:[],costEgp:null,message:'هناك قيد غذائي بقيمة غير صحيحة أو حد أعلى أقل من الحد الأدنى.',details:invalidRequirements.map((item)=>item.label)};
  if(!selected.length)return{status:'blocked',lines:[],costEgp:null,message:'اختر قيدًا غذائيًا واحدًا على الأقل قبل التحسين.',details:[]};
+ if(!selected.some((item)=>item.key==='me_kcal_kg'||item.key==='amen_kcal_kg'))return{status:'blocked',lines:[],costEgp:null,message:'لا يمكن تشغيل أقل تكلفة دون تفعيل قيد الطاقة (ME أو AMEn) المطابق لملف السلالة.',details:['فعّل قيد الطاقة أولًا؛ لا يجوز أن يختار المحسّن خامات دون موازنة كثافة الطاقة.']};
  const missing:string[]=[];
  selected.forEach((req)=>items.forEach((item)=>{
   const value=item.nutrients[req.key];
