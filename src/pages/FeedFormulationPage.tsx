@@ -152,7 +152,7 @@ export const FeedFormulationPage:React.FC=()=>{
    {name:'مكونات العليقة',rows:[['الخامة','الاسم الإنجليزي','النوع','الكمية kg','النسبة %','السعر EGP/kg','تكلفة السطر EGP','المصدر','رابط المصدر','مصدر SID','رابط SID'],...formulaRows]},
    {name:'التحليل الغذائي',rows:[['العنصر','English','الحد الأدنى','الحد الأعلى','الموجود','الفرق عن الحد الأدنى','الوحدة','نوع القيد'],...nutritionRows]},
    {name:'قاعدة الخامات',rows:[['الخامة','English','النوع','السعر EGP/kg','أقل %','أعلى %',...NUTRIENT_FIELDS.map((field)=>field.label+' ('+field.unit+')'),'المصدر','رابط المصدر','مصدر SID','رابط SID','أساس القيم','ملاحظات','حقول عُدلت يدويًا'],...databaseRows]},
-   {name:'المراجع',rows:[['المرجع','الرابط','التفاصيل'],...SOURCE_REFERENCES.map((x)=>[x.title,x.url,x.details])]}
+   {name:'المراجع',rows:[['المرجع','الرابط','التفاصيل'],...(amenTarget!==null&&amenTargetSource?[[amenTargetSource,amenTargetUrl,'User-defined AMEn minimum: '+amenTarget+' kcal/kg']]:[]),...SOURCE_REFERENCES.map((x)=>[x.title,x.url,x.details])]}
   ];
   const bytes=createXlsxWorkbook(sheets);
   saveBlob('broiler-feed-formulation-report.xlsx',bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
