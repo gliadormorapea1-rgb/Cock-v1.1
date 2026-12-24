@@ -100,8 +100,9 @@ function cobbProfile(id:string,label:string,weightLabel:string,ds:CP[]):Requirem
  const base=REQUIREMENT_PROFILES.find(p=>p.breed==='Ross 308'&&p.weightLabel==='> 3.5 kg')!;
  return {id,label,breed:'Cobb 500',weightLabel,reference:COBB_SOURCE,edition:'2022',phases:ds.map((d,i)=>({id:d.id,label:d.label,age:d.age,requirements:base.phases[Math.min(i,4)].requirements.map((r):Requirement=>{
  let q={...r,source:COBB_SOURCE,sourceUrl:COBB_URL,updatedAt:'2026-12-24',basis:'Cobb500 2022; recommended nutrient levels. AMEn and digestible amino acids as stated by Cobb.'};
+ const sourceAk:NutrientKey[]=['sid_lysine_pct','sid_methionine_cystine_pct','sid_methionine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct'];
  const ak:NutrientKey[]=['digestible_lysine_pct','digestible_methionine_cystine_pct','digestible_methionine_pct','digestible_threonine_pct','digestible_valine_pct','digestible_isoleucine_pct','digestible_arginine_pct','digestible_tryptophan_pct','digestible_leucine_pct'];
- const ai=ak.indexOf(r.key);
+ const ai=sourceAk.indexOf(r.key);
  if(r.key==='me_kcal_kg'){q.key='amen_kcal_kg';q.label='طاقة AMEn حسب Cobb';q.labelEn='AMEn (Cobb)';q.value=d.e;}
  else if(ai>=0){q.key=ak[ai];q.value=d.a[ai];q.label='Digestible '+r.label;q.labelEn='Digestible '+r.labelEn;q.note='قيمة الأحماض الأمينية القابلة للهضم حسب Cobb؛ ليست SID. يلزم توفر نفس الأساس في مصفوفة الخامات قبل إدخالها في التحسين.';}
  else if(r.key==='cp_pct'){q.value=d.cp[0];q.max=d.cp[1];q.kind='range';q.note='مدى البروتين الخام الإرشادي من جدول Cobb؛ الأولوية لتوازن الأحماض الأمينية.';}
