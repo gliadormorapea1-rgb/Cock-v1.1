@@ -7,6 +7,7 @@ const input:React.CSSProperties={width:'100%',minWidth:0,padding:'10px 11px',bor
 const categories:{id:'all'|LivestockDiseaseCategory;label:string}[]=[
 {id:'all',label:'كل التصنيفات'},{id:'viral',label:'فيروسية'},{id:'bacterial_toxin',label:'بكتيرية/سموم'},{id:'metabolic',label:'أيضية'},{id:'parasitic',label:'طفيلية'},{id:'other',label:'أخرى'}
 ];
+const DISEASE_SPECIES=LIVESTOCK_SPECIES.filter(s=>s.id==='cattle'||s.id==='buffalo');
 const urgencyLabel={emergency:'اشتباه طارئ',high:'يحتاج تدخلًا سريعًا',routine:'متابعة بيطرية'};
 export const LivestockDiseaseLibrary:React.FC=()=>{
  const [species,setSpecies]=useState<'all'|LivestockSpeciesId>('all');
@@ -18,7 +19,7 @@ export const LivestockDiseaseLibrary:React.FC=()=>{
  return <section style={{marginTop:22,paddingTop:20,borderTop:'1px solid var(--border)'}}>
   <div style={{marginBottom:14}}><h3>مكتبة الأمراض البيطرية</h3><p>مرجع تعليمي منظم حسب النوع والعامل المسبب والأعراض والتشخيص والوقاية. المحتوى لا يشخّص الحيوان ولا يستبدل الطبيب أو تعليمات الطب البيطري الرسمية.</p></div>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:10,marginBottom:14}}>
-   <label>نوع الحيوان<select style={input} value={species} onChange={e=>{setSpecies(e.target.value as 'all'|LivestockSpeciesId);setExpanded(null);}}><option value="all">كل الأنواع</option>{LIVESTOCK_SPECIES.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+   <label>نوع الحيوان<select style={input} value={species} onChange={e=>{setSpecies(e.target.value as 'all'|LivestockSpeciesId);setExpanded(null);}}><option value="all">كل الأنواع</option>{DISEASE_SPECIES.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
    <label>تصنيف المرض<select style={input} value={category} onChange={e=>{setCategory(e.target.value as 'all'|LivestockDiseaseCategory);setExpanded(null);}}>{categories.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
    <label>ابحث عن مرض أو مسبب أو عرض<input style={input} value={query} onChange={e=>setQuery(e.target.value)} placeholder="مثال: حمى، إسهال، فيروس..."/></label>
   </div>
