@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import type {LivestockAnimal,LivestockEvent,LivestockEventType} from '../data/livestockData';
-import {calculateExpectedDate,calculateWeightChange,getUpcomingHealthFollowUps,summarizeFinancials,summarizeMilkProduction} from '../utils/livestockOperationsEngine';
+import {calculateExpectedDate,calculateExpensePerMilkUnit,calculateWeightChange,getUpcomingCalvingDates,getUpcomingHealthFollowUps,summarizeFinancials,summarizeMilkProduction} from '../utils/livestockOperationsEngine';
 
 type OperationsTab='reproduction'|'health'|'production'|'economics';
 type Props={tab:OperationsTab;animals:LivestockAnimal[];events:LivestockEvent[];onAddEvent:(event:LivestockEvent)=>void};
@@ -28,6 +28,8 @@ export const LivestockOperationsPanel:React.FC<Props>=({tab,animals,events,onAdd
  const milk=useMemo(()=>summarizeMilkProduction(events,fromDate),[events,fromDate]);
  const finance=useMemo(()=>summarizeFinancials(events,fromDate,today()),[events,fromDate]);
  const followUps=useMemo(()=>getUpcomingHealthFollowUps(events,today()),[events]);
+ const calvingDates=useMemo(()=>getUpcomingCalvingDates(events,today()),[events]);
+ const expensePerMilk=useMemo(()=>calculateExpensePerMilkUnit(events,fromDate,today()),[events,fromDate]);
  const weightRows=useMemo(()=>animals.map(a=>({animal:a,change:calculateWeightChange(events,a.id)})).filter(x=>x.change),[animals,events]);
  const expectedDate=tab==='reproduction'&&kind==='تلقيح'&&gestationDays!==''?calculateExpectedDate(date,Number(gestationDays)):null;
  const add=(type:LivestockEventType,title:string,extra:string,qty:number|null=null,unitValue='',amountValue:number|null=null)=>{
@@ -73,6 +75,7 @@ export const LivestockOperationsPanel:React.FC<Props>=({tab,animals,events,onAdd
     <label style={{gridColumn:'1/-1'}}>ملاحظات / رقم التلقيح / نتيجة الفحص<textarea style={field} rows={2} value={details} onChange={e=>setDetails(e.target.value)}/></label>
     <div style={{gridColumn:'1/-1'}}>{expectedDate?<p>موعد الولادة التقديري: <b>{expectedDate}</b> — تقدير حسابي مبني على المدة التي أدخلتها وليس تشخيصًا للحمل.</p>:null}<button style={primary}>حفظ الحدث التناسلي</button></div>
    </form>
+   <div style={{marginTop:14}}><b>مواعيد الولادة التقديرية المسجلة</b>{calvingDates.length?<ul>{calvingDates.map(x=><li key={x.id}>{x.expectedDate} — {x.animalTag}</li>)}</ul>:<p>لا توجد مواعيد ولادة تقديرية مستقبلية. تظهر المواعيد عند تسجيل تلقيح وإدخال مدة الحمل.</p>}</div>
   </>}
   {tab==='health'&&<>
    <p>سجّل التحصين أو الفحص أو العلاج، وأدخل موعد المتابعة حسب تعليمات الطبيب والبرنامج البيطري المحلي. لا يفرض النظام جدول جرعات أو جرعات دوائية غير موثقة.</p>
@@ -89,7 +92,8 @@ export const LivestockOperationsPanel:React.FC<Props>=({tab,animals,events,onAdd
   </>}
   {tab==='production'&&<>
    <p>سجّل اللبن أو الوزن الدوري. تُحسب المؤشرات من السجلات المدخلة فقط؛ لا تُستنتج إنتاجية غير مسجلة.</p>
-   <div style={{display:'flex',gap:10,alignItems:'end',flexWrap:'wrap',marginBottom:12}}><label>الفترة<select style={field} value={period} onChange={e=>setPeriod(e.target.value)}><option value='7'>آخر 7 أيام</option><option value='30'>آخر 30 يومًا</option><option value='90'>آخر 90 يومًا</option></select></label><div>إجمالي اللبن: <b>{money(milk.total)} لتر/وحدة مسجلة</b></div><div>عدد السجلات: <b>{milk.records}</b></div><div>متوسط السجل: <b>{money(milk.averagePerRecord)}</b></div></div>
+   <div style={{display:'flex',gap:10,alignItems:'end',flexWrap:'wrap',marginBottom:12}}><label>الفترة<select style={field} value={period} onChange={e=>setPeriod(e.target.value)}><option value='7'>آخر 7 أيام</option><option value='30'>آخر 30 يومًا</option><option value='90'>آخر 90 يومًا</option></select></label><div>إجمالي اللبن: <b>{milk.total===null?'وحدات مختلفة':money(milk.total)+' '+(milk.totalsByUnit[0]?.unit??'')}</b></div><div>عدد السجلات: <b>{milk.records}</b></div><div>متوسط السجل: <b>{money(milk.averagePerRecord)}</b></div></div>
+   {milk.totalsByUnit.length>1&&<p>الإجماليات مفصولة حسب الوحدة حتى لا نجمع اللترات بالكيلوجرام: {milk.totalsByUnit.map(x=>x.unit+': '+money(x.total)).join(' · ')}</p>}
    <form onSubmit={submit} style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:10}}>
     <label>الحيوان<select style={field} value={animalId} onChange={e=>setAnimalId(e.target.value)}><option value=''>القطيع العام</option>{animals.map(a=><option key={a.id} value={a.id}>{a.tag}</option>)}</select></label>
     <label>نوع القياس<select style={field} value={kind} onChange={e=>{setKind(e.target.value);setUnit(e.target.value==='weight'?'كجم':'لتر');}}><option value='milk'>لبن</option><option value='weight'>وزن الجسم</option></select></label>
@@ -106,6 +110,7 @@ export const LivestockOperationsPanel:React.FC<Props>=({tab,animals,events,onAdd
    <label>الفترة<select style={{...field,maxWidth:220}} value={period} onChange={e=>setPeriod(e.target.value)}><option value='30'>آخر 30 يومًا</option><option value='90'>آخر 90 يومًا</option><option value='365'>آخر سنة</option></select></label>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:10,margin:'12px 0'}}>{[['الإيرادات',finance.incomeEgp],['المصروفات',finance.expensesEgp],['صافي النتيجة',finance.netEgp]].map(([label,value])=><div key={String(label)} style={{border:'1px solid var(--border)',borderRadius:10,padding:12}}><small>{label}</small><div style={{fontSize:21,fontWeight:800}}>{money(Number(value))} ج.م</div></div>)}</div>
    <p>عدد عمليات البيع: {finance.incomeCount} · عدد المصروفات: {finance.expenseCount}. صافي النتيجة هنا = الإيرادات المسجلة − المصروفات المسجلة، وليس صافي ربح محاسبي شاملًا ما لم تُسجّل جميع التكاليف.</p>
+   <p>المصروفات المسجلة لكل وحدة لبن: <b>{expensePerMilk===null?'غير متاح (سجّل اللبن بوحدة موحدة وجميع المصروفات)':money(expensePerMilk)+' ج.م / '+(milk.totalsByUnit[0]?.unit??'وحدة')}</b>. هذا مؤشر تشغيلي تقريبي وليس تكلفة إنتاج محاسبية كاملة.</p>
    <form onSubmit={submit} style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:10}}>
     <label>الحيوان (اختياري)<select style={field} value={animalId} onChange={e=>setAnimalId(e.target.value)}><option value=''>القطيع العام</option>{animals.map(a=><option key={a.id} value={a.id}>{a.tag}</option>)}</select></label>
     <label>نوع العملية<select style={field} value={kind} onChange={e=>setKind(e.target.value)}><option value='expense'>مصروف</option><option value='sale'>إيراد / بيع</option></select></label>
