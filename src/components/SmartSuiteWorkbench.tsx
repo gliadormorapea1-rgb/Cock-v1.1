@@ -16,7 +16,8 @@ type CustomDisease = {
 };
 type WorkspaceData = { version: 1; cases: CaseRecord[]; customDiseases: CustomDisease[] };
 type VisionFinding = { label: string; imageIndex?: number; organ?: string; kind?: string; note?: string };
-type VisionResponse = { findings?: VisionFinding[]; model?: string; disclaimer?: string };
+type VisionOrgan = { imageIndex: number; organ: string; organEn?: string; visibility: 'clear' | 'partial' | 'unclear'; condition: 'no_visible_lesion' | 'lesion' | 'cannot_assess'; description?: string; lesionDescription?: string };
+type VisionResponse = { organs?: VisionOrgan[]; findings?: VisionFinding[]; model?: string; disclaimer?: string };
 type DiagnosisResponse = {
   summary: string;
   rankedDifferentials: Array<{ diseaseId: string; diseaseName: string; supportingEvidence: string[]; contradictingEvidence: string[]; reasoning: string; supportLevel: 'strong' | 'moderate' | 'weak' }>;
@@ -96,6 +97,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [visionEndpoint, setVisionEndpoint] = useState(() => import.meta.env.VITE_SUPABASE_URL?.trim() ? import.meta.env.VITE_SUPABASE_URL.trim().replace(/\/$/, '') + '/functions/v1/poultry-image-triage' : '');
   const [visionBusy, setVisionBusy] = useState(false);
   const [visionFindings, setVisionFindings] = useState<VisionFinding[]>([]);
+  const [visionOrgans, setVisionOrgans] = useState<VisionOrgan[]>([]);
   const [visionModel, setVisionModel] = useState('');
   const [visionError, setVisionError] = useState('');
   const [diagnosisBusy, setDiagnosisBusy] = useState(false);
@@ -248,7 +250,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
   };
   const deleteCustomDisease = (id: string) => save({ ...workspace, customDiseases: workspace.customDiseases.filter((item) => item.id !== id) });
   const analyzeImage = async () => {
-    setVisionError(''); setVisionFindings([]); setAcceptedVisionFindingIndexes([]);
+    setVisionError(''); setVisionFindings([]); setVisionOrgans([]); setAcceptedVisionFindingIndexes([]);
     if (!imageFiles.length) { setVisionError('ارفع صورة واحدة على الأقل أولًا.'); return; }
     if (imageFiles.some((file) => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024)) { setVisionError('استخدم صور JPEG أو PNG أو WebP، بحجم لا يتجاوز 8 ميجابايت للصورة.'); return; }
     if (!/^https:\/\//i.test(visionEndpoint) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(visionEndpoint)) {
@@ -257,8 +259,8 @@ export const SmartSuiteWorkbench: React.FC = () => {
     setVisionBusy(true);
     try {
       const form = new FormData(); imageFiles.slice(0, 4).forEach((file) => form.append('images', file, file.name));
-      form.append('task', 'poultry_gross_lesion_triage');
-      form.append('constraints', 'Analyze every image independently. Write every user-facing finding field (label, organ, note) in clear, concise Arabic. Keep established scientific disease names such as Eimeria tenella in Latin when relevant, but do not diagnose disease from the image alone. Return only directly visible gross lesions with a matching visible organ and the correct zero-based imageIndex. Do not guess organs or invent lesions. If uncertain or normal, return no finding. Do not return confidence scores. Keep kind exactly gross for schema compatibility.');
+      form.append('task', 'poultry_organ_inventory_and_gross_lesion_triage');
+      form.append('constraints', 'For every image, return a separate inventory of every organ or anatomical structure that is actually visible and identifiable, including organs with no visible gross lesion. Separate organs[] from findings[]. For each organ provide imageIndex, Arabic organ, organEn, visibility (clear/partial/unclear), condition (no_visible_lesion/lesion/cannot_assess), and a short Arabic description. Do not list organs merely because they are expected to exist. Never call an unpictured organ absent or normal. Use no_visible_lesion only when the pictured organ is sufficiently clear and no gross lesion is visible. findings[] must contain only directly visible gross lesions, in Arabic, with kind exactly gross and the matching imageIndex and organ. Do not diagnose a disease from the image.');
       const headers: Record<string, string> = { Accept: 'application/json' };
       const supabaseVisionUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '') + '/functions/v1/poultry-image-triage';
       if (supabase && visionEndpoint === supabaseVisionUrl) {
@@ -271,7 +273,8 @@ export const SmartSuiteWorkbench: React.FC = () => {
       const response = await fetch(visionEndpoint, { method: 'POST', body: form, headers });
       if (!response.ok) throw new Error('خدمة التحليل ردت برمز ' + response.status);
       const payload = await response.json() as VisionResponse;
-      if (!Array.isArray(payload.findings)) throw new Error('استجابة الخدمة لا تطابق الصيغة المطلوبة: findings[]');
+      if (!Array.isArray(payload.organs) || !Array.isArray(payload.findings)) throw new Error('استجابة الخدمة لا تطابق الصيغة المطلوبة: organs[] و findings[]');
+      setVisionOrgans(payload.organs.filter((item) => item && typeof item.organ === 'string' && Number.isInteger(item.imageIndex)).slice(0, 120));
       setVisionFindings(payload.findings.filter((item) => item && typeof item.label === 'string' && typeof item.kind === 'string' && item.kind.trim().toLowerCase() === 'gross').slice(0, 30).map((item) => ({ ...item, kind: 'gross' })));
       setVisionModel(payload.model || 'نموذج غير محدد');
       setMessage('وصلت اقتراحات النموذج. راجعها يدويًا قبل إضافتها للحالة.');
@@ -429,6 +432,23 @@ export const SmartSuiteWorkbench: React.FC = () => {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>{imageFiles.map((file) => <span key={file.name} style={{ padding: 7, border: '1px solid var(--border)', borderRadius: 8, fontSize: 10 }}><ImageIcon size={12} style={{ verticalAlign: 'middle' }} /> {file.name}</span>)}</div>
       <button type="button" disabled={visionBusy} onClick={analyzeImage} style={{ ...action(true), opacity: visionBusy ? .6 : 1 }}><Camera size={14} /> {visionBusy ? 'جاري إرسال الصور وتحليلها...' : 'إرسال الصور للتحليل'}</button>
       {visionError && <p role="alert" style={{ color: 'var(--danger, #b45309)', fontSize: 11 }}>{visionError}</p>}
+      {visionOrgans.length > 0 && <div style={{ display: 'grid', gap: 8 }}>
+        <strong style={{ fontSize: 12 }}>الأعضاء والتراكيب التي تعرّف عليها النموذج ({visionOrgans.length})</strong>
+        {visionOrgans.map((organ, index) => <article key={index} style={{ ...panel, background: 'var(--bg)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+            <strong style={{ fontSize: 12 }}>{organ.organ}{organ.organEn ? ' · ' + organ.organEn : ''}</strong>
+            <small style={{ color: 'var(--text-muted)', fontSize: 10 }}>الصورة: {imageFiles[organ.imageIndex]?.name || (organ.imageIndex + 1)}</small>
+          </div>
+          <small style={{ display: 'block', marginTop: 4, color: 'var(--text-muted)', fontSize: 10 }}>
+            الظهور: {organ.visibility === 'clear' ? 'واضح' : organ.visibility === 'partial' ? 'ظاهر جزئيًا' : 'غير واضح'}
+            {' · '}
+            الحالة: {organ.condition === 'lesion' ? 'توجد آفة موصوفة' : organ.condition === 'no_visible_lesion' ? 'لا تظهر آفة واضحة في الجزء المصوّر' : 'لا يمكن تقييمه من الصورة'}
+          </small>
+          {organ.description && <p style={{ margin: '5px 0 0', fontSize: 11, lineHeight: 1.7 }}>{organ.description}</p>}
+          {organ.lesionDescription && <p style={{ margin: '5px 0 0', fontSize: 11, lineHeight: 1.7 }}>وصف الآفة: {organ.lesionDescription}</p>}
+        </article>)}
+        <small style={{ color: 'var(--text-muted)' }}>عدم ظهور عضو في القائمة لا يعني أنه غير موجود في الطائر؛ قد يكون خارج إطار الصورة أو محجوبًا.</small>
+      </div>}
       {visionFindings.length > 0 && <div style={{ display: 'grid', gap: 8 }}>
         <strong style={{ fontSize: 12 }}>اقتراحات النموذج: {visionModel}</strong>
         {visionFindings.map((finding, index) => <div key={index} style={{ ...panel, background: 'var(--bg)' }}>
