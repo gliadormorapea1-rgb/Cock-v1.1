@@ -42,7 +42,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const phase=profile.phases.find((x)=>x.id===phaseId)||profile.phases[0];
  const displayRequirements=useMemo(()=>{const rows=[...phase.requirements];if(amenTarget!==null&&Number.isFinite(amenTarget)&&amenTarget>0)rows.push({key:'amen_kcal_kg' as NutrientKey,label:'AMEn (هدف مضاف من المستخدم)',labelEn:'AMEn (user-provided target)',value:amenTarget,unit:'kcal/kg',kind:'minimum' as const});return rows;},[phase,amenTarget]);
  const analysis=useMemo(()=>calculateFormula(lines,ingredients),[lines,ingredients]);
- const formulaWarnings=useMemo(()=>{const warnings=[...formulaWarnings];if(analysis.totalKg>0&&Math.abs(analysis.totalKg-batchKg)>0.01)warnings.push('وزن الخلطة الحالي '+analysis.totalKg.toFixed(2)+' kg لا يساوي الوزن المستهدف '+batchKg+' kg؛ راجع الكميات قبل اعتماد التقرير.');return warnings;},[analysis,batchKg]);
+ const formulaWarnings=useMemo(()=>{const warnings=[...analysis.warnings];if(analysis.totalKg>0&&Math.abs(analysis.totalKg-batchKg)>0.01)warnings.push('وزن الخلطة الحالي '+analysis.totalKg.toFixed(2)+' kg لا يساوي الوزن المستهدف '+batchKg+' kg؛ راجع الكميات قبل اعتماد التقرير.');return warnings;},[analysis,batchKg]);
  const included=lines.filter((x)=>x.kg>0);
  const supplementProduct=ingredients.find((x)=>x.id===supplementProductId);
  const carrier=ingredients.find((x)=>x.id===carrierId);
