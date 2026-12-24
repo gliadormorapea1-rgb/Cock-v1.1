@@ -72,6 +72,7 @@ assert.ok(Math.abs((amenSolution.costEgp??0)-150)<1e-6);
 
 const impossible=optimizeLeastCost([testIngredients[0],synthetic('b','B',2,4000,1.5,40)],100,requirements,['me_kcal_kg','sid_lysine_pct']);
 assert.equal(impossible.status,'infeasible');
+assert.ok(impossible.details.some((x)=>x.includes('B')));
 
 const blocked=optimizeLeastCost([testIngredients[0],{...testIngredients[1],nutrients:{me_kcal_kg:4000}}],100,requirements,['me_kcal_kg','sid_lysine_pct']);
 assert.equal(blocked.status,'blocked');
