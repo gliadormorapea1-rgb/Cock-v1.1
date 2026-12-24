@@ -105,7 +105,7 @@ export const GlobalPoultryKnowledge: React.FC = () => {
     { title: 'العلامات السريرية', filter: (f: GlobalFinding) => f.kind === 'clinical' },
     ...grossOrgans.map((organ) => ({ title: organ, filter: (f: GlobalFinding) => f.kind === 'gross' && f.organ === organ })),
   ];
-  const urgentAlert = observed.some((id) => ['ai-cyanosis', 'ai-comb-necrosis', 'ai-visceral-petechiae', 'nd-neuro'].includes(id));
+  const urgentAlert = observed.some((id) => ['ai-cyanosis', 'ai-comb-necrosis', 'ai-visceral-petechiae'].includes(id));
   const coInfectionNotes = GLOBAL_CO_INFECTION_NOTES.filter((item) => item.id === 'cocci-ne'
     ? item.diseases.every((id) => ranked.some((result) => result.disease.id === id))
     : item.id === 'mg-ecoli' ? observed.includes('mg-polyserositis') : false);
