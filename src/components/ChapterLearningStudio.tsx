@@ -349,17 +349,22 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
     URL.revokeObjectURL(url);
   };
 
-  const openCitationSource = (citation: string) => {
-    const normalized = citation.replace(/^\[|\]$/g, '').trim().toLocaleLowerCase('ar');
-    const source = sources.find((item) => {
-      const title = item.title.trim().toLocaleLowerCase('ar');
-      const firstPart = normalized.split(/[،,؛;]/)[0].trim();
-      return title && (normalized.includes(title) || firstPart.includes(title) || title.includes(firstPart));
+  const findCitationSource = (citation: string) => {
+    const normalized = citation.replace(/^\[|\]$/g, '').trim().toLocaleLowerCase('ar').replace(/\s+/g, ' ');
+    if (!normalized) return undefined;
+    return sources.find((item) => {
+      const title = item.title.trim().toLocaleLowerCase('ar').replace(/\s+/g, ' ');
+      if (!title || !normalized.startsWith(title)) return false;
+      const next = normalized.slice(title.length, title.length + 1);
+      return !next || /[،,؛;:：\s]/.test(next);
     });
-    if (!source) return false;
+  };
+
+  const openCitationSource = (citation: string) => {
+    const source = findCitationSource(citation);
+    if (!source) return;
     setExpandedSourceId(source.id);
     window.setTimeout(() => sourceItemRefs.current[source.id]?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
-    return true;
   };
 
   const renderArtifact = () => {
@@ -367,7 +372,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
     if (activeType === 'study_guide') {
       const lines = String(artifact.markdown || 'لم يتم إنشاء نص الملخص.').split(/\r?\n/);
       const renderInline = (value: string) => value.split(/(\[[^\]]+\]|\*\*[^*]+\*\*)/g).map((part, index) => {
-        if (part.startsWith('[') && part.endsWith(']')) { const citation = part.slice(1, -1).toLocaleLowerCase('ar'); const linked = sources.some((source) => { const title = source.title.trim().toLocaleLowerCase('ar'); const firstPart = citation.split(/[،,؛;]/)[0].trim(); return !!title && (citation.includes(title) || firstPart.includes(title) || title.includes(firstPart)); }); return <button key={index} type="button" onClick={() => openCitationSource(part)} disabled={!linked} title={linked ? 'اضغط لفتح المصدر الأصلي' : 'إحالة غير مرتبطة بمصدر محفوظ'} style={{ display: 'inline-block', margin: '0 2px', padding: '1px 6px', border: 0, borderRadius: 6, background: 'var(--primary-soft)', color: 'var(--primary)', fontSize: '.88em', cursor: linked ? 'pointer' : 'default', opacity: linked ? 1 : .7, font: 'inherit' }}>{part}{linked ? ' ↗' : ''}</button>; }
+        if (part.startsWith('[') && part.endsWith(']')) { const linked = !!findCitationSource(part); return <button key={index} type="button" onClick={() => openCitationSource(part)} disabled={!linked} title={linked ? 'اضغط لفتح المصدر الأصلي' : 'إحالة غير مرتبطة بمصدر محفوظ'} style={{ display: 'inline-block', margin: '0 2px', padding: '1px 6px', border: 0, borderRadius: 6, background: 'var(--primary-soft)', color: 'var(--primary)', fontSize: '.88em', cursor: linked ? 'pointer' : 'default', opacity: linked ? 1 : .7, font: 'inherit' }}>{part}{linked ? ' ↗' : ''}</button>; }
         if (part.startsWith('**') && part.endsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
         return <React.Fragment key={index}>{part}</React.Fragment>;
       });
