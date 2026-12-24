@@ -46,6 +46,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
   const [mediaError, setMediaError] = useState('');
   const [mediaProgress, setMediaProgress] = useState('');
   const ttsEngineRef = useRef<any>(null);
+  const mediaObjectUrlsRef = useRef<string[]>([]);
 
   useEffect(() => {
     let alive = true;
@@ -192,7 +193,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
     setArtifact(item.content); setActiveType(item.artifact_type); setSourceManifest(item.source_manifest || []); setError(''); setFlipped([]); setAnswers({}); setShowAnswers(false);
   };
 
-  useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl); if (videoUrl) URL.revokeObjectURL(videoUrl); }, [audioUrl, videoUrl]);
+  useEffect(() => () => { mediaObjectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url)); mediaObjectUrlsRef.current = []; }, []);
 
   const narrationText = () => activeType === 'audio_script'
     ? String(artifact?.script || '').replace(/(?:المقدم الأول|المقدم الثاني|المذيع الأول|المذيع الثاني|المقدم|الضيف)\s*[:：]/g, '')
@@ -224,6 +225,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
     try {
       const wav = await synthesizeArabic(text);
       const url = URL.createObjectURL(wav);
+      mediaObjectUrlsRef.current.push(url);
       setAudioUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
       setMediaProgress('اكتمل إنشاء الملف الصوتي.');
     } catch (cause) {
@@ -323,6 +325,7 @@ export const ChapterLearningStudio: React.FC<{ chapter: ChapterData }> = ({ chap
       const blob = new Blob(chunks, { type: 'video/webm' });
       if (!blob.size) throw new Error('لم يتم إنتاج ملف فيديو صالح.');
       const url = URL.createObjectURL(blob);
+      mediaObjectUrlsRef.current.push(url);
       setVideoUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
       setMediaProgress('اكتمل إنشاء الفيديو.');
     } catch (cause) {
