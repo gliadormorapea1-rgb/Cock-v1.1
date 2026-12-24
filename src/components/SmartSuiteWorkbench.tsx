@@ -3,7 +3,7 @@ import { getSupabaseClient, isCloudConfigured } from '../lib/supabase';
 import { BrainCircuit, Camera, Download, FileJson, Image as ImageIcon, Plus, Printer, Save, ShieldAlert, Trash2, Upload } from 'lucide-react';
 import { GLOBAL_DISEASES, scoreGlobalCase, type GlobalFinding } from '../data/globalPoultryKnowledge';
 
-type Tab = 'flock' | 'cases' | 'vision' | 'admin';
+type Tab = 'flock' | 'cases' | 'vision' | 'diagnosis' | 'admin';
 type CaseRecord = {
   id: string; createdAt: string; flock: string; age: string; breed: string;
   population: string; sick: string; dead: string; mortality: string; onset: string;
@@ -17,6 +17,16 @@ type CustomDisease = {
 type WorkspaceData = { version: 1; cases: CaseRecord[]; customDiseases: CustomDisease[] };
 type VisionFinding = { label: string; confidence?: number; organ?: string; kind?: string; note?: string };
 type VisionResponse = { findings?: VisionFinding[]; model?: string; disclaimer?: string };
+type DiagnosisResponse = {
+  summary: string;
+  rankedDifferentials: Array<{ diseaseId: string; diseaseName: string; supportingEvidence: string[]; contradictingEvidence: string[]; reasoning: string; supportLevel: 'strong' | 'moderate' | 'weak' }>;
+  mixedInfection: { plausible: boolean; reasoning: string };
+  missingObservations: string[];
+  redFlags: string[];
+  abstain: boolean;
+  disclaimer: string;
+  model?: string;
+};
 
 const STORAGE_KEY = 'cock-smart-suite-v1';
 const panel: React.CSSProperties = { border: '1px solid var(--border)', borderRadius: 13, padding: 13, background: 'var(--bg-elevated)' };
@@ -74,6 +84,10 @@ export const SmartSuiteWorkbench: React.FC = () => {
   const [visionFindings, setVisionFindings] = useState<VisionFinding[]>([]);
   const [visionModel, setVisionModel] = useState('');
   const [visionError, setVisionError] = useState('');
+  const [diagnosisBusy, setDiagnosisBusy] = useState(false);
+  const [diagnosisResult, setDiagnosisResult] = useState<DiagnosisResponse | null>(null);
+  const [diagnosisError, setDiagnosisError] = useState('');
+  const [acceptedVisionFindingIndexes, setAcceptedVisionFindingIndexes] = useState<number[]>([]);
   const [customName, setCustomName] = useState('');
   const [customNameEn, setCustomNameEn] = useState('');
   const [customGroup, setCustomGroup] = useState('غير مصنف');
@@ -220,7 +234,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
   };
   const deleteCustomDisease = (id: string) => save({ ...workspace, customDiseases: workspace.customDiseases.filter((item) => item.id !== id) });
   const analyzeImage = async () => {
-    setVisionError(''); setVisionFindings([]);
+    setVisionError(''); setVisionFindings([]); setAcceptedVisionFindingIndexes([]);
     if (!imageFiles.length) { setVisionError('ارفع صورة واحدة على الأقل أولًا.'); return; }
     if (imageFiles.some((file) => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024)) { setVisionError('استخدم صور JPEG أو PNG أو WebP، بحجم لا يتجاوز 8 ميجابايت للصورة.'); return; }
     if (!/^https:\/\//i.test(visionEndpoint) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(visionEndpoint)) {
@@ -251,6 +265,45 @@ export const SmartSuiteWorkbench: React.FC = () => {
     finally { setVisionBusy(false); }
   };
 
+  const runAiDiagnosis = async () => {
+    setDiagnosisError(''); setDiagnosisResult(null);
+    if (!supabase || !import.meta.env.VITE_SUPABASE_URL?.trim() || !import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()) {
+      setDiagnosisError('خدمة التشخيص السحابي غير مهيأة في الموقع.'); return;
+    }
+    const selectedClinical = selectedSigns.map((id) => findingCatalog.find((finding) => finding.id === id)).filter((finding): finding is GlobalFinding => Boolean(finding && finding.kind === 'clinical'));
+    const selectedGross = selectedSigns.map((id) => findingCatalog.find((finding) => finding.id === id)).filter((finding): finding is GlobalFinding => Boolean(finding && finding.kind === 'gross'));
+    const absentClinical = absentSigns.map((id) => findingCatalog.find((finding) => finding.id === id)).filter((finding): finding is GlobalFinding => Boolean(finding && finding.kind === 'clinical'));
+    const imageGross = visionFindings.filter((finding, index) => acceptedVisionFindingIndexes.includes(index) && finding.kind === 'gross' && finding.label.trim());
+    if (!selectedClinical.length && !selectedGross.length && !imageGross.length) {
+      setDiagnosisError('سجّل علامة سريرية أو آفة عيانية، أو حلّل صورة وراجع آفة عيانية مقترحة أولًا.'); return;
+    }
+    setDiagnosisBusy(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error('سجّل الدخول إلى حسابك أولًا لاستخدام التشخيص بالذكاء الاصطناعي.');
+      const baseUrl = import.meta.env.VITE_SUPABASE_URL.trim().replace(/\/$/, '');
+      const response = await fetch(baseUrl + '/functions/v1/poultry-case-diagnosis', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          flock, age, population, sick, dead, onset,
+          signs: selectedClinical.map((finding) => finding.label),
+          absent: absentClinical.map((finding) => finding.label),
+          grossFindings: [
+            ...selectedGross.map((finding) => ({ kind: 'gross', label: finding.label, organ: finding.organ })),
+            ...imageGross.map((finding) => ({ kind: 'gross', label: finding.label, organ: finding.organ || '', note: finding.note || '' })),
+          ],
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(typeof payload?.error === 'string' ? payload.error : 'فشلت خدمة التشخيص برمز ' + response.status);
+      if (!payload || !Array.isArray(payload.rankedDifferentials) || typeof payload.abstain !== 'boolean') throw new Error('استجابة خدمة التشخيص غير مكتملة.');
+      setDiagnosisResult(payload as DiagnosisResponse);
+    } catch (error) { setDiagnosisError(error instanceof Error ? error.message : 'تعذر تشغيل التشخيص.'); }
+    finally { setDiagnosisBusy(false); }
+  };
+
   const report = (item: CaseRecord) => [
     'تقرير حالة دواجن — Cock Smart Suite',
     'التاريخ: ' + new Date(item.createdAt).toLocaleString('ar-EG'),
@@ -275,7 +328,7 @@ export const SmartSuiteWorkbench: React.FC = () => {
     </header>
     <nav style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
       {([
-        ['flock', 'بيانات القطيع'], ['cases', 'أرشيف الحالات'], ['vision', 'تحليل الصور بالذكاء الاصطناعي'], ['admin', 'إدارة المعرفة']
+        ['flock', 'بيانات القطيع'], ['cases', 'أرشيف الحالات'], ['vision', 'تحليل الصور بالذكاء الاصطناعي'], ['diagnosis', 'التشخيص التفريقي AI'], ['admin', 'إدارة المعرفة']
       ] as [Tab, string][]).map(([key, label]) => <button key={key} type="button" onClick={() => setTab(key)} style={action(tab === key)}>{label}</button>)}
     </nav>
     {message && <div role="status" style={{ padding: 9, borderRadius: 8, background: 'var(--primary-soft)', color: 'var(--text)', fontSize: 11 }}>{message}</div>}
@@ -368,9 +421,52 @@ export const SmartSuiteWorkbench: React.FC = () => {
           <strong style={{ fontSize: 12 }}>{finding.label}</strong>
           <p style={{ margin: '4px 0', fontSize: 10, color: 'var(--text-muted)' }}>الموضع: {finding.organ || 'غير محدد'} · النوع: {finding.kind || 'غير محدد'} · درجة النموذج: {typeof finding.confidence === 'number' ? (finding.confidence * 100).toFixed(0) + '%' : 'غير متاحة'}</p>
           {finding.note && <p style={{ margin: 0, fontSize: 11 }}>{finding.note}</p>}
-          <button type="button" style={{ ...action(), marginTop: 7 }} onClick={() => setNotes((value) => value + (value ? '\n' : '') + 'مراجعة صورة: ' + finding.label + ' — يلزم تأكيد يدوي.')}>إضافة للملاحظات للمراجعة</button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 7 }}>
+            <button type="button" style={action(acceptedVisionFindingIndexes.includes(index))} onClick={() => setAcceptedVisionFindingIndexes((items) => items.includes(index) ? items.filter((value) => value !== index) : [...items, index])}>{acceptedVisionFindingIndexes.includes(index) ? 'تم اعتمادها للتشخيص' : 'اعتماد الآفة للتشخيص'}</button>
+            <button type="button" style={action()} onClick={() => setNotes((value) => value + (value ? '\n' : '') + 'مراجعة صورة: ' + finding.label + ' — يلزم تأكيد يدوي.')}>إضافة للملاحظات</button>
+          </div>
         </div>)}
         <small style={{ color: 'var(--text-muted)' }}>لا تُضاف اقتراحات الصورة تلقائيًا إلى محرك التشخيص. راجع الوصف وسجله يدويًا بعد فحص العضو.</small>
+      </div>}
+    </>}
+
+    {tab === 'diagnosis' && <>
+      <div style={{ ...panel, background: 'var(--bg-subtle)' }}>
+        <strong style={{ fontSize: 12 }}>التشخيص التفريقي بمساعدة AI</strong>
+        <p style={{ margin: '6px 0 0', fontSize: 11, lineHeight: 1.8, color: 'var(--text-secondary)' }}>
+          يحلل العلامات السريرية والآفات التشريحية العيانية المسجلة، مع العمر وبيانات القطيع، ويقارنها بقاعدة الأمراض المعتمدة داخل الخادم. لا يستخدم نتائج PCR أو الزرع أو ELISA أو الأنسجة المرضية أو الفحص المجهري. يلزم تسجيل الدخول وضبط مزود AI على الخادم.
+        </p>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, fontSize: 11 }}>
+        <span>العلامات السريرية الموجودة: <b>{selectedSigns.filter((id) => findingCatalog.find((f) => f.id === id)?.kind === 'clinical').length}</b></span>
+        <span>الآفات العيانية المحددة: <b>{selectedSigns.filter((id) => findingCatalog.find((f) => f.id === id)?.kind === 'gross').length + visionFindings.filter((f, index) => f.kind === 'gross' && acceptedVisionFindingIndexes.includes(index)).length}</b></span>
+        <span>العلامات السريرية الغائبة: <b>{absentSigns.filter((id) => findingCatalog.find((f) => f.id === id)?.kind === 'clinical').length}</b></span>
+      </div>
+      <button type="button" disabled={diagnosisBusy} onClick={() => void runAiDiagnosis()} style={{ ...action(true), opacity: diagnosisBusy ? .6 : 1 }}>
+        {diagnosisBusy ? 'جاري تحليل الحالة...' : 'حلّل الحالة الحالية'}
+      </button>
+      {diagnosisError && <p role="alert" style={{ color: 'var(--danger, #b45309)', fontSize: 11, lineHeight: 1.7 }}>{diagnosisError}</p>}
+      {diagnosisResult && <div style={{ display: 'grid', gap: 9 }}>
+        <div style={{ ...panel, background: 'var(--bg)' }}>
+          <strong style={{ fontSize: 12 }}>ملخص التحليل</strong>
+          <p style={{ margin: '5px 0 0', fontSize: 11, lineHeight: 1.8 }}>{diagnosisResult.summary || 'لم يقدم النموذج ملخصًا.'}</p>
+          {diagnosisResult.abstain && <p style={{ margin: '7px 0 0', fontSize: 11, fontWeight: 800, color: 'var(--danger, #b45309)' }}>الامتناع عن الترجيح: الأدلة الحالية غير كافية.</p>}
+        </div>
+        <strong style={{ fontSize: 12 }}>الأمراض التفريقية المرتبة</strong>
+        {diagnosisResult.rankedDifferentials.map((item, index) => <article key={item.diseaseId} style={{ ...panel, background: 'var(--bg)' }}>
+          <strong style={{ fontSize: 12 }}>{index + 1}. {item.diseaseName}</strong>
+          <small style={{ display: 'block', marginTop: 4, color: 'var(--text-muted)', fontSize: 10 }}>مستوى دعم وصفي: {item.supportLevel === 'strong' ? 'قوي' : item.supportLevel === 'moderate' ? 'متوسط' : 'ضعيف'}</small>
+          {item.supportingEvidence.length > 0 && <p style={{ margin: '6px 0', fontSize: 11, lineHeight: 1.7 }}>ما يدعمه: {item.supportingEvidence.join('؛ ')}</p>}
+          {item.contradictingEvidence.length > 0 && <p style={{ margin: '6px 0', fontSize: 11, lineHeight: 1.7 }}>ما يعارضه: {item.contradictingEvidence.join('؛ ')}</p>}
+          {item.reasoning && <p style={{ margin: '6px 0 0', fontSize: 11, lineHeight: 1.7 }}>{item.reasoning}</p>}
+        </article>)}
+        <div style={panel}>
+          <strong style={{ fontSize: 12 }}>احتمال العدوى المختلطة</strong>
+          <p style={{ margin: '5px 0 0', fontSize: 11, lineHeight: 1.7 }}>{diagnosisResult.mixedInfection?.plausible ? 'محتملة وفق الأدلة المدخلة.' : 'لا توجد أدلة كافية لترجيح عدوى مختلطة.'} {diagnosisResult.mixedInfection?.reasoning || ''}</p>
+        </div>
+        {diagnosisResult.missingObservations.length > 0 && <div style={panel}><strong style={{ fontSize: 12 }}>ملاحظات وفحوص عيانية/سريرية ناقصة</strong><ul style={{ margin: '5px 0 0', paddingInlineStart: 20, fontSize: 11, lineHeight: 1.8 }}>{diagnosisResult.missingObservations.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
+        {diagnosisResult.redFlags.length > 0 && <div style={{ ...panel, borderColor: 'var(--danger, #b45309)' }}><strong style={{ fontSize: 12 }}>تنبيهات مهمة</strong><ul style={{ margin: '5px 0 0', paddingInlineStart: 20, fontSize: 11, lineHeight: 1.8 }}>{diagnosisResult.redFlags.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
+        <small style={{ color: 'var(--text-muted)', fontSize: 10, lineHeight: 1.7 }}>{diagnosisResult.disclaimer} هذه أداة دعم قرار وليست تشخيصًا بيطريًا مؤكدًا.</small>
       </div>}
     </>}
 
