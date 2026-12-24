@@ -34,7 +34,7 @@ assert.ok(edge.includes("Deno.env.get('APP_ORIGIN')"));
 assert.ok(edge.includes('if (origin && !allowedOrigins.has(origin))'));
 assert.ok(!edge.includes("Deno.env.get('APP_ORIGIN') || '*'"));
 assert.ok(edge.includes("kind.trim().toLowerCase() === 'gross'"));
-assert.ok(edge.includes('Exclude histopathology'));
+assert.ok(edge.includes('لا تشخّص مرضًا ولا تستنتج سببًا أو تغيرات مجهرية'));
 assert.ok(docs.includes('supabase functions deploy poultry-image-triage'));
 assert.ok(docs.includes('gross clinical or anatomical observation'));
 assert.ok(!docs.includes('kind (gross or histopathology)'));
