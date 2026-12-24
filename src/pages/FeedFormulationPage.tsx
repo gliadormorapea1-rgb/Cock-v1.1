@@ -4,7 +4,7 @@ import '../styles/feed-formulation.css';
 import {createXlsxWorkbook} from '../utils/xlsxExport';
 import {getSupabaseClient} from '../lib/supabase';
 import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,ROSS_AA_RATIOS,SOURCE_REFERENCES,type Ingredient,type NutrientKey} from '../data/feedFormulationData';
-import {estimateFlockFeed,type FeedCurveSex} from '../data/feedConsumptionData';
+import {estimateFlockFeed,getPhaseAgeBounds,type FeedCurveSex} from '../data/feedConsumptionData';
 import {calculateFeedStock,dailyFeedPerBirdGrams,cumulativeMortalityPct,calculateLiveweightFcr,validateDailyRecord,type FlockDailyRecord,type FeedStockMovement} from '../utils/flockManagement';
 import {calculateFormula,calculateSupplementAmount,convertFromCanonical,convertToCanonical,fmt,massFromKg,massToKg,optimizeLeastCost,requirementStatus,type FormulaLine,type NutrientInputUnit} from '../utils/feedFormulationEngine';
 
@@ -82,7 +82,13 @@ export const FeedFormulationPage:React.FC=()=>{
  const [carrierId,setCarrierId]=useState('yellow-maize');
  const importRef=useRef<HTMLInputElement>(null);
  const profile=REQUIREMENT_PROFILES.find((x)=>x.id===profileId)||REQUIREMENT_PROFILES[1];
- const phase=profile.phases.find((x)=>x.id===phaseId)||profile.phases[0];
+ const phaseIndex=Math.max(0,profile.phases.findIndex((x)=>x.id===phaseId));
+  const phase=profile.phases[phaseIndex]||profile.phases[0];
+  const phaseBounds=getPhaseAgeBounds(phase.age,profile.phases[phaseIndex+1]?.age,56);
+  const nextFeedAge=currentAgeDays+1;
+  const phaseAgeValid=!!phaseBounds&&nextFeedAge>=phaseBounds.startDay&&nextFeedAge<=phaseBounds.endDay;
+  const remainingPhaseDays=phaseAgeValid&&phaseBounds?phaseBounds.endDay-nextFeedAge+1:0;
+  const effectiveDaysToFeed=phaseAgeValid?Math.min(daysToFeed,remainingPhaseDays):0;
  const activeRequirements=useMemo(()=>phase.requirements.map((r)=>{const override=requirementOverrides[profileId+'::'+phaseId]?.[r.key];return override?{...r,...override}:r;}),[phase,profileId,phaseId,requirementOverrides]);
  const energyRequirement=activeRequirements.find((r)=>r.key==='me_kcal_kg'||r.key==='amen_kcal_kg');
  const energyKey=energyRequirement?.key||'me_kcal_kg';
@@ -96,7 +102,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const carrierLine=lines.find((x)=>x.ingredientId===carrierId);
  const supplementTarget=activeRequirements.find((x)=>x.key===supplementNutrient)?.value??null;
  const supplementPlan=useMemo(()=>calculateSupplementAmount(analysis.nutrients[supplementNutrient]?.value??null,supplementTarget,supplementProduct?.nutrients[supplementNutrient]??null,carrier?.nutrients[supplementNutrient]??null,analysis.totalKg,carrierLine?.kg??0),[analysis,supplementNutrient,supplementTarget,supplementProduct,carrier,carrierLine]);
- const flockEstimate=useMemo(()=>estimateFlockFeed({profileId,sex:flockSex,currentAgeDays,daysToFeed,liveBirds,expectedMortalityPct,wastePct}),[profileId,flockSex,currentAgeDays,daysToFeed,liveBirds,expectedMortalityPct,wastePct]);
+ const flockEstimate=useMemo(()=>estimateFlockFeed({profileId,sex:flockSex,currentAgeDays,daysToFeed:effectiveDaysToFeed,liveBirds,expectedMortalityPct,wastePct,phaseStartAgeDay:phaseBounds?.startDay,phaseEndAgeDay:phaseBounds?.endDay}),[profileId,flockSex,currentAgeDays,effectiveDaysToFeed,liveBirds,expectedMortalityPct,wastePct,phaseBounds?.startDay,phaseBounds?.endDay]);
  const feedStockKg=useMemo(()=>calculateFeedStock(stockMovements),[stockMovements]);
  const lastDailyRecord=dailyRecords[0];
  const observedDailyFeed=lastDailyRecord?dailyFeedPerBirdGrams(lastDailyRecord.feedKg,lastDailyRecord.liveBirds):null;
@@ -345,19 +351,19 @@ export const FeedFormulationPage:React.FC=()=>{
     <div className="feed-settings-grid">
      <label>عدد الطيور الحية حاليًا<input type="number" min="1" step="1" value={liveBirds||''} onChange={(e)=>setLiveBirds(Math.max(0,Math.floor(Number(e.target.value)||0)))} placeholder="مثال: 10000"/></label>
      <label>العمر الحالي (يوم)<input type="number" min="0" max="55" step="1" value={currentAgeDays} onChange={(e)=>setCurrentAgeDays(Math.max(0,Math.min(55,Math.floor(Number(e.target.value)||0))))}/></label>
-     <label>عدد أيام التغذية المطلوبة<input type="number" min="1" max="56" step="1" value={daysToFeed} onChange={(e)=>setDaysToFeed(Math.max(1,Math.min(56,Math.floor(Number(e.target.value)||1))))}/></label>
+     <label>عدد أيام التغذية المطلوبة<input type="number" min="1" max={remainingPhaseDays||1} step="1" value={daysToFeed} disabled={!phaseAgeValid} onChange={(e)=>setDaysToFeed(Math.max(1,Math.min(remainingPhaseDays,Math.floor(Number(e.target.value)||1))))}/><small>المتاح داخل {phase.label}: {remainingPhaseDays} يومًا كحد أقصى.</small></label>
      <label>نوع القطيع / منحنى الاستهلاك<select value={flockSex} onChange={(e)=>setFlockSex(e.target.value as FeedCurveSex)}><option value="as_hatched">مختلط (As-hatched)</option><option value="male">ذكور</option><option value="female">إناث</option></select></label>
      <label>نفوق متوقع خلال الفترة (%)<input type="number" min="0" max="100" step="0.1" value={expectedMortalityPct} onChange={(e)=>setExpectedMortalityPct(Math.max(0,Math.min(100,Number(e.target.value)||0)))}/></label>
      <label>هدر العلف (%)<input type="number" min="0" max="100" step="0.1" value={wastePct} onChange={(e)=>setWastePct(Math.max(0,Math.min(100,Number(e.target.value)||0)))}/></label>
     </div>
-    {flockEstimate?<><div className="feed-summary-grid" style={{marginTop:14}}>
+    {!phaseBounds?<p className="feed-warning">تعذر قراءة حدود العمر لهذه المرحلة من بيانات السلالة؛ لا يمكن حساب كمية العلف بأمان.</p>:!phaseAgeValid?<p className="feed-warning">العمر الحالي لا يقع داخل مرحلة {phase.label}. المرحلة المحددة: {phase.age}. اختر المرحلة المطابقة للعمر؛ لن يتم حساب أو اعتماد كمية على مرحلة غير مناسبة.</p>:daysToFeed>remainingPhaseDays?<p className="feed-warning">مدة التغذية المطلوبة تتجاوز المتبقي في مرحلة {phase.label}. قلّل المدة إلى {remainingPhaseDays} يومًا أو أقل.</p>:flockEstimate?<><div className="feed-summary-grid" style={{marginTop:14}}>
      <div className="feed-metric"><span>استهلاك الطائر في أول يوم</span><strong>{flockEstimate.days[0].gramsPerBird.toFixed(0)} g</strong><em>اليوم {flockEstimate.startAgeDays}</em></div>
      <div className="feed-metric"><span>احتياج القطيع في أول يوم</span><strong>{flockEstimate.dailyKg.toFixed(2)} kg</strong><em>بعد توزيع النفوق المتوقع</em></div>
      <div className="feed-metric"><span>إجمالي العلف للفترة</span><strong>{flockEstimate.totalKg.toFixed(2)} kg</strong><em>{(flockEstimate.totalKg/1000).toFixed(3)} طن · شامل الهدر</em></div>
     </div>
     <div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العمر</th><th>استهلاك الطائر (g/day)</th><th>الطيور المقدرة</th><th>علف القطيع (kg/day)</th></tr></thead><tbody>{flockEstimate.days.map((day)=><tr key={day.ageDay}><td>{day.ageDay}</td><td>{day.gramsPerBird}</td><td>{Math.round(day.birds).toLocaleString('en')}</td><td>{day.feedKg.toFixed(2)}</td></tr>)}</tbody><tfoot><tr><td colSpan={3}>الإجمالي شامل الهدر {wastePct}%</td><td>{flockEstimate.totalKg.toFixed(2)} kg</td></tr></tfoot></table></div>
     <div className="feed-actions"><button className="feed-primary-btn" onClick={()=>{setBatchKg(Number(flockEstimate.totalKg.toFixed(2)));setNotice('تم اعتماد كمية العلف المحسوبة كوزن خلطة التحسين.');}}>اعتماد الكمية كوزن خلطة التحسين</button></div>
-    <p className="feed-reference-note">المنحنى: {flockEstimate.curve.label} · {flockEstimate.curve.source}. الاستهلاك التراكمي في المرجع محسوب للطائر الحي. افتراض الحساب: توزيع النفوق المتوقع خطيًا خلال الفترة، والهدر يضاف بعد حساب الاستهلاك. هذه أهداف أداء وليست ضمانًا لاستهلاك المزرعة الفعلي.</p></>:<p className="feed-warning">{profileId.startsWith('ross_')?'أدخل عدد الطيور الحية، وتأكد أن العمر + أيام التغذية لا يتجاوز 56 يومًا.':'لا يوجد حاليًا منحنى استهلاك موثق لهذه السلالة داخل المكتبة؛ لن نستخدم منحنى Ross بدلًا منها.'}</p>}
+    <p className="feed-reference-note">المنحنى: {flockEstimate.curve.label} · {flockEstimate.curve.source}. الاستهلاك التراكمي في المرجع محسوب للطائر الحي. افتراض الحساب: توزيع النفوق المتوقع خطيًا خلال الفترة، والهدر يضاف بعد حساب الاستهلاك. هذه أهداف أداء وليست ضمانًا لاستهلاك المزرعة الفعلي.</p></>:<p className="feed-warning">{profileId.startsWith('ross_')?'أدخل عدد الطيور الحية، وتأكد من صحة العمر وعدد الطيور، وأن مدة التغذية داخل حدود المرحلة المختارة.':'لا يوجد حاليًا منحنى استهلاك موثق لهذه السلالة داخل المكتبة؛ لن نستخدم منحنى Ross بدلًا منها.'}</p>}
    </section>
    <section className="feed-panel">
     <div className="feed-panel-heading"><div><h2>كميات الخامات</h2><p>تغيير أي كمية يعيد حساب النسب والتحليل فورًا.</p></div><button className="feed-secondary-btn" onClick={()=>setTab('ingredients')}>إدارة الخامات</button></div>
