@@ -18,6 +18,7 @@ import { ArchiveDocPage } from './pages/ArchiveDocPage';
 import { DiagnosisPage } from './pages/DiagnosisPage';
 import { ProgramsPage } from './pages/ProgramsPage';
 import { SmartSectionPage } from './pages/SmartSectionPage';
+import { AssistantChatPage } from './pages/AssistantChatPage';
 
 const AppShell: React.FC = () => {
   const { toast } = useApp();
@@ -43,6 +44,7 @@ const AppShell: React.FC = () => {
             <Route path="/archive/:docId" element={<ArchiveDocPage />} />
             <Route path="/diagnosis" element={<DiagnosisPage />} />
             <Route path="/smart" element={<SmartSectionPage />} />
+            <Route path="/assistant" element={<AssistantChatPage />} />
             <Route path="/programs" element={<ProgramsPage />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/search" element={<SearchPage />} />
@@ -77,14 +79,12 @@ const AppShell: React.FC = () => {
   );
 };
 
-export const App: React.FC = () => {
-  return (
-    <HashRouter>
-      <AppProvider>
-        <AppShell />
-      </AppProvider>
-    </HashRouter>
-  );
-};
+export const App: React.FC = () => (
+  <HashRouter>
+    <AppProvider>
+      <AppShell />
+    </AppProvider>
+  </HashRouter>
+);
 
 export default App;
