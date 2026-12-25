@@ -204,8 +204,8 @@ const missingNutrientIngredients:LivestockFeedIngredient[]=[...ingredients,{id:'
 assert.equal(optimizeLivestockLeastCost(missingNutrientIngredients,100,{minMeMcalKgDM:2.5,minCalciumPctDM:.5},'buffalo').status,'blocked');
 console.log('Livestock least-cost optimization tests passed');
 
-assert.equal(SCIENTIFIC_FEED_REFERENCES.length,9,'feed reference library should include nine sourced materials');
-for(const id of ['alfalfa-hay','barley-grain','maize-silage-low-dm','sunflower-meal-solvent','soybean-meal-48']){
+assert.equal(SCIENTIFIC_FEED_REFERENCES.length,13,'feed reference library should include thirteen sourced materials');
+for(const id of ['alfalfa-hay','barley-grain','maize-silage-low-dm','sunflower-meal-solvent','soybean-meal-48','wheat-straw','berseem-fresh','berseem-hay','cottonseed-meal-low-fibre-high-oil']){
  const feed=SCIENTIFIC_FEED_REFERENCES.find(item=>item.id===id);
  assert.ok(feed,'missing sourced feed reference '+id);
  assert.equal(feed?.sourceId,'feedipedia');
@@ -213,3 +213,7 @@ for(const id of ['alfalfa-hay','barley-grain','maize-silage-low-dm','sunflower-m
 }
 assert.equal(SCIENTIFIC_FEED_REFERENCES.find(x=>x.id==='maize-silage-low-dm')?.sampleCounts.ndfDM,11,'small NDF sample size should be preserved');
 console.log('Expanded feed reference library tests passed');
+
+assert.equal(SCIENTIFIC_FEED_REFERENCES.find(x=>x.id==='berseem-hay')?.sampleCounts.ndfDM,2,'very small NDF sample size should remain visible');
+assert.ok(SCIENTIFIC_FEED_REFERENCES.find(x=>x.id==='berseem-fresh')?.values.dryMatterAsFed?.mean===12.5);
+console.log('Egyptian berseem and wheat straw reference checks passed');
