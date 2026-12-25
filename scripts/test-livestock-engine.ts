@@ -203,3 +203,13 @@ assert.equal(optimizeLivestockLeastCost(ingredients,100,{minMeMcalKgDM:4},'cattl
 const missingNutrientIngredients:LivestockFeedIngredient[]=[...ingredients,{id:'c',name:'خامة ج',dryMatterPct:90,crudeProteinPct:15,meMcalKg:2.7,ndfPct:30,calciumPct:null,phosphorusPct:.4,nutrientBasis:'dry_matter',sourceKind:'lab',priceEgpPerKg:7}];
 assert.equal(optimizeLivestockLeastCost(missingNutrientIngredients,100,{minMeMcalKgDM:2.5,minCalciumPctDM:.5},'buffalo').status,'blocked');
 console.log('Livestock least-cost optimization tests passed');
+
+assert.equal(SCIENTIFIC_FEED_REFERENCES.length,9,'feed reference library should include nine sourced materials');
+for(const id of ['alfalfa-hay','barley-grain','maize-silage-low-dm','sunflower-meal-solvent','soybean-meal-48']){
+ const feed=SCIENTIFIC_FEED_REFERENCES.find(item=>item.id===id);
+ assert.ok(feed,'missing sourced feed reference '+id);
+ assert.equal(feed?.sourceId,'feedipedia');
+ assert.ok((feed?.sampleCounts.crudeProteinDM??0)>0,'feed CP sample count should be present '+id);
+}
+assert.equal(SCIENTIFIC_FEED_REFERENCES.find(x=>x.id==='maize-silage-low-dm')?.sampleCounts.ndfDM,11,'small NDF sample size should be preserved');
+console.log('Expanded feed reference library tests passed');
