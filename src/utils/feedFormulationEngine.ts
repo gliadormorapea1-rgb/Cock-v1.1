@@ -32,8 +32,8 @@ export function calculateFormula(lines:FormulaLine[],ingredients:Ingredient[]):F
  return{totalKg,costEgp,costPerKg:costEgp!==null&&totalKg>0?costEgp/totalKg:null,nutrients,warnings};
 }
 
-export type OptimizationResult={status:'optimal'|'blocked'|'infeasible'|'unbounded'|'cycled'|'timedout';lines:FormulaLine[];costEgp:number|null;message:string;details:string[]};
-export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requirements:Requirement[],enabled:NutrientKey[],phaseId?:string):OptimizationResult{
+export type OptimizationResult={status:'optimal'|'partial'|'blocked'|'infeasible'|'unbounded'|'cycled'|'timedout';lines:FormulaLine[];costEgp:number|null;message:string;details:string[]};
+export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requirements:Requirement[],enabled:NutrientKey[],phaseId?:string,allowPartialConstraints=false):OptimizationResult{
  const maxFor=(item:Ingredient)=>phaseId&&item.phaseMaxInclusionPct?.[phaseId]!==undefined?(item.phaseMaxInclusionPct[phaseId]??0):item.maxInclusionPct;
  if(!(batchKg>0)||!Number.isFinite(batchKg))return{status:'blocked',lines:[],costEgp:null,message:'وزن العليقة يجب أن يكون أكبر من صفر.',details:[]};
  const unpricedRequired=ingredients.filter((item)=>item.minInclusionPct>0&&!Number.isFinite(item.priceEgpKg));
@@ -44,17 +44,20 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  if(invalidPrices.length)return{status:'blocked',lines:[],costEgp:null,message:'الأسعار يجب أن تكون أرقامًا صحيحة غير سالبة.',details:invalidPrices.map((item)=>item.name)};
  const items=ingredients.filter((item)=>Number.isFinite(item.priceEgpKg)&&maxFor(item)>0);
  if(items.length<2)return{status:'blocked',lines:[],costEgp:null,message:'أدخل أسعار خامتين متاحتين على الأقل.',details:[]};
- const selected=requirements.filter((item)=>enabled.includes(item.key)&&(item.kind==='minimum'||item.kind==='range'));
- const invalidRequirements=selected.filter((item)=>!Number.isFinite(item.value)||item.value<0||(item.kind==='range'&&(!Number.isFinite(item.max??item.value)||(item.max??item.value)<item.value)));
+ const requested=requirements.filter((item)=>enabled.includes(item.key)&&(item.kind==='minimum'||item.kind==='range'));
+ const invalidRequirements=requested.filter((item)=>!Number.isFinite(item.value)||item.value<0||(item.kind==='range'&&(!Number.isFinite(item.max??item.value)||(item.max??item.value)<item.value)));
+ const unsupported=requested.filter((req)=>items.some((item)=>{const value=item.nutrients[req.key];return value===null||value===undefined||!Number.isFinite(value);}));
+ const selected=allowPartialConstraints?requested.filter((req)=>!unsupported.includes(req)):requested;
  if(invalidRequirements.length)return{status:'blocked',lines:[],costEgp:null,message:'هناك قيد غذائي بقيمة غير صحيحة أو حد أعلى أقل من الحد الأدنى.',details:invalidRequirements.map((item)=>item.label)};
  if(!selected.length)return{status:'blocked',lines:[],costEgp:null,message:'اختر قيدًا غذائيًا واحدًا على الأقل قبل التحسين.',details:[]};
  if(!selected.some((item)=>item.key==='me_kcal_kg'||item.key==='amen_kcal_kg'))return{status:'blocked',lines:[],costEgp:null,message:'لا يمكن تشغيل أقل تكلفة دون تفعيل قيد الطاقة (ME أو AMEn) المطابق لملف السلالة.',details:['فعّل قيد الطاقة أولًا؛ لا يجوز أن يختار المحسّن خامات دون موازنة كثافة الطاقة.']};
  const missing:string[]=[];
- selected.forEach((req)=>items.forEach((item)=>{
+ if(!allowPartialConstraints)selected.forEach((req)=>items.forEach((item)=>{
   const value=item.nutrients[req.key];
   if(value===null||value===undefined||!Number.isFinite(value))missing.push(item.name+' — '+req.label);
  }));
  if(missing.length)return{status:'blocked',lines:[],costEgp:null,message:'التحسين متوقف: بيانات بعض العناصر ناقصة في خامة مسعّرة. أدخل قيمًا موثقة أو اجعل حد استخدامها الأقصى صفرًا أو أزل القيد.',details:Array.from(new Set(missing)).slice(0,40)};
+ if(allowPartialConstraints&&unsupported.length&&!selected.length)return{status:'blocked',lines:[],costEgp:null,message:'لا توجد قيود غذائية مكتملة البيانات يمكن تشغيل التحسين عليها.',details:unsupported.map((req)=>req.label)};
  const bounds:Record<string,Constraint>={batch:{equal:batchKg}};
  items.forEach((item)=>{
   bounds['min_'+item.id]={min:batchKg*item.minInclusionPct/100};
@@ -125,6 +128,7 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  if(verification.length)return{status:'blocked',lines:[],costEgp:null,message:'لم يجتز حل Solver التحقق المستقل من القيود؛ لم يتم اعتماد التركيبة.',details:verification};
  const verifiedCost=lines.reduce((sum,line)=>sum+line.kg*(ingredients.find((item)=>item.id===line.ingredientId)!.priceEgpKg as number),0);
  if(!Number.isFinite(verifiedCost)||Math.abs(verifiedCost-solution.result)>Math.max(.01,Math.abs(verifiedCost)*1e-7))return{status:'blocked',lines:[],costEgp:null,message:'فشل التحقق المستقل من التكلفة؛ لم يتم اعتماد التركيبة.',details:['تكلفة Solver: '+solution.result,'التكلفة المعاد حسابها: '+verifiedCost]};
+ if(allowPartialConstraints&&unsupported.length)return{status:'partial',lines,costEgp:verifiedCost,message:'تم إنشاء تركيبة أولية واجتازت القيود التي تتوفر لها بيانات كاملة فقط. ليست عليقة مكتملة الاعتماد؛ توجد عناصر غذائية لم تدخل التحسين بسبب نقص بيانات الخامات.',details:['قيود لم تدخل التحسين لعدم اكتمال بياناتها: '+unsupported.map((req)=>req.label).join('، '),'يلزم استكمال بيانات البريمكس والفيتامينات والعناصر النادرة والكولين وحمض اللينوليك قبل اعتماد العليقة.']};
  return{status:'optimal',lines,costEgp:verifiedCost,message:'حل أمثل رياضيًا وفق الأسعار والقيود المفعّلة فقط، واجتاز فحص الوزن والحدود والتغذية والتكلفة. لا يعني اكتمال التوازن إذا كانت قيود SID أو الفيتامينات غير مدخلة.',details:[]};
 }
 export function requirementStatus(value:number|null,req:Requirement):'missing'|'low'|'ok'|'high'{
