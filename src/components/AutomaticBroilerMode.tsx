@@ -215,7 +215,10 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
 
   const savePremixMatrix = () => {
     if (!premixIngredient) { setNotice('لم يتم العثور على خانة البريمكس في قاعدة الخامات.'); return; }
-    if (!premixProductName.trim() || !premixSource.trim() || !premixSourceUrl.trim()) { setNotice('أدخل اسم المنتج ومصدر بيانات الشركة ورابط بطاقة المواصفات أو شهادة التحليل.'); return; }
+    const productName = premixProductName.trim() || (premixIngredient.name !== 'بريمكس فيتامينات ومعادن' ? premixIngredient.name : '');
+    const sourceName = premixSource.trim() || (premixIngredient.source !== 'Supplier certificate required' ? premixIngredient.source : '');
+    const sourceUrl = premixSourceUrl.trim() || premixIngredient.sourceUrl;
+    if (!productName || !sourceName || !sourceUrl) { setNotice('أدخل اسم المنتج ومصدر بيانات الشركة ورابط بطاقة المواصفات أو شهادة التحليل.'); return; }
     const price = Number(premixPrice || premixIngredient.priceEgpKg);
     if (!Number.isFinite(price) || price <= 0) { setNotice('أدخل سعرًا صحيحًا للبريمكس بالجنيه لكل كجم.'); return; }
     const nutrients: Partial<Record<NutrientKey, number>> = {};
@@ -237,12 +240,12 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
       else { phaseMinInclusionPct[phase.id] = kgPerTon / 10; phaseMaxInclusionPct[phase.id] = kgPerTon / 10; }
     });
     if (missingRates.length) { setNotice('أدخل معدل الإضافة المكتوب من الشركة لكل مرحلة (كجم/طن): ' + missingRates.join('، ')); return; }
-    const sourceMeta = Object.fromEntries(premixRequirements.map((requirement) => [requirement.key, {source:premixSource.trim(),sourceUrl:premixSourceUrl.trim(),updatedAt:premixUpdatedAt,basis:'لكل كجم من المنتج كما ورد في بطاقة الشركة؛ الوحدة موضحة بجوار الحقل.'}])) as NonNullable<Ingredient['nutrientMeta']>;
+    const sourceMeta = Object.fromEntries(premixRequirements.map((requirement) => [requirement.key, {source:sourceName,sourceUrl,updatedAt:premixUpdatedAt,basis:'لكل كجم من المنتج كما ورد في بطاقة الشركة؛ الوحدة موضحة بجوار الحقل.'}])) as NonNullable<Ingredient['nutrientMeta']>;
     onUpdateIngredient('vitamin-mineral-premix', {
-      name:premixProductName.trim(),nameEn:premixProductName.trim(),category:'بريمكس',
-      priceEgpKg:price,priceSource:'سعر مورد أدخله المستخدم',priceSourceUrl:premixSourceUrl.trim(),priceUpdatedAt:premixUpdatedAt,
+      name:productName,nameEn:productName,category:'بريمكس',
+      priceEgpKg:price,priceSource:'سعر مورد أدخله المستخدم',priceSourceUrl:sourceUrl,priceUpdatedAt:premixUpdatedAt,
       minInclusionPct:0,maxInclusionPct:100,phaseMinInclusionPct,phaseMaxInclusionPct,
-      nutrients,nutrientMeta:sourceMeta,source:premixSource.trim(),sourceUrl:premixSourceUrl.trim(),
+      nutrients,nutrientMeta:sourceMeta,source:sourceName,sourceUrl,
       sourceBasis:'مصفوفة المنتج ومعدلات الإضافة مدخلة طبقًا لبطاقة الشركة/TDS/COA؛ القيم لكل كجم منتج والسعر ج.م/كجم.',
       notes:'منتج محدد؛ الإضافة مثبتة لكل مرحلة حسب معدل الشركة بالكجم/طن. لا تغيّر الجرعة دون الرجوع إلى البطاقة الفنية ومختص التغذية.',
       isReference:false,editedNutrients:premixRequirements.map((requirement)=>requirement.key)
@@ -397,8 +400,8 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 10, marginTop: 10 }}>
       <label>اسم المنتج<input style={field} value={premixProductName || (premixIngredient?.name !== 'بريمكس فيتامينات ومعادن' ? premixIngredient?.name ?? '' : '')} onChange={(event) => setPremixProductName(event.target.value)} placeholder="اسم البريمكس التجاري" /></label>
       <label>السعر (ج.م/كجم)<input style={field} type="number" min="0.01" step="0.01" value={premixPrice || (premixIngredient?.priceEgpKg != null ? String(premixIngredient.priceEgpKg) : '')} onChange={(event) => setPremixPrice(event.target.value)} placeholder="سعر المورد" /></label>
-      <label>الشركة / مصدر البطاقة<input style={field} value={premixSource} onChange={(event) => setPremixSource(event.target.value)} placeholder="اسم الشركة المصنعة" /></label>
-      <label>رابط TDS / COA<input style={field} type="url" value={premixSourceUrl} onChange={(event) => setPremixSourceUrl(event.target.value)} placeholder="https://..." /></label>
+      <label>الشركة / مصدر البطاقة<input style={field} value={premixSource || (premixIngredient?.source !== 'Supplier certificate required' ? premixIngredient?.source ?? '' : '')} onChange={(event) => setPremixSource(event.target.value)} placeholder="اسم الشركة المصنعة" /></label>
+      <label>رابط TDS / COA<input style={field} type="url" value={premixSourceUrl || premixIngredient?.sourceUrl || ''} onChange={(event) => setPremixSourceUrl(event.target.value)} placeholder="https://..." /></label>
       <label>تاريخ البطاقة / التحليل<input style={field} type="date" value={premixUpdatedAt} onChange={(event) => setPremixUpdatedAt(event.target.value)} /></label>
     </div>
     <h4 style={{ marginBottom: 6 }}>معدل الإضافة من الشركة</h4>
