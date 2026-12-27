@@ -166,6 +166,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
       });
       applied += 1;
     });
+    setHasCalculated(false);
     setNotice(applied ? 'تم تطبيق أسعار السوق على ' + applied + ' خامات مطابقة.' : 'لا توجد خامات مطابقة لأسعار السوق الحالية.');
   };
 
@@ -184,6 +185,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
       saved += 1;
     });
     setPriceDrafts({});
+    setHasCalculated(false);
     setNotice(saved ? 'تم حفظ ' + saved + ' سعر يدوي. أعد التحسين لتحديث تكلفة العلائق.' : 'لم يتم حفظ أي سعر؛ راجع القيم المدخلة.');
   };
 
