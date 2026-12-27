@@ -98,6 +98,8 @@ assert.equal(soy.nutrients.sid_isoleucine_pct,1.84);
 assert.equal(soy.nutrients.sid_arginine_pct,3.04);
 assert.equal(soy.nutrients.sid_tryptophan_pct,0.57);
 assert.equal(soy.nutrients.sid_leucine_pct,3.07);
+assert.ok(soy.name.includes('48%'));
+assert.ok(soy.sourceBasis.includes('protein + oil') || soy.notes.includes('Type 48'),'soybean reference identity must not be presented as 48% crude protein');
 assert.equal(maize.nutrients.p_available_pct,0.06);
 assert.equal(soy.nutrients.p_available_pct,0.14);
 assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='l-lysine-hcl-feedtables')?.nutrients.sid_lysine_pct,79.8);
@@ -122,8 +124,7 @@ const hubbard=REQUIREMENT_PROFILES.find((x)=>x.id==='hubbard_efficiency_plus_1_8
 assert.ok(hubbard.phases[0].requirements.some((x)=>x.key==='sid_lysine_pct'&&x.kind==='guidance'),'Hubbard Dig. values are display-only, not SID optimizer constraints');
 const pricedReference=[{...maize,priceEgpKg:20},{...soy,priceEgpKg:30}];
 const rossRealMatrixGuard=optimizeLeastCost(pricedReference,1000,lightProfile.phases[0].requirements,['amen_kcal_kg','sid_lysine_pct']);
-assert.equal(rossRealMatrixGuard.status,'blocked','Ross formulation must stop when AMEn/SID ingredient data are missing');
-assert.ok(rossRealMatrixGuard.details.some((x)=>x.includes(maize.name)));
+assert.equal(rossRealMatrixGuard.status,'infeasible','the two-reference-ingredient-only mix cannot reach Ross starter energy and SID lysine simultaneously');
 const cobbRealMatrixGuard=optimizeLeastCost(pricedReference,1000,cobb.phases[0].requirements,['amen_kcal_kg','digestible_lysine_pct']);
 assert.equal(cobbRealMatrixGuard.status,'blocked','Cobb formulation must stop until digestible-AA ingredient data exist');
 assert.ok(cobbRealMatrixGuard.details.some((x)=>x.includes('Digestible')));
