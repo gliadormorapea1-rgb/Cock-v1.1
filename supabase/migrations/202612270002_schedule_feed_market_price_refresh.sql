@@ -1,3 +1,5 @@
+create extension if not exists pgcrypto with schema extensions;
+
 create table if not exists public.feed_market_refresh_guard (
   id boolean primary key default true check (id = true),
   refresh_token text not null,
