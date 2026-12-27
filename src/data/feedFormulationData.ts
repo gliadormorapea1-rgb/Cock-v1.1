@@ -9,7 +9,7 @@ const req=(key:NutrientKey,label:string,labelEn:string,unit:string,value:number,
 function phase(id:string,label:string,age:string,energy:number,aa:number[],cp:number,ca:number,avp:number,choline:number,vit:number[]):FeedPhase{
  const [lys,mc,met,thr,val,ile,arg,trp,leu]=aa; const [a,d,e,k,b1,b2,ni,pant,b6,bio,fol,b12]=vit;
  return {id,label,age,requirements:[
- req('amen_kcal_kg','طاقة AMEn حسب Ross','AMEn per kg (Ross)','kcal/kg',energy,'minimum'),
+ ({...req('amen_kcal_kg','طاقة AMEn حسب Ross','AMEn per kg (Ross)','kcal/kg',energy,'minimum'),source:'Aviagen Ross Broiler Nutrition Specifications 2022 + Ross Broiler Handbook',sourceUrl:'https://eseu.aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf',basis:'قيم الطاقة في مواصفة Ross مبنية على قياسات ME المنشورة بواسطة WPSA؛ يوضح Ross Broiler Handbook أن طاقة العلف تُعبّر عنها AMEn المصححة للاحتفاظ الصفري بالنيتروجين.'}),
  req('sid_lysine_pct','لايسين مهضوم SID','SID Lysine','%',lys,'minimum'),
  req('sid_methionine_cystine_pct','ميثيونين + سيستين SID','SID Met+Cys','%',mc,'minimum'),
  req('sid_methionine_pct','ميثيونين SID','SID Methionine','%',met,'minimum'),
