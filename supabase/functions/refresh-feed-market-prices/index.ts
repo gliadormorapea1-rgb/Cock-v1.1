@@ -76,7 +76,7 @@ Deno.serve(async (request: Request) => {
     const fetchedAt = new Date().toISOString();
     const parsed = commodities.map((item) => ({ ...item, price: parsePrice(text, item.aliases) }))
       .filter((item) => item.price !== null);
-    if (parsed.length < 3) throw new Error("Only " + parsed.length + " of 6 expected commodity prices were parsed; existing prices were kept.");
+    if (parsed.length !== commodities.length) throw new Error("Only " + parsed.length + " of " + commodities.length + " expected commodity prices were parsed; existing prices were kept.");
 
     const currentRows = parsed.map((item) => ({
       commodity_code: item.code, market_name: item.name, price_egp_ton: item.price,
