@@ -132,21 +132,62 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
 
   const runAutomaticFormulation = () => {
     if (!validCount) { setNotice('اكتب عدد طيور صحيحًا أكبر من صفر.'); return; }
-    const coreMatrixKeys: NutrientKey[] = ['amen_kcal_kg','cp_pct','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct','ca_pct','p_available_pct','na_pct','cl_pct','k_pct','magnesium_pct','choline_mg_kg','linoleic_acid_pct'];
-    const candidates = ingredients.filter((item) =>
-      (item.maxInclusionPct > 0 || item.minInclusionPct > 0) &&
-      coreMatrixKeys.every((key) => Number.isFinite(item.nutrients[key]))
-    );
     const results: PhaseResult[] = phases.map(({ phase, startDay, endDay, estimate }) => {
-      const coreConstraints: NutrientKey[] = ['amen_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct','ca_pct','p_available_pct','na_pct','cl_pct','k_pct','magnesium_pct','choline_mg_kg','linoleic_acid_pct'];
-      const constraints = phase.requirements
-        .filter((requirement) => (requirement.kind === 'minimum' || requirement.kind === 'range') && coreConstraints.includes(requirement.key));
-      const omittedConstraints = phase.requirements
-        .filter((requirement) => (requirement.kind === 'minimum' || requirement.kind === 'range') && !coreConstraints.includes(requirement.key));
-      const optimized = optimizeLeastCost(candidates, estimate.totalKg, phase.requirements, constraints.map((requirement) => requirement.key), phase.id, true);
-      const result: OptimizationResult = (optimized.status === 'optimal' || optimized.status === 'partial') && omittedConstraints.length
-        ? { ...optimized, status: 'partial', costEgp: null, message: 'تمت موازنة الطاقة والأحماض الأمينية SID والمعادن الكبرى والكولين وحمض اللينوليك التي تتوفر لها مصفوفات موثوقة. ما زالت الفيتامينات والعناصر النادرة وبعض القيود غير مكتملة؛ لا تعتمد التركيبة كعليقة مكتملة.', details: [...optimized.details, 'قيود لم تدخل التحسين لعدم اكتمال مصفوفات الخامات: '+omittedConstraints.map((item) => item.label).join('، '), 'التكلفة الكلية غير متاحة لأن بعض العناصر/الخامات لم تدخل الحساب.', 'يلزم استكمال الفيتامينات والعناصر النادرة بمنتجات موثقة أو بريمكس معلوم التركيب ومعدل الإضافة.'] }
-        : optimized;
+      // Every numeric minimum/range in the strain specification is mandatory.
+      // Guidance rows remain informational and are not silently promoted to constraints.
+      const requiredConstraints = phase.requirements.filter(
+        (requirement) => requirement.kind === 'minimum' || requirement.kind === 'range'
+      );
+      const requiredKeys = requiredConstraints.map((requirement) => requirement.key);
+      const eligibleIngredients = ingredients.filter((item) => {
+        const phaseMax = item.phaseMaxInclusionPct?.[phase.id] !== undefined
+          ? (item.phaseMaxInclusionPct[phase.id] ?? 0)
+          : item.maxInclusionPct;
+        return phaseMax > 0 && Number.isFinite(item.priceEgpKg) && item.priceEgpKg! >= 0;
+      });
+      // Never solve a reduced problem by dropping nutrients or assigning artificial prices.
+      // A candidate is eligible only when its full matrix covers every active requirement.
+      const candidates = eligibleIngredients.filter((item) =>
+        requiredKeys.every((key) => Number.isFinite(item.nutrients[key]))
+      );
+      const missingMatrix = requiredConstraints
+        .filter((requirement) => !eligibleIngredients.some((item) => Number.isFinite(item.nutrients[requirement.key])))
+        .map((requirement) => requirement.label);
+      const optimized = optimizeLeastCost(
+        candidates,
+        estimate.totalKg,
+        phase.requirements,
+        requiredKeys,
+        phase.id,
+        false
+      );
+      const result: OptimizationResult = missingMatrix.length
+        ? {
+            ...optimized,
+            status: 'blocked',
+            lines: [],
+            costEgp: null,
+            message: 'لا يمكن تكوين عليقة مكتملة: لا توجد بيانات غذائية موثقة لبعض الاحتياجات الإلزامية.',
+            details: [
+              ...missingMatrix.map((label) => 'لا توجد خامة مسعّرة ذات قيمة موثقة للقيد: ' + label),
+              'القيود الإلزامية التي لم تدخل بياناتها: ' + missingMatrix.join('، '),
+              'أكمل تحليل الخامات أو أدخل بطاقة تركيب البريمكس/الإضافات ومعدل استخدامها؛ لن يتم تخمين القيم.'
+            ]
+          }
+        : candidates.length < 2
+          ? {
+              ...optimized,
+              status: 'blocked',
+              lines: [],
+              costEgp: null,
+              message: 'لا توجد خامتان مسعّرتان على الأقل ببيانات مكتملة لكل احتياجات هذه المرحلة.',
+              details: [
+                'عدد الخامات المؤهلة ذات المصفوفة الغذائية الكاملة: ' + candidates.length,
+                'الخامات ذات البيانات الناقصة أو السعر غير المحدد لا تدخل التحسين.',
+                'أكمل التحاليل والأسعار، ثم أعد المحاولة.'
+              ]
+            }
+          : optimized;
       return {
         id: phase.id,
         label: phase.label,
@@ -158,10 +199,8 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
     setPhaseResults(results);
     setHasCalculated(true);
     setNotice(results.every((item) => item.result.status === 'optimal')
-      ? 'اكتمل تحسين المراحل وفق القيود الغذائية التي اجتازت التحقق.'
-      : results.every((item) => item.result.status === 'optimal' || item.result.status === 'partial')
-        ? 'تم إنشاء تركيبات أولية توازن الطاقة والأحماض الأمينية SID والمعادن الكبرى والكولين وحمض اللينوليك المتاحة في قاعدة البيانات. الفيتامينات والعناصر النادرة ما زالت غير مكتملة؛ لا تعتمدها كعليقة مكتملة.'
-        : 'تعذر إنشاء تركيبة لبعض المراحل؛ راجع أسعار الخامات وبياناتها الغذائية والقيود.');
+      ? 'اجتازت كل المراحل القيود الغذائية الرقمية المفعّلة وفحوص الوزن والتكلفة. راجع تنبيهات الجودة قبل التصنيع.'
+      : 'لم تُنتج عليقة نهائية: توجد احتياجات إلزامية لا تغطيها بيانات الخامات المتاحة. لن يعرض النظام تركيبة جزئية على أنها عليقة مكتملة.');
   };
 
   const applyMarketPrices = () => {
@@ -332,8 +371,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
           <strong>{item.feedKg.toLocaleString('en', { maximumFractionDigits: 1 })} كجم علف</strong>
         </div>
         <p style={muted}>{item.result.message}</p>
-        {item.result.status === 'partial' && <p style={{ ...muted, color: 'var(--danger, #b45309)', fontWeight: 700 }}>تركيبة أولية غير مكتملة — لا تعتمدها للتصنيع قبل استكمال العناصر الموضحة.</p>}
-        {item.result.status === 'optimal' || item.result.status === 'partial' ? <>
+        {item.result.status === 'optimal' ? <>
           <p>تكلفة المرحلة: {item.result.costEgp===null?'غير مكتملة — توجد خامات أو قيود لم تدخل الحساب':item.result.costEgp.toLocaleString('en', { maximumFractionDigits: 2 })+' ج.م'}</p>
           {item.result.costEgp!==null && <p>تكلفة الكيلو: {(item.result.costEgp/item.feedKg).toFixed(3)} ج.م/كجم</p>}
           <p style={muted}>تحليل التركيبة الأولي: AMEn {nutrientValue('amen_kcal_kg',0)} kcal/kg · البروتين الخام {nutrientValue('cp_pct',2)}% · SID Lys {nutrientValue('sid_lysine_pct',3)}% · SID Met+Cys {nutrientValue('sid_methionine_cystine_pct',3)}% · SID Thr {nutrientValue('sid_threonine_pct',3)}%.</p>
@@ -347,7 +385,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         </> : item.result.details.length > 0 && <ul>{item.result.details.slice(0, 16).map((detail) => <li key={detail}>{detail}</li>)}</ul>}
       </article>;
       })}
-      {phaseResults.some((item) => item.result.status !== 'optimal') && <p style={{ ...muted, marginTop: 12 }}>لم يتم اعتماد تركيبة نهائية لبعض المراحل. أكمل مصفوفات الخامات (خصوصًا الطاقة وSID والمعادن والفيتامينات) وأدخل أسعار الخامات الناقصة، ثم أعد التحسين.</p>}
+      {phaseResults.some((item) => item.result.status !== 'optimal') && <p style={{ ...muted, marginTop: 12 }}>لم يتم اعتماد تركيبة نهائية لبعض المراحل. أكمل مصفوفات الخامات، خصوصًا الفيتامينات والعناصر النادرة والبريمكس، وأدخل الأسعار ومعدلات الإضافة الموثقة، ثم أعد التحسين.</p>}
     </div>}
   </section>;
 };
