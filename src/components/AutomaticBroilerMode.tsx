@@ -328,7 +328,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         <p style={muted}>{item.result.message}</p>
         {item.result.status === 'partial' && <p style={{ ...muted, color: 'var(--danger, #b45309)', fontWeight: 700 }}>تركيبة أولية غير مكتملة — لا تعتمدها للتصنيع قبل استكمال العناصر الموضحة.</p>}
         {item.result.status === 'optimal' || item.result.status === 'partial' ? <>
-          <p>تكلفة المرحلة: {item.result.costEgp?.toLocaleString('en', { maximumFractionDigits: 2 })} ج.م</p>
+          <p>تكلفة المرحلة: {item.result.costEgp===null?'غير مكتملة — توجد خامات بلا سعر':item.result.costEgp.toLocaleString('en', { maximumFractionDigits: 2 })+' ج.م'}</p>
           <ul>{item.result.lines.map((line) => {
             const ingredient = ingredients.find((candidate) => candidate.id === line.ingredientId);
             return <li key={line.ingredientId}>{ingredient?.name ?? line.ingredientId}: {line.kg.toFixed(2)} كجم</li>;
