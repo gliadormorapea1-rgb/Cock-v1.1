@@ -170,6 +170,15 @@ const partialSolution=optimizeLeastCost([partialIngredientA,partialIngredientB],
 assert.equal(partialSolution.status,'partial','automatic mode may show a clearly labelled draft when some nutrient matrices are incomplete');
 assert.ok(partialSolution.lines.length>0);
 assert.ok(partialSolution.details.some((x)=>x.includes('SID Val')));
+const pricedDraft={...synthetic('priced-draft','Priced draft',1,3200,1),nutrients:{amen_kcal_kg:3200,sid_methionine_pct:0}};
+const unpricedMeth={...synthetic('unpriced-meth','Unpriced methionine',2,4630,0.5),priceEgpKg:null,nutrients:{amen_kcal_kg:4630,sid_methionine_pct:99}};
+const unpricedDraft=optimizeLeastCost([pricedDraft,unpricedMeth],100,[
+ {key:'amen_kcal_kg',label:'AMEn',labelEn:'AMEn',unit:'kcal/kg',value:3000,kind:'minimum'},
+ {key:'sid_methionine_pct',label:'SID Met',labelEn:'SID Met',unit:'%',value:0.5,kind:'minimum'}
+],['amen_kcal_kg','sid_methionine_pct'],undefined,true);
+assert.equal(unpricedDraft.status,'partial','an unpriced amino-acid supplement may be used in draft mode only');
+assert.equal(unpricedDraft.costEgp,null,'total formula cost must remain unavailable if a used ingredient has no price');
+assert.ok(unpricedDraft.lines.some((line)=>line.ingredientId==='unpriced-meth'));
 assert.ok((phaseBoundResult.lines.find(x=>x.ingredientId==='phase')?.kg??0)<=20.000001,'phase-specific inclusion cap must be applied by optimizer');
 const invalidPhaseBound=optimizeLeastCost([{...phaseBoundItem,phaseMaxInclusionPct:{starter:101}},synthetic('phase3','Other 2',2,4000,1)],100,[{key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:3000,kind:'minimum'}],['me_kcal_kg'],'starter');
 assert.equal(invalidPhaseBound.status,'blocked','phase-specific bounds above 100% must be rejected');
