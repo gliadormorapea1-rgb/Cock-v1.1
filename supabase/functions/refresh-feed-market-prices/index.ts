@@ -49,12 +49,19 @@ Deno.serve(async (request: Request) => {
   if (!supabaseUrl || !serviceRoleKey) return Response.json({ error: "Server configuration is incomplete." }, { status: 500 });
 
   const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
-  const { data: latest, error: latestError } = await admin.from("feed_market_prices")
-    .select("fetched_at").order("fetched_at", { ascending: false }).limit(1).maybeSingle();
-  if (latestError) return Response.json({ error: latestError.message }, { status: 500 });
-  if (latest?.fetched_at && Date.now() - new Date(latest.fetched_at).getTime() < MIN_REFRESH_HOURS * 3600000) {
-    return Response.json({ status: "skipped_recent_refresh", lastFetchedAt: latest.fetched_at });
+  const { data: guard, error: guardError } = await admin.from("feed_market_refresh_guard")
+    .select("refresh_token,last_attempt_at").eq("id", true).maybeSingle();
+  if (guardError || !guard) return Response.json({ error: "Refresh guard is not configured." }, { status: 503 });
+  if (request.headers.get("x-refresh-token") !== guard.refresh_token) {
+    return Response.json({ error: "Unauthorized refresh request." }, { status: 401 });
   }
+  if (guard.last_attempt_at && Date.now() - new Date(guard.last_attempt_at).getTime() < MIN_REFRESH_HOURS * 3600000) {
+    return Response.json({ status: "skipped_recent_refresh", lastAttemptAt: guard.last_attempt_at });
+  }
+  const attemptAt = new Date().toISOString();
+  const { error: attemptError } = await admin.from("feed_market_refresh_guard")
+    .update({ last_attempt_at: attemptAt }).eq("id", true);
+  if (attemptError) return Response.json({ error: attemptError.message }, { status: 500 });
 
   try {
     const response = await fetch(SOURCE_URL, {
@@ -84,6 +91,9 @@ Deno.serve(async (request: Request) => {
     const { error: historyError } = await admin.from("feed_market_price_history")
       .upsert(historyRows, { onConflict: "commodity_code,source_name,market_date", ignoreDuplicates: true });
     if (historyError) throw historyError;
+    const { error: successError } = await admin.from("feed_market_refresh_guard")
+      .update({ last_success_at: fetchedAt }).eq("id", true);
+    if (successError) throw successError;
 
     return Response.json({
       status: "updated", source: SOURCE_NAME, sourceUrl: SOURCE_URL, marketDate, fetchedAt,
