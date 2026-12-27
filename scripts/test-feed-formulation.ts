@@ -65,7 +65,7 @@ assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',curren
 import {strFromU8,unzipSync} from 'fflate';
 import {createXlsxWorkbook} from '../src/utils/xlsxExport.ts';
 import { REFERENCE_INGREDIENTS, REQUIREMENT_PROFILES } from '../src/data/feedFormulationData.ts';
-import type { Ingredient, Requirement } from '../src/data/feedFormulationData.ts';
+import type { Ingredient, NutrientKey, Requirement } from '../src/data/feedFormulationData.ts';
 import { calculateFormula, calculateSupplementAmount, convertFromCanonical, convertToCanonical, massToKg, optimizeLeastCost } from '../src/utils/feedFormulationEngine.ts';
 
 const lightProfile=REQUIREMENT_PROFILES.find((x)=>x.id==='ross_le_2kg')!;
@@ -115,6 +115,19 @@ assert.equal(soybeanOil.priceEgpKg,79);
 const methionine=REFERENCE_INGREDIENTS.find((x)=>x.id==='dl-methionine-feedtables')!;
 assert.equal(methionine.nutrients.sid_methionine_pct,99);
 assert.equal(methionine.maxInclusionPct,1);
+const starterProfile=REQUIREMENT_PROFILES.find((x)=>x.id==='ross_2_3_5kg')!;
+const starterCoreKeys:NutrientKey[]=['amen_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct'];
+const draftIds=['yellow-maize','soybean-meal-44-46','soybean-oil-market','dl-methionine-feedtables','l-lysine-hcl-feedtables','l-threonine-feedtables'];
+const draftIngredients=draftIds.map((id)=>{
+ const item=REFERENCE_INGREDIENTS.find((x)=>x.id===id)!;
+ const price=id==='yellow-maize'?14.8:id==='soybean-meal-44-46'?26.5:id==='soybean-oil-market'?79:null;
+ return {...item,priceEgpKg:price};
+});
+const starterDraft=optimizeLeastCost(draftIngredients,100,starterProfile.phases[0].requirements,starterCoreKeys,'starter',true);
+assert.equal(starterDraft.status,'partial','starter automatic mode should create an energy/SID amino-acid draft and mark missing prices');
+assert.ok(starterDraft.lines.length>0,'starter automatic mode should return ingredient quantities');
+assert.ok(starterDraft.lines.some((x)=>x.ingredientId==='dl-methionine-feedtables'),'starter draft should supplement SID methionine when required');
+assert.equal(starterDraft.costEgp,null,'starter draft cost must remain hidden when amino-acid prices are missing');
 assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='l-lysine-hcl-feedtables')?.nutrients.sid_lysine_pct,79.8);
 
 assert.ok(!analysis.warnings.some((x)=>x.includes('ME')||x.includes('AMEn')),'complete AMEn data must not trigger an ME warning');
