@@ -39,19 +39,19 @@ const reqKeys = (phase: FeedPhase) => phase.requirements.filter((r)=>r.kind==='m
 export const PremixProductEditor: React.FC<Props> = ({kind,ingredient,profile,onSave}) => {
   const groupKeys = kind==='choline' ? ['choline_mg_kg' as NutrientKey] : GROUP_KEYS[kind];
   const requirements = profile.phases[0].requirements.filter((r)=>groupKeys.includes(r.key));
-  const [name,setName] = useState(ingredient.name==='بريمكس فيتامينات ومعادن'?'':ingredient.name);
-  const [source,setSource] = useState(ingredient.source==='Supplier certificate required'?'':ingredient.source);
+  const [name,setName] = useState(ingredient.isReference?'':ingredient.name);
+  const [source,setSource] = useState(ingredient.isReference?'':ingredient.source);
   const [sourceUrl,setSourceUrl] = useState(ingredient.sourceUrl);
   const [updatedAt,setUpdatedAt] = useState(ingredient.priceUpdatedAt || new Date().toISOString().slice(0,10));
   const [price,setPrice] = useState(ingredient.priceEgpKg==null?'':String(ingredient.priceEgpKg));
   const [values,setValues] = useState<Record<string,string>>(()=>Object.fromEntries(groupKeys.map((key)=>[key,ingredient.nutrients[key]==null?'':String(ingredient.nutrients[key])])));
   const [rates,setRates] = useState<Record<string,string>>(()=>Object.fromEntries(profile.phases.map((phase)=>[phase.id,ingredient.phaseMinInclusionPct?.[phase.id]==null?'':String((ingredient.phaseMinInclusionPct[phase.id]??0)*10)])));
-  const [cholineChloridePct,setCholineChloridePct] = useState('');
+  const [cholineChloridePct,setCholineChloridePct] = useState(()=>ingredient.nutrients.choline_mg_kg==null?'':String(ingredient.nutrients.choline_mg_kg*139.62/(104.17*10000)));
   const [confirmed,setConfirmed] = useState(false);
   const [expanded,setExpanded] = useState(false);
   const save = () => {
     const productName=name.trim(),manufacturer=source.trim(),url=sourceUrl.trim(),priceValue=Number(price);
-    if(!productName||!manufacturer||!url){window.alert('أدخل اسم المنتج والشركة ورابط البطاقة الفنية أو شهادة التحليل.');return;}
+    if(!productName||!manufacturer){window.alert('أدخل اسم المنتج والشركة أو مرجع بطاقة المواصفات/شهادة التحليل. رابط المستند اختياري إذا كانت البطاقة ورقية.');return;}
     if(!Number.isFinite(priceValue)||priceValue<=0){window.alert('أدخل سعر المنتج بالجنيه لكل كجم.');return;}
     if(!confirmed){window.alert('أكد أن المنتج منفصل عن مجموعات المكملات الأخرى وأن المكونات غير المستهدفة لا تضيف عناصر غذائية مؤثرة غير مدخلة.');return;}
     const ratesPct:Record<string,number>={};
