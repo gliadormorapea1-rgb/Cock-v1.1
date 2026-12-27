@@ -38,7 +38,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const [labValue,setLabValue]=useState('');
  const [labValues,setLabValues]=useState<Partial<Record<NutrientKey,number>>>({});
  const [ingredientCategory,setIngredientCategory]=useState('all');
- const [ingredients,setIngredients]=useState<Ingredient[]>(defaults);
+ const [ingredients,setIngredients]=useState<Ingredient[]>(defaults);\n const [farmerSelectedIngredientIds,setFarmerSelectedIngredientIds]=useState<string[]|null>(null);
  const [lines,setLines]=useState<FormulaLine[]>([{ingredientId:'yellow-maize',kg:0},{ingredientId:'soybean-meal-48',kg:0}]);
  const [batchKg,setBatchKg]=useState(0);
  const [liveBirds,setLiveBirds]=useState(0);
@@ -265,7 +265,7 @@ export const FeedFormulationPage:React.FC=()=>{
   if(!constraints.length){setNotice('اختر قيدًا غذائيًا واحدًا على الأقل.');return;}
   if(!Number.isFinite(batchKg)||batchKg<=0){setNotice('احسب احتياج القطيع واعتمد كمية الخلطة أولًا قبل تشغيل التحسين.');return;}
   if(amenTarget!==null&&constraints.includes('amen_kcal_kg')&&(!amenTargetSource.trim()||!amenTargetUrl.trim())){setNotice('أدخل اسم مصدر ورابط موثوق لهدف AMEn قبل استخدامه في التحسين.');return;}
-  const res=optimizeLeastCost(ingredients,batchKg,displayRequirements,constraints,phaseId);setResult(res);
+  const optimizerIngredients=farmerSelectedIngredientIds?.length?ingredients.filter(item=>farmerSelectedIngredientIds.includes(item.id)):ingredients;\n  const res=optimizeLeastCost(optimizerIngredients,batchKg,displayRequirements,constraints,phaseId);setResult(res);
   if(res.status==='optimal'){setLines(res.lines);setNotice('تم إيجاد حل أمثل للقيود المفعّلة فقط؛ راجع اكتمال بقية الاحتياجات.');}
   else setNotice(res.message);
  };
@@ -293,7 +293,7 @@ export const FeedFormulationPage:React.FC=()=>{
    <button className={tab==='sources'?'active':''} onClick={()=>setTab('sources')}><BookOpen size={16}/> المصادر</button>
   </div>
   {notice&&<div className="feed-notice"><AlertTriangle size={16}/><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
-  {tab==='simple'&&<FarmerFeedMode mode="poultry" feeds={REFERENCE_INGREDIENTS.filter(x=>!['بريمكس','أحماض أمينية صناعية','إضافات أعلاف'].includes(x.category)).map(x=>({id:x.id,name:x.name,category:x.category,source:x.source,sourceUrl:x.sourceUrl,note:x.notes}))} onAdvanced={(selected,details)=>{setIngredients(old=>old.map(item=>{const picked=selected.find(x=>x.id===item.id);return picked?{...item,priceEgpKg:picked.priceEgpKg??item.priceEgpKg}:item;}));setLines(old=>{const next=[...old];selected.forEach(item=>{if(!next.some(line=>line.ingredientId===item.id))next.push({ingredientId:item.id,kg:0});});return next;});if(details){setLiveBirds(details.count);setCurrentAgeDays(details.ageDays);setDaysToFeed(details.days);setFlockSex('as_hatched');setProfileId('ross_2_3_5kg');setPhaseId(details.ageDays<10?'starter':details.ageDays<24?'grower':details.ageDays<39?'finisher1':'finisher2');}setTab('formula');setNotice('تم نقل الخامات وبيانات القطيع. راجع المرحلة والعمر، ثم أدخل كميات الخامات أو شغّل التحسين بعد مراجعة توافر القيود الغذائية.');}}/>}
+  {tab==='simple'&&<FarmerFeedMode mode="poultry" feeds={REFERENCE_INGREDIENTS.filter(x=>!['بريمكس','أحماض أمينية صناعية','إضافات أعلاف'].includes(x.category)).map(x=>({id:x.id,name:x.name,category:x.category,source:x.source,sourceUrl:x.sourceUrl,note:x.notes}))} onAdvanced={(selected,details)=>{if(!selected.length){setNotice('اختار خامة واحدة على الأقل قبل الانتقال للحساب.');return;}setFarmerSelectedIngredientIds(selected.map(item=>item.id));setIngredients(old=>old.map(item=>{const picked=selected.find(x=>x.id===item.id);return picked?{...item,priceEgpKg:picked.priceEgpKg??item.priceEgpKg}:item;}));setLines(old=>{const next=[...old];selected.forEach(item=>{if(!next.some(line=>line.ingredientId===item.id))next.push({ingredientId:item.id,kg:0});});return next;});if(details){setLiveBirds(details.count);setCurrentAgeDays(details.ageDays);setDaysToFeed(details.days);setFlockSex('as_hatched');setProfileId('ross_2_3_5kg');setPhaseId(details.ageDays<10?'starter':details.ageDays<24?'grower':details.ageDays<39?'finisher1':'finisher2');}setTab('formula');setNotice('تم نقل الخامات وبيانات القطيع. راجع المرحلة والعمر، ثم أدخل كميات الخامات أو شغّل التحسين بعد مراجعة توافر القيود الغذائية.');}}/>}
   {tab==='farm'&&<section className="feed-panel">
    <div className="feed-panel-heading"><div><h2>إدارة دورة التربية والقطيع</h2><p>سجل التسكين والمتابعة اليومية وحركة العلف للعنبر. البيانات تحفظ مع مساحة العمل.</p></div></div>
    <div className="feed-settings-grid">
