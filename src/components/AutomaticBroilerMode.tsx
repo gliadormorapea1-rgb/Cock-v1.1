@@ -329,9 +329,12 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         {item.result.status === 'partial' && <p style={{ ...muted, color: 'var(--danger, #b45309)', fontWeight: 700 }}>تركيبة أولية غير مكتملة — لا تعتمدها للتصنيع قبل استكمال العناصر الموضحة.</p>}
         {item.result.status === 'optimal' || item.result.status === 'partial' ? <>
           <p>تكلفة المرحلة: {item.result.costEgp===null?'غير مكتملة — توجد خامات بلا سعر':item.result.costEgp.toLocaleString('en', { maximumFractionDigits: 2 })+' ج.م'}</p>
+          {item.result.costEgp!==null && <p>تكلفة الكيلو: {(item.result.costEgp/item.feedKg).toFixed(3)} ج.م/كجم</p>}
+          {item.result.details.length>0 && <ul style={{ color: 'var(--danger, #b45309)' }}>{item.result.details.map((detail,index)=><li key={index}>{detail}</li>)}</ul>}
           <ul>{item.result.lines.map((line) => {
             const ingredient = ingredients.find((candidate) => candidate.id === line.ingredientId);
-            return <li key={line.ingredientId}>{ingredient?.name ?? line.ingredientId}: {line.kg.toFixed(2)} كجم</li>;
+            const inclusionPct = item.feedKg > 0 ? line.kg / item.feedKg * 100 : 0;
+            return <li key={line.ingredientId}>{ingredient?.name ?? line.ingredientId}: {line.kg.toFixed(2)} كجم ({inclusionPct.toFixed(3)}%)</li>;
           })}</ul>
         </> : item.result.details.length > 0 && <ul>{item.result.details.slice(0, 16).map((detail) => <li key={detail}>{detail}</li>)}</ul>}
       </article>)}
