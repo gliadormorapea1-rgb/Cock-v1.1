@@ -240,7 +240,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
     </div>}
 
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
-      <button type="button" disabled={!validCount} onClick={runAutomaticFormulation} style={{ ...field, width: 'auto', background: 'var(--primary)', color: '#fff', borderColor: 'var(--primary)', fontWeight: 800, cursor: validCount ? 'pointer' : 'not-allowed' }}>احسب خطة الدورة والعليقة تلقائيًا</button>
+      <button type="button" disabled={!validCount || marketLoading} onClick={runAutomaticFormulation} style={{ ...field, width: 'auto', background: 'var(--primary)', color: '#fff', borderColor: 'var(--primary)', fontWeight: 800, cursor: validCount && !marketLoading ? 'pointer' : 'not-allowed' }}>{marketLoading ? 'جارٍ تحميل الأسعار…' : 'احسب خطة الدورة والعليقة تلقائيًا'}</button>
       <span style={{ ...muted, alignSelf: 'center' }}>مصدر منحنى الاستهلاك: <a href="https://en.aviagen.com/assets/Tech_Center/Ross_Broiler/RossxRoss308-BroilerPerformanceObjectives2022-EN.pdf" target="_blank" rel="noreferrer">Aviagen Ross 308 Performance Objectives 2022</a>.</span>
     </div>
 
