@@ -218,8 +218,7 @@ export const FeedFormulationPage:React.FC=()=>{
    ...SOURCE_REFERENCES.map((x)=>[x.title,x.url,x.details]),
    [],['WARNINGS'],...formulaWarnings.map((x)=>[x])
   ];
-  saveFile('broiler-feed-formulation-report.csv','\uFEFF'+rows.map((r)=>r.map((v)=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r
-'),'text/csv;charset=utf-8');
+  saveFile('broiler-feed-formulation-report.csv','\uFEFF'+rows.map((r)=>r.map((v)=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');
  };
  const exportXlsx=()=>{
   const formulaRows=(included.length?included:[]).map((line)=>{
