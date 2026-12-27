@@ -53,11 +53,11 @@ export const FarmerFeedMode:React.FC<Props>=({mode,feeds,onAdvanced})=>{
   <div style={{marginTop:18}}>
    <h3 style={{marginBottom:6}}>الخامات الموجودة عندك</h3><p style={{marginTop:0,color:'var(--text-muted)',fontSize:13}}>اختار الاسم اللي تعرفه. فرّق بين الحبوب والنخالة والتبن والسيلاج؛ مش كلهم نفس الخامة.</p>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',gap:8}}>
-    {feeds.map(f=><label key={f.id} style={{display:'flex',gap:9,alignItems:'flex-start',padding:10,border:'1px solid var(--border)',borderRadius:10,background:selected.includes(f.id)?'var(--bg-subtle)':'transparent'}}>
-     <input type="checkbox" checked={selected.includes(f.id)} onChange={()=>toggleFeed(f.id)} style={{marginTop:4}}/>
+    {feeds.map(f=><div key={f.id} style={{display:'flex',gap:9,alignItems:'flex-start',padding:10,border:'1px solid var(--border)',borderRadius:10,background:selected.includes(f.id)?'var(--bg-subtle)':'transparent'}}>
+     <input aria-label={'اختيار '+f.name} type="checkbox" checked={selected.includes(f.id)} onChange={()=>toggleFeed(f.id)} style={{marginTop:4}}/>
      <span style={{flex:1}}><b>{f.name}</b><small style={{display:'block',color:'var(--text-muted)'}}>{f.category}</small></span>
      <input aria-label={'سعر '+f.name+' جنيه للكيلو'} type="number" min="0" step=".01" placeholder="السعر ج.م/كجم" value={prices[f.id]||''} onChange={e=>setPrices(old=>({...old,[f.id]:e.target.value}))} style={{...input,width:112,padding:7}}/>
-    </label>)}
+    </div>)}
    </div>
   </div>
   <div style={{marginTop:16,display:'flex',gap:8,flexWrap:'wrap'}}>
