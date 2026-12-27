@@ -6015,3 +6015,6 @@ mark.hl {
   .header-left{gap:5px}
   .specialty-capabilities{grid-template-columns:1fr}
 }
+
+/* Keep the two supported livestock species visually balanced. */
+.livestock-species-strip{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}
