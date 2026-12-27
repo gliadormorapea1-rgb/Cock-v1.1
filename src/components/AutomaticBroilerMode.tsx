@@ -15,6 +15,7 @@ type MarketPrice = {
   fetched_at: string;
   source_note?: string;
 };
+type MarketHistoryRow = { commodity_code: string; market_name: string; price_egp_ton: number | string; market_date: string; fetched_at: string; source_name: string; };
 type Props = {
   ingredients: Ingredient[];
   onUpdateIngredient: (id: string, patch: Partial<Ingredient>) => void;
@@ -41,6 +42,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
   const [wastePct, setWastePct] = useState(3);
   const [showSettings, setShowSettings] = useState(false);
   const [marketPrices, setMarketPrices] = useState<MarketPrice[]>([]);
+  const [marketHistory, setMarketHistory] = useState<MarketHistoryRow[]>([]);
   const [marketLoading, setMarketLoading] = useState(true);
   const [marketError, setMarketError] = useState('');
   const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
@@ -61,9 +63,14 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         if (active) { setMarketError('خدمة الأسعار غير متصلة حاليًا.'); setMarketLoading(false); }
         return;
       }
-      const { data, error } = await client.from('feed_market_prices')
-        .select('commodity_code,market_name,price_egp_ton,price_egp_kg,source_name,source_url,market_date,fetched_at,source_note')
-        .order('market_name');
+      const [{ data, error }, { data: historyData }] = await Promise.all([
+        client.from('feed_market_prices')
+          .select('commodity_code,market_name,price_egp_ton,price_egp_kg,source_name,source_url,market_date,fetched_at,source_note')
+          .order('market_name'),
+        client.from('feed_market_price_history')
+          .select('commodity_code,market_name,price_egp_ton,market_date,fetched_at,source_name')
+          .order('fetched_at', { ascending: false }).limit(24),
+      ]);
       if (!active) return;
       if (error) {
         setMarketError('تعذر تحميل أسعار السوق: ' + error.message);
@@ -71,6 +78,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         return;
       }
       setMarketPrices((data ?? []) as MarketPrice[]);
+      setMarketHistory((historyData ?? []) as MarketHistoryRow[]);
       setMarketLoading(false);
     })();
     return () => { active = false; };
@@ -252,6 +260,17 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         </table>
       </div> : !marketLoading && <p style={muted}>جدول الأسعار فارغ حتى الآن. سيظهر السعر بعد نجاح أول تحديث من المصدر.</p>}
       <p style={muted}><a href="https://alafpro.com/prices/" target="_blank" rel="noreferrer">فتح نشرة الأسعار اليومية</a> · <a href="https://www.emx.com.eg/MarketData.aspx" target="_blank" rel="noreferrer">بيانات البورصة السلعية المصرية الرسمية</a></p>
+      <details style={{ marginTop: 10 }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 700 }}>سجل تغير الأسعار</summary>
+        {marketHistory.length ? <div style={{ overflowX: 'auto', marginTop: 8 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 480 }}>
+            <thead><tr><th style={{ textAlign: 'right', padding: 8 }}>الخامة</th><th style={{ textAlign: 'right', padding: 8 }}>جنيه/طن</th><th style={{ textAlign: 'right', padding: 8 }}>تاريخ النشرة</th></tr></thead>
+            <tbody>{marketHistory.map((row, index) => <tr key={row.commodity_code + row.market_date + index} style={{ borderTop: '1px solid var(--border)' }}>
+              <td style={{ padding: 8 }}>{row.market_name}</td><td style={{ padding: 8 }}>{Number(row.price_egp_ton).toLocaleString('en')}</td><td style={{ padding: 8 }}>{row.market_date}</td>
+            </tr>)}</tbody>
+          </table>
+        </div> : <p style={muted}>سيظهر سجل الأسعار بعد أول تحديث يومي مكتمل.</p>}
+      </details>
     </div>
 
     <details style={{ marginTop: 20 }}>
