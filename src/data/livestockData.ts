@@ -17,6 +17,7 @@ export type LivestockFeedSourceKind = 'lab' | 'reference' | 'estimate' | 'unknow
 export interface LivestockFeedIngredient {
   id:string; name:string; dryMatterPct:number|null; crudeProteinPct:number|null;
   meMcalKg:number|null; ndfPct:number|null; calciumPct:number|null; phosphorusPct:number|null;
+  adfPct?:number|null; starchPct?:number|null; etherExtractPct?:number|null;
   /** Basis for CP, ME, NDF, Ca and P. DM itself is always % as-fed. */
   nutrientBasis:LivestockNutrientBasis;
   sourceKind:LivestockFeedSourceKind;

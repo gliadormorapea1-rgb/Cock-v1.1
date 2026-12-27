@@ -142,6 +142,18 @@ export function optimizeLivestockLeastCost(ingredients:LivestockFeedIngredient[]
  const cost=lines.reduce((sum,line)=>sum+line.kg*(ingredients.find(item=>item.id===line.ingredientId)!.priceEgpPerKg as number),0);
  if(!Number.isFinite(cost)||Math.abs(cost-(solution.result??cost))>Math.max(.01,cost*1e-7))return empty('blocked','فشل التحقق المستقل من التكلفة.');
  const verify:string[]=[];
+ const actualNutrientPercent=(field:'adfPct'|'starchPct'|'etherExtractPct'):number|null=>{
+  let dryMatterKg=0,nutrientKg=0;
+  for(const line of lines){
+   const item=normalized.find(x=>x.item.id===line.ingredientId);
+   const value=item?.item[field]??null;
+   if(!item||typeof value!=='number'||!Number.isFinite(value)||value<0)return null;
+   const dmKg=line.kg*item.dm;
+   dryMatterKg+=dmKg;
+   nutrientKg+=line.kg*(item.item.nutrientBasis==='dry_matter'?item.dm:1)*value/100;
+  }
+  return dryMatterKg>0?nutrientKg/dryMatterKg*100:null;
+ };
  const check=(key:keyof LivestockLeastCostConstraints,actualValue:number|null,threshold:number,mode:'min'|'max')=>{
   if(actualValue===null)return;
   if(mode==='min'&&actualValue+1e-6<threshold)verify.push(key+' أقل من القيد.');
@@ -153,6 +165,11 @@ export function optimizeLivestockLeastCost(ingredients:LivestockFeedIngredient[]
  check('maxNdfPctDM',actual.ndfPct,requirements.maxNdfPctDM??100,'max');
  check('minCalciumPctDM',actual.calciumPct,requirements.minCalciumPctDM??0,'min');
  check('minPhosphorusPctDM',actual.phosphorusPct,requirements.minPhosphorusPctDM??0,'min');
+ check('minAdfPctDM',actualNutrientPercent('adfPct'),requirements.minAdfPctDM??0,'min');
+ check('maxAdfPctDM',actualNutrientPercent('adfPct'),requirements.maxAdfPctDM??100,'max');
+ check('minStarchPctDM',actualNutrientPercent('starchPct'),requirements.minStarchPctDM??0,'min');
+ check('maxStarchPctDM',actualNutrientPercent('starchPct'),requirements.maxStarchPctDM??100,'max');
+ check('maxEtherExtractPctDM',actualNutrientPercent('etherExtractPct'),requirements.maxEtherExtractPctDM??100,'max');
  if(verify.length)return empty('blocked','لم يجتز الناتج فحص التحقق المستقل؛ لم يتم اعتماده.',verify);
  return {status:'optimal',lines,costEgp:cost,costPerKg:cost/batchKg,message:'حل أقل تكلفة أمثل رياضيًا ضمن القيود التي أدخلتها، واجتاز فحص الوزن والتكلفة والتركيب. لا يعني ذلك اكتمال كل الاحتياجات الغذائية أو صلاحية العليقة دون مراجعة.',details:[]};
 }
