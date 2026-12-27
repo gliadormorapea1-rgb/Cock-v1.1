@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseClient } from '../lib/supabase';
 import { REQUIREMENT_PROFILES, type Ingredient } from '../data/feedFormulationData';
 import { estimateFlockFeed, getPhaseAgeBounds, type FeedCurveSex } from '../data/feedConsumptionData';
@@ -28,13 +28,6 @@ const marketIngredientMap: Record<string, string> = {
   wheat_bran: 'wheat-bran-market',
   sunflower_meal_36: 'sunflower-meal-36-market',
 };
-const coreNutrients = [
-  'me_kcal_kg', 'sid_lysine_pct', 'sid_methionine_cystine_pct',
-  'sid_methionine_pct', 'sid_threonine_pct', 'sid_valine_pct',
-  'sid_isoleucine_pct', 'sid_arginine_pct', 'sid_tryptophan_pct',
-  'sid_leucine_pct', 'ca_pct', 'p_available_pct', 'na_pct', 'cl_pct', 'k_pct',
-] as const;
-
 const panel: React.CSSProperties = { background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 16, padding: 18, marginBottom: 16 };
 const field: React.CSSProperties = { width: '100%', padding: '11px 12px', border: '1px solid var(--border)', borderRadius: 10, background: 'var(--bg)', color: 'var(--text)', fontFamily: 'inherit' };
 const muted: React.CSSProperties = { color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.7 };
@@ -54,6 +47,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
   const [phaseResults, setPhaseResults] = useState<PhaseResult[]>([]);
   const [hasCalculated, setHasCalculated] = useState(false);
   const [notice, setNotice] = useState('');
+  const appliedMarketDates = useRef<Record<string, string>>({});
 
   const profile = REQUIREMENT_PROFILES.find((item) => item.id === profileId) ?? REQUIREMENT_PROFILES.find((item) => item.id === 'ross_2_3_5kg')!;
   const count = Number(birdCount);
@@ -76,26 +70,32 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         setMarketLoading(false);
         return;
       }
-      const rows = (data ?? []) as MarketPrice[];
-      setMarketPrices(rows);
+      setMarketPrices((data ?? []) as MarketPrice[]);
       setMarketLoading(false);
-      rows.forEach((row) => {
-        const ingredientId = marketIngredientMap[row.commodity_code];
-        if (!ingredientId) return;
-        const current = ingredients.find((item) => item.id === ingredientId);
-        if (!current) return;
-        const incomingDate = row.market_date || '';
-        if ((current.priceUpdatedAt || '') > incomingDate) return;
-        onUpdateIngredient(ingredientId, {
-          priceEgpKg: Number(row.price_egp_kg),
-          priceSource: row.source_name,
-          priceSourceUrl: row.source_url,
-          priceUpdatedAt: incomingDate,
-        });
-      });
     })();
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    marketPrices.forEach((row) => {
+      const ingredientId = marketIngredientMap[row.commodity_code];
+      if (!ingredientId || appliedMarketDates.current[ingredientId] === row.market_date) return;
+      const current = ingredients.find((item) => item.id === ingredientId);
+      if (!current) return;
+      const incomingDate = row.market_date || '';
+      if ((current.priceUpdatedAt || '') > incomingDate) {
+        appliedMarketDates.current[ingredientId] = incomingDate;
+        return;
+      }
+      appliedMarketDates.current[ingredientId] = incomingDate;
+      onUpdateIngredient(ingredientId, {
+        priceEgpKg: Number(row.price_egp_kg),
+        priceSource: row.source_name,
+        priceSourceUrl: row.source_url,
+        priceUpdatedAt: incomingDate,
+      });
+    });
+  }, [marketPrices, ingredients]);
 
   const phases = useMemo(() => profile.phases.map((phase, index) => {
     const bounds = getPhaseAgeBounds(phase.age, profile.phases[index + 1]?.age, cycleDays);
