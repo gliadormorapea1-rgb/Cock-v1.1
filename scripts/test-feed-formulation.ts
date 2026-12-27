@@ -112,6 +112,9 @@ const soybeanOil=REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-oil-market')!;
 assert.equal(soybeanOil.nutrients.amen_kcal_kg,8980);
 assert.equal(soybeanOil.nutrients.sid_lysine_pct,0);
 assert.equal(soybeanOil.priceEgpKg,79);
+const methionine=REFERENCE_INGREDIENTS.find((x)=>x.id==='dl-methionine-feedtables')!;
+assert.equal(methionine.nutrients.sid_methionine_pct,99);
+assert.equal(methionine.maxInclusionPct,1);
 assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='l-lysine-hcl-feedtables')?.nutrients.sid_lysine_pct,79.8);
 
 assert.ok(!analysis.warnings.some((x)=>x.includes('ME')||x.includes('AMEn')),'complete AMEn data must not trigger an ME warning');
