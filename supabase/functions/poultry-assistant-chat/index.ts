@@ -93,6 +93,8 @@ Deno.serve(async (request) => {
       } else {
         marketPriceContext = ['لا توجد بيانات أسعار سوق مخزنة حاليًا؛ لا تخمّن أي سعر، واذكر أن التحديث لم يصل بعد.', ...manualLines].join('\\n');
       }
+    } else {
+      marketPriceContext = 'تعذر الوصول إلى قاعدة أسعار السوق حاليًا؛ لا تخمّن أي سعر أو تصفه بأنه سعر اليوم.';
     }
   }
 
