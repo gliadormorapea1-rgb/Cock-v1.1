@@ -48,7 +48,7 @@ Deno.serve(async (request) => {
   if (contents.some((item: { parts: { text: string }[] }) => item.parts[0].text.length > 4000)) return reply({ error: 'الرسالة الواحدة أطول من الحد المسموح.' }, request, 413);
 
   const lastUserMessage = contents.filter((item: { role: string }) => item.role === 'user').slice(-1)[0]?.parts[0].text || '';
-  const asksFeedMarket = /سعر|أسعار|بورصة|خامات|عليقة|علف|تغذية|تكلفة|الطن|الكيلو/i.test(lastUserMessage);
+  const asksFeedMarket = /سعر|أسعار|بكام|بكم|بورصة|خامات|عليقة|علف|تغذية|تكلفة|الطن|الكيلو|ذرة|صويا|ردة|برسيم|عباد الشمس/i.test(lastUserMessage);
   let marketPriceContext = '';
   if (asksFeedMarket) {
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -93,7 +93,7 @@ Deno.serve(async (request) => {
 - لا تعتبر العضو سليمًا لمجرد عدم ذكره، ولا تخلط بين الآفات المتشابهة.
 - كن صريحًا إذا لم تكن متأكدًا، وصحح الفرضية الخاطئة بلطف.
 - لا تدّعِ أنك تدربت أو تعلمت بشكل دائم من المحادثة؛ هذه محادثة استدلالية وليست تدريبًا دائمًا للنموذج.
-- لا تخرج JSON؛ أجب بنص منظم واضح.\n\n${marketPriceContext}`;
+- عند السؤال عن أسعار خامات الأعلاف، استخدم بيانات السوق المرفقة إن وُجدت، واذكر تاريخ النشرة ومصدرها، ولا تصف نشرة السوق الخاصة بأنها بورصة حكومية.\n- لا تخرج JSON؛ أجب بنص منظم واضح.\n\n${marketPriceContext}`;
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const upstream = await fetch(endpoint, {
