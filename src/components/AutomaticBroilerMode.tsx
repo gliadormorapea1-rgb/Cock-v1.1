@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseClient } from '../lib/supabase';
-import { REQUIREMENT_PROFILES, type Ingredient, type NutrientKey } from '../data/feedFormulationData';
+import { REQUIREMENT_PROFILES, type Ingredient } from '../data/feedFormulationData';
 import { estimateFlockFeed, getPhaseAgeBounds, type FeedCurveSex } from '../data/feedConsumptionData';
 import { calculateFormula, optimizeLeastCost, type OptimizationResult } from '../utils/feedFormulationEngine';
 
