@@ -207,7 +207,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
       </label>
       <div style={{ border: '1px solid var(--border)', borderRadius: 12, padding: 12 }}>
         <div style={muted}>برنامج التغذية الافتراضي</div>
-        <strong>{profile.breed} · دورة {cycleDays} يومًا</strong>
+        <strong>{profile.label} · دورة {cycleDays} يومًا</strong>
         <div style={muted}>قطيع مختلط · يتغير من الإعدادات</div>
       </div>
     </div>
@@ -241,7 +241,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
 
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
       <button type="button" disabled={!validCount} onClick={runAutomaticFormulation} style={{ ...field, width: 'auto', background: 'var(--primary)', color: '#fff', borderColor: 'var(--primary)', fontWeight: 800, cursor: validCount ? 'pointer' : 'not-allowed' }}>احسب خطة الدورة والعليقة تلقائيًا</button>
-      <span style={{ ...muted, alignSelf: 'center' }}>مصدر منحنى الاستهلاك: Aviagen Ross 308 Performance Objectives 2022.</span>
+      <span style={{ ...muted, alignSelf: 'center' }}>مصدر منحنى الاستهلاك: <a href="https://en.aviagen.com/assets/Tech_Center/Ross_Broiler/RossxRoss308-BroilerPerformanceObjectives2022-EN.pdf" target="_blank" rel="noreferrer">Aviagen Ross 308 Performance Objectives 2022</a>.</span>
     </div>
 
     {notice && <div role="status" style={{ marginTop: 12, padding: 12, borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>{notice}</div>}
