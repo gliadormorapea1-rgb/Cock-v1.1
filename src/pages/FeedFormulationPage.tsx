@@ -115,7 +115,20 @@ export const FeedFormulationPage:React.FC=()=>{
  const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,flock:{liveBirds,currentAgeDays,daysToFeed,sex:flockSex,expectedMortalityPct,wastePct,placedBirds,placementDate,placementWeightG},dailyRecords,stockMovements,houseName};
 
  function applySaved(value:Partial<Workspace>){
-  if(Array.isArray(value.ingredients))setIngredients(value.ingredients.map((item:any)=>{const base=REFERENCE_INGREDIENTS.find((x)=>x.id===item.id);return {...base,...item,priceEgpKg:item.priceEgpKg??base?.priceEgpKg??null,priceSource:item.priceSource||base?.priceSource,priceSourceUrl:item.priceSourceUrl||base?.priceSourceUrl,priceUpdatedAt:item.priceUpdatedAt||base?.priceUpdatedAt,phaseMaxInclusionPct:base?.phaseMaxInclusionPct||item.phaseMaxInclusionPct,inclusionSource:base?.inclusionSource||item.inclusionSource,inclusionSourceUrl:base?.inclusionSourceUrl||item.inclusionSourceUrl,inclusionBasis:base?.inclusionBasis||item.inclusionBasis,nutrientMeta:item.nutrientMeta||{}};}));
+  if(Array.isArray(value.ingredients)){
+  const saved=value.ingredients.map((item:any)=>{
+   const base=REFERENCE_INGREDIENTS.find((x)=>x.id===item.id);
+   return {...base,...item,nutrients:{...(base?.nutrients||{}),...(item.nutrients||{})},
+    priceEgpKg:item.priceEgpKg??base?.priceEgpKg??null,
+    priceSource:item.priceSource||base?.priceSource,priceSourceUrl:item.priceSourceUrl||base?.priceSourceUrl,priceUpdatedAt:item.priceUpdatedAt||base?.priceUpdatedAt,
+    phaseMaxInclusionPct:base?.phaseMaxInclusionPct||item.phaseMaxInclusionPct,
+    inclusionSource:base?.inclusionSource||item.inclusionSource,inclusionSourceUrl:base?.inclusionSourceUrl||item.inclusionSourceUrl,inclusionBasis:base?.inclusionBasis||item.inclusionBasis,
+    nutrientMeta:{...(base?.nutrientMeta||{}),...(item.nutrientMeta||{})}};
+  });
+  const supplementIds=['vitamin-premix-product','trace-mineral-premix-product','choline-chloride-product'];
+  const missingSupplements=REFERENCE_INGREDIENTS.filter((item)=>supplementIds.includes(item.id)&&!saved.some((entry:any)=>entry.id===item.id));
+  setIngredients([...saved,...missingSupplements]);
+}
   if(Array.isArray(value.labAnalyses))setLabAnalyses(value.labAnalyses);
   if(value.requirementOverrides&&typeof value.requirementOverrides==='object')setRequirementOverrides(value.requirementOverrides);
   if(Array.isArray(value.lines))setLines(value.lines);
