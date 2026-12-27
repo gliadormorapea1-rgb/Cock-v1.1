@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseClient } from '../lib/supabase';
 import { REQUIREMENT_PROFILES, type Ingredient, type NutrientKey } from '../data/feedFormulationData';
 import { estimateFlockFeed, getPhaseAgeBounds, type FeedCurveSex } from '../data/feedConsumptionData';
-import { optimizeLeastCost, type OptimizationResult } from '../utils/feedFormulationEngine';
+import { calculateFormula, optimizeLeastCost, type OptimizationResult } from '../utils/feedFormulationEngine';
 
 type MarketPrice = {
   commodity_code: string;
@@ -132,7 +132,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
 
   const runAutomaticFormulation = () => {
     if (!validCount) { setNotice('اكتب عدد طيور صحيحًا أكبر من صفر.'); return; }
-    const coreMatrixKeys: NutrientKey[] = ['amen_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct','ca_pct','p_available_pct'];
+    const coreMatrixKeys: NutrientKey[] = ['amen_kcal_kg','cp_pct','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct','ca_pct','p_available_pct'];
     const candidates = ingredients.filter((item) =>
       (item.maxInclusionPct > 0 || item.minInclusionPct > 0) &&
       coreMatrixKeys.every((key) => Number.isFinite(item.nutrients[key]))
@@ -320,7 +320,13 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
 
     {hasCalculated && <div style={{ marginTop: 22 }}>
       <h3>نتائج تركيب العلائق</h3>
-      {phaseResults.map((item) => <article key={item.id} style={{ border: '1px solid var(--border)', borderRadius: 12, padding: 14, marginTop: 10 }}>
+      {phaseResults.map((item) => {
+        const formulaAnalysis = calculateFormula(item.result.lines, ingredients);
+        const nutrientValue = (key: string, digits = 3) => {
+          const value = formulaAnalysis.nutrients[key]?.value;
+          return value === null || value === undefined ? 'غير متاح' : value.toFixed(digits);
+        };
+        return <article key={item.id} style={{ border: '1px solid var(--border)', borderRadius: 12, padding: 14, marginTop: 10 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
           <strong>{item.label} · {item.age}</strong>
           <strong>{item.feedKg.toLocaleString('en', { maximumFractionDigits: 1 })} كجم علف</strong>
@@ -330,6 +336,8 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         {item.result.status === 'optimal' || item.result.status === 'partial' ? <>
           <p>تكلفة المرحلة: {item.result.costEgp===null?'غير مكتملة — توجد خامات بلا سعر':item.result.costEgp.toLocaleString('en', { maximumFractionDigits: 2 })+' ج.م'}</p>
           {item.result.costEgp!==null && <p>تكلفة الكيلو: {(item.result.costEgp/item.feedKg).toFixed(3)} ج.م/كجم</p>}
+          <p style={muted}>تحليل التركيبة الأولي: AMEn {nutrientValue('amen_kcal_kg',0)} kcal/kg · البروتين الخام {nutrientValue('cp_pct',2)}% · SID Lys {nutrientValue('sid_lysine_pct',3)}% · SID Met+Cys {nutrientValue('sid_methionine_cystine_pct',3)}% · SID Thr {nutrientValue('sid_threonine_pct',3)}%.</p>
+          <p style={muted}>الكالسيوم {nutrientValue('ca_pct',3)}% · الفوسفور المتاح {nutrientValue('p_available_pct',3)}%؛ هذه القيم للعرض فقط ولم تدخل قيود الموازنة النهائية.</p>
           {item.result.details.length>0 && <ul style={{ color: 'var(--danger, #b45309)' }}>{item.result.details.map((detail,index)=><li key={index}>{detail}</li>)}</ul>}
           <ul>{item.result.lines.map((line) => {
             const ingredient = ingredients.find((candidate) => candidate.id === line.ingredientId);
@@ -337,7 +345,8 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
             return <li key={line.ingredientId}>{ingredient?.name ?? line.ingredientId}: {line.kg.toFixed(2)} كجم ({inclusionPct.toFixed(3)}%)</li>;
           })}</ul>
         </> : item.result.details.length > 0 && <ul>{item.result.details.slice(0, 16).map((detail) => <li key={detail}>{detail}</li>)}</ul>}
-      </article>)}
+      </article>;
+      })}
       {phaseResults.some((item) => item.result.status !== 'optimal') && <p style={{ ...muted, marginTop: 12 }}>لم يتم اعتماد تركيبة نهائية لبعض المراحل. أكمل مصفوفات الخامات (خصوصًا الطاقة وSID والمعادن والفيتامينات) وأدخل أسعار الخامات الناقصة، ثم أعد التحسين.</p>}
     </div>}
   </section>;
