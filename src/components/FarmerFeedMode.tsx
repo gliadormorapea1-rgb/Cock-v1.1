@@ -3,7 +3,7 @@ import {estimateFlockFeed,type FeedCurveSex} from '../data/feedConsumptionData';
 
 type FeedOption={id:string;name:string;category:string;source?:string;sourceUrl?:string;note?:string};
 type SelectedFeed={id:string;name:string;priceEgpKg:number|null};
-type Props={mode:'poultry'|'livestock';feeds:FeedOption[];onAdvanced:(selected:SelectedFeed[])=>void};
+type Props={mode:'poultry'|'livestock';feeds:FeedOption[];onAdvanced:(selected:SelectedFeed[],details?:{ageDays:number;days:number;count:number;species:string;weight:number;goal:string})=>void};
 const box:React.CSSProperties={background:'var(--bg-elevated)',border:'1px solid var(--border)',borderRadius:16,padding:18,marginBottom:16};
 const input:React.CSSProperties={width:'100%',padding:'10px',border:'1px solid var(--border)',borderRadius:9,background:'var(--bg)',color:'var(--text)',fontFamily:'inherit'};
 export const FarmerFeedMode:React.FC<Props>=({mode,feeds,onAdvanced})=>{
@@ -30,7 +30,7 @@ export const FarmerFeedMode:React.FC<Props>=({mode,feeds,onAdvanced})=>{
  return <section style={box} dir="rtl">
   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
    <div><span style={{fontSize:12,color:'var(--primary)',fontWeight:800}}>وضع المزارع البسيط</span><h2 style={{margin:'6px 0'}}>خلّينا نجهز بيانات العليقة</h2><p style={{margin:0,color:'var(--text-muted)'}}>اكتب المعلومات اللي تعرفها فقط. القيم الغذائية المرجعية يجيبها الموقع من مكتبته.</p></div>
-   <button type="button" onClick={()=>onAdvanced(selected.map(id=>({id,name:feeds.find(f=>f.id===id)?.name||id,priceEgpKg:prices[id]&&Number(prices[id])>0?Number(prices[id]):null})))} style={{padding:'9px 13px',borderRadius:9,border:'1px solid var(--border)',background:'var(--bg-subtle)',color:'var(--text)',fontFamily:'inherit',fontWeight:700,cursor:'pointer'}}>الوضع المتقدم</button>
+   <button type="button" onClick={()=>onAdvanced(selected.map(id=>({id,name:feeds.find(f=>f.id===id)?.name||id,priceEgpKg:prices[id]&&Number(prices[id])>0?Number(prices[id]):null})),{ageDays:Number(age)||0,days:Number(days)||0,count:Number(count)||0,species,weight:Number(weight)||0,goal})} style={{padding:'9px 13px',borderRadius:9,border:'1px solid var(--border)',background:'var(--bg-subtle)',color:'var(--text)',fontFamily:'inherit',fontWeight:700,cursor:'pointer'}}>الوضع المتقدم</button>
   </div>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:12,marginTop:16}}>
    {mode==='poultry'?<>
@@ -43,7 +43,7 @@ export const FarmerFeedMode:React.FC<Props>=({mode,feeds,onAdvanced})=>{
     <label>نفوق متوقع %<input style={input} type="number" min="0" max="100" value={mortality} onChange={e=>setMortality(e.target.value)}/></label>
     <label>هدر العلف %<input style={input} type="number" min="0" max="30" value={waste} onChange={e=>setWaste(e.target.value)}/></label>
    </>:<>
-    <label>نوع الحيوان<select style={input} value={species} onChange={e=>setSpecies(e.target.value)}><option value="cattle">أبقار</option><option value="buffalo">جاموس</option><option value="sheep">أغنام</option><option value="goat">ماعز</option></select></label>
+    <label>نوع الحيوان<select style={input} value={species} onChange={e=>setSpecies(e.target.value)}><option value="cattle">أبقار</option><option value="buffalo">جاموس</option></select></label>
     <label>الغرض الإنتاجي<select style={input} value={goal} onChange={e=>setGoal(e.target.value)}><option value="fattening">تسمين</option><option value="dairy">إنتاج لبن</option><option value="maintenance">حفظ وصيانة</option><option value="growth">نمو وتربية</option></select></label>
     <label>متوسط الوزن الحي (كجم)<input style={input} type="number" min="1" value={weight} onChange={e=>setWeight(e.target.value)}/></label>
     <label>عدد الحيوانات<input style={input} type="number" min="1" value={count} onChange={e=>setCount(e.target.value)}/></label>
