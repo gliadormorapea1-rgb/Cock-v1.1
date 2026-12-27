@@ -132,20 +132,20 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
 
   const runAutomaticFormulation = () => {
     if (!validCount) { setNotice('اكتب عدد طيور صحيحًا أكبر من صفر.'); return; }
-    const coreMatrixKeys: NutrientKey[] = ['amen_kcal_kg','cp_pct','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct','ca_pct','p_available_pct'];
+    const coreMatrixKeys: NutrientKey[] = ['amen_kcal_kg','cp_pct','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct','ca_pct','p_available_pct','na_pct','cl_pct','k_pct','magnesium_pct','choline_mg_kg','linoleic_acid_pct'];
     const candidates = ingredients.filter((item) =>
       (item.maxInclusionPct > 0 || item.minInclusionPct > 0) &&
       coreMatrixKeys.every((key) => Number.isFinite(item.nutrients[key]))
     );
     const results: PhaseResult[] = phases.map(({ phase, startDay, endDay, estimate }) => {
-      const coreConstraints: NutrientKey[] = ['amen_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct'];
+      const coreConstraints: NutrientKey[] = ['amen_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct','ca_pct','p_available_pct','na_pct','cl_pct','k_pct','magnesium_pct','choline_mg_kg','linoleic_acid_pct'];
       const constraints = phase.requirements
         .filter((requirement) => (requirement.kind === 'minimum' || requirement.kind === 'range') && coreConstraints.includes(requirement.key));
       const omittedConstraints = phase.requirements
         .filter((requirement) => (requirement.kind === 'minimum' || requirement.kind === 'range') && !coreConstraints.includes(requirement.key));
       const optimized = optimizeLeastCost(candidates, estimate.totalKg, phase.requirements, constraints.map((requirement) => requirement.key), phase.id, true);
-      const result: OptimizationResult = optimized.status === 'optimal' && omittedConstraints.length
-        ? { ...optimized, status: 'partial', costEgp: null, message: 'تم تركيب خليط أولي يوازن الطاقة والأحماض الأمينية SID فقط. القيود المعدنية والفيتامينات لم تدخل الحساب؛ لا تعتمد التركيبة كعليقة مكتملة.', details: ['قيود لم تدخل التحسين: '+omittedConstraints.map((item) => item.label).join('، '), 'التكلفة الكلية غير متاحة لأن مصادر المعادن والبريمكس لم تدخل التركيبة.', 'يلزم استكمال Ca وP والصوديوم والكلور والبريمكس والفيتامينات والمعادن الدقيقة قبل اعتماد العليقة.'] }
+      const result: OptimizationResult = (optimized.status === 'optimal' || optimized.status === 'partial') && omittedConstraints.length
+        ? { ...optimized, status: 'partial', costEgp: null, message: 'تمت موازنة الطاقة والأحماض الأمينية SID والمعادن الكبرى والكولين وحمض اللينوليك التي تتوفر لها مصفوفات موثوقة. ما زالت الفيتامينات والعناصر النادرة وبعض القيود غير مكتملة؛ لا تعتمد التركيبة كعليقة مكتملة.', details: [...optimized.details, 'قيود لم تدخل التحسين لعدم اكتمال مصفوفات الخامات: '+omittedConstraints.map((item) => item.label).join('، '), 'التكلفة الكلية غير متاحة لأن بعض العناصر/الخامات لم تدخل الحساب.', 'يلزم استكمال الفيتامينات والعناصر النادرة بمنتجات موثقة أو بريمكس معلوم التركيب ومعدل الإضافة.'] }
         : optimized;
       return {
         id: phase.id,
@@ -337,7 +337,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
           <p>تكلفة المرحلة: {item.result.costEgp===null?'غير مكتملة — توجد خامات أو قيود لم تدخل الحساب':item.result.costEgp.toLocaleString('en', { maximumFractionDigits: 2 })+' ج.م'}</p>
           {item.result.costEgp!==null && <p>تكلفة الكيلو: {(item.result.costEgp/item.feedKg).toFixed(3)} ج.م/كجم</p>}
           <p style={muted}>تحليل التركيبة الأولي: AMEn {nutrientValue('amen_kcal_kg',0)} kcal/kg · البروتين الخام {nutrientValue('cp_pct',2)}% · SID Lys {nutrientValue('sid_lysine_pct',3)}% · SID Met+Cys {nutrientValue('sid_methionine_cystine_pct',3)}% · SID Thr {nutrientValue('sid_threonine_pct',3)}%.</p>
-          <p style={muted}>الكالسيوم {nutrientValue('ca_pct',3)}% · الفوسفور المتاح {nutrientValue('p_available_pct',3)}%؛ هذه القيم للعرض فقط ولم تدخل قيود الموازنة النهائية.</p>
+          <p style={muted}>المعادن الكبرى التي دخلت التحسين: Ca {nutrientValue('ca_pct',3)}% · الفوسفور المتاح {nutrientValue('p_available_pct',3)}% · Na {nutrientValue('na_pct',3)}% · Cl {nutrientValue('cl_pct',3)}% · K {nutrientValue('k_pct',3)}% · Mg {nutrientValue('magnesium_pct',3)}%.</p><p style={muted}>الكولين {nutrientValue('choline_mg_kg',0)} mg/kg · حمض اللينوليك {nutrientValue('linoleic_acid_pct',3)}%. الفيتامينات والعناصر النادرة غير مكتملة بعد.</p>
           {item.result.details.length>0 && <ul style={{ color: 'var(--danger, #b45309)' }}>{item.result.details.map((detail,index)=><li key={index}>{detail}</li>)}</ul>}
           <ul>{item.result.lines.map((line) => {
             const ingredient = ingredients.find((candidate) => candidate.id === line.ingredientId);
