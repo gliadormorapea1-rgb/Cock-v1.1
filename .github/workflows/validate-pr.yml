@@ -32,6 +32,7 @@ jobs:
         run: npm run test:openai-vision
       - if: ${{ env.OPENAI_API_KEY != '' }}
         run: npm run test:ai-ui
+      - run: npm run test:feed-formulation
       - run: npm run test:livestock
       - run: npm run typecheck
       - run: npm run build
