@@ -35,16 +35,17 @@ export function calculateFormula(lines:FormulaLine[],ingredients:Ingredient[]):F
 export type OptimizationResult={status:'optimal'|'partial'|'blocked'|'infeasible'|'unbounded'|'cycled'|'timedout';lines:FormulaLine[];costEgp:number|null;message:string;details:string[]};
 export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requirements:Requirement[],enabled:NutrientKey[],phaseId?:string,allowPartialConstraints=false):OptimizationResult{
  const maxFor=(item:Ingredient)=>phaseId&&item.phaseMaxInclusionPct?.[phaseId]!==undefined?(item.phaseMaxInclusionPct[phaseId]??0):item.maxInclusionPct;
+ const minFor=(item:Ingredient)=>phaseId&&item.phaseMinInclusionPct?.[phaseId]!==undefined?(item.phaseMinInclusionPct[phaseId]??0):item.minInclusionPct;
  if(!(batchKg>0)||!Number.isFinite(batchKg))return{status:'blocked',lines:[],costEgp:null,message:'وزن العليقة يجب أن يكون أكبر من صفر.',details:[]};
- const unpricedRequired=ingredients.filter((item)=>item.minInclusionPct>0&&!Number.isFinite(item.priceEgpKg));
+ const unpricedRequired=ingredients.filter((item)=>minFor(item)>0&&!Number.isFinite(item.priceEgpKg));
  if(unpricedRequired.length)return{status:'blocked',lines:[],costEgp:null,message:'هناك خامة لها حد أدنى إلزامي لكن سعرها غير محدد.',details:unpricedRequired.map((item)=>item.name)};
- const invalidBounds=ingredients.filter((item)=>{const phaseMax=phaseId&&item.phaseMaxInclusionPct?.[phaseId]!==undefined?(item.phaseMaxInclusionPct[phaseId]??0):item.maxInclusionPct;return !Number.isFinite(item.minInclusionPct)||!Number.isFinite(phaseMax)||item.minInclusionPct<0||phaseMax<0||phaseMax>100||item.minInclusionPct>phaseMax;});
+ const invalidBounds=ingredients.filter((item)=>{const phaseMax=phaseId&&item.phaseMaxInclusionPct?.[phaseId]!==undefined?(item.phaseMaxInclusionPct[phaseId]??0):item.maxInclusionPct;const phaseMin=minFor(item);return !Number.isFinite(phaseMin)||!Number.isFinite(phaseMax)||phaseMin<0||phaseMax<0||phaseMax>100||phaseMin>phaseMax;});
  if(invalidBounds.length)return{status:'blocked',lines:[],costEgp:null,message:'راجع حدود الإضافة؛ يجب أن تكون بين 0 و100% والحد الأدنى لا يتجاوز الأعلى.',details:invalidBounds.map((item)=>item.name)};
  const invalidPrices=ingredients.filter((item)=>item.priceEgpKg!==null&&(!Number.isFinite(item.priceEgpKg)||item.priceEgpKg<0));
  if(invalidPrices.length)return{status:'blocked',lines:[],costEgp:null,message:'الأسعار يجب أن تكون أرقامًا صحيحة غير سالبة.',details:invalidPrices.map((item)=>item.name)};
  const items=ingredients.filter((item)=>(Number.isFinite(item.priceEgpKg)||allowPartialConstraints)&&maxFor(item)>0);
  if(items.length<2)return{status:'blocked',lines:[],costEgp:null,message:'أدخل أسعار خامتين متاحتين على الأقل.',details:[]};
- const requested=requirements.filter((item)=>enabled.includes(item.key)&&(item.kind==='minimum'||item.kind==='range'));
+ const requested=requirements.filter((item)=>enabled.includes(item.key)&&(item.kind==='minimum'||item.kind==='range'||item.kind==='added'));
  const invalidRequirements=requested.filter((item)=>!Number.isFinite(item.value)||item.value<0||(item.kind==='range'&&(!Number.isFinite(item.max??item.value)||(item.max??item.value)<item.value)));
  const unsupported=requested.filter((req)=>items.some((item)=>{const value=item.nutrients[req.key];return value===null||value===undefined||!Number.isFinite(value);}));
  const selected=allowPartialConstraints?requested.filter((req)=>!unsupported.includes(req)):requested;
@@ -60,7 +61,7 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  if(allowPartialConstraints&&unsupported.length&&!selected.length)return{status:'blocked',lines:[],costEgp:null,message:'لا توجد قيود غذائية مكتملة البيانات يمكن تشغيل التحسين عليها.',details:unsupported.map((req)=>req.label)};
  const bounds:Record<string,Constraint>={batch:{equal:batchKg}};
  items.forEach((item)=>{
-  bounds['min_'+item.id]={min:batchKg*item.minInclusionPct/100};
+  bounds['min_'+item.id]={min:batchKg*minFor(item)/100};
   bounds['max_'+item.id]={max:batchKg*maxFor(item)/100};
  });
  selected.forEach((req)=>{
@@ -95,13 +96,13 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
    selected.forEach((req)=>{
     if(tryRelax([req.key]).status==='optimal')details.push('رفع قيد '+req.label+' وحده يسمح بحل؛ راجع قيمة الاحتياج أو أساس بياناته.');
    });
-   items.filter((item)=>item.minInclusionPct>0||maxFor(item)<100).forEach((item)=>{
+   items.filter((item)=>minFor(item)>0||maxFor(item)<100).forEach((item)=>{
     if(tryRelax(['min_'+item.id,'max_'+item.id]).status==='optimal')details.push('تخفيف حدود الاستخدام للخامة '+item.name+' وحده يسمح بحل؛ راجع الحد الأدنى/الأقصى.');
    });
   }
   if(!details.length){
    details.push('القيود الغذائية المفعّلة: '+selected.map((item)=>item.label).join('، '));
-   details.push('حدود الخامات المسعّرة: '+items.map((item)=>item.name+' ('+item.minInclusionPct+'–'+maxFor(item)+'%)').join('؛ '));
+   details.push('حدود الخامات المسعّرة: '+items.map((item)=>item.name+' ('+minFor(item)+'–'+maxFor(item)+'%)').join('؛ '));
   }
   return{status:solution.status,lines:[],costEgp:null,message,details};
  }
@@ -113,7 +114,7 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  const verification:string[]=[];
  items.forEach((item)=>{
   const kg=lineMap.get(item.id)||0;
-  const minKg=batchKg*item.minInclusionPct/100;
+  const minKg=batchKg*minFor(item)/100;
   const maxKg=batchKg*maxFor(item)/100;
   if(kg<minKg-tolerance||kg>maxKg+tolerance)verification.push(item.name+' خارج حدود الاستخدام: '+kg.toFixed(5)+' kg');
  });
