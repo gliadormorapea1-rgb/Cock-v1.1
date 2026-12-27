@@ -17,20 +17,6 @@ const DESCRIPTIONS: Record<SupplementKind, string> = {
   trace: 'أدخل تركيز النحاس واليود والحديد والمنجنيز والسيلينيوم والزنك كما في بطاقة الشركة. لا يدخل في هذا المنتج بريمكس الفيتامينات أو كلوريد الكولين أو الملح.',
   choline: 'أدخل نسبة مركب كلوريد الكولين الفعّال في المنتج كما هي على البطاقة. سيحسب النظام مكافئ الكولين والكلوريد من التركيب الجزيئي، حتى يحتسب الكلوريد ضمن توازن الأملاح.',
 };
-const LABELS: Record<NutrientKey, string> = {
-  vitamin_a_iu_kg:'فيتامين A',vitamin_d3_iu_kg:'فيتامين D3',vitamin_e_iu_kg:'فيتامين E',vitamin_k_mg_kg:'فيتامين K',
-  thiamin_mg_kg:'ثيامين B1',riboflavin_mg_kg:'ريبوفلافين B2',niacin_mg_kg:'نياسين',pantothenic_acid_mg_kg:'حمض البانتوثينيك',
-  pyridoxine_mg_kg:'بيريدوكسين B6',biotin_mg_kg:'بيوتين',folic_acid_mg_kg:'حمض الفوليك',vitamin_b12_mg_kg:'فيتامين B12',
-  copper_mg_kg:'النحاس',iodine_mg_kg:'اليود',iron_mg_kg:'الحديد',manganese_mg_kg:'المنجنيز',selenium_mg_kg:'السيلينيوم',zinc_mg_kg:'الزنك',
-  choline_mg_kg:'الكولين الفعّال',cl_pct:'الكلوريد',
-};
-const UNITS: Partial<Record<NutrientKey,string>> = {
-  vitamin_a_iu_kg:'IU/kg',vitamin_d3_iu_kg:'IU/kg',vitamin_e_iu_kg:'IU/kg',vitamin_k_mg_kg:'mg/kg',
-  thiamin_mg_kg:'mg/kg',riboflavin_mg_kg:'mg/kg',niacin_mg_kg:'mg/kg',pantothenic_acid_mg_kg:'mg/kg',
-  pyridoxine_mg_kg:'mg/kg',biotin_mg_kg:'mg/kg',folic_acid_mg_kg:'mg/kg',vitamin_b12_mg_kg:'mg/kg',
-  copper_mg_kg:'mg/kg',iodine_mg_kg:'mg/kg',iron_mg_kg:'mg/kg',manganese_mg_kg:'mg/kg',selenium_mg_kg:'mg/kg',zinc_mg_kg:'mg/kg',
-  choline_mg_kg:'mg/kg',cl_pct:'%',
-};
 const field: React.CSSProperties = { width:'100%',padding:'10px 11px',border:'1px solid var(--border)',borderRadius:9,background:'var(--bg)',color:'var(--text)',fontFamily:'inherit' };
 const muted: React.CSSProperties = { color:'var(--text-muted)',fontSize:12,lineHeight:1.7 };
 const phaseIds = [...new Set(REQUIREMENT_PROFILES.flatMap((p)=>p.phases.map((phase)=>phase.id)))];
