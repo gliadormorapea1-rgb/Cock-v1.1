@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseClient } from '../lib/supabase';
-import { REQUIREMENT_PROFILES, type Ingredient, type NutrientKey } from '../data/feedFormulationData';
+import { REQUIREMENT_PROFILES, type Ingredient } from '../data/feedFormulationData';
+import { PremixProductEditor } from './PremixProductEditor';
 import { estimateFlockFeed, getPhaseAgeBounds, type FeedCurveSex } from '../data/feedConsumptionData';
 import { calculateFormula, optimizeLeastCost, type OptimizationResult } from '../utils/feedFormulationEngine';
 
@@ -46,21 +47,12 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
   const [marketLoading, setMarketLoading] = useState(true);
   const [marketError, setMarketError] = useState('');
   const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
-  const [premixProductName, setPremixProductName] = useState('');
-  const [premixSource, setPremixSource] = useState('');
-  const [premixSourceUrl, setPremixSourceUrl] = useState('');
-  const [premixUpdatedAt, setPremixUpdatedAt] = useState(new Date().toISOString().slice(0, 10));
-  const [premixPrice, setPremixPrice] = useState('');
-  const [premixValues, setPremixValues] = useState<Record<string, string>>({});
-  const [premixRates, setPremixRates] = useState<Record<string, string>>({});
   const [phaseResults, setPhaseResults] = useState<PhaseResult[]>([]);
   const [hasCalculated, setHasCalculated] = useState(false);
   const [notice, setNotice] = useState('');
   const appliedMarketDates = useRef<Record<string, string>>({});
 
   const profile = REQUIREMENT_PROFILES.find((item) => item.id === profileId) ?? REQUIREMENT_PROFILES.find((item) => item.id === 'ross_2_3_5kg')!;
-  const premixIngredient = ingredients.find((item) => item.id === 'vitamin-mineral-premix');
-  const premixRequirements = profile.phases[0].requirements.filter((requirement) => requirement.kind === 'minimum' || requirement.kind === 'range' || requirement.kind === 'added');
   const count = Number(birdCount);
   const validCount = Number.isSafeInteger(count) && count > 0 && count <= 10000000;
 
@@ -213,47 +205,6 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
   };
 
 
-  const savePremixMatrix = () => {
-    if (!premixIngredient) { setNotice('لم يتم العثور على خانة البريمكس في قاعدة الخامات.'); return; }
-    const productName = premixProductName.trim() || (premixIngredient.name !== 'بريمكس فيتامينات ومعادن' ? premixIngredient.name : '');
-    const sourceName = premixSource.trim() || (premixIngredient.source !== 'Supplier certificate required' ? premixIngredient.source : '');
-    const sourceUrl = premixSourceUrl.trim() || premixIngredient.sourceUrl;
-    if (!productName || !sourceName || !sourceUrl) { setNotice('أدخل اسم المنتج ومصدر بيانات الشركة ورابط بطاقة المواصفات أو شهادة التحليل.'); return; }
-    const price = Number(premixPrice || premixIngredient.priceEgpKg);
-    if (!Number.isFinite(price) || price <= 0) { setNotice('أدخل سعرًا صحيحًا للبريمكس بالجنيه لكل كجم.'); return; }
-    const nutrients: Partial<Record<NutrientKey, number>> = {};
-    const missing: string[] = [];
-    premixRequirements.forEach((requirement) => {
-      const raw = premixValues[requirement.key] ?? (premixIngredient.nutrients[requirement.key] !== undefined ? String(premixIngredient.nutrients[requirement.key]) : '');
-      const value = raw.trim() === '' ? NaN : Number(raw);
-      if (!Number.isFinite(value) || value < 0) missing.push(requirement.label);
-      else nutrients[requirement.key] = value;
-    });
-    if (missing.length) { setNotice('أكمل كل قيمة من بطاقة المنتج، واكتب صفرًا فقط إذا كانت الشركة تؤكد عدم وجوده: ' + missing.join('، ')); return; }
-    const phaseMinInclusionPct: Record<string, number> = {};
-    const phaseMaxInclusionPct: Record<string, number> = {};
-    const missingRates: string[] = [];
-    profile.phases.forEach((phase) => {
-      const raw = premixRates[phase.id] ?? (premixIngredient.phaseMinInclusionPct?.[phase.id] !== undefined ? String((premixIngredient.phaseMinInclusionPct[phase.id] ?? 0) * 10) : '');
-      const kgPerTon = raw.trim() === '' ? NaN : Number(raw);
-      if (!Number.isFinite(kgPerTon) || kgPerTon <= 0 || kgPerTon > 1000) missingRates.push(phase.label);
-      else { phaseMinInclusionPct[phase.id] = kgPerTon / 10; phaseMaxInclusionPct[phase.id] = kgPerTon / 10; }
-    });
-    if (missingRates.length) { setNotice('أدخل معدل الإضافة المكتوب من الشركة لكل مرحلة (كجم/طن): ' + missingRates.join('، ')); return; }
-    const sourceMeta = Object.fromEntries(premixRequirements.map((requirement) => [requirement.key, {source:sourceName,sourceUrl,updatedAt:premixUpdatedAt,basis:'لكل كجم من المنتج كما ورد في بطاقة الشركة؛ الوحدة موضحة بجوار الحقل.'}])) as NonNullable<Ingredient['nutrientMeta']>;
-    onUpdateIngredient('vitamin-mineral-premix', {
-      name:productName,nameEn:productName,category:'بريمكس',
-      priceEgpKg:price,priceSource:'سعر مورد أدخله المستخدم',priceSourceUrl:sourceUrl,priceUpdatedAt:premixUpdatedAt,
-      minInclusionPct:0,maxInclusionPct:100,phaseMinInclusionPct,phaseMaxInclusionPct,
-      nutrients,nutrientMeta:sourceMeta,source:sourceName,sourceUrl,
-      sourceBasis:'مصفوفة المنتج ومعدلات الإضافة مدخلة طبقًا لبطاقة الشركة/TDS/COA؛ القيم لكل كجم منتج والسعر ج.م/كجم.',
-      notes:'منتج محدد؛ الإضافة مثبتة لكل مرحلة حسب معدل الشركة بالكجم/طن. لا تغيّر الجرعة دون الرجوع إلى البطاقة الفنية ومختص التغذية.',
-      isReference:false,editedNutrients:premixRequirements.map((requirement)=>requirement.key)
-    });
-    setHasCalculated(false);
-    setNotice('تم حفظ مصفوفة البريمكس ومعدلاته لكل مرحلة. أعد حساب العليقة؛ سيُثبت المحسّن جرعة الشركة بدل اختراع جرعة.');
-  };
-
   const applyMarketPrices = () => {
     let applied = 0;
     marketPrices.forEach((row) => {
@@ -394,33 +345,16 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
     </div>
 
   
-  <details style={{ marginTop: 18, border: '1px solid var(--border)', borderRadius: 12, padding: 12 }}>
-    <summary style={{ cursor: 'pointer', fontWeight: 800 }}>إدخال بريمكس الشركة (ضروري لاكتمال الفيتامينات والعناصر النادرة)</summary>
-    <p style={muted}>انقل القيم من بطاقة المنتج/TDS أو شهادة التحليل كما هي، لكل كجم من المنتج. اكتب صفرًا فقط إذا كانت البطاقة تؤكد عدم وجود العنصر. سيُثبت النظام معدل الشركة لكل مرحلة بدل تخمين الجرعة.</p>
-    <p style={{ ...muted, color: 'var(--warning, #9a6700)' }}>تنبيه فني: دليل Aviagen 2025 يوصي باستبعاد كلوريد الكولين والعناصر النادرة والملح من بريمكس الفيتامينات. لا تستخدم منتجًا مركبًا إلا إذا كانت الشركة توضح صراحةً توافقه وطريقة استخدامه. دعم عدة منتجات منفصلة سيُستكمل قبل اعتبار النظام جاهزًا لكل أنواع البريمكس.</p>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 10, marginTop: 10 }}>
-      <label>اسم المنتج<input style={field} value={premixProductName || (premixIngredient?.name !== 'بريمكس فيتامينات ومعادن' ? premixIngredient?.name ?? '' : '')} onChange={(event) => setPremixProductName(event.target.value)} placeholder="اسم البريمكس التجاري" /></label>
-      <label>السعر (ج.م/كجم)<input style={field} type="number" min="0.01" step="0.01" value={premixPrice || (premixIngredient?.priceEgpKg != null ? String(premixIngredient.priceEgpKg) : '')} onChange={(event) => setPremixPrice(event.target.value)} placeholder="سعر المورد" /></label>
-      <label>الشركة / مصدر البطاقة<input style={field} value={premixSource || (premixIngredient?.source !== 'Supplier certificate required' ? premixIngredient?.source ?? '' : '')} onChange={(event) => setPremixSource(event.target.value)} placeholder="اسم الشركة المصنعة" /></label>
-      <label>رابط TDS / COA<input style={field} type="url" value={premixSourceUrl || premixIngredient?.sourceUrl || ''} onChange={(event) => setPremixSourceUrl(event.target.value)} placeholder="https://..." /></label>
-      <label>تاريخ البطاقة / التحليل<input style={field} type="date" value={premixUpdatedAt} onChange={(event) => setPremixUpdatedAt(event.target.value)} /></label>
-    </div>
-    <h4 style={{ marginBottom: 6 }}>معدل الإضافة من الشركة</h4>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: 10 }}>
-      {profile.phases.map((phase) => <label key={phase.id}>{phase.label} · كجم/طن علف
-        <input style={field} type="number" min="0.01" step="0.01" value={premixRates[phase.id] ?? (premixIngredient?.phaseMinInclusionPct?.[phase.id] !== undefined ? String((premixIngredient.phaseMinInclusionPct[phase.id] ?? 0) * 10) : '')} onChange={(event) => setPremixRates((old) => ({ ...old, [phase.id]: event.target.value }))} placeholder="حسب بطاقة المنتج" />
-      </label>)}
-    </div>
-    <h4 style={{ marginBottom: 6 }}>التحليل الغذائي للمنتج</h4>
-    <p style={muted}>هذه تركيزات العناصر في كجم واحد من البريمكس، وليست كمية الإضافة إلى طن العلف.</p>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(210px,1fr))', gap: 9 }}>
-      {premixRequirements.map((requirement) => <label key={requirement.key} style={{ fontSize: 13 }}>
-        {requirement.label} ({requirement.unit})
-        <input style={field} type="number" min="0" step="any" value={premixValues[requirement.key] ?? (premixIngredient?.nutrients[requirement.key] !== undefined ? String(premixIngredient.nutrients[requirement.key]) : '')} onChange={(event) => setPremixValues((old) => ({ ...old, [requirement.key]: event.target.value }))} placeholder="من بطاقة الشركة" />
-      </label>)}
-    </div>
-    <button type="button" onClick={savePremixMatrix} style={{ ...field, width: 'auto', marginTop: 12, fontWeight: 800, cursor: 'pointer' }}>حفظ بطاقة البريمكس ومعدلات الإضافة</button>
-  </details>
+  <section style={{ marginTop: 18, border: '1px solid var(--border)', borderRadius: 12, padding: 12 }}>
+    <h3 style={{ marginTop: 0 }}>الإضافات الدقيقة حسب بطاقة الشركة</h3>
+    <p style={muted}>دليل Aviagen يوصي بفصل بريمكس الفيتامينات عن العناصر النادرة وكلوريد الكولين والملح؛ لذلك لا يجمع النظام هذه المنتجات في جرعة واحدة. أدخل كل منتج ومعدل الشركة لكل مرحلة. لا توجد قيم أو جرعات افتراضية.</p>
+    {(['vitamin-premix-product','trace-mineral-premix-product','choline-chloride-product'] as const).map((id)=>{
+      const ingredient=ingredients.find((item)=>item.id===id);
+      if(!ingredient)return null;
+      const kind=id==='vitamin-premix-product'?'vitamin':id==='trace-mineral-premix-product'?'trace':'choline';
+      return <PremixProductEditor key={id} kind={kind} ingredient={ingredient} profile={profile} onSave={onUpdateIngredient}/>;
+    })}
+  </section>
 
   <details style={{ marginTop: 20 }}>
       <summary style={{ cursor: 'pointer', fontWeight: 800 }}>تعديل أسعار الخامات يدويًا</summary>

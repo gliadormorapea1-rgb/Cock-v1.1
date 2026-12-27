@@ -115,7 +115,22 @@ export const FeedFormulationPage:React.FC=()=>{
  const workspace:Workspace={ingredients,lines,batchKg,formulaName,profileId,phaseId,massUnit,amenTarget,amenTargetSource,amenTargetUrl,labAnalyses,requirementOverrides,flock:{liveBirds,currentAgeDays,daysToFeed,sex:flockSex,expectedMortalityPct,wastePct,placedBirds,placementDate,placementWeightG},dailyRecords,stockMovements,houseName};
 
  function applySaved(value:Partial<Workspace>){
-  if(Array.isArray(value.ingredients))setIngredients(value.ingredients.map((item:any)=>{const base=REFERENCE_INGREDIENTS.find((x)=>x.id===item.id);return {...base,...item,priceEgpKg:item.priceEgpKg??base?.priceEgpKg??null,priceSource:item.priceSource||base?.priceSource,priceSourceUrl:item.priceSourceUrl||base?.priceSourceUrl,priceUpdatedAt:item.priceUpdatedAt||base?.priceUpdatedAt,phaseMaxInclusionPct:base?.phaseMaxInclusionPct||item.phaseMaxInclusionPct,inclusionSource:base?.inclusionSource||item.inclusionSource,inclusionSourceUrl:base?.inclusionSourceUrl||item.inclusionSourceUrl,inclusionBasis:base?.inclusionBasis||item.inclusionBasis,nutrientMeta:item.nutrientMeta||{}};}));
+  if(Array.isArray(value.ingredients)){
+  const saved=value.ingredients.map((item:any)=>{
+   const base=REFERENCE_INGREDIENTS.find((x)=>x.id===item.id);
+   const merged={...base,...item,nutrients:{...(base?.nutrients||{}),...(item.nutrients||{})},
+    priceEgpKg:item.priceEgpKg??base?.priceEgpKg??null,
+    priceSource:item.priceSource||base?.priceSource,priceSourceUrl:item.priceSourceUrl||base?.priceSourceUrl,priceUpdatedAt:item.priceUpdatedAt||base?.priceUpdatedAt,
+    phaseMaxInclusionPct:base?.phaseMaxInclusionPct||item.phaseMaxInclusionPct,
+    inclusionSource:base?.inclusionSource||item.inclusionSource,inclusionSourceUrl:base?.inclusionSourceUrl||item.inclusionSourceUrl,inclusionBasis:base?.inclusionBasis||item.inclusionBasis,
+    nutrientMeta:{...(base?.nutrientMeta||{}),...(item.nutrientMeta||{})}};
+   if(item.id==='vitamin-mineral-premix')return {...merged,minInclusionPct:0,maxInclusionPct:0,phaseMinInclusionPct:{},phaseMaxInclusionPct:{}};
+   return merged;
+  });
+  const supplementIds=['vitamin-premix-product','trace-mineral-premix-product','choline-chloride-product'];
+  const missingSupplements=REFERENCE_INGREDIENTS.filter((item)=>supplementIds.includes(item.id)&&!saved.some((entry:any)=>entry.id===item.id));
+  setIngredients([...saved,...missingSupplements]);
+}
   if(Array.isArray(value.labAnalyses))setLabAnalyses(value.labAnalyses);
   if(value.requirementOverrides&&typeof value.requirementOverrides==='object')setRequirementOverrides(value.requirementOverrides);
   if(Array.isArray(value.lines))setLines(value.lines);
@@ -299,7 +314,7 @@ export const FeedFormulationPage:React.FC=()=>{
   </div>
   {notice&&<div className="feed-notice"><AlertTriangle size={16}/><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
   {tab==='automatic'&&<AutomaticBroilerMode ingredients={ingredients} onUpdateIngredient={(id,patch)=>setIngredients(old=>old.map(item=>item.id===id?{...item,...patch}:item))} onOpenAdvanced={()=>setTab('formula')}/>}
-  {tab==='simple'&&<FarmerFeedMode mode="poultry" feeds={REFERENCE_INGREDIENTS.filter(x=>!['بريمكس','أحماض أمينية صناعية','إضافات أعلاف'].includes(x.category)).map(x=>({id:x.id,name:x.name,category:x.category,source:x.source,sourceUrl:x.sourceUrl,note:x.notes}))} onAdvanced={(selected,details)=>{if(!selected.length){setNotice('اختار خامة واحدة على الأقل قبل الانتقال للحساب.');return;}setFarmerSelectedIngredientIds(selected.map(item=>item.id));setIngredients(old=>old.map(item=>{const picked=selected.find(x=>x.id===item.id);return picked?{...item,priceEgpKg:picked.priceEgpKg??item.priceEgpKg}:item;}));setLines(old=>{const next=[...old];selected.forEach(item=>{if(!next.some(line=>line.ingredientId===item.id))next.push({ingredientId:item.id,kg:0});});return next;});if(details){setLiveBirds(details.count);setCurrentAgeDays(details.ageDays);setDaysToFeed(details.days);setFlockSex('as_hatched');setProfileId('ross_2_3_5kg');setPhaseId(details.ageDays<10?'starter':details.ageDays<24?'grower':details.ageDays<39?'finisher1':'finisher2');}setTab('formula');setNotice('تم نقل الخامات وبيانات القطيع. راجع المرحلة والعمر، ثم أدخل كميات الخامات أو شغّل التحسين بعد مراجعة توافر القيود الغذائية.');}}/>}
+  {tab==='simple'&&<FarmerFeedMode mode="poultry" feeds={REFERENCE_INGREDIENTS.filter(x=>!['بريمكس','بريمكس فيتامينات','بريمكس عناصر نادرة','كلوريد الكولين','أحماض أمينية صناعية','إضافات أعلاف'].includes(x.category)).map(x=>({id:x.id,name:x.name,category:x.category,source:x.source,sourceUrl:x.sourceUrl,note:x.notes}))} onAdvanced={(selected,details)=>{if(!selected.length){setNotice('اختار خامة واحدة على الأقل قبل الانتقال للحساب.');return;}setFarmerSelectedIngredientIds(selected.map(item=>item.id));setIngredients(old=>old.map(item=>{const picked=selected.find(x=>x.id===item.id);return picked?{...item,priceEgpKg:picked.priceEgpKg??item.priceEgpKg}:item;}));setLines(old=>{const next=[...old];selected.forEach(item=>{if(!next.some(line=>line.ingredientId===item.id))next.push({ingredientId:item.id,kg:0});});return next;});if(details){setLiveBirds(details.count);setCurrentAgeDays(details.ageDays);setDaysToFeed(details.days);setFlockSex('as_hatched');setProfileId('ross_2_3_5kg');setPhaseId(details.ageDays<10?'starter':details.ageDays<24?'grower':details.ageDays<39?'finisher1':'finisher2');}setTab('formula');setNotice('تم نقل الخامات وبيانات القطيع. راجع المرحلة والعمر، ثم أدخل كميات الخامات أو شغّل التحسين بعد مراجعة توافر القيود الغذائية.');}}/>}
   {tab==='farm'&&<section className="feed-panel">
    <div className="feed-panel-heading"><div><h2>إدارة دورة التربية والقطيع</h2><p>سجل التسكين والمتابعة اليومية وحركة العلف للعنبر. البيانات تحفظ مع مساحة العمل.</p></div></div>
    <div className="feed-settings-grid">

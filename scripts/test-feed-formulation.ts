@@ -94,6 +94,21 @@ for (const key of ADDED_MICRONUTRIENT_KEYS) {
 }
 assert.equal(lightProfile.phases[0].requirements.find((x)=>x.key==='vitamin_a_iu_kg')?.kind,'added');
 assert.equal(lightProfile.phases[0].requirements.find((x)=>x.key==='copper_mg_kg')?.kind,'added');
+const vitaminProductSlot=REFERENCE_INGREDIENTS.find((x)=>x.id==='vitamin-premix-product')!;
+const traceProductSlot=REFERENCE_INGREDIENTS.find((x)=>x.id==='trace-mineral-premix-product')!;
+const cholineProductSlot=REFERENCE_INGREDIENTS.find((x)=>x.id==='choline-chloride-product')!;
+for(const slot of [vitaminProductSlot,traceProductSlot,cholineProductSlot]){
+ assert.equal(slot.priceEgpKg,null,'supplement slots must not invent a price');
+ assert.equal(slot.maxInclusionPct,0,'supplement slots must remain disabled until the manufacturer label is entered');
+ assert.deepEqual(slot.nutrients,{},'supplement slots must not contain invented concentrations');
+}
+for(const key of ADDED_MICRONUTRIENT_KEYS){
+ assert.equal(vitaminProductSlot.nutrients[key],undefined);
+ assert.equal(traceProductSlot.nutrients[key],undefined);
+ assert.equal(cholineProductSlot.nutrients[key],undefined);
+}
+assert.ok(lightProfile.phases[0].requirements.some((x)=>x.key==='choline_mg_kg'&&x.kind==='minimum'));
+
 const addedNutrientRequirements: Requirement[] = [
  {key:'amen_kcal_kg',label:'AMEn',labelEn:'AMEn',unit:'kcal/kg',value:100,kind:'minimum'},
  {key:'vitamin_a_iu_kg',label:'Vitamin A added',labelEn:'Vitamin A added',unit:'IU/kg',value:2,kind:'added'}
