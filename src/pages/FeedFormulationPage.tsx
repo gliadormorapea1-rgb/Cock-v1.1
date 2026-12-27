@@ -38,7 +38,8 @@ export const FeedFormulationPage:React.FC=()=>{
  const [labValue,setLabValue]=useState('');
  const [labValues,setLabValues]=useState<Partial<Record<NutrientKey,number>>>({});
  const [ingredientCategory,setIngredientCategory]=useState('all');
- const [ingredients,setIngredients]=useState<Ingredient[]>(defaults);\n const [farmerSelectedIngredientIds,setFarmerSelectedIngredientIds]=useState<string[]|null>(null);
+ const [ingredients,setIngredients]=useState<Ingredient[]>(defaults);
+ const [farmerSelectedIngredientIds,setFarmerSelectedIngredientIds]=useState<string[]|null>(null);
  const [lines,setLines]=useState<FormulaLine[]>([{ingredientId:'yellow-maize',kg:0},{ingredientId:'soybean-meal-48',kg:0}]);
  const [batchKg,setBatchKg]=useState(0);
  const [liveBirds,setLiveBirds]=useState(0);
@@ -217,7 +218,8 @@ export const FeedFormulationPage:React.FC=()=>{
    ...SOURCE_REFERENCES.map((x)=>[x.title,x.url,x.details]),
    [],['WARNINGS'],...formulaWarnings.map((x)=>[x])
   ];
-  saveFile('broiler-feed-formulation-report.csv','\uFEFF'+rows.map((r)=>r.map((v)=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');
+  saveFile('broiler-feed-formulation-report.csv','\uFEFF'+rows.map((r)=>r.map((v)=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r
+'),'text/csv;charset=utf-8');
  };
  const exportXlsx=()=>{
   const formulaRows=(included.length?included:[]).map((line)=>{
@@ -265,7 +267,8 @@ export const FeedFormulationPage:React.FC=()=>{
   if(!constraints.length){setNotice('اختر قيدًا غذائيًا واحدًا على الأقل.');return;}
   if(!Number.isFinite(batchKg)||batchKg<=0){setNotice('احسب احتياج القطيع واعتمد كمية الخلطة أولًا قبل تشغيل التحسين.');return;}
   if(amenTarget!==null&&constraints.includes('amen_kcal_kg')&&(!amenTargetSource.trim()||!amenTargetUrl.trim())){setNotice('أدخل اسم مصدر ورابط موثوق لهدف AMEn قبل استخدامه في التحسين.');return;}
-  const optimizerIngredients=farmerSelectedIngredientIds?.length?ingredients.filter(item=>farmerSelectedIngredientIds.includes(item.id)):ingredients;\n  const res=optimizeLeastCost(optimizerIngredients,batchKg,displayRequirements,constraints,phaseId);setResult(res);
+  const optimizerIngredients=farmerSelectedIngredientIds?.length?ingredients.filter(item=>farmerSelectedIngredientIds.includes(item.id)):ingredients;
+  const res=optimizeLeastCost(optimizerIngredients,batchKg,displayRequirements,constraints,phaseId);setResult(res);
   if(res.status==='optimal'){setLines(res.lines);setNotice('تم إيجاد حل أمثل للقيود المفعّلة فقط؛ راجع اكتمال بقية الاحتياجات.');}
   else setNotice(res.message);
  };
