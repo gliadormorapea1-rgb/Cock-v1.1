@@ -78,6 +78,14 @@ assert.equal(lightProfile.phases[0].requirements.find((x)=>x.key==='sid_lysine_p
 assert.equal(mediumProfile.phases[3].requirements.find((x)=>x.key==='amen_kcal_kg')?.value,3125);
 assert.equal(heavyProfile.phases[4].requirements.find((x)=>x.key==='amen_kcal_kg')?.value,3150);
 assert.equal(heavyProfile.phases[4].requirements.find((x)=>x.key==='cp_pct')?.value,17);
+const rossStarterMg=lightProfile.phases[0].requirements.find((x)=>x.key==='magnesium_pct')!;
+const rossStarterK=lightProfile.phases[0].requirements.find((x)=>x.key==='k_pct')!;
+assert.equal(rossStarterMg.kind,'range','Ross magnesium must enforce both lower and upper bounds');
+assert.equal(rossStarterMg.value,0.05);
+assert.equal(rossStarterMg.max,0.30);
+assert.equal(rossStarterK.kind,'range','Ross potassium must enforce both lower and upper bounds');
+assert.equal(rossStarterK.value,0.60);
+assert.equal(rossStarterK.max,0.90);
 const maize=REFERENCE_INGREDIENTS.find((x)=>x.id==='yellow-maize')!;
 const soy=REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-meal-48')!;
 const analysis=calculateFormula(
