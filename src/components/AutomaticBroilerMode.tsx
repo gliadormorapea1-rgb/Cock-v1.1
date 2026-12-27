@@ -132,14 +132,16 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
 
   const runAutomaticFormulation = () => {
     if (!validCount) { setNotice('اكتب عدد طيور صحيحًا أكبر من صفر.'); return; }
+    const coreMatrixKeys: NutrientKey[] = ['amen_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct','ca_pct','p_available_pct'];
     const candidates = ingredients.filter((item) =>
-      item.maxInclusionPct > 0 || item.minInclusionPct > 0
+      (item.maxInclusionPct > 0 || item.minInclusionPct > 0) &&
+      coreMatrixKeys.every((key) => Number.isFinite(item.nutrients[key]))
     );
     const results: PhaseResult[] = phases.map(({ phase, startDay, endDay, estimate }) => {
       const constraints = phase.requirements
         .filter((requirement) => requirement.kind === 'minimum' || requirement.kind === 'range')
         .map((requirement) => requirement.key);
-      const result = optimizeLeastCost(candidates, estimate.totalKg, phase.requirements, constraints, phase.id);
+      const result = optimizeLeastCost(candidates, estimate.totalKg, phase.requirements, constraints, phase.id, true);
       return {
         id: phase.id,
         label: phase.label,
@@ -152,7 +154,9 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
     setHasCalculated(true);
     setNotice(results.every((item) => item.result.status === 'optimal')
       ? 'اكتمل تحسين المراحل وفق القيود الغذائية التي اجتازت التحقق.'
-      : 'تم حساب كميات العلف. لكن تكوين بعض العلائق متوقف حتى تكتمل بيانات الخامات والأسعار والقيود الغذائية الموثقة؛ لن نعرض تركيبة غير مؤكدة على أنها متوازنة.');
+      : results.every((item) => item.result.status === 'optimal' || item.result.status === 'partial')
+        ? 'تم إنشاء تركيبات أولية محسوبة. بعض العناصر الغذائية لم تدخل التحسين بسبب نقص بياناتها؛ لا تعتمدها كعليقة مكتملة قبل استكمال البريمكس والفيتامينات والمعادن الدقيقة.'
+        : 'تعذر إنشاء تركيبة لبعض المراحل؛ راجع أسعار الخامات وبياناتها الغذائية والقيود.');
   };
 
   const applyMarketPrices = () => {
@@ -317,7 +321,8 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
           <strong>{item.feedKg.toLocaleString('en', { maximumFractionDigits: 1 })} كجم علف</strong>
         </div>
         <p style={muted}>{item.result.message}</p>
-        {item.result.status === 'optimal' ? <>
+        {item.result.status === 'partial' && <p style={{ ...muted, color: 'var(--danger, #b45309)', fontWeight: 700 }}>تركيبة أولية غير مكتملة — لا تعتمدها للتصنيع قبل استكمال العناصر الموضحة.</p>}
+        {item.result.status === 'optimal' || item.result.status === 'partial' ? <>
           <p>تكلفة المرحلة: {item.result.costEgp?.toLocaleString('en', { maximumFractionDigits: 2 })} ج.م</p>
           <ul>{item.result.lines.map((line) => {
             const ingredient = ingredients.find((candidate) => candidate.id === line.ingredientId);
