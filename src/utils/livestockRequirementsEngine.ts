@@ -142,7 +142,7 @@ export type DairyReferenceResponse = DairyReferenceCalculation | DairyReferenceU
  * reference amounts using the DMI printed for that same reference animal.
  * This is intentionally a profile lookup, not a personalized cow model.
  */
-export function calculateDairyReferenceDailyAmounts(profileId: string): DairyReferenceResponse {
+export function calculateDairyReferenceDailyAmounts(profileId: string, actualDmiKgDay?: number): DairyReferenceResponse {
   const profile = LIVESTOCK_REQUIREMENT_PROFILES.find((item) => item.id === profileId);
   if (!profile || profile.speciesId !== 'cattle' || !profile.id.startsWith('dairy-') || profile.status !== 'reference_profile') {
     return { status: 'unavailable', reason: 'اختر ملفًا مرجعيًا للأبقار الحلاب من القائمة.' };
@@ -152,7 +152,10 @@ export function calculateDairyReferenceDailyAmounts(profileId: string): DairyRef
   if (!dmiMetric || typeof dmiMetric.value !== 'number' || dmiMetric.value <= 0) {
     return { status: 'unavailable', reason: 'لا توجد قيمة DMI رقمية موثقة لهذا الملف؛ لن يتم تقديرها.' };
   }
-  const dmi = dmiMetric.value;
+  if (actualDmiKgDay !== undefined && (!Number.isFinite(actualDmiKgDay) || actualDmiKgDay <= 0)) {
+    return { status: 'unavailable', reason: 'أدخل استهلاك مادة جافة فعليًا أكبر من صفر كجم/يوم.' };
+  }
+  const dmi = actualDmiKgDay ?? dmiMetric.value;
   const dailyMetrics: DairyReferenceDailyMetric[] = [];
 
   for (const key of ['cp', 'rdp', 'rup', 'mp'] as const) {
@@ -202,7 +205,7 @@ export function calculateDairyReferenceDailyAmounts(profileId: string): DairyRef
     profile,
     dryMatterIntakeKgDay: dmi,
     dailyMetrics,
-    method: 'كمية العنصر اليومية المرجعية = DMI المنشور للحيوان المرجعي × تركيز العنصر في المادة الجافة. للطاقة: DMI × Mcal/kg DM. للمعادن: النسبة المئوية × DMI × 10 للتحويل إلى g/day.',
+    method: actualDmiKgDay === undefined ? 'كمية العنصر اليومية المرجعية = DMI المنشور للحيوان المرجعي × تركيز العنصر في المادة الجافة. للطاقة: DMI × Mcal/kg DM. للمعادن: النسبة المئوية × DMI × 10 للتحويل إلى g/day.' : 'كمية يومية محسوبة باستخدام DMI الفعلي الذي أدخله المستخدم مضروبًا في تركيز المرجع المختار. هذا تقدير لكمية العناصر عند هذا الاستهلاك، وليس نموذج NASEM فرديًا يحسب الاحتياج من الوزن واللبن والحمل.',
   };
 }
 

@@ -12,6 +12,7 @@ import {LivestockRationReferenceCheck} from '../components/LivestockRationRefere
 import {BuffaloDairyCalculator} from '../components/BuffaloDairyCalculator';
 import {LivestockLeastCostOptimizer} from '../components/LivestockLeastCostOptimizer';
 import {LivestockVaccinationGuidance} from '../components/LivestockVaccinationGuidance';
+import {getSupabaseClient} from '../lib/supabase';
 type Tab='overview'|'herd'|'nutrition'|'reproduction'|'health'|'production'|'economics'|'library';
 const tabs:{id:Tab;label:string;icon:React.ReactNode}[]=[
 {id:'overview',label:'لوحة التحكم',icon:<ChartNoAxesCombined size={17}/>},{id:'herd',label:'إدارة القطيع',icon:<Users size={17}/>},{id:'nutrition',label:'التغذية وتركيب العلائق',icon:<Wheat size={17}/>},{id:'reproduction',label:'التناسل والولادة',icon:<HeartPulse size={17}/>},{id:'health',label:'الصحة والتحصين',icon:<Stethoscope size={17}/>},{id:'production',label:'الإنتاج والأداء',icon:<Milk size={17}/>},{id:'economics',label:'الاقتصاديات',icon:<Wallet size={17}/>},{id:'library',label:'المكتبة والمراجع',icon:<BookOpen size={17}/>},
@@ -29,6 +30,9 @@ const fmt=(n:number)=>new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).f
 const readStore=():LivestockStore=>{try{const raw=localStorage.getItem(LIVESTOCK_STORAGE_KEY);if(!raw)return EMPTY_LIVESTOCK_STORE;const parsed=JSON.parse(raw) as Partial<LivestockStore>;return {...EMPTY_LIVESTOCK_STORE,...parsed,animals:Array.isArray(parsed.animals)?parsed.animals:[],events:Array.isArray(parsed.events)?parsed.events:[],ingredients:Array.isArray(parsed.ingredients)?parsed.ingredients.map(i=>({...i,nutrientBasis:i.nutrientBasis??'unknown',sourceKind:i.sourceKind??'unknown',priceEgpPerKg:i.priceEgpPerKg??null})):[],rationLines:Array.isArray(parsed.rationLines)?parsed.rationLines:[]};}catch{return EMPTY_LIVESTOCK_STORE;}};
 export const LivestockPage:React.FC=()=>{
  const [store,setStore]=useState<LivestockStore>(()=>readStore());
+ const [cloudUser,setCloudUser]=useState<string|null>(null);
+ const [cloudLabel,setCloudLabel]=useState('حفظ محلي');
+ const [loaded,setLoaded]=useState(false);
  const [tab,setTab]=useState<Tab>('overview');
  const [speciesFilter,setSpeciesFilter]=useState<'all'|LivestockSpeciesId>('all');
  const [query,setQuery]=useState('');
@@ -41,7 +45,52 @@ export const LivestockPage:React.FC=()=>{
  const [showAnimalForm,setShowAnimalForm]=useState(false);
  const [showEventForm,setShowEventForm]=useState(false);
  const [showIngredientForm,setShowIngredientForm]=useState(false);
- useEffect(()=>{localStorage.setItem(LIVESTOCK_STORAGE_KEY,JSON.stringify({...store,updatedAt:new Date().toISOString()}));},[store]);
+ useEffect(()=>{
+  let active=true;
+  const load=async()=>{
+   try{
+    const client=getSupabaseClient();
+    const auth=client?await client.auth.getUser():null;
+    if(!active)return;
+    const user=auth?.data.user;
+    const localRaw=localStorage.getItem(LIVESTOCK_STORAGE_KEY);
+    const local=localRaw?JSON.parse(localRaw) as Partial<LivestockStore>:null;
+    if(user&&client){
+     setCloudUser(user.id);
+     const {data,error}=await client.from('livestock_workspaces').select('payload,updated_at').eq('user_id',user.id).maybeSingle();
+     if(error)throw error;
+     const remote=data?.payload as Partial<LivestockStore>|undefined;
+     const localTime=Date.parse(local?.updatedAt||'')||0;
+     const remoteTime=Date.parse(remote?.updatedAt||data?.updated_at||'')||0;
+     const chosen=remote&&(!local||remoteTime>=localTime)?remote:local;
+     if(chosen)setStore({...EMPTY_LIVESTOCK_STORE,...chosen,animals:Array.isArray(chosen.animals)?chosen.animals:[],events:Array.isArray(chosen.events)?chosen.events:[],ingredients:Array.isArray(chosen.ingredients)?chosen.ingredients:[],rationLines:Array.isArray(chosen.rationLines)?chosen.rationLines:[]});
+     setCloudLabel(remote?'تم تحميل مساحة الإنتاج الحيواني من السحابة':'تم تفعيل الحفظ السحابي؛ سيُرفع النسخ المحلي');
+    }else{
+     if(local)setStore({...EMPTY_LIVESTOCK_STORE,...local,animals:Array.isArray(local.animals)?local.animals:[],events:Array.isArray(local.events)?local.events:[],ingredients:Array.isArray(local.ingredients)?local.ingredients:[],rationLines:Array.isArray(local.rationLines)?local.rationLines:[]});
+     setCloudLabel(client?'حفظ محلي؛ سجّل الدخول لتفعيل السحابة':'حفظ محلي؛ إعدادات السحابة غير متاحة');
+    }
+   }catch{
+    const raw=localStorage.getItem(LIVESTOCK_STORAGE_KEY);
+    if(raw){try{const saved=JSON.parse(raw) as Partial<LivestockStore>;setStore({...EMPTY_LIVESTOCK_STORE,...saved,animals:Array.isArray(saved.animals)?saved.animals:[],events:Array.isArray(saved.events)?saved.events:[],ingredients:Array.isArray(saved.ingredients)?saved.ingredients:[],rationLines:Array.isArray(saved.rationLines)?saved.rationLines:[]});}catch{}}
+    setCloudLabel('تعذرت المزامنة؛ النسخة المحلية ما زالت محفوظة');
+   }finally{if(active)setLoaded(true);}
+  };
+  void load();
+  return()=>{active=false;};
+ },[]);
+ useEffect(()=>{
+  if(!loaded)return;
+  const updatedAt=new Date().toISOString();
+  const payload={...store,updatedAt,version:1};
+  localStorage.setItem(LIVESTOCK_STORAGE_KEY,JSON.stringify(payload));
+  if(!cloudUser)return;
+  const timer=window.setTimeout(()=>{
+   getSupabaseClient()?.from('livestock_workspaces').upsert({user_id:cloudUser,payload,updated_at:updatedAt},{onConflict:'user_id'})
+    .then(({error})=>setCloudLabel(error?'فشل رفع آخر تعديل؛ النسخة المحلية محفوظة':'متزامن مع سحابة Supabase'))
+    .catch(()=>setCloudLabel('تعذر الاتصال؛ النسخة المحلية محفوظة'));
+  },900);
+  return()=>window.clearTimeout(timer);
+ },[loaded,store,cloudUser]);
  useEffect(()=>{if(!notice)return;const timer=window.setTimeout(()=>setNotice(''),3000);return()=>window.clearTimeout(timer);},[notice]);
  const herd=useMemo(()=>summarizeHerd(store.animals),[store.animals]);
  const summary=useMemo(()=>summarizeEvents(store.events),[store.events]);
@@ -56,7 +105,7 @@ export const LivestockPage:React.FC=()=>{
  const exportCsv=()=>{const rows=[['رقم الحيوان','النوع','السلالة','الجنس','تاريخ الميلاد','الوزن كجم','الغرض'],...store.animals.map(a=>[a.tag,speciesName(a.speciesId),a.breed,a.sex,a.birthDate,String(a.weightKg??''),a.purpose])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='livestock-herd.csv';a.click();URL.revokeObjectURL(url);};
  const eventsForTab=store.events.filter(e=>tab==='reproduction'?e.type==='reproduction':tab==='health'?e.type==='health':tab==='production'?(e.type==='milk'||e.type==='weight'||e.type==='feeding'):(e.type==='expense'||e.type==='sale'));
  return <div className="page-container livestock-page" dir="rtl">
-  <header className="livestock-heading"><div><small>التخصص الثاني · إدارة وتشغيل المزرعة</small><h1>منصة الإنتاج الحيواني</h1><p>نظام مستقل لإدارة الأبقار والجاموس والأغنام والماعز والإبل.</p></div><Link to="/" className="livestock-switch"><ArrowRight size={16}/> تغيير التخصص</Link></header>
+  <header className="livestock-heading"><div><small>التخصص الثاني · إدارة وتشغيل المزرعة · {cloudLabel}</small><h1>منصة الإنتاج الحيواني</h1><p>نظام مستقل لإدارة الأبقار والجاموس والأغنام والماعز والإبل.</p></div><Link to="/" className="livestock-switch"><ArrowRight size={16}/> تغيير التخصص</Link></header>
   <div className="livestock-species-strip">{LIVESTOCK_SPECIES.map(s=><button key={s.id} type="button" onClick={()=>{setSpeciesFilter(s.id);setTab('herd');}} className={speciesFilter===s.id?'active':''}><strong>{s.name}</strong><small>{s.production}</small></button>)}</div>
   <nav className="livestock-tabs" aria-label="أقسام الإنتاج الحيواني">{tabs.map(t=><button type="button" key={t.id} onClick={()=>setTab(t.id)} className={tab===t.id?'active':''}>{t.icon}<span>{t.label}</span></button>)}</nav>
   {notice&&<div role="status" className="livestock-notice">{notice}</div>}
@@ -108,6 +157,6 @@ export const LivestockPage:React.FC=()=>{
   <article style={{...card,marginBottom:16}}><h3>المراجع والمعايير العلمية</h3><div className="livestock-library-grid">{LIVESTOCK_SCIENTIFIC_SOURCES.map(source=><article style={card} key={source.id}><small>{source.organization} · {source.year}</small><h4>{source.title}</h4><p>{source.scope}</p><p><b>حدود الاستخدام:</b> {source.limitation}</p><a href={source.url} target="_blank" rel="noreferrer">فتح المرجع الأصلي</a></article>)}</div></article>
    <article style={card}><h3>نطاق التغطية العلمية الحالي</h3><ul><li>الأبقار الحلاب: NASEM 2021.</li><li>أبقار اللحم: NASEM 2016.</li><li>الأغنام والماعز: NRC 2007، مع ضرورة الفصل بين النوعين عند بناء الاحتياجات.</li><li>الجاموس: لا ننسخ احتياجات الأبقار تلقائيًا؛ نحتاج مراجع جاموس متخصصة وبيانات إنتاج وسلالة وبيئة.</li><li>الإبل: مرجع المجترات الصغيرة يتناول الجماليات العالم الجديد (New World Camelids)، ولا يجوز اعتباره معيارًا مباشرًا للإبل العربية ذات السنام الواحد.</li></ul><p>لم نضع حتى الآن جداول رقمية موحدة للجاموس والإبل؛ الأفضل إظهار نقص المرجع بدل اختراع احتياجات غذائية.</p></article>
   </section>}
-  <footer className="livestock-footer">تُحفظ بيانات هذا القسم محليًا في هذا المتصفح داخل مساحة منفصلة عن بيانات الدواجن. صدّر نسخة CSV دوريًا. الحسابات الغذائية لا تُعد اعتمادًا نهائيًا قبل مراجعة المختص والمرجع المناسب.</footer>
+  <footer className="livestock-footer">تُحفظ البيانات محليًا دائمًا، وتُزامن إلى مساحة خاصة بحسابك في Supabase عند تسجيل الدخول وتوفر الاتصال. صدّر نسخة CSV دوريًا. الحسابات الغذائية لا تُعد اعتمادًا نهائيًا قبل مراجعة المختص والمرجع المناسب.</footer>
  </div>;
 };
