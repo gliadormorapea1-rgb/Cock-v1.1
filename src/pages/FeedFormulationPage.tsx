@@ -282,6 +282,7 @@ export const FeedFormulationPage:React.FC=()=>{
   </section>
   <section className="feed-hero"><div className="feed-kicker"><FlaskConical size={16}/> Broiler Feed Formulation System</div><h1>نظام تركيب علائق بداري التسمين</h1><p>حساب غذائي فعلي من كميات الخامات، قاعدة بيانات قابلة للتعديل، مقارنة بالاحتياجات، وتحسين رياضي للتكلفة.</p><div className="feed-hero-meta"><span>{profile.breed} · {profile.edition}</span><span>Feedipedia</span><span>{cloudLabel}</span></div></section>
   <div className="feed-tabs">
+   <button className={tab==='simple'?'active':''} onClick={()=>setTab('simple')}>وضع المزارع البسيط</button>
    <button className={tab==='farm'?'active':''} onClick={()=>setTab('farm')}>إدارة المزرعة</button>
    <button className={tab==='formula'?'active':''} onClick={()=>setTab('formula')}><Calculator size={16}/> تركيب العليقة</button>
    <button className={tab==='ingredients'?'active':''} onClick={()=>setTab('ingredients')}><FlaskConical size={16}/> قاعدة الخامات</button>
@@ -292,6 +293,7 @@ export const FeedFormulationPage:React.FC=()=>{
    <button className={tab==='sources'?'active':''} onClick={()=>setTab('sources')}><BookOpen size={16}/> المصادر</button>
   </div>
   {notice&&<div className="feed-notice"><AlertTriangle size={16}/><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
+  {tab==='simple'&&<FarmerFeedMode mode="poultry" feeds={REFERENCE_INGREDIENTS.filter(x=>!['بريمكس','أحماض أمينية صناعية','إضافات أعلاف'].includes(x.category)).map(x=>({id:x.id,name:x.name,category:x.category,source:x.source,sourceUrl:x.sourceUrl,note:x.notes}))} onAdvanced={(selected)=>{setIngredients(old=>old.map(item=>{const picked=selected.find(x=>x.id===item.id);return picked?{...item,priceEgpKg:picked.priceEgpKg??item.priceEgpKg}:item;}));setLines(old=>{const next=[...old];selected.forEach(item=>{if(!next.some(line=>line.ingredientId===item.id))next.push({ingredientId:item.id,kg:0});});return next;});setTab('formula');setNotice('تم نقل الخامات المختارة. أدخل الكميات أو شغّل التحسين بعد مراجعة توافر القيم والقيود الغذائية.');}}/>}
   {tab==='farm'&&<section className="feed-panel">
    <div className="feed-panel-heading"><div><h2>إدارة دورة التربية والقطيع</h2><p>سجل التسكين والمتابعة اليومية وحركة العلف للعنبر. البيانات تحفظ مع مساحة العمل.</p></div></div>
    <div className="feed-settings-grid">
