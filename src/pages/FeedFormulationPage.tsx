@@ -17,7 +17,7 @@ type Tab='automatic'|'simple'|'farm'|'formula'|'ingredients'|'requirements'|'ami
 type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string;massUnit?:'kg'|'g';amenTarget?:number|null;amenTargetSource?:string;amenTargetUrl?:string;labAnalyses?:LabAnalysis[];requirementOverrides?:Record<string,Partial<Record<NutrientKey,RequirementOverride>>>;flock?:{liveBirds:number;currentAgeDays:number;daysToFeed:number;sex:FeedCurveSex;expectedMortalityPct:number;wastePct:number;placedBirds?:number;placementDate?:string;placementWeightG?:number};dailyRecords?:FlockDailyRecord[];stockMovements?:FeedStockMovement[];houseName?:string};
 const KEY='cock-broiler-feed-v1';
 const LIBRARY_UPDATED='2026-12-24';
-const defaults=():Ingredient[]=>REFERENCE_INGREDIENTS.map((x)=>({...x,nutrients:{...x.nutrients},nutrientMeta:Object.fromEntries(Object.entries(x.nutrients).filter(([,v])=>v!==null&&v!==undefined).map(([key])=>[key,{source:key.startsWith('sid_')?(x.sidSource||x.source):x.source,sourceUrl:key.startsWith('sid_')?(x.sidSourceUrl||x.sourceUrl):x.sourceUrl,updatedAt:LIBRARY_UPDATED,basis:x.sourceBasis}])) as Partial<Record<NutrientKey,NutrientProvenance>>}));
+const defaults=():Ingredient[]=>REFERENCE_INGREDIENTS.map((x)=>({...x,nutrients:{...x.nutrients},nutrientMeta:Object.fromEntries(Object.entries(x.nutrients).filter(([,v])=>v!==null&&v!==undefined).map(([key])=>[key,{source:(key.startsWith('sid_')||key==='p_available_pct')?(x.sidSource||x.source):x.source,sourceUrl:(key.startsWith('sid_')||key==='p_available_pct')?(x.sidSourceUrl||x.sourceUrl):x.sourceUrl,updatedAt:LIBRARY_UPDATED,basis:x.sourceBasis}])) as Partial<Record<NutrientKey,NutrientProvenance>>}));
 const makeId=()=>globalThis.crypto?.randomUUID?.()||('custom-'+Date.now());
 function saveFile(name:string,data:string,type:string){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 function saveBlob(name:string,data:Uint8Array,type:string){const blob=new Blob([data.buffer as ArrayBuffer],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
@@ -79,7 +79,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const [cloudUser,setCloudUser]=useState<string|null>(null);
  const [cloudLabel,setCloudLabel]=useState('حفظ محلي');
  const [result,setResult]=useState<ReturnType<typeof optimizeLeastCost>|null>(null);
- const [constraints,setConstraints]=useState<NutrientKey[]>(['me_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_threonine_pct','ca_pct','p_available_pct']);
+ const [constraints,setConstraints]=useState<NutrientKey[]>(['amen_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_threonine_pct','ca_pct','p_available_pct']);
  const [supplementProductId,setSupplementProductId]=useState('l-lysine-hcl-feedtables');
  const [supplementNutrient,setSupplementNutrient]=useState<NutrientKey>('sid_lysine_pct');
  const [carrierId,setCarrierId]=useState('yellow-maize');
