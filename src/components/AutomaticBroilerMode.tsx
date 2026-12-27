@@ -87,7 +87,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
   useEffect(() => {
     marketPrices.forEach((row) => {
       const ingredientId = marketIngredientMap[row.commodity_code];
-      if (!ingredientId || appliedMarketDates.current[ingredientId] === row.market_date) return;
+      if (!ingredientId || appliedMarketDates.current[ingredientId] === row.fetched_at) return;
       const current = ingredients.find((item) => item.id === ingredientId);
       if (!current) return;
       const incomingDate = row.market_date || '';
