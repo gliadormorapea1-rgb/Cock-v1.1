@@ -42,7 +42,7 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  if(invalidBounds.length)return{status:'blocked',lines:[],costEgp:null,message:'راجع حدود الإضافة؛ يجب أن تكون بين 0 و100% والحد الأدنى لا يتجاوز الأعلى.',details:invalidBounds.map((item)=>item.name)};
  const invalidPrices=ingredients.filter((item)=>item.priceEgpKg!==null&&(!Number.isFinite(item.priceEgpKg)||item.priceEgpKg<0));
  if(invalidPrices.length)return{status:'blocked',lines:[],costEgp:null,message:'الأسعار يجب أن تكون أرقامًا صحيحة غير سالبة.',details:invalidPrices.map((item)=>item.name)};
- const items=ingredients.filter((item)=>Number.isFinite(item.priceEgpKg)&&maxFor(item)>0);
+ const items=ingredients.filter((item)=>(Number.isFinite(item.priceEgpKg)||allowPartialConstraints)&&maxFor(item)>0);
  if(items.length<2)return{status:'blocked',lines:[],costEgp:null,message:'أدخل أسعار خامتين متاحتين على الأقل.',details:[]};
  const requested=requirements.filter((item)=>enabled.includes(item.key)&&(item.kind==='minimum'||item.kind==='range'));
  const invalidRequirements=requested.filter((item)=>!Number.isFinite(item.value)||item.value<0||(item.kind==='range'&&(!Number.isFinite(item.max??item.value)||(item.max??item.value)<item.value)));
@@ -68,7 +68,7 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
  });
  const variables:Record<string,Record<string,number>>={};
  items.forEach((item)=>{
-  const coefficients:Record<string,number>={batch:1,cost:item.priceEgpKg as number};
+  const coefficients:Record<string,number>={batch:1,cost:Number.isFinite(item.priceEgpKg)?item.priceEgpKg as number:100};
   coefficients['min_'+item.id]=1;
   coefficients['max_'+item.id]=1;
   selected.forEach((req)=>{coefficients[req.key]=item.nutrients[req.key] as number;});
@@ -126,10 +126,12 @@ export function optimizeLeastCost(ingredients:Ingredient[],batchKg:number,requir
   if(req.kind==='range'&&actual>upper+Math.max(1e-6,Math.abs(upper)*1e-8))verification.push(req.label+' أعلى من الحد الأقصى: '+(actual/batchKg).toFixed(6)+' '+req.unit);
  });
  if(verification.length)return{status:'blocked',lines:[],costEgp:null,message:'لم يجتز حل Solver التحقق المستقل من القيود؛ لم يتم اعتماد التركيبة.',details:verification};
- const verifiedCost=lines.reduce((sum,line)=>sum+line.kg*(ingredients.find((item)=>item.id===line.ingredientId)!.priceEgpKg as number),0);
- if(!Number.isFinite(verifiedCost)||Math.abs(verifiedCost-solution.result)>Math.max(.01,Math.abs(verifiedCost)*1e-7))return{status:'blocked',lines:[],costEgp:null,message:'فشل التحقق المستقل من التكلفة؛ لم يتم اعتماد التركيبة.',details:['تكلفة Solver: '+solution.result,'التكلفة المعاد حسابها: '+verifiedCost]};
- if(allowPartialConstraints&&unsupported.length)return{status:'partial',lines,costEgp:verifiedCost,message:'تم إنشاء تركيبة أولية واجتازت القيود التي تتوفر لها بيانات كاملة فقط. ليست عليقة مكتملة الاعتماد؛ توجد عناصر غذائية لم تدخل التحسين بسبب نقص بيانات الخامات.',details:['قيود لم تدخل التحسين لعدم اكتمال بياناتها: '+unsupported.map((req)=>req.label).join('، '),'يلزم استكمال بيانات البريمكس والفيتامينات والعناصر النادرة والكولين وحمض اللينوليك قبل اعتماد العليقة.']};
- return{status:'optimal',lines,costEgp:verifiedCost,message:'حل أمثل رياضيًا وفق الأسعار والقيود المفعّلة فقط، واجتاز فحص الوزن والحدود والتغذية والتكلفة. لا يعني اكتمال التوازن إذا كانت قيود SID أو الفيتامينات غير مدخلة.',details:[]};
+ const unpricedUsed=lines.filter((line)=>!Number.isFinite(ingredients.find((item)=>item.id===line.ingredientId)!.priceEgpKg)).map((line)=>ingredients.find((item)=>item.id===line.ingredientId)!.name);
+ const pricedCost=lines.reduce((sum,line)=>{const price=ingredients.find((item)=>item.id===line.ingredientId)!.priceEgpKg;return sum+(Number.isFinite(price)?line.kg*(price as number):0);},0);
+ const costComplete=unpricedUsed.length===0;
+ if(!Number.isFinite(pricedCost)|| (costComplete&&Math.abs(pricedCost-solution.result)>Math.max(.01,Math.abs(pricedCost)*1e-7)))return{status:'blocked',lines:[],costEgp:null,message:'فشل التحقق المستقل من التكلفة؛ لم يتم اعتماد التركيبة.',details:['تكلفة Solver: '+solution.result,'التكلفة المعاد حسابها: '+pricedCost]};
+ if(allowPartialConstraints&&(unsupported.length||unpricedUsed.length))return{status:'partial',lines,costEgp:costComplete?pricedCost:null,message:'تم إنشاء تركيبة أولية واجتازت القيود التي تتوفر لها بيانات كاملة فقط. ليست عليقة مكتملة الاعتماد؛ توجد عناصر غذائية أو أسعار لم تدخل التحسين النهائي.',details:[...(unsupported.length?['قيود لم تدخل التحسين لعدم اكتمال بياناتها: '+unsupported.map((req)=>req.label).join('، ')]:[]),...(unpricedUsed.length?['خامات مستخدمة بلا سعر موثق: '+unpricedUsed.join('، '),'استُخدم وزن حسابي مؤقت 100 ج.م/كجم للخامات غير المسعرة لتقليل استخدامها؛ هذا ليس سعر سوق ولا يدخل في التكلفة المعروضة.']:[]),'يلزم استكمال بيانات البريمكس والفيتامينات والعناصر النادرة والكولين وحمض اللينوليك قبل اعتماد العليقة.']};
+ return{status:'optimal',lines,costEgp:pricedCost,message:'حل أمثل رياضيًا وفق الأسعار والقيود المفعّلة فقط، واجتاز فحص الوزن والحدود والتغذية والتكلفة. لا يعني اكتمال التوازن إذا كانت قيود SID أو الفيتامينات غير مدخلة.',details:[]};
 }
 export function requirementStatus(value:number|null,req:Requirement):'missing'|'low'|'ok'|'high'{
  if(value===null||!Number.isFinite(value))return'missing';

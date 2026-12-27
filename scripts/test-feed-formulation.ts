@@ -65,7 +65,7 @@ assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',curren
 import {strFromU8,unzipSync} from 'fflate';
 import {createXlsxWorkbook} from '../src/utils/xlsxExport.ts';
 import { REFERENCE_INGREDIENTS, REQUIREMENT_PROFILES } from '../src/data/feedFormulationData.ts';
-import type { Ingredient, Requirement } from '../src/data/feedFormulationData.ts';
+import type { Ingredient, NutrientKey, Requirement } from '../src/data/feedFormulationData.ts';
 import { calculateFormula, calculateSupplementAmount, convertFromCanonical, convertToCanonical, massToKg, optimizeLeastCost } from '../src/utils/feedFormulationEngine.ts';
 
 const lightProfile=REQUIREMENT_PROFILES.find((x)=>x.id==='ross_le_2kg')!;
@@ -102,6 +102,32 @@ assert.ok(soy.name.includes('48%'));
 assert.ok(soy.sourceBasis.includes('protein + oil') || soy.notes.includes('Type 48'),'soybean reference identity must not be presented as 48% crude protein');
 assert.equal(maize.nutrients.p_available_pct,0.06);
 assert.equal(soy.nutrients.p_available_pct,0.14);
+const soy44=REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-meal-44-46')!;
+assert.equal(soy44.nutrients.amen_kcal_kg,2220);
+assert.equal(soy44.nutrients.sid_lysine_pct,2.38);
+assert.equal(soy44.nutrients.sid_methionine_cystine_pct,1.06);
+assert.equal(soy44.nutrients.p_available_pct,0.14);
+assert.ok(soy44.maxInclusionPct>0,'market-linked soybean 44-46 reference matrix should be eligible for formulation');
+const soybeanOil=REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-oil-market')!;
+assert.equal(soybeanOil.nutrients.amen_kcal_kg,8980);
+assert.equal(soybeanOil.nutrients.sid_lysine_pct,0);
+assert.equal(soybeanOil.priceEgpKg,79);
+const methionine=REFERENCE_INGREDIENTS.find((x)=>x.id==='dl-methionine-feedtables')!;
+assert.equal(methionine.nutrients.sid_methionine_pct,99);
+assert.equal(methionine.maxInclusionPct,1);
+const starterProfile=REQUIREMENT_PROFILES.find((x)=>x.id==='ross_2_3_5kg')!;
+const starterCoreKeys:NutrientKey[]=['amen_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct'];
+const draftIds=['yellow-maize','soybean-meal-44-46','soybean-oil-market','dl-methionine-feedtables','l-lysine-hcl-feedtables','l-threonine-feedtables'];
+const draftIngredients=draftIds.map((id)=>{
+ const item=REFERENCE_INGREDIENTS.find((x)=>x.id===id)!;
+ const price=id==='yellow-maize'?14.8:id==='soybean-meal-44-46'?26.5:id==='soybean-oil-market'?79:null;
+ return {...item,priceEgpKg:price};
+});
+const starterDraft=optimizeLeastCost(draftIngredients,100,starterProfile.phases[0].requirements,starterCoreKeys,'starter',true);
+assert.equal(starterDraft.status,'partial','starter automatic mode should create an energy/SID amino-acid draft and mark missing prices');
+assert.ok(starterDraft.lines.length>0,'starter automatic mode should return ingredient quantities');
+assert.ok(starterDraft.lines.some((x)=>x.ingredientId==='dl-methionine-feedtables'),'starter draft should supplement SID methionine when required');
+assert.equal(starterDraft.costEgp,null,'starter draft cost must remain hidden when amino-acid prices are missing');
 assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='l-lysine-hcl-feedtables')?.nutrients.sid_lysine_pct,79.8);
 
 assert.ok(!analysis.warnings.some((x)=>x.includes('ME')||x.includes('AMEn')),'complete AMEn data must not trigger an ME warning');
@@ -157,6 +183,15 @@ const partialSolution=optimizeLeastCost([partialIngredientA,partialIngredientB],
 assert.equal(partialSolution.status,'partial','automatic mode may show a clearly labelled draft when some nutrient matrices are incomplete');
 assert.ok(partialSolution.lines.length>0);
 assert.ok(partialSolution.details.some((x)=>x.includes('SID Val')));
+const pricedDraft={...synthetic('priced-draft','Priced draft',1,3200,1),nutrients:{amen_kcal_kg:3200,sid_methionine_pct:0}};
+const unpricedMeth={...synthetic('unpriced-meth','Unpriced methionine',2,4630,0.5),priceEgpKg:null,nutrients:{amen_kcal_kg:4630,sid_methionine_pct:99}};
+const unpricedDraft=optimizeLeastCost([pricedDraft,unpricedMeth],100,[
+ {key:'amen_kcal_kg',label:'AMEn',labelEn:'AMEn',unit:'kcal/kg',value:3000,kind:'minimum'},
+ {key:'sid_methionine_pct',label:'SID Met',labelEn:'SID Met',unit:'%',value:0.5,kind:'minimum'}
+],['amen_kcal_kg','sid_methionine_pct'],undefined,true);
+assert.equal(unpricedDraft.status,'partial','an unpriced amino-acid supplement may be used in draft mode only');
+assert.equal(unpricedDraft.costEgp,null,'total formula cost must remain unavailable if a used ingredient has no price');
+assert.ok(unpricedDraft.lines.some((line)=>line.ingredientId==='unpriced-meth'));
 assert.ok((phaseBoundResult.lines.find(x=>x.ingredientId==='phase')?.kg??0)<=20.000001,'phase-specific inclusion cap must be applied by optimizer');
 const invalidPhaseBound=optimizeLeastCost([{...phaseBoundItem,phaseMaxInclusionPct:{starter:101}},synthetic('phase3','Other 2',2,4000,1)],100,[{key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:3000,kind:'minimum'}],['me_kcal_kg'],'starter');
 assert.equal(invalidPhaseBound.status,'blocked','phase-specific bounds above 100% must be rejected');
