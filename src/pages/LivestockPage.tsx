@@ -93,9 +93,11 @@ export const LivestockPage:React.FC=()=>{
   return()=>window.clearTimeout(timer);
  },[loaded,store,cloudUser]);
  useEffect(()=>{if(!notice)return;const timer=window.setTimeout(()=>setNotice(''),3000);return()=>window.clearTimeout(timer);},[notice]);
- const herd=useMemo(()=>summarizeHerd(store.animals),[store.animals]);
- const summary=useMemo(()=>summarizeEvents(store.events),[store.events]);
- const filtered=useMemo(()=>store.animals.filter(a=>(speciesFilter==='all'||a.speciesId===speciesFilter)&&((a.tag+' '+a.breed+' '+a.purpose).toLowerCase().includes(query.toLowerCase()))),[store.animals,speciesFilter,query]);
+ const supportedAnimals=useMemo(()=>store.animals.filter(a=>ACTIVE_LIVESTOCK_SPECIES.some(s=>s.id===a.speciesId)),[store.animals]);
+ const supportedEvents=useMemo(()=>store.events.filter(e=>e.speciesId==='cattle'||e.speciesId==='buffalo'),[store.events]);
+ const herd=useMemo(()=>summarizeHerd(supportedAnimals),[supportedAnimals]);
+ const summary=useMemo(()=>summarizeEvents(supportedEvents),[supportedEvents]);
+ const filtered=useMemo(()=>supportedAnimals.filter(a=>(speciesFilter==='all'||a.speciesId===speciesFilter)&&((a.tag+' '+a.breed+' '+a.purpose).toLowerCase().includes(query.toLowerCase()))),[store.animals,speciesFilter,query]);
  const activeRationLines=useMemo(()=>store.rationLines.filter(l=>l.speciesId===rationSpeciesId),[store.rationLines,rationSpeciesId]);
  const ration=useMemo(()=>calculateLivestockRation(activeRationLines,store.ingredients,Number(batchKg)),[activeRationLines,store.ingredients,batchKg]);
  const speciesName=(id:string)=>LIVESTOCK_SPECIES.find(s=>s.id===id)?.name??id;
@@ -104,7 +106,7 @@ export const LivestockPage:React.FC=()=>{
  const addIngredient=(e:React.FormEvent)=>{e.preventDefault();if(!ingredientForm.name.trim())return;const n=(v:string)=>v===''?null:Number(v);const i:LivestockFeedIngredient={id:makeId(),name:ingredientForm.name,dryMatterPct:n(ingredientForm.dryMatterPct),crudeProteinPct:n(ingredientForm.crudeProteinPct),meMcalKg:n(ingredientForm.meMcalKg),ndfPct:n(ingredientForm.ndfPct),calciumPct:n(ingredientForm.calciumPct),phosphorusPct:n(ingredientForm.phosphorusPct),adfPct:n(ingredientForm.adfPct),starchPct:n(ingredientForm.starchPct),etherExtractPct:n(ingredientForm.etherExtractPct),nutrientBasis:ingredientForm.nutrientBasis,sourceKind:ingredientForm.sourceKind,priceEgpPerKg:n(ingredientForm.priceEgpPerKg)};setStore(s=>({...s,ingredients:[i,...s.ingredients]}));setIngredientForm(blankIngredient());setShowIngredientForm(false);setNotice('أضيفت الخامة؛ أدخل قيم التحليل قبل استخدامها.');};
  const setLine=(id:string,value:number)=>setStore(s=>({...s,rationLines:[...s.rationLines.filter(x=>!(x.speciesId===rationSpeciesId&&x.ingredientId===id)),{speciesId:rationSpeciesId,ingredientId:id,inclusionPct:Math.max(0,Math.min(100,value))}]}));
  const exportCsv=()=>{const rows=[['رقم الحيوان','النوع','السلالة','الجنس','تاريخ الميلاد','الوزن كجم','الغرض'],...store.animals.map(a=>[a.tag,speciesName(a.speciesId),a.breed,a.sex,a.birthDate,String(a.weightKg??''),a.purpose])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='livestock-herd.csv';a.click();URL.revokeObjectURL(url);};
- const eventsForTab=store.events.filter(e=>tab==='reproduction'?e.type==='reproduction':tab==='health'?e.type==='health':tab==='production'?(e.type==='milk'||e.type==='weight'||e.type==='feeding'):(e.type==='expense'||e.type==='sale'));
+ const eventsForTab=supportedEvents.filter(e=>tab==='reproduction'?e.type==='reproduction':tab==='health'?e.type==='health':tab==='production'?(e.type==='milk'||e.type==='weight'||e.type==='feeding'):(e.type==='expense'||e.type==='sale'));
  return <div className="page-container livestock-page" dir="rtl">
   <header className="livestock-heading"><div><small>التخصص الثاني · إدارة وتشغيل المزرعة · {cloudLabel}</small><h1>منصة الإنتاج الحيواني</h1><p>نظام مستقل لإدارة الأبقار والجاموس.</p></div><Link to="/" className="livestock-switch"><ArrowRight size={16}/> تغيير التخصص</Link></header>
   <div className="livestock-species-strip">{ACTIVE_LIVESTOCK_SPECIES.map(s=><button key={s.id} type="button" onClick={()=>{setSpeciesFilter(s.id);setTab('herd');}} className={speciesFilter===s.id?'active':''}><strong>{s.name}</strong><small>{s.production}</small></button>)}</div>
