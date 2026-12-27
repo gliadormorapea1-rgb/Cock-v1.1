@@ -3,7 +3,7 @@ import type {LivestockDisease} from './livestockDiseasesData';
 export const LIVESTOCK_DISEASES_EXTENDED:LivestockDisease[]=[
  {
   id:'bovine-viral-diarrhoea',nameAr:'الإسهال الفيروسي البقري (BVD)',nameEn:'Bovine viral diarrhoea',category:'viral',
-  speciesIds:['cattle','buffalo'],agent:'فيروسات Pestivirus ضمن عائلة Flaviviridae.',
+  speciesIds:['cattle'],agent:'فيروسات Pestivirus ضمن عائلة Flaviviridae.',
   summary:'عدوى فيروسية قد تسبب حمى وإسهالًا واضطرابات تنفسية وتناسلية، وقد تؤدي العدوى داخل الرحم إلى مواليد مستديمة العدوى.',
   clinicalSigns:['قد تمر العدوى دون علامات واضحة.','حمى وخمول ونقص شهية وإسهال أو تقرحات فموية في بعض الحالات.','انخفاض الخصوبة أو الإجهاض أو ولادة عجول ضعيفة.','قد تظهر حالات مرض الأغشية المخاطية في الحيوانات المستديمة العدوى.'],
   lesions:['تآكلات وتقرحات بالفم والجهاز الهضمي في الحالات الشديدة.','التهاب ونزف بالجهاز الهضمي وقد توجد تغيرات تناسلية أو جنينية.'],
@@ -28,7 +28,7 @@ export const LIVESTOCK_DISEASES_EXTENDED:LivestockDisease[]=[
   prevention:['عزل الحالات وتقليل الاختلاط ومراقبة الحيوانات الجديدة.','تنظيم التلقيح واستخدام مصادر سائل منوي مفحوصة.','مناقشة لقاحات BoHV-1 المعتمدة محليًا مع الطبيب.'],
   vaccination:'تتوفر لقاحات حية أو معطلة وبعضها يحمل واسمات تشخيصية؛ الاختيار والبرنامج يخضعان للبلد وحالة القطيع.',
   zoonotic:'لا يُعد BoHV-1 مرضًا مشتركًا معروفًا في الإنسان.',
-  urgency:'high',sourceIds:['woah-ibr'],sourceLinks:[{label:'WOAH – Infectious bovine rhinotracheitis',url:'https://www.woah.org/en/disease/infectious-bovine-rhinotracheitis/'}],
+  urgency:'high',sourceIds:['woah-ibr'],sourceLinks:[{label:'WOAH – Infectious bovine rhinotracheitis',url:'https://www.woah.org/en/disease/infectious-bovine-rhinotracheitis-infectious-pustular-vulvovaginitis/'}],
   limitations:'السجل خاص بالأبقار؛ لا يُعمم على الجاموس دون مرجع نوعي. لا يمكن تأكيد IBR من العلامات التنفسية وحدها.'
  },
  {
@@ -63,7 +63,7 @@ export const LIVESTOCK_DISEASES_EXTENDED:LivestockDisease[]=[
  },
  {
   id:'contagious-bovine-pleuropneumonia',nameAr:'الالتهاب الرئوي البلوري المعدي البقري (CBPP)',nameEn:'Contagious bovine pleuropneumonia',category:'bacterial_toxin',
-  speciesIds:['cattle'],agent:'Mycoplasma mycoides subsp. mycoides.',
+  speciesIds:['cattle','buffalo'],agent:'Mycoplasma mycoides subsp. mycoides.',
   summary:'مرض تنفسي معدٍ شديد الأهمية في الأبقار، يصيب الرئتين وغشاء الجنب وقد يسبب خسائر كبيرة.',
   clinicalSigns:['حمى وخمول وفقد شهية.','سعال مؤلم وصعوبة تنفس وزيادة معدل التنفس.','امتداد الرقبة وإبعاد الأطراف الأمامية لتسهيل التنفس في بعض الحالات.','قد تظهر حالات مزمنة أو حيوانات حاملة دون علامات واضحة.'],
   lesions:['التهاب رئوي فصي مع تصلد الرئة وتغير مظهر الفصوص.','ارتشاح بلوري وتراكم سائل جنبي وقد توجد التصاقات.','قد تظهر مناطق نخر رئوي محددة في الحالات المزمنة.'],
