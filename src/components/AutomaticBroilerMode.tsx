@@ -60,7 +60,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
 
   const profile = REQUIREMENT_PROFILES.find((item) => item.id === profileId) ?? REQUIREMENT_PROFILES.find((item) => item.id === 'ross_2_3_5kg')!;
   const premixIngredient = ingredients.find((item) => item.id === 'vitamin-mineral-premix');
-  const premixRequirements = profile.phases[0].requirements.filter((requirement) => requirement.kind === 'minimum' || requirement.kind === 'range' || requirement.kind === 'added' || requirement.kind === 'added');
+  const premixRequirements = profile.phases[0].requirements.filter((requirement) => requirement.kind === 'minimum' || requirement.kind === 'range' || requirement.kind === 'added');
   const count = Number(birdCount);
   const validCount = Number.isSafeInteger(count) && count > 0 && count <= 10000000;
 
@@ -145,7 +145,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
       // Every numeric minimum/range in the strain specification is mandatory.
       // Guidance rows remain informational and are not silently promoted to constraints.
       const requiredConstraints = phase.requirements.filter(
-        (requirement) => requirement.kind === 'minimum' || requirement.kind === 'range'
+        (requirement) => requirement.kind === 'minimum' || requirement.kind === 'range' || requirement.kind === 'added'
       );
       const requiredKeys = requiredConstraints.map((requirement) => requirement.key);
       const eligibleIngredients = ingredients.filter((item) => {
