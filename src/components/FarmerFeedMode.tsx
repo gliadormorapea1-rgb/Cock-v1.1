@@ -24,13 +24,14 @@ export const FarmerFeedMode:React.FC<Props>=({mode,feeds,onAdvanced})=>{
  const phaseStart=phase==='starter'?1:phase==='grower'?11:25;
  const phaseEnd=phase==='starter'?10:phase==='grower'?24:56;
  const validPoultryAge=Number(age)>=0&&Number(age)<56&&Number(count)>0&&Number(days)>0&&Number(days)<=phaseEnd-Number(age);
- const flock=mode==='poultry'&&validPoultryAge?estimateFlockFeed({profileId:breed,sex,currentAgeDays:Math.max(0,Number(age)),daysToFeed:Math.min(Math.max(1,Number(days)||1),phaseEnd-Number(age)+1),liveBirds:Math.max(0,Number(count)||0),expectedMortalityPct:Math.max(0,Math.min(100,Number(mortality)||0)),wastePct:Math.max(0,Math.min(100,Number(waste)||0)),phaseStartAgeDay:phaseStart,phaseEndAgeDay:phaseEnd}):null;
+ const flock=mode==='poultry'&&validPoultryAge?estimateFlockFeed({profileId:breed,sex,currentAgeDays:Math.max(0,Number(age)),daysToFeed:Math.min(Math.max(1,Number(days)||1),phaseEnd-Number(age)),liveBirds:Math.max(0,Number(count)||0),expectedMortalityPct:Math.max(0,Math.min(100,Number(mortality)||0)),wastePct:Math.max(0,Math.min(100,Number(waste)||0)),phaseStartAgeDay:phaseStart,phaseEndAgeDay:phaseEnd}):null;
  const toggleFeed=(id:string)=>setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
+ const continueToAdvanced=()=>onAdvanced(selected.map(id=>({id,name:feeds.find(f=>f.id===id)?.name||id,priceEgpKg:prices[id]&&Number(prices[id])>0?Number(prices[id]):null})),{ageDays:Number(age)||0,days:Number(days)||0,count:Number(count)||0,species,weight:Number(weight)||0,goal});
  const submit=()=>setSubmitted(true);
  return <section style={box} dir="rtl">
   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
    <div><span style={{fontSize:12,color:'var(--primary)',fontWeight:800}}>وضع المزارع البسيط</span><h2 style={{margin:'6px 0'}}>خلّينا نجهز بيانات العليقة</h2><p style={{margin:0,color:'var(--text-muted)'}}>اكتب المعلومات اللي تعرفها فقط. القيم الغذائية المرجعية يجيبها الموقع من مكتبته.</p></div>
-   <button type="button" onClick={()=>onAdvanced(selected.map(id=>({id,name:feeds.find(f=>f.id===id)?.name||id,priceEgpKg:prices[id]&&Number(prices[id])>0?Number(prices[id]):null})),{ageDays:Number(age)||0,days:Number(days)||0,count:Number(count)||0,species,weight:Number(weight)||0,goal})} style={{padding:'9px 13px',borderRadius:9,border:'1px solid var(--border)',background:'var(--bg-subtle)',color:'var(--text)',fontFamily:'inherit',fontWeight:700,cursor:'pointer'}}>الوضع المتقدم</button>
+   <button type="button" onClick={continueToAdvanced} style={{padding:'9px 13px',borderRadius:9,border:'1px solid var(--border)',background:'var(--bg-subtle)',color:'var(--text)',fontFamily:'inherit',fontWeight:700,cursor:'pointer'}}>الوضع المتقدم</button>
   </div>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:12,marginTop:16}}>
    {mode==='poultry'?<>
@@ -67,13 +68,13 @@ export const FarmerFeedMode:React.FC<Props>=({mode,feeds,onAdvanced})=>{
   {submitted&&<div style={{marginTop:16,padding:14,borderRadius:12,border:'1px solid var(--border)'}}>
    <h3 style={{marginTop:0}}>ملخص بيانات المزرعة</h3>
    {mode==='poultry'?<>
-    {!validPoultryAge?<p style={{color:'var(--danger,#b45309)'}}>العمر لا يطابق مرحلة التغذية المختارة تلقائيًا أو خارج نطاق المنحنى؛ راجع العمر قبل الحساب.</p>:<><p>المرحلة حسب العمر: <b>{phase}</b>. عدد الطيور: <b>{Number(count)||0}</b>.</p>{flock&&<p>احتياج العلف التقديري للفترة المحددة: <b>{flock.totalKg.toFixed(1)} كجم</b> شامل الهدر، وفق منحنى الاستهلاك المرجعي. هذا تقدير لكمية العلف وليس تركيبة غذائية.</p>}</>}
-   </>:<><p>النوع: <b>{species==='cattle'?'أبقار':species==='buffalo'?'جاموس':species==='sheep'?'أغنام':'ماعز'}</b> · الغرض: <b>{goal==='fattening'?'تسمين':goal==='dairy'?'إنتاج لبن':goal==='maintenance'?'صيانة':'نمو'}</b> · الوزن: <b>{Number(weight)||0} كجم</b>.</p><p>لم يتم تحويل الوزن وحده إلى كمية علف يومية؛ يلزم نموذج احتياج واستهلاك موثق لهذا النوع والمرحلة. سيعرض الموقع القيم المرجعية المتاحة فقط، ولن ينقل احتياجات الأبقار إلى الجاموس أو العكس.</p></>}
+    {!validPoultryAge?<p style={{color:'var(--danger,#b45309)'}}>العمر أو مدة التغذية خارج نطاق منحنى استهلاك Ross 308؛ راجع البيانات قبل الحساب.</p>:<><p>المرحلة حسب العمر: <b>{phase}</b>. عدد الطيور: <b>{Number(count)||0}</b>.</p>{flock&&<p>احتياج العلف التقديري للفترة المحددة: <b>{flock.totalKg.toFixed(1)} كجم</b> شامل الهدر، وفق منحنى الاستهلاك المرجعي. هذا تقدير لكمية العلف وليس تركيبة غذائية.</p>}</>}
+   </>:<><p>النوع: <b>{species==='cattle'?'أبقار':species==='buffalo'?'جاموس':'نوع غير مدعوم'}</b> · الغرض: <b>{goal==='fattening'?'تسمين':goal==='dairy'?'إنتاج لبن':goal==='maintenance'?'صيانة':'نمو'}</b> · الوزن: <b>{Number(weight)||0} كجم</b>.</p><p>لم يتم تحويل الوزن وحده إلى كمية علف يومية؛ يلزم نموذج احتياج واستهلاك موثق لهذا النوع والمرحلة. سيعرض الموقع القيم المرجعية المتاحة فقط، ولن ينقل احتياجات الأبقار إلى الجاموس أو العكس.</p></>}
    <p>الخامات المختارة: <b>{selected.length?feeds.filter(f=>selected.includes(f.id)).map(f=>f.name).join('، '):'لم تختر خامات بعد'}</b>.</p>
    {selected.some(id=>!prices[id]||Number(prices[id])<=0)&&<p style={{color:'var(--text-muted)'}}>بعض الأسعار غير مدخلة؛ يمكن متابعة مراجعة الخامات، لكن التكلفة لن تكون مكتملة.</p>}
    <p style={{fontSize:12,color:'var(--text-muted)'}}>القيم الغذائية في المكتبة متوسطات منشورة وليست تحليلًا للدفعة الموجودة عندك. اختيار الخامات والأسعار وحده لا يكفي لإعلان عليقة متوازنة.</p>
    {feeds.filter(f=>selected.includes(f.id)).map(f=><div key={f.id} style={{padding:'8px 0',borderTop:'1px solid var(--border)'}}><b>{f.name}</b><small style={{display:'block',color:'var(--text-muted)'}}>{f.source||'المصدر غير محدد'} {f.sourceUrl?'· '+f.sourceUrl:''}</small>{f.note&&<small style={{display:'block'}}>{f.note}</small>}</div>)}
-   <button type="button" onClick={onAdvanced} style={{marginTop:10,padding:'10px 14px',border:0,borderRadius:9,background:'var(--primary)',color:'#fff',fontFamily:'inherit',fontWeight:800,cursor:'pointer'}}>نقل الخامات المختارة إلى الحساب التفصيلي</button>
+   <button type="button" onClick={continueToAdvanced} style={{marginTop:10,padding:'10px 14px',border:0,borderRadius:9,background:'var(--primary)',color:'#fff',fontFamily:'inherit',fontWeight:800,cursor:'pointer'}}>نقل الخامات المختارة إلى الحساب التفصيلي</button>
   </div>}
  </section>;
 };
