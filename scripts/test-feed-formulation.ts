@@ -65,7 +65,7 @@ assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',curren
 
 import {strFromU8,unzipSync} from 'fflate';
 import {createXlsxWorkbook} from '../src/utils/xlsxExport.ts';
-import { REFERENCE_INGREDIENTS, REQUIREMENT_PROFILES } from '../src/data/feedFormulationData.ts';
+import { ADDED_MICRONUTRIENT_KEYS, REFERENCE_INGREDIENTS, REQUIREMENT_PROFILES } from '../src/data/feedFormulationData.ts';
 import type { Ingredient, NutrientKey, Requirement } from '../src/data/feedFormulationData.ts';
 import { calculateFormula, calculateSupplementAmount, convertFromCanonical, convertToCanonical, massToKg, optimizeLeastCost } from '../src/utils/feedFormulationEngine.ts';
 
@@ -87,6 +87,26 @@ assert.equal(rossStarterMg.max,0.30);
 assert.equal(rossStarterK.kind,'range','Ross potassium must enforce both lower and upper bounds');
 assert.equal(rossStarterK.value,0.60);
 assert.equal(rossStarterK.max,0.90);
+assert.ok(ADDED_MICRONUTRIENT_KEYS.length >= 18);
+for (const key of ADDED_MICRONUTRIENT_KEYS) {
+  assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='yellow-maize')!.nutrients[key], 0, 'base-ingredient added-micronutrient contribution must be explicitly zero');
+  assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-meal-48')!.nutrients[key], 0, 'base-ingredient added-micronutrient contribution must be explicitly zero');
+}
+assert.equal(lightProfile.phases[0].requirements.find((x)=>x.key==='vitamin_a_iu_kg')?.kind,'added');
+assert.equal(lightProfile.phases[0].requirements.find((x)=>x.key==='copper_mg_kg')?.kind,'added');
+const addedNutrientRequirements: Requirement[] = [
+ {key:'amen_kcal_kg',label:'AMEn',labelEn:'AMEn',unit:'kcal/kg',value:100,kind:'minimum'},
+ {key:'vitamin_a_iu_kg',label:'Vitamin A added',labelEn:'Vitamin A added',unit:'IU/kg',value:2,kind:'added'}
+];
+const baseForAdded: Ingredient = {id:'base-added',name:'Base',nameEn:'Base',category:'grain',priceEgpKg:1,minInclusionPct:0,maxInclusionPct:100,nutrients:{amen_kcal_kg:200,vitamin_a_iu_kg:0},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false};
+const premixForAdded: Ingredient = {id:'premix-added',name:'Premix',nameEn:'Premix',category:'بريمكس',priceEgpKg:5,minInclusionPct:0,maxInclusionPct:100,phaseMinInclusionPct:{starter:0.1,grower:0.2},phaseMaxInclusionPct:{starter:0.1,grower:0.2},nutrients:{amen_kcal_kg:0,vitamin_a_iu_kg:2000},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false};
+const addedSolve=optimizeLeastCost([baseForAdded,premixForAdded],1000,addedNutrientRequirements,['amen_kcal_kg','vitamin_a_iu_kg'],'starter');
+assert.equal(addedSolve.status,'optimal','added micronutrient requirement should be included in LP constraints');
+assert.ok(Math.abs((addedSolve.lines.find((x)=>x.ingredientId==='premix-added')?.kg??0)-1)<1e-5,'phase-specific fixed premix rate must be enforced');
+const growerAddedSolve=optimizeLeastCost([baseForAdded,premixForAdded],1000,addedNutrientRequirements,['amen_kcal_kg','vitamin_a_iu_kg'],'grower');
+assert.equal(growerAddedSolve.status,'optimal');
+assert.ok(Math.abs((growerAddedSolve.lines.find((x)=>x.ingredientId==='premix-added')?.kg??0)-2)<1e-5,'different phase premix rate must be enforced');
+
 const maize=REFERENCE_INGREDIENTS.find((x)=>x.id==='yellow-maize')!;
 const soy=REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-meal-48')!;
 const analysis=calculateFormula(
