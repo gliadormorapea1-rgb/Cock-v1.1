@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SOURCE_NAME = "علف برو – نشرة أسعار خامات الأعلاف المصرية";
 const SOURCE_URL = "https://alafpro.com/prices/";
-const MIN_REFRESH_HOURS = 20;
+const MIN_REFRESH_HOURS = 2;
 
 const commodities = [
   { code: "yellow_maize", name: "ذرة صفراء", aliases: ["سعر طن الذرة الصفراء اليوم", "ذرة صفراء أرجنتيني"] },
