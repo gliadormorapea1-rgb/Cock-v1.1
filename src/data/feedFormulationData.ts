@@ -1,5 +1,5 @@
 export type NutrientKey = 'me_kcal_kg'|'amen_kcal_kg'|'digestible_lysine_pct'|'digestible_methionine_cystine_pct'|'digestible_methionine_pct'|'digestible_threonine_pct'|'digestible_valine_pct'|'digestible_isoleucine_pct'|'digestible_arginine_pct'|'digestible_tryptophan_pct'|'digestible_leucine_pct'|'moisture_pct'|'cp_pct'|'ee_pct'|'cf_pct'|'dm_pct'|'ca_pct'|'p_total_pct'|'p_available_pct'|'na_pct'|'k_pct'|'cl_pct'|'sid_lysine_pct'|'sid_methionine_pct'|'sid_methionine_cystine_pct'|'sid_threonine_pct'|'sid_valine_pct'|'sid_isoleucine_pct'|'sid_arginine_pct'|'sid_tryptophan_pct'|'sid_leucine_pct'|'total_lysine_pct'|'total_methionine_pct'|'total_cystine_pct'|'total_methionine_cystine_pct'|'total_threonine_pct'|'total_valine_pct'|'total_isoleucine_pct'|'total_arginine_pct'|'total_tryptophan_pct'|'total_leucine_pct'|'product_digestibility_pct'|'magnesium_pct'|'choline_mg_kg'|'linoleic_acid_pct'|'vitamin_a_iu_kg'|'vitamin_d3_iu_kg'|'vitamin_e_iu_kg'|'vitamin_k_mg_kg'|'thiamin_mg_kg'|'riboflavin_mg_kg'|'niacin_mg_kg'|'pantothenic_acid_mg_kg'|'pyridoxine_mg_kg'|'biotin_mg_kg'|'folic_acid_mg_kg'|'vitamin_b12_mg_kg'|'copper_mg_kg'|'iodine_mg_kg'|'iron_mg_kg'|'manganese_mg_kg'|'selenium_mg_kg'|'zinc_mg_kg'|'ash_pct'|'nfe_pct'|'available_lysine_pct'|'total_histidine_pct'|'total_phenylalanine_pct'|'sid_histidine_pct'|'sid_phenylalanine_pct';
-export type Ingredient = {id:string;name:string;nameEn:string;category:string;priceEgpKg:number|null;priceSource?:string;priceSourceUrl?:string;priceUpdatedAt?:string;phaseMaxInclusionPct?:Record<string,number|null>;recommendedPhaseMaxInclusionPct?:Record<string,number|null>;inclusionSource?:string;inclusionSourceUrl?:string;inclusionBasis?:string;minInclusionPct:number;maxInclusionPct:number;nutrients:Partial<Record<NutrientKey,number|null>>;nutrientMeta?:Partial<Record<NutrientKey,{source:string;sourceUrl:string;updatedAt:string;basis:string}>>;source:string;sourceUrl:string;sidSource?:string;sidSourceUrl?:string;sourceBasis:string;notes:string;isReference:boolean;editedNutrients?:NutrientKey[]};
+export type Ingredient = {id:string;name:string;nameEn:string;category:string;priceEgpKg:number|null;priceSource?:string;priceSourceUrl?:string;priceUpdatedAt?:string;phaseMaxInclusionPct?:Record<string,number|null>;phaseMinInclusionPct?:Record<string,number|null>;recommendedPhaseMaxInclusionPct?:Record<string,number|null>;inclusionSource?:string;inclusionSourceUrl?:string;inclusionBasis?:string;minInclusionPct:number;maxInclusionPct:number;nutrients:Partial<Record<NutrientKey,number|null>>;nutrientMeta?:Partial<Record<NutrientKey,{source:string;sourceUrl:string;updatedAt:string;basis:string}>>;source:string;sourceUrl:string;sidSource?:string;sidSourceUrl?:string;sourceBasis:string;notes:string;isReference:boolean;editedNutrients?:NutrientKey[]};
 export type Requirement = {key:NutrientKey;label:string;labelEn:string;unit:string;value:number;max?:number;kind:'minimum'|'range'|'guidance'|'added';note?:string;source?:string;sourceUrl?:string;updatedAt?:string;basis?:string};
 export type FeedPhase = {id:string;label:string;age:string;requirements:Requirement[]};
 export type RequirementProfile = {id:string;label:string;breed:string;weightLabel:string;reference:string;edition:string;phases:FeedPhase[]};
@@ -26,24 +26,24 @@ function phase(id:string,label:string,age:string,energy:number,aa:number[],cp:nu
  req('na_pct','الصوديوم','Sodium','%',0.18,'range',0.23),
  req('cl_pct','الكلوريد','Chloride','%',0.18,'range',0.23),
  req('k_pct','البوتاسيوم','Potassium','%',0.60,'range',0.90),
- req('copper_mg_kg','النحاس المضاف','Added Copper','mg/kg',16,'minimum'),
- req('iodine_mg_kg','اليود المضاف','Added Iodine','mg/kg',1.25,'minimum'),
- req('iron_mg_kg','الحديد المضاف','Added Iron','mg/kg',20,'minimum'),
- req('manganese_mg_kg','المنجنيز المضاف','Added Manganese','mg/kg',120,'minimum'),
- req('selenium_mg_kg','السيلينيوم المضاف','Added Selenium','mg/kg',0.30,'minimum'),
- req('zinc_mg_kg','الزنك المضاف','Added Zinc','mg/kg',120,'minimum'),
- req('vitamin_a_iu_kg','فيتامين A','Vitamin A','IU/kg',a,'minimum'),
- req('vitamin_d3_iu_kg','فيتامين D3','Vitamin D3','IU/kg',d,'minimum'),
- req('vitamin_e_iu_kg','فيتامين E','Vitamin E','IU/kg',e,'minimum'),
- req('vitamin_k_mg_kg','فيتامين K','Vitamin K','mg/kg',k,'minimum'),
- req('thiamin_mg_kg','ثيامين B1','Thiamin B1','mg/kg',b1,'minimum'),
- req('riboflavin_mg_kg','ريبوفلافين B2','Riboflavin B2','mg/kg',b2,'minimum'),
- req('niacin_mg_kg','نياسين','Niacin','mg/kg',ni,'minimum'),
- req('pantothenic_acid_mg_kg','حمض البانتوثينيك','Pantothenic Acid','mg/kg',pant,'minimum'),
- req('pyridoxine_mg_kg','بيريدوكسين B6','Pyridoxine B6','mg/kg',b6,'minimum'),
- req('biotin_mg_kg','بيوتين','Biotin','mg/kg',bio,'minimum'),
- req('folic_acid_mg_kg','حمض الفوليك','Folic Acid','mg/kg',fol,'minimum'),
- req('vitamin_b12_mg_kg','فيتامين B12','Vitamin B12','mg/kg',b12,'minimum'),
+ req('copper_mg_kg','النحاس المضاف','Added Copper','mg/kg',16, 'added'),
+ req('iodine_mg_kg','اليود المضاف','Added Iodine','mg/kg',1.25, 'added'),
+ req('iron_mg_kg','الحديد المضاف','Added Iron','mg/kg',20, 'added'),
+ req('manganese_mg_kg','المنجنيز المضاف','Added Manganese','mg/kg',120, 'added'),
+ req('selenium_mg_kg','السيلينيوم المضاف','Added Selenium','mg/kg',0.30, 'added'),
+ req('zinc_mg_kg','الزنك المضاف','Added Zinc','mg/kg',120, 'added'),
+ req('vitamin_a_iu_kg','فيتامين A','Vitamin A','IU/kg',a, 'added'),
+ req('vitamin_d3_iu_kg','فيتامين D3','Vitamin D3','IU/kg',d, 'added'),
+ req('vitamin_e_iu_kg','فيتامين E','Vitamin E','IU/kg',e, 'added'),
+ req('vitamin_k_mg_kg','فيتامين K','Vitamin K','mg/kg',k, 'added'),
+ req('thiamin_mg_kg','ثيامين B1','Thiamin B1','mg/kg',b1, 'added'),
+ req('riboflavin_mg_kg','ريبوفلافين B2','Riboflavin B2','mg/kg',b2, 'added'),
+ req('niacin_mg_kg','نياسين','Niacin','mg/kg',ni, 'added'),
+ req('pantothenic_acid_mg_kg','حمض البانتوثينيك','Pantothenic Acid','mg/kg',pant, 'added'),
+ req('pyridoxine_mg_kg','بيريدوكسين B6','Pyridoxine B6','mg/kg',b6, 'added'),
+ req('biotin_mg_kg','بيوتين','Biotin','mg/kg',bio, 'added'),
+ req('folic_acid_mg_kg','حمض الفوليك','Folic Acid','mg/kg',fol, 'added'),
+ req('vitamin_b12_mg_kg','فيتامين B12','Vitamin B12','mg/kg',b12, 'added'),
  req('choline_mg_kg','كولين','Choline','mg/kg',choline,'minimum'),
  req('linoleic_acid_pct','حمض اللينوليك','Linoleic Acid','%',id==='starter'?1.25:id==='grower'?1.20:1.00,'minimum')
  ]};
@@ -260,6 +260,23 @@ const oilFeedtablesUrl='https://www.feedtables.com/content/soybean-oil';
 setReferenceNutrients('yellow-maize',{ca_pct:0.04,p_total_pct:0.25,p_available_pct:0.06,k_pct:0.31,na_pct:0.003,cl_pct:0.05,magnesium_pct:0.10,choline_mg_kg:532,linoleic_acid_pct:1.83},{ca_pct:nutrientMeta(maizeFeedtables,maizeFeedtablesUrl,'As-fed, 0.4 g/kg converted to 0.04%; Feedtables.'),p_total_pct:nutrientMeta(maizeFeedtables,maizeFeedtablesUrl,'As-fed, 2.5 g/kg converted to 0.25%; Feedtables.'),p_available_pct:nutrientMeta(maizeFeedtables,maizeFeedtablesUrl,'As-fed, 0.6 g/kg converted to 0.06%; Feedtables broiler available P.'),k_pct:nutrientMeta(maizeFeedtables,maizeFeedtablesUrl,'As-fed, 3.1 g/kg converted to 0.31%; Feedtables.'),na_pct:nutrientMeta(maizeFeedtables,maizeFeedtablesUrl,'As-fed, 0.03 g/kg converted to 0.003%; Feedtables.'),cl_pct:nutrientMeta(maizeFeedtables,maizeFeedtablesUrl,'As-fed, 0.5 g/kg converted to 0.05%; Feedtables.'),magnesium_pct:nutrientMeta(maizeFeedtables,maizeFeedtablesUrl,'As-fed, 1.0 g/kg converted to 0.10%; Feedtables.'),choline_mg_kg:nutrientMeta(maizeFeedtables,maizeFeedtablesUrl,'As-fed, mg/kg; Feedtables poultry feed table.'),linoleic_acid_pct:nutrientMeta(maizeFeedtables,maizeFeedtablesUrl,'As-fed, 18.3 g/kg converted to 1.83%; Feedtables.')});
 setReferenceNutrients('soybean-meal-44-46',{choline_mg_kg:2792,linoleic_acid_pct:0.69},{choline_mg_kg:nutrientMeta(soyFeedtables,soyFeedtablesUrl,'As-fed, mg/kg; Feedtables 46% protein+oil reference matrix, proxy not local batch COA.'),linoleic_acid_pct:nutrientMeta(soyFeedtables,soyFeedtablesUrl,'As-fed, 6.9 g/kg converted to 0.69%; Feedtables 46% protein+oil reference matrix, proxy not local batch COA.')});
 setReferenceNutrients('soybean-oil-market',{choline_mg_kg:2,linoleic_acid_pct:51.2},{choline_mg_kg:nutrientMeta(oilFeedtables,oilFeedtablesUrl,'As-fed, mg/kg; Feedtables.'),linoleic_acid_pct:nutrientMeta(oilFeedtables,oilFeedtablesUrl,'As-fed, 512 g/kg converted to 51.2%; Feedtables.')});
+// Ross labels these as added vitamins and trace minerals. Base ingredients are
+// assigned zero for the *added* contribution; the product-specific premix supplies
+// the declared amount. This does not claim the raw materials contain no natural vitamins.
+export const ADDED_MICRONUTRIENT_KEYS:NutrientKey[]=["copper_mg_kg","iodine_mg_kg","iron_mg_kg","manganese_mg_kg","selenium_mg_kg","zinc_mg_kg","vitamin_a_iu_kg","vitamin_d3_iu_kg","vitamin_e_iu_kg","vitamin_k_mg_kg","thiamin_mg_kg","riboflavin_mg_kg","niacin_mg_kg","pantothenic_acid_mg_kg","pyridoxine_mg_kg","biotin_mg_kg","folic_acid_mg_kg","vitamin_b12_mg_kg"];
+const addedMicroSource='Aviagen Ross Broiler Nutrition Specifications 2022 – added nutrient convention';
+const addedMicroUrl='https://en.aviagen.com/assets/Tech_Center/Ross_Broiler/Ross-BroilerNutritionSpecifications2022-EN.pdf';
+REFERENCE_INGREDIENTS.forEach((ingredient)=>{
+ if(ingredient.id==='vitamin-mineral-premix')return;
+ const values:Partial<Record<NutrientKey,number>>={};
+ const meta:NonNullable<Ingredient['nutrientMeta']>={};
+ ADDED_MICRONUTRIENT_KEYS.forEach((key)=>{
+  values[key]=0;
+  meta[key]={source:addedMicroSource,sourceUrl:addedMicroUrl,updatedAt:'2026-12-27',basis:'قيد Added في مواصفة Ross؛ لا يُحتسب ما يأتي طبيعيًا من الخامات ضمن الإضافة المضمونة. القيمة صفر لمساهمة الإضافة من الخامة الأساسية، وليست تحليلًا للفيتامين الطبيعي.'};
+ });
+ ingredient.nutrients={...ingredient.nutrients,...values};
+ ingredient.nutrientMeta={...ingredient.nutrientMeta,...meta};
+});
 export const NUTRIENT_FIELDS:{key:NutrientKey;label:string;unit:string}[]=[
  {key:'dm_pct',label:'DM المادة الجافة',unit:'%'},{key:'moisture_pct',label:'Moisture الرطوبة (100-DM)',unit:'%'},{key:'product_digestibility_pct',label:'Digestibility coefficient (not SID)',unit:'%'},{key:'digestible_lysine_pct',label:'Lysine digestible (Cobb)',unit:'%'},{key:'digestible_methionine_cystine_pct',label:'Met+Cys digestible (Cobb)',unit:'%'},{key:'digestible_methionine_pct',label:'Methionine digestible (Cobb)',unit:'%'},{key:'digestible_threonine_pct',label:'Threonine digestible (Cobb)',unit:'%'},{key:'digestible_valine_pct',label:'Valine digestible (Cobb)',unit:'%'},{key:'digestible_isoleucine_pct',label:'Isoleucine digestible (Cobb)',unit:'%'},{key:'digestible_arginine_pct',label:'Arginine digestible (Cobb)',unit:'%'},{key:'digestible_tryptophan_pct',label:'Tryptophan digestible (Cobb)',unit:'%'},{key:'digestible_leucine_pct',label:'Leucine digestible (Cobb)',unit:'%'},{key:'me_kcal_kg',label:'ME الطاقة حسب Ross',unit:'kcal/kg'},{key:'amen_kcal_kg',label:'AMEn الطاقة من Feedipedia',unit:'kcal/kg'},{key:'cp_pct',label:'CP البروتين الخام',unit:'%'},{key:'ee_pct',label:'EE الدهون',unit:'%'},{key:'cf_pct',label:'CF الألياف الخام',unit:'%'},
  {key:'ash_pct',label:'Ash الرماد الكلي',unit:'%'},{key:'nfe_pct',label:'NFE المستخلص الخالي من الآزوت (محسوب)',unit:'%'},{key:'available_lysine_pct',label:'Available lysine الليسين المتاح',unit:'%'},
