@@ -241,7 +241,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         <h3 style={{ margin: 0 }}>أسعار خامات الأعلاف في السوق المصري</h3>
         <span style={muted}>{marketLoading ? 'جارٍ تحميل الأسعار…' : marketUpdatedAt ? 'آخر جلب: ' + new Date(marketUpdatedAt).toLocaleString('ar-EG') : 'لم تصل أسعار محدثة بعد'}</span>
       </div>
-      <p style={muted}>المصدر الحالي: علف برو. الأسعار استرشادية منشورة وليست تسعيرة ملزمة أو بورصة حكومية. لا يتم تحويل سعر كسب الصويا 44% إلى سعر كسب 48%.</p>
+      <p style={muted}>المصدر التلقائي الحالي: نشرة علف برو اليومية، وهي مؤشر سوق خاص وليست تسعيرة حكومية. البورصة السلعية المصرية الرسمية تعرض بيانات تداول لبعض الخامات، لكن تعذر سحب صفحتها آليًا بسبب مشكلة في شهادة الأمان؛ لذلك لن نخلط أسعارها غير المتحققة مع الأسعار اليومية. لا يتم تحويل سعر كسب الصويا 44% إلى سعر كسب 48%.</p>
       {marketError && <p role="alert" style={{ color: 'var(--danger, #b42318)' }}>{marketError}</p>}
       {marketPrices.length > 0 ? <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 540 }}>
@@ -251,7 +251,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
           </tr>)}</tbody>
         </table>
       </div> : !marketLoading && <p style={muted}>جدول الأسعار فارغ حتى الآن. سيظهر السعر بعد نجاح أول تحديث من المصدر.</p>}
-      <p style={muted}><a href="https://alafpro.com/prices/" target="_blank" rel="noreferrer">فتح نشرة الأسعار الأصلية</a></p>
+      <p style={muted}><a href="https://alafpro.com/prices/" target="_blank" rel="noreferrer">فتح نشرة الأسعار اليومية</a> · <a href="https://www.emx.com.eg/MarketData.aspx" target="_blank" rel="noreferrer">بيانات البورصة السلعية المصرية الرسمية</a></p>
     </div>
 
     <details style={{ marginTop: 20 }}>
