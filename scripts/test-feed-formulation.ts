@@ -89,7 +89,9 @@ const invalidLineAnalysis=calculateFormula([{ingredientId:maize.id,kg:-2},{ingre
 assert.equal(invalidLineAnalysis.totalKg,0);
 assert.ok(invalidLineAnalysis.warnings.some((x)=>x.includes('سالبة')));
 assert.equal(analysis.nutrients.me_kcal_kg,undefined);
-assert.equal(maize.nutrients.sid_lysine_pct,undefined,'yellow maize must not inherit generic-maize SID');
+assert.equal(maize.nutrients.sid_lysine_pct,0.21,'maize SID lysine must come from the Feedtables poultry matrix, as-fed');
+assert.equal(maize.nutrients.sid_methionine_cystine_pct,0.32,'maize SID Met+Cys must use the Feedtables as-fed value');
+assert.equal(maize.sidSource,'Feedtables – standardized ileal digestibility (poultry), maize');
 assert.equal(soy.nutrients.sid_lysine_pct,2.53);
 assert.equal(soy.nutrients.sid_methionine_cystine_pct,1.14);
 assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='l-lysine-hcl-feedtables')?.nutrients.sid_lysine_pct,79.8);
