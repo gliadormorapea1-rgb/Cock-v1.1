@@ -20,7 +20,9 @@ export type FlockFeedEstimateInput={profileId:string;sex:FeedCurveSex;currentAge
 export type FlockFeedEstimate={curve:FeedCurve;dailyKg:number;totalKg:number;averageBirds:number;startAgeDays:number;endAgeDays:number;days:{ageDay:number;gramsPerBird:number;birds:number;feedKg:number}[]};
 export function estimateFlockFeed(input:FlockFeedEstimateInput):FlockFeedEstimate|null{
  if(!input.profileId.startsWith('ross_')||!Number.isInteger(input.currentAgeDays)||!Number.isInteger(input.daysToFeed)||input.currentAgeDays<0||input.daysToFeed<1||input.currentAgeDays+input.daysToFeed>56||(input.phaseStartAgeDay!==undefined&&input.currentAgeDays+1<input.phaseStartAgeDay)||(input.phaseEndAgeDay!==undefined&&input.currentAgeDays+input.daysToFeed>input.phaseEndAgeDay)||!Number.isFinite(input.liveBirds)||input.liveBirds<=0||!Number.isFinite(input.expectedMortalityPct)||input.expectedMortalityPct<0||input.expectedMortalityPct>100||!Number.isFinite(input.wastePct)||input.wastePct<0||input.wastePct>100)return null;
- const cycleEndAgeDay=input.cycleEndAgeDay??(input.currentAgeDays+input.daysToFeed);\n if(!Number.isInteger(cycleEndAgeDay)||cycleEndAgeDay<input.currentAgeDays+input.daysToFeed||cycleEndAgeDay>56)return null;\n const curve=FEED_CONSUMPTION_CURVES.find(x=>x.sex===input.sex);
+ const cycleEndAgeDay=input.cycleEndAgeDay??(input.currentAgeDays+input.daysToFeed);
+ if(!Number.isInteger(cycleEndAgeDay)||cycleEndAgeDay<input.currentAgeDays+input.daysToFeed||cycleEndAgeDay>56)return null;
+ const curve=FEED_CONSUMPTION_CURVES.find(x=>x.sex===input.sex);
  if(!curve)return null;
  const days=Array.from({length:input.daysToFeed},(_,i)=>{
   const ageDay=input.currentAgeDays+i+1;
