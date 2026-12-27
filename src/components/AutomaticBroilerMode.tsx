@@ -230,7 +230,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
           <thead><tr><th style={{ textAlign: 'right', padding: 9 }}>المرحلة</th><th style={{ textAlign: 'right', padding: 9 }}>العمر</th><th style={{ textAlign: 'right', padding: 9 }}>كمية العلف (كجم)</th></tr></thead>
           <tbody>{validCount ? phases.map((item) => <tr key={item.phase.id} style={{ borderTop: '1px solid var(--border)' }}>
             <td style={{ padding: 9 }}>{item.phase.label}</td><td style={{ padding: 9 }}>{item.startDay}–{item.endDay}</td><td style={{ padding: 9, fontWeight: 700 }}>{item.estimate.totalKg.toLocaleString('en', { maximumFractionDigits: 1 })}</td>
-          </tr>)}</tbody>
+          </tr>) : <tr><td colSpan={3} style={{ padding: 10, color: 'var(--text-muted)' }}>أدخل عدد الطيور لعرض كميات العلف المتوقعة.</td></tr>}</tbody>
           <tfoot><tr style={{ borderTop: '2px solid var(--border)' }}><td colSpan={2} style={{ padding: 9, fontWeight: 800 }}>إجمالي الدورة</td><td style={{ padding: 9, fontWeight: 800 }}>{totalFeedKg.toLocaleString('en', { maximumFractionDigits: 1 })} كجم</td></tr></tfoot>
         </table>
       </div>
