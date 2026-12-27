@@ -100,7 +100,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
   const phases = useMemo(() => profile.phases.map((phase, index) => {
     const bounds = getPhaseAgeBounds(phase.age, profile.phases[index + 1]?.age, cycleDays);
     if (!bounds || bounds.startDay > cycleDays) return null;
-    const startDay = bounds.startDay;
+    const startDay = Math.max(1, bounds.startDay);
     const endDay = Math.min(bounds.endDay, cycleDays);
     if (endDay < startDay) return null;
     const estimate = estimateFlockFeed({
