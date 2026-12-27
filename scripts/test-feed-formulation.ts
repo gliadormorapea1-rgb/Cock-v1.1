@@ -75,8 +75,8 @@ assert.equal(lightProfile.phases.length,3);
 assert.equal(mediumProfile.phases.length,4);
 assert.equal(heavyProfile.phases.length,5);
 assert.equal(lightProfile.phases[0].requirements.find((x)=>x.key==='sid_lysine_pct')?.value,1.32);
-assert.equal(mediumProfile.phases[3].requirements.find((x)=>x.key==='me_kcal_kg')?.value,3125);
-assert.equal(heavyProfile.phases[4].requirements.find((x)=>x.key==='me_kcal_kg')?.value,3150);
+assert.equal(mediumProfile.phases[3].requirements.find((x)=>x.key==='amen_kcal_kg')?.value,3125);
+assert.equal(heavyProfile.phases[4].requirements.find((x)=>x.key==='amen_kcal_kg')?.value,3150);
 assert.equal(heavyProfile.phases[4].requirements.find((x)=>x.key==='cp_pct')?.value,17);
 const maize=REFERENCE_INGREDIENTS.find((x)=>x.id==='yellow-maize')!;
 const soy=REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-meal-48')!;
@@ -94,6 +94,12 @@ assert.equal(maize.nutrients.sid_methionine_cystine_pct,0.32,'maize SID Met+Cys 
 assert.equal(maize.sidSource,'Feedtables – standardized ileal digestibility (poultry), maize');
 assert.equal(soy.nutrients.sid_lysine_pct,2.53);
 assert.equal(soy.nutrients.sid_methionine_cystine_pct,1.14);
+assert.equal(soy.nutrients.sid_isoleucine_pct,1.84);
+assert.equal(soy.nutrients.sid_arginine_pct,3.04);
+assert.equal(soy.nutrients.sid_tryptophan_pct,0.57);
+assert.equal(soy.nutrients.sid_leucine_pct,3.07);
+assert.equal(maize.nutrients.p_available_pct,0.06);
+assert.equal(soy.nutrients.p_available_pct,0.14);
 assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='l-lysine-hcl-feedtables')?.nutrients.sid_lysine_pct,79.8);
 
 assert.ok(!analysis.warnings.some((x)=>x.includes('ME')||x.includes('AMEn')),'complete AMEn data must not trigger an ME warning');
@@ -115,8 +121,8 @@ assert.ok(!cobb.phases[0].requirements.some((x)=>x.key==='sid_lysine_pct'),'Cobb
 const hubbard=REQUIREMENT_PROFILES.find((x)=>x.id==='hubbard_efficiency_plus_1_8_2_2')!;
 assert.ok(hubbard.phases[0].requirements.some((x)=>x.key==='sid_lysine_pct'&&x.kind==='guidance'),'Hubbard Dig. values are display-only, not SID optimizer constraints');
 const pricedReference=[{...maize,priceEgpKg:20},{...soy,priceEgpKg:30}];
-const rossRealMatrixGuard=optimizeLeastCost(pricedReference,1000,lightProfile.phases[0].requirements,['me_kcal_kg','sid_lysine_pct']);
-assert.equal(rossRealMatrixGuard.status,'blocked','Ross formulation must stop when ME/SID ingredient data are missing');
+const rossRealMatrixGuard=optimizeLeastCost(pricedReference,1000,lightProfile.phases[0].requirements,['amen_kcal_kg','sid_lysine_pct']);
+assert.equal(rossRealMatrixGuard.status,'blocked','Ross formulation must stop when AMEn/SID ingredient data are missing');
 assert.ok(rossRealMatrixGuard.details.some((x)=>x.includes(maize.name)));
 const cobbRealMatrixGuard=optimizeLeastCost(pricedReference,1000,cobb.phases[0].requirements,['amen_kcal_kg','digestible_lysine_pct']);
 assert.equal(cobbRealMatrixGuard.status,'blocked','Cobb formulation must stop until digestible-AA ingredient data exist');
@@ -139,6 +145,17 @@ const synthetic=(id:string,name:string,price:number,energy:number,lys:number,max
 const phaseBoundItem={...synthetic('phase','Phase bound',1,3000,1),phaseMaxInclusionPct:{starter:20,finisher:60}};
 const phaseBoundResult=optimizeLeastCost([phaseBoundItem,synthetic('phase2','Other',2,4000,1)],100,[{key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:2800,kind:'minimum'}],['me_kcal_kg'],'starter');
 assert.equal(phaseBoundResult.status,'optimal');
+const partialIngredientA={...synthetic('pa','Partial A',1,3200,1),nutrients:{amen_kcal_kg:3200,sid_lysine_pct:1,ca_pct:0.2}};
+const partialIngredientB={...synthetic('pb','Partial B',2,3600,1.5),nutrients:{amen_kcal_kg:3600,sid_lysine_pct:1.5,ca_pct:0.3}};
+const partialReqs:Requirement[]=[
+ {key:'amen_kcal_kg',label:'AMEn',labelEn:'AMEn',unit:'kcal/kg',value:3000,kind:'minimum'},
+ {key:'sid_lysine_pct',label:'SID Lys',labelEn:'SID Lys',unit:'%',value:0.9,kind:'minimum'},
+ {key:'sid_valine_pct',label:'SID Val',labelEn:'SID Val',unit:'%',value:0.8,kind:'minimum'}
+];
+const partialSolution=optimizeLeastCost([partialIngredientA,partialIngredientB],100,partialReqs,['amen_kcal_kg','sid_lysine_pct','sid_valine_pct'],undefined,true);
+assert.equal(partialSolution.status,'partial','automatic mode may show a clearly labelled draft when some nutrient matrices are incomplete');
+assert.ok(partialSolution.lines.length>0);
+assert.ok(partialSolution.details.some((x)=>x.includes('SID Val')));
 assert.ok((phaseBoundResult.lines.find(x=>x.ingredientId==='phase')?.kg??0)<=20.000001,'phase-specific inclusion cap must be applied by optimizer');
 const invalidPhaseBound=optimizeLeastCost([{...phaseBoundItem,phaseMaxInclusionPct:{starter:101}},synthetic('phase3','Other 2',2,4000,1)],100,[{key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:3000,kind:'minimum'}],['me_kcal_kg'],'starter');
 assert.equal(invalidPhaseBound.status,'blocked','phase-specific bounds above 100% must be rejected');
