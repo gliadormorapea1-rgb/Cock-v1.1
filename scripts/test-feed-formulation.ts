@@ -290,7 +290,7 @@ const nutrientKeys=NUTRIENT_FIELDS.map((field)=>field.key);
 for(const key of ['ash_pct','nfe_pct','available_lysine_pct','total_histidine_pct','total_phenylalanine_pct','sid_histidine_pct','sid_phenylalanine_pct'])assert.ok(nutrientKeys.includes(key as any),`missing extracted nutrient field: ${key}`);
 assert.ok(SOURCE_REFERENCES.some((source)=>source.title.includes('أسس تغذية دواجن – الجزء الأول')));
 assert.ok(SOURCE_REFERENCES.some((source)=>source.title.includes('أسس تغذية دواجن – الجزء الثاني')));
-assert.ok(SOURCE_REFERENCES.some((source)=>source.title.includes('إبراهيم عبد التواب')));
+assert.ok(SOURCE_REFERENCES.some((source)=>source.title.includes('حساب احتياجات الطيور من الطاقة والبروتين')));
 assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.title.includes('الليسين المتاح')));
 assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.mode==='quality'&&item.title.includes('الملوثات')));
 assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.mode==='reference'&&item.title.includes('الصيانة')));
