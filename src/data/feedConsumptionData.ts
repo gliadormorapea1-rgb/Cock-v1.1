@@ -16,16 +16,19 @@ export function getPhaseAgeBounds(phaseAge:string,nextPhaseAge?:string,maxAge=56
  if(!Number.isInteger(end)||end<current.start)return null;
  return{startDay:current.start,endDay:Math.min(end,maxAge)};
 }
-export type FlockFeedEstimateInput={profileId:string;sex:FeedCurveSex;currentAgeDays:number;daysToFeed:number;liveBirds:number;expectedMortalityPct:number;wastePct:number;phaseStartAgeDay?:number;phaseEndAgeDay?:number};
+export type FlockFeedEstimateInput={profileId:string;sex:FeedCurveSex;currentAgeDays:number;daysToFeed:number;liveBirds:number;expectedMortalityPct:number;wastePct:number;phaseStartAgeDay?:number;phaseEndAgeDay?:number;cycleEndAgeDay?:number};
 export type FlockFeedEstimate={curve:FeedCurve;dailyKg:number;totalKg:number;averageBirds:number;startAgeDays:number;endAgeDays:number;days:{ageDay:number;gramsPerBird:number;birds:number;feedKg:number}[]};
 export function estimateFlockFeed(input:FlockFeedEstimateInput):FlockFeedEstimate|null{
  if(!input.profileId.startsWith('ross_')||!Number.isInteger(input.currentAgeDays)||!Number.isInteger(input.daysToFeed)||input.currentAgeDays<0||input.daysToFeed<1||input.currentAgeDays+input.daysToFeed>56||(input.phaseStartAgeDay!==undefined&&input.currentAgeDays+1<input.phaseStartAgeDay)||(input.phaseEndAgeDay!==undefined&&input.currentAgeDays+input.daysToFeed>input.phaseEndAgeDay)||!Number.isFinite(input.liveBirds)||input.liveBirds<=0||!Number.isFinite(input.expectedMortalityPct)||input.expectedMortalityPct<0||input.expectedMortalityPct>100||!Number.isFinite(input.wastePct)||input.wastePct<0||input.wastePct>100)return null;
+ const cycleEndAgeDay=input.cycleEndAgeDay??(input.currentAgeDays+input.daysToFeed);
+ if(!Number.isInteger(cycleEndAgeDay)||cycleEndAgeDay<input.currentAgeDays+input.daysToFeed||cycleEndAgeDay>56)return null;
  const curve=FEED_CONSUMPTION_CURVES.find(x=>x.sex===input.sex);
  if(!curve)return null;
  const days=Array.from({length:input.daysToFeed},(_,i)=>{
   const ageDay=input.currentAgeDays+i+1;
   const gramsPerBird=curve.cumulativeIntakeG[ageDay]-curve.cumulativeIntakeG[ageDay-1];
-  const mortalityFraction=input.expectedMortalityPct/100*((i+0.5)/input.daysToFeed);
+  // Spread expected cumulative mortality over the whole flock cycle, not separately within each requested phase.
+  const mortalityFraction=input.expectedMortalityPct/100*((ageDay-0.5)/cycleEndAgeDay);
   const birds=input.liveBirds*(1-mortalityFraction);
   return {ageDay,gramsPerBird,birds,feedKg:gramsPerBird*birds/1000};
  });
