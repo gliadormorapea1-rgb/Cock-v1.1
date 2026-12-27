@@ -88,7 +88,7 @@ export const PremixProductEditor: React.FC<Props> = ({kind,ingredient,profile,on
     }])) as NonNullable<Ingredient['nutrientMeta']>;
     onSave(ingredient.id,{
       name:productName,nameEn:productName,category:kind==='vitamin'?'بريمكس فيتامينات':kind==='trace'?'بريمكس عناصر نادرة':'كلوريد الكولين',
-      priceEgpKg:priceValue,priceSource:'سعر مورد أدخله المستخدم',priceSourceUrl:url,priceUpdatedAt:updatedAt,
+      priceEgpKg:priceValue,priceSource:'سعر مورد أدخله المستخدم',priceSourceUrl:'',priceUpdatedAt:new Date().toISOString().slice(0,10),
       minInclusionPct:0,maxInclusionPct:0,phaseMinInclusionPct,phaseMaxInclusionPct,
       nutrients,nutrientMeta,source:manufacturer,sourceUrl:url,
       sourceBasis:'تركيزات المنتج من TDS/COA؛ القيم لكل كجم منتج. معدل الإضافة مقيد بتعليمات الشركة لكل مرحلة. المساهمات غير المستهدفة صفرية فقط وفق تأكيد المستخدم لمكونات المنتج.',
