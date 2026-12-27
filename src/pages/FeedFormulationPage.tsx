@@ -118,12 +118,14 @@ export const FeedFormulationPage:React.FC=()=>{
   if(Array.isArray(value.ingredients)){
   const saved=value.ingredients.map((item:any)=>{
    const base=REFERENCE_INGREDIENTS.find((x)=>x.id===item.id);
-   return {...base,...item,nutrients:{...(base?.nutrients||{}),...(item.nutrients||{})},
+   const merged={...base,...item,nutrients:{...(base?.nutrients||{}),...(item.nutrients||{})},
     priceEgpKg:item.priceEgpKg??base?.priceEgpKg??null,
     priceSource:item.priceSource||base?.priceSource,priceSourceUrl:item.priceSourceUrl||base?.priceSourceUrl,priceUpdatedAt:item.priceUpdatedAt||base?.priceUpdatedAt,
     phaseMaxInclusionPct:base?.phaseMaxInclusionPct||item.phaseMaxInclusionPct,
     inclusionSource:base?.inclusionSource||item.inclusionSource,inclusionSourceUrl:base?.inclusionSourceUrl||item.inclusionSourceUrl,inclusionBasis:base?.inclusionBasis||item.inclusionBasis,
     nutrientMeta:{...(base?.nutrientMeta||{}),...(item.nutrientMeta||{})}};
+   if(item.id==='vitamin-mineral-premix')return {...merged,minInclusionPct:0,maxInclusionPct:0,phaseMinInclusionPct:{},phaseMaxInclusionPct:{}};
+   return merged;
   });
   const supplementIds=['vitamin-premix-product','trace-mineral-premix-product','choline-chloride-product'];
   const missingSupplements=REFERENCE_INGREDIENTS.filter((item)=>supplementIds.includes(item.id)&&!saved.some((entry:any)=>entry.id===item.id));
