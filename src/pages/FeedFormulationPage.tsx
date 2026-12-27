@@ -5,7 +5,7 @@ import {BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,T
 import '../styles/feed-formulation.css';
 import {createXlsxWorkbook} from '../utils/xlsxExport';
 import {getSupabaseClient} from '../lib/supabase';
-import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,ROSS_AA_RATIOS,SOURCE_REFERENCES,type Ingredient,type NutrientKey} from '../data/feedFormulationData';
+import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,ROSS_AA_RATIOS,SOURCE_REFERENCES,POULTRY_NUTRITION_KNOWLEDGE,type Ingredient,type NutrientKey} from '../data/feedFormulationData';
 import {estimateFlockFeed,getPhaseAgeBounds,type FeedCurveSex} from '../data/feedConsumptionData';
 import {calculateFeedStock,dailyFeedPerBirdGrams,cumulativeMortalityPct,calculateLiveweightFcr,validateDailyRecord,type FlockDailyRecord,type FeedStockMovement} from '../utils/flockManagement';
 import {calculateFormula,calculateSupplementAmount,convertFromCanonical,convertToCanonical,fmt,massFromKg,massToKg,optimizeLeastCost,requirementStatus,type FormulaLine,type NutrientInputUnit} from '../utils/feedFormulationEngine';
@@ -26,6 +26,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const [tab,setTab]=useState<Tab>('automatic');
  const [ingredientSearch,setIngredientSearch]=useState('');
  const [sourceSearch,setSourceSearch]=useState('');
+ const [knowledgeSearch,setKnowledgeSearch]=useState('');
  const [aminoSearch,setAminoSearch]=useState('');
  const [labAnalyses,setLabAnalyses]=useState<LabAnalysis[]>([]);
  const [requirementOverrides,setRequirementOverrides]=useState<Record<string,Partial<Record<NutrientKey,RequirementOverride>>>>({});
@@ -531,7 +532,11 @@ export const FeedFormulationPage:React.FC=()=>{
     })}{ingredients.filter((item)=>!sourceSearch.trim()||[item.name,item.nameEn,item.category].some((v)=>v.toLowerCase().includes(sourceSearch.trim().toLowerCase()))).length===0?<p className="feed-ingredient-empty">لا توجد خامات مطابقة.</p>:null}</div>
    </div>
    <div className="feed-source-notice"><strong>ما الذي يعمل دون إنترنت خارجي؟</strong><p>القيم المرجعية الموجودة في قاعدة الخامات، واحتياجات Ross، ونسب الأحماض الأمينية، والحسابات كلها معروضة من بيانات الموقع. الروابط التالية للمراجعة والتوثيق وليست مطلوبة في كل مرة. لا يتم سحب قاعدة Feedipedia أو Feedtables كاملة لحظيًا؛ نضيف القيم الموثقة إلى قاعدة الموقع مع تسجيل مصدر كل قيمة، ونترك غير المتاح فارغًا.</p></div>
-   <h3>المراجع العلمية الأصلية</h3><div className="feed-source-list">{SOURCE_REFERENCES.map((s)=><article key={s.url}><div><strong>{s.title}</strong><p>{s.details}</p></div><a href={s.url} target="_blank" rel="noreferrer">فتح المصدر ↗</a></article>)}</div>
+   <h3>معلومات مستخرجة من الملفات العلمية المرفوعة</h3>
+   <p className="feed-reference-note">خلاصات عملية من المذكرات والكتب المرفوعة مع الصفحات. استُخدمت لتوسيع التحليل وفحوص الجودة، ولم نحول المعادلات التعليمية القديمة إلى احتياجات لسلالات تجارية.</p>
+   <label>ابحث في المعلومات المستخرجة<input type="search" value={knowledgeSearch} onChange={(e)=>setKnowledgeSearch(e.target.value)} placeholder="الأحماض الأمينية، الأفلاتوكسين، الألياف، الطاقة..."/></label>
+   <div className="feed-source-list">{POULTRY_NUTRITION_KNOWLEDGE.filter((k)=>!knowledgeSearch.trim()||[k.category,k.title,k.detail,k.application,k.source].some((v)=>v.toLowerCase().includes(knowledgeSearch.trim().toLowerCase()))).map((k)=><article key={k.title}><div><span className="feed-additive-category">{k.category} · {k.mode==='quality'?'فحص جودة':k.mode==='reference'?'مرجع تعليمي':'قابل للاستخدام'}</span><strong>{k.title}</strong><p>{k.detail}</p><p><b>تطبيقه في الموقع:</b> {k.application}</p><small>{k.source}</small></div></article>)}</div>
+   <h3>المراجع العلمية الأصلية</h3><div className="feed-source-list">{SOURCE_REFERENCES.map((s)=><article key={s.title}><div><strong>{s.title}</strong><p>{s.details}</p></div>{s.url?<a href={s.url} target="_blank" rel="noreferrer">فتح المصدر ↗</a>:<span className="feed-reference-note">ملف مرفوع داخل المحادثة</span>}</article>)}</div>
    <h3>نسب توازن البروتين المثالي – Ross Appendix 1</h3><div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العمر</th><th>Met+Cys</th><th>Met</th><th>Thr</th><th>Val</th><th>Ile</th><th>Arg</th><th>Trp</th><th>Leu</th></tr></thead><tbody>{ROSS_AA_RATIOS.map((r)=><tr key={r.age}><td>{r.age}</td><td>{r.metCys}%</td><td>{r.met}%</td><td>{r.thr}%</td><td>{r.val}%</td><td>{r.ile}%</td><td>{r.arg}%</td><td>{r.trp}%</td><td>{r.leu}%</td></tr>)}</tbody></table></div>
    <h3>المعادلات</h3><div className="feed-equations" dir="ltr"><code>Mix nutrient = Σ(quantity kg × nutrient per kg) / total kg</code><code>Cost = Σ(quantity kg × price per kg)</code><code>AMEn as-fed = AMEn (MJ/kg DM) × DM fraction × 239.005736</code><code>DM nutrient as-fed = DM value × DM fraction</code></div>
    <ul className="feed-method-list"><li>تحويل القيم من DM إلى as-fed باستخدام DM المنشور لنفس بطاقة الخام.</li><li>طاقة Ross محفوظة في ME، وطاقة Feedipedia للدجاج اللاحم محفوظة في AMEn منفصلة؛ يمنع المحرك خلطهما داخل تحليل واحد أو قيد تحسين واحد.</li><li>الأحماض الأمينية المنشورة كنسبة من البروتين تُحسب كأحماض أمينية كلية؛ لا تتحول إلى SID.</li><li>لا يُستنتج الفوسفور المتاح من الفوسفور الكلي دون معامل موثق لنوع المصدر.</li><li>القيم غير المنشورة تبقى فارغة. لا يمكن إعلان تركيبة كاملة التوازن حتى استكمال بيانات SID والمضافات الدقيقة.</li></ul>
