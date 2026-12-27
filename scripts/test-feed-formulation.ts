@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {calculateFeedStock,dailyFeedPerBirdGrams,cumulativeMortalityPct,calculateLiveweightFcr,validateDailyRecord} from '../src/utils/flockManagement.ts';
 import {estimateFlockFeed,FEED_CONSUMPTION_CURVES,getPhaseAgeBounds} from '../src/data/feedConsumptionData.ts';
+import {NUTRIENT_FIELDS,POULTRY_NUTRITION_KNOWLEDGE,SOURCE_REFERENCES} from '../src/data/feedFormulationData.ts';
 const dailyRecord={date:'2026-12-24',ageDays:10,liveBirds:9850,deadBirds:15,feedKg:490,averageWeightG:350};
 assert.deepEqual(validateDailyRecord(dailyRecord),[]);
 assert.ok(validateDailyRecord({...dailyRecord,ageDays:0}).length>0);
@@ -282,3 +283,14 @@ assert.equal(macroBalanced.status,'optimal','the optimizer must enforce macro mi
 assert.equal(macroBalanced.lines.find((x)=>x.ingredientId==='macro-a')?.kg,100);
 assert.equal(macroBalanced.costEgp,1000);
 console.log('Feed formulation tests passed: flock feed curves, mortality/waste forecast, weighted analysis, missing SID guard, LP optimum/infeasibility, unit conversions, supplementation, and XLSX archive.');
+
+
+// Uploaded poultry nutrition references: useful analysis fields and source provenance must remain available.
+const nutrientKeys=NUTRIENT_FIELDS.map((field)=>field.key);
+for(const key of ['ash_pct','nfe_pct','available_lysine_pct','total_histidine_pct','total_phenylalanine_pct','sid_histidine_pct','sid_phenylalanine_pct'])assert.ok(nutrientKeys.includes(key as any),`missing extracted nutrient field: ${key}`);
+assert.ok(SOURCE_REFERENCES.some((source)=>source.title.includes('أسس تغذية دواجن – الجزء الأول')));
+assert.ok(SOURCE_REFERENCES.some((source)=>source.title.includes('أسس تغذية دواجن – الجزء الثاني')));
+assert.ok(SOURCE_REFERENCES.some((source)=>source.title.includes('حساب احتياجات الطيور من الطاقة والبروتين')));
+assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.application.includes('الليسين المتاح')&&item.application.includes('SID')));
+assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.mode==='quality'&&item.title.includes('الملوثات')));
+assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.mode==='reference'&&item.title.includes('الصيانة')));
