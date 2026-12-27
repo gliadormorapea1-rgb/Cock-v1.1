@@ -7,13 +7,14 @@ const number=(value:string):number|undefined=>value.trim()===''?undefined:Number
 export const LivestockLeastCostOptimizer:React.FC<{ingredients:LivestockFeedIngredient[];speciesId:LivestockSpeciesId}> = ({ingredients,speciesId})=>{
  const [batchKg,setBatchKg]=useState('1000');
  const [cp,setCp]=useState('');const [me,setMe]=useState('');const [ndfMin,setNdfMin]=useState('');const [ndfMax,setNdfMax]=useState('');const [ca,setCa]=useState('');const [p,setP]=useState('');
+ const [adfMin,setAdfMin]=useState('');const [adfMax,setAdfMax]=useState('');const [starchMin,setStarchMin]=useState('');const [starchMax,setStarchMax]=useState('');const [eeMax,setEeMax]=useState('');
  const [bounds,setBounds]=useState<Record<string,{minPct:string;maxPct:string}>>({});
  const [result,setResult]=useState<LivestockLeastCostResult|null>(null);
  const run=()=>{
   const inclusionBounds=Object.fromEntries(ingredients.map(item=>[item.id,{minPct:number(bounds[item.id]?.minPct??'')??0,maxPct:number(bounds[item.id]?.maxPct??'')??100}]));
   setResult(optimizeLivestockLeastCost(ingredients,Number(batchKg),{
    minCrudeProteinPctDM:number(cp),minMeMcalKgDM:number(me),minNdfPctDM:number(ndfMin),maxNdfPctDM:number(ndfMax),
-   minCalciumPctDM:number(ca),minPhosphorusPctDM:number(p),inclusionBounds
+   minCalciumPctDM:number(ca),minPhosphorusPctDM:number(p),minAdfPctDM:number(adfMin),maxAdfPctDM:number(adfMax),minStarchPctDM:number(starchMin),maxStarchPctDM:number(starchMax),maxEtherExtractPctDM:number(eeMax),inclusionBounds
   },speciesId));
  };
  const updateBound=(id:string,key:'minPct'|'maxPct',value:string)=>setBounds(old=>({...old,[id]:{minPct:old[id]?.minPct??'',maxPct:old[id]?.maxPct??'', [key]:value}}));
@@ -29,6 +30,11 @@ export const LivestockLeastCostOptimizer:React.FC<{ingredients:LivestockFeedIngr
    <label>أعلى NDF % من DM<input type='number' min='0' step='0.1' style={field} value={ndfMax} onChange={e=>setNdfMax(e.target.value)} placeholder='اختياري'/></label>
    <label>أقل Ca % من DM<input type='number' min='0' step='0.01' style={field} value={ca} onChange={e=>setCa(e.target.value)} placeholder='اختياري'/></label>
    <label>أقل P % من DM<input type='number' min='0' step='0.01' style={field} value={p} onChange={e=>setP(e.target.value)} placeholder='اختياري'/></label>
+   <label>أقل ADF % من DM<input type='number' min='0' step='0.1' style={field} value={adfMin} onChange={e=>setAdfMin(e.target.value)} placeholder='اختياري'/></label>
+   <label>أعلى ADF % من DM<input type='number' min='0' step='0.1' style={field} value={adfMax} onChange={e=>setAdfMax(e.target.value)} placeholder='اختياري'/></label>
+   <label>أقل النشا % من DM<input type='number' min='0' step='0.1' style={field} value={starchMin} onChange={e=>setStarchMin(e.target.value)} placeholder='اختياري'/></label>
+   <label>أعلى النشا % من DM<input type='number' min='0' step='0.1' style={field} value={starchMax} onChange={e=>setStarchMax(e.target.value)} placeholder='اختياري'/></label>
+   <label>أعلى الدهن الخام EE % من DM<input type='number' min='0' step='0.1' style={field} value={eeMax} onChange={e=>setEeMax(e.target.value)} placeholder='اختياري'/></label>
   </div>
   <h4 style={{marginTop:16}}>حدود استخدام الخامات</h4>
   {ingredients.length?<div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={{textAlign:'right',padding:7}}>الخامة</th><th style={{padding:7}}>السعر ج.م/كجم</th><th style={{padding:7}}>أقل إدراج %</th><th style={{padding:7}}>أعلى إدراج %</th></tr></thead><tbody>{ingredients.map(item=><tr key={item.id}><td style={{padding:7}}>{item.name}</td><td style={{padding:7,textAlign:'center'}}>{item.priceEgpPerKg??'غير مسعر'}</td><td style={{padding:7}}><input aria-label={'أقل إدراج '+item.name} type='number' min='0' max='100' step='0.1' style={field} value={bounds[item.id]?.minPct??''} onChange={e=>updateBound(item.id,'minPct',e.target.value)} placeholder='0'/></td><td style={{padding:7}}><input aria-label={'أعلى إدراج '+item.name} type='number' min='0' max='100' step='0.1' style={field} value={bounds[item.id]?.maxPct??''} onChange={e=>updateBound(item.id,'maxPct',e.target.value)} placeholder='100'/></td></tr>)}</tbody></table></div>:<p>أضف خامات إلى مكتبة التغذية أولًا.</p>}
@@ -39,6 +45,6 @@ export const LivestockLeastCostOptimizer:React.FC<{ingredients:LivestockFeedIngr
    {result.status==='optimal'&&<><p>تكلفة الخلطة: <b>{result.costEgp?.toFixed(2)} ج.م</b> · تكلفة الكيلوجرام: <b>{result.costPerKg?.toFixed(4)} ج.م</b></p><div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={{textAlign:'right',padding:7}}>الخامة</th><th style={{padding:7}}>كجم</th><th style={{padding:7}}>% من الخلطة</th></tr></thead><tbody>{result.lines.map(line=><tr key={line.ingredientId}><td style={{padding:7}}>{ingredients.find(x=>x.id===line.ingredientId)?.name??line.ingredientId}</td><td style={{padding:7,textAlign:'center'}}>{line.kg.toFixed(3)}</td><td style={{padding:7,textAlign:'center'}}>{line.inclusionPct.toFixed(3)}%</td></tr>)}</tbody></table></div></>}
    {result.details.length>0&&<ul>{result.details.map((detail,i)=><li key={i}>{detail}</li>)}</ul>}
   </div>}
-  <p style={{fontSize:13,color:'var(--text-muted)',marginTop:12}}>المحسّن لا يضمن توازن SID/RDP/RUP أو الفيتامينات والعناصر النادرة والنشا والألياف الفعالة أو حدود السموم ومضادات التغذية. أي خامة لا تتوفر لها البيانات المطلوبة تمنع التحسين بدل افتراض قيمة لها. راجع التركيبة مع مختص قبل الاستخدام.</p>
+  <p style={{fontSize:13,color:'var(--text-muted)',marginTop:12}}>يمكن الآن إضافة قيود CP وME وNDF وADF والنشا والدهن الخام EE والكالسيوم والفوسفور. لا تتوفر بيانات ADF/النشا/EE لكل خامة؛ عند تفعيل قيد دون تحليل لهذه العناصر ستُمنع الخامات الناقصة من الدخول في التحسين. المحسّن لا يضمن توازن SID/RDP/RUP أو الفيتامينات والعناصر النادرة والألياف الفعالة أو حدود السموم ومضادات التغذية. أي خامة لا تتوفر لها البيانات المطلوبة تمنع التحسين بدل افتراض قيمة لها. راجع التركيبة مع مختص قبل الاستخدام.</p>
  </article>;
 };

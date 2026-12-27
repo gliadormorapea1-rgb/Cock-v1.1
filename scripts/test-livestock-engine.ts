@@ -17,6 +17,11 @@ const withUnused=calculateLivestockRation([{speciesId:'cattle',ingredientId:'a',
 assert.equal(withUnused.crudeProteinPct,20,'zero-inclusion ingredients must not invalidate weighted nutrient averages');assert.equal(result.totalInclusionPct,100);assert.ok(Math.abs((result.crudeProteinPct??0)-16.053811659192824)<1e-9,'protein is calculated on total dry matter, not as-fed weight');assert.equal(result.batchKg,1000);assert.equal(result.ingredientResults[0].kg,600);assert.equal(result.totalAsFedKg,1000);assert.ok(Math.abs((result.totalDryMatterKg??0)-892)<1e-9);assert.ok(Math.abs((result.totalCostEgp??0)-9200)<1e-9);
 assert.equal(calculateLivestockRation([{ingredientId:'a',inclusionPct:80}],ingredients).isComplete,false);
 const missingEnergy=calculateLivestockRation([{speciesId:'cattle',ingredientId:'a',inclusionPct:100}],[{...ingredients[0],meMcalKg:null}]); assert.equal(missingEnergy.missingData.some(x=>x.includes('الطاقة ME')),true);
+const missingStarchConstraint=optimizeLivestockLeastCost(ingredients,1000,{minMeMcalKgDM:2.4,maxStarchPctDM:35},'cattle');
+assert.equal(missingStarchConstraint.status,'blocked','starch constraints must block ingredients without starch analysis');
+const analysedIngredients=ingredients.map(item=>({...item,adfPct:25,starchPct:30,etherExtractPct:3}));
+const extendedNutrientSolution=optimizeLivestockLeastCost(analysedIngredients,1000,{minMeMcalKgDM:2.4,minAdfPctDM:20,maxAdfPctDM:35,maxStarchPctDM:40,maxEtherExtractPctDM:6},'cattle');
+assert.equal(extendedNutrientSolution.status,'optimal','ADF, starch and ether extract constraints should be enforced when lab data exists');
 const animals=[{id:'1',tag:'C-01',speciesId:'cattle',breed:'بلدي',sex:'female',birthDate:'2024-01-01',weightKg:400,status:'active',purpose:'dairy',source:'',notes:'',createdAt:''}] as LivestockAnimal[];
 assert.equal(summarizeHerd(animals).total,1);assert.equal(summarizeHerd(animals).females,1);assert.equal(validateAnimalTag('c-01',animals),false);assert.equal(validateAnimalTag('C-02',animals),true);
 const events=[{id:'e1',animalId:'1',animalTag:'C-01',speciesId:'cattle',type:'milk',date:'2026-01-01',title:'حليب',details:'',quantity:12,unit:'لتر',amount:null,createdAt:''},{id:'e2',animalId:'1',animalTag:'C-01',speciesId:'cattle',type:'expense',date:'2026-01-01',title:'علف',details:'',quantity:null,unit:'',amount:100,createdAt:''}] as LivestockEvent[];
@@ -85,6 +90,9 @@ if(dairyReference.status==='calculated'){
  assert.equal(dairyReference.dailyMetrics.find(m=>m.key==='ca')!.dailyUnit,'g/day');
  assert.ok(dairyReference.profile.sourceUrl.includes('merckvetmanual.com'));
 }
+const individualDmiReference=calculateDairyReferenceDailyAmounts('dairy-early-lactation',20);
+assert.equal(individualDmiReference.status,'calculated');
+if(individualDmiReference.status==='calculated')assert.ok(Math.abs(individualDmiReference.dailyMetrics.find(m=>m.key==='cp')!.dailyAmount-3.48)<1e-9);
 const wrongSpeciesReference=calculateDairyReferenceDailyAmounts('sheep-maintenance');
 assert.equal(wrongSpeciesReference.status,'unavailable','dairy reference calculator must reject other species');
 const missingDairyReference=calculateDairyReferenceDailyAmounts('missing-profile');
@@ -113,8 +121,8 @@ assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-sheep-2025'&&s.url.
 assert.ok(LIVESTOCK_SCIENTIFIC_SOURCES.some(s=>s.id==='merck-goat-2026'&&s.url.includes('/nutrition-goats/')));
 console.log('Sheep and goat reference profile tests passed');
 
-assert.equal(LIVESTOCK_DISEASES.length,11,'disease library is limited to cattle and buffalo');
-for(const id of ['fmd','lsd','brucellosis','mastitis-cattle','milk-fever','bloat','haemorrhagic-septicaemia','theileriosis-cattle','anthrax','mammalian-tuberculosis','bovine-babesiosis']){
+assert.equal(LIVESTOCK_DISEASES.length,17,'disease library is limited to cattle and buffalo');
+for(const id of ['fmd','lsd','brucellosis','mastitis-cattle','milk-fever','bloat','haemorrhagic-septicaemia','theileriosis-cattle','anthrax','mammalian-tuberculosis','bovine-babesiosis','bovine-viral-diarrhoea','infectious-bovine-rhinotracheitis','bovine-anaplasmosis','paratuberculosis-cattle','contagious-bovine-pleuropneumonia','leptospirosis-cattle']){
  assert.ok(LIVESTOCK_DISEASES.some(d=>d.id===id),'missing cattle/buffalo disease: '+id);
 }
 for(const excluded of ['ppr','goat-enterotoxemia','goat-pregnancy-toxemia','orf','caseous-lymphadenitis','coccidiosis-sheep','coccidiosis-goat','footrot-sheep','small-ruminant-pneumonia','surra-camel']){
@@ -157,6 +165,9 @@ const financeSummary=summarizeFinancials(operationEvents,'2026-12-01','2026-12-3
 assert.equal(financeSummary.incomeEgp,900);
 assert.equal(financeSummary.expensesEgp,500);
 assert.equal(financeSummary.netEgp,400);
+assert.equal(financeSummary.byAnimal[0]?.netEgp,400);
+assert.equal(financeSummary.byCategory.find(x=>x.label==='الأعلاف والتغذية')?.expensesEgp,500);
+assert.equal(financeSummary.byCategory.find(x=>x.label==='مبيعات اللبن')?.incomeEgp,900);
 assert.equal(getUpcomingHealthFollowUps(operationEvents,'2026-12-25')[0]?.followUpDate,'2026-12-28');
 const weightChange=calculateWeightChange(operationEvents,'a1');
 assert.equal(weightChange?.change,10);

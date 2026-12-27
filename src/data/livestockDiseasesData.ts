@@ -23,6 +23,8 @@ export interface LivestockDisease {
   limitations:string;
 }
 
+import {LIVESTOCK_DISEASES_EXTENDED} from './livestockDiseasesExtended';
+
 export const LIVESTOCK_DISEASES:LivestockDisease[]=[
  {
   id:'fmd',nameAr:'الحمى القلاعية',nameEn:'Foot-and-mouth disease (FMD)',category:'viral',
@@ -196,5 +198,6 @@ export const LIVESTOCK_DISEASES:LivestockDisease[]=[
   zoonotic:'الأنواع الرئيسية المذكورة في مرض الأبقار مثل B. bovis وB. bigemina ليست سبب البابيزيا البشرية المعتاد؛ لا يُستنتج من ذلك انعدام كل مخاطر التعرض للقراد.',
   urgency:'high',sourceIds:['woah-bovine-babesiosis'],sourceLinks:[{label:'WOAH – Bovine babesiosis',url:'https://www.woah.org/en/disease/bovine-babesiosis/'}],
   limitations:'هذا السجل خاص بالأبقار ولا يعمم على الجاموس. تحديد نوع Babesia والتشخيص والعلاج ومكافحة القراد تتطلب طبيبًا بيطريًا ومختبرًا مناسبًا.'
- }
+ },
+ ...LIVESTOCK_DISEASES_EXTENDED,
 ];

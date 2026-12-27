@@ -71,6 +71,7 @@ export function summarizeEvents(events:LivestockEvent[]){return {health:events.f
 export interface LivestockLeastCostConstraints {
  minCrudeProteinPctDM?:number;minMeMcalKgDM?:number;minNdfPctDM?:number;maxNdfPctDM?:number;
  minCalciumPctDM?:number;minPhosphorusPctDM?:number;
+ minAdfPctDM?:number;maxAdfPctDM?:number;minStarchPctDM?:number;maxStarchPctDM?:number;maxEtherExtractPctDM?:number;
  inclusionBounds?:Record<string,{minPct?:number;maxPct?:number}>;
 }
 export interface LivestockLeastCostLine {ingredientId:string;kg:number;inclusionPct:number}
@@ -102,18 +103,24 @@ export function optimizeLivestockLeastCost(ingredients:LivestockFeedIngredient[]
   const ndf=nutrient(item.ndfPct,item.nutrientBasis==='dry_matter'?dm:1);
   const ca=nutrient(item.calciumPct,item.nutrientBasis==='dry_matter'?dm:1);
   const phosphorus=nutrient(item.phosphorusPct,item.nutrientBasis==='dry_matter'?dm:1);
+  const adf=nutrient(item.adfPct??null,item.nutrientBasis==='dry_matter'?dm:1);
+  const starch=nutrient(item.starchPct??null,item.nutrientBasis==='dry_matter'?dm:1);
+  const etherExtract=nutrient(item.etherExtractPct??null,item.nutrientBasis==='dry_matter'?dm:1);
   const me=item.meMcalKg===null||!Number.isFinite(item.meMcalKg)||item.meMcalKg<0?null:item.meMcalKg*(item.nutrientBasis==='dry_matter'?dm:1);
   const missing:string[]=[];
   if(requirements.minCrudeProteinPctDM!==undefined&&cp===null)missing.push('CP');
   if((requirements.minNdfPctDM!==undefined||requirements.maxNdfPctDM!==undefined)&&ndf===null)missing.push('NDF');
   if(requirements.minCalciumPctDM!==undefined&&ca===null)missing.push('Ca');
   if(requirements.minPhosphorusPctDM!==undefined&&phosphorus===null)missing.push('P');
+  if((requirements.minAdfPctDM!==undefined||requirements.maxAdfPctDM!==undefined)&&adf===null)missing.push('ADF');
+  if((requirements.minStarchPctDM!==undefined||requirements.maxStarchPctDM!==undefined)&&starch===null)missing.push('Starch');
+  if(requirements.maxEtherExtractPctDM!==undefined&&etherExtract===null)missing.push('EE');
   if(me===null)missing.push('ME');
-  return {item,minPct,maxPct,dm,cp,ndf,ca,phosphorus,me,error:missing.length?'عناصر ناقصة: '+missing.join(', '):null};
+  return {item,minPct,maxPct,dm,cp,ndf,ca,phosphorus,adf,starch,etherExtract,me,error:missing.length?'عناصر ناقصة: '+missing.join(', '):null};
  });
  const invalid=prepared.filter(x=>x.error);
  if(invalid.length)return empty('blocked','التحسين متوقف لأن بعض الخامات الممكن استخدامها ينقصها سعر أو تحليل أو أساس بيانات واضح.',invalid.map(x=>x.item.name+': '+x.error));
- type NormalizedIngredient={item:LivestockFeedIngredient;minPct:number;maxPct:number;dm:number;cp:number|null;ndf:number|null;ca:number|null;phosphorus:number|null;me:number|null;error:string|null};
+ type NormalizedIngredient={item:LivestockFeedIngredient;minPct:number;maxPct:number;dm:number;cp:number|null;ndf:number|null;ca:number|null;phosphorus:number|null;adf:number|null;starch:number|null;etherExtract:number|null;me:number|null;error:string|null};
  const normalized=prepared as unknown as NormalizedIngredient[];
  const bounds:Record<string,Constraint>={batch:{equal:batchKg}};
  normalized.forEach(x=>{bounds['min_'+x.item.id]={min:batchKg*x.minPct/100};bounds['max_'+x.item.id]={max:batchKg*x.maxPct/100};});
@@ -125,6 +132,11 @@ export function optimizeLivestockLeastCost(ingredients:LivestockFeedIngredient[]
  if(requirements.maxNdfPctDM!==undefined)addConstraint('ndf_max',x=>requirements.maxNdfPctDM!/100*x.dm-(x.ndf??0));
  if(requirements.minCalciumPctDM!==undefined)addConstraint('ca',x=>(x.ca??0)-requirements.minCalciumPctDM!/100*x.dm);
  if(requirements.minPhosphorusPctDM!==undefined)addConstraint('p',x=>(x.phosphorus??0)-requirements.minPhosphorusPctDM!/100*x.dm);
+ if(requirements.minAdfPctDM!==undefined)addConstraint('adf_min',x=>(x.adf??0)-requirements.minAdfPctDM!/100*x.dm);
+ if(requirements.maxAdfPctDM!==undefined)addConstraint('adf_max',x=>requirements.maxAdfPctDM!/100*x.dm-(x.adf??0));
+ if(requirements.minStarchPctDM!==undefined)addConstraint('starch_min',x=>(x.starch??0)-requirements.minStarchPctDM!/100*x.dm);
+ if(requirements.maxStarchPctDM!==undefined)addConstraint('starch_max',x=>requirements.maxStarchPctDM!/100*x.dm-(x.starch??0));
+ if(requirements.maxEtherExtractPctDM!==undefined)addConstraint('ee_max',x=>requirements.maxEtherExtractPctDM!/100*x.dm-(x.etherExtract??0));
  const variables:Record<string,Record<string,number>>={};
  normalized.forEach((x,i)=>{
   const row:Record<string,number>={batch:1,cost:x.item.priceEgpPerKg as number,['min_'+x.item.id]:1,['max_'+x.item.id]:1};
@@ -142,6 +154,18 @@ export function optimizeLivestockLeastCost(ingredients:LivestockFeedIngredient[]
  const cost=lines.reduce((sum,line)=>sum+line.kg*(ingredients.find(item=>item.id===line.ingredientId)!.priceEgpPerKg as number),0);
  if(!Number.isFinite(cost)||Math.abs(cost-(solution.result??cost))>Math.max(.01,cost*1e-7))return empty('blocked','فشل التحقق المستقل من التكلفة.');
  const verify:string[]=[];
+ const actualNutrientPercent=(field:'adfPct'|'starchPct'|'etherExtractPct'):number|null=>{
+  let dryMatterKg=0,nutrientKg=0;
+  for(const line of lines){
+   const item=normalized.find(x=>x.item.id===line.ingredientId);
+   const value=item?.item[field]??null;
+   if(!item||typeof value!=='number'||!Number.isFinite(value)||value<0)return null;
+   const dmKg=line.kg*item.dm;
+   dryMatterKg+=dmKg;
+   nutrientKg+=line.kg*(item.item.nutrientBasis==='dry_matter'?item.dm:1)*value/100;
+  }
+  return dryMatterKg>0?nutrientKg/dryMatterKg*100:null;
+ };
  const check=(key:keyof LivestockLeastCostConstraints,actualValue:number|null,threshold:number,mode:'min'|'max')=>{
   if(actualValue===null)return;
   if(mode==='min'&&actualValue+1e-6<threshold)verify.push(key+' أقل من القيد.');
@@ -153,6 +177,11 @@ export function optimizeLivestockLeastCost(ingredients:LivestockFeedIngredient[]
  check('maxNdfPctDM',actual.ndfPct,requirements.maxNdfPctDM??100,'max');
  check('minCalciumPctDM',actual.calciumPct,requirements.minCalciumPctDM??0,'min');
  check('minPhosphorusPctDM',actual.phosphorusPct,requirements.minPhosphorusPctDM??0,'min');
+ check('minAdfPctDM',actualNutrientPercent('adfPct'),requirements.minAdfPctDM??0,'min');
+ check('maxAdfPctDM',actualNutrientPercent('adfPct'),requirements.maxAdfPctDM??100,'max');
+ check('minStarchPctDM',actualNutrientPercent('starchPct'),requirements.minStarchPctDM??0,'min');
+ check('maxStarchPctDM',actualNutrientPercent('starchPct'),requirements.maxStarchPctDM??100,'max');
+ check('maxEtherExtractPctDM',actualNutrientPercent('etherExtractPct'),requirements.maxEtherExtractPctDM??100,'max');
  if(verify.length)return empty('blocked','لم يجتز الناتج فحص التحقق المستقل؛ لم يتم اعتماده.',verify);
  return {status:'optimal',lines,costEgp:cost,costPerKg:cost/batchKg,message:'حل أقل تكلفة أمثل رياضيًا ضمن القيود التي أدخلتها، واجتاز فحص الوزن والتكلفة والتركيب. لا يعني ذلك اكتمال كل الاحتياجات الغذائية أو صلاحية العليقة دون مراجعة.',details:[]};
 }

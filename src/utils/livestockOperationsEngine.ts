@@ -1,11 +1,14 @@
 import type { LivestockEvent } from '../data/livestockData';
 
+export interface FinancialGroup {label:string;incomeEgp:number;expensesEgp:number;netEgp:number;records:number}
 export interface FinancialSummary {
   incomeEgp:number;
   expensesEgp:number;
   netEgp:number;
   incomeCount:number;
   expenseCount:number;
+  byAnimal:FinancialGroup[];
+  byCategory:FinancialGroup[];
 }
 
 export function calculateExpectedDate(serviceDate:string,gestationDays:number):string|null {
@@ -25,13 +28,39 @@ export function summarizeMilkProduction(events:LivestockEvent[],fromDate:string)
   return {total:oneUnit?.total??null,records:rows.length,animalCount:new Set(rows.filter(e=>e.animalId).map(e=>e.animalId)).size,averagePerRecord:oneUnit&&oneUnit.records?oneUnit.total/oneUnit.records:null,totalsByUnit};
 }
 
+function financialCategory(event:LivestockEvent):string {
+  const text=(event.title+' '+event.details).toLocaleLowerCase();
+  if(event.type==='sale')return /لبن|حليب|milk/.test(text)?'مبيعات اللبن':/حيوان|رأس|عجل|عجلة/.test(text)?'بيع الحيوانات':'إيرادات أخرى';
+  if(/علف|تغذية|دريس|سيلاج|تبن|ردة|ذرة/.test(text))return 'الأعلاف والتغذية';
+  if(/علاج|دواء|تحصين|لقاح|طبيب|بيطري|معمل|تحليل/.test(text))return 'الصحة والطب البيطري';
+  if(/عمال|أجر|مرتبات|عمالة/.test(text))return 'العمالة';
+  if(/تلقيح|سائل منوي|تناسل|ولادة/.test(text))return 'التناسل والتلقيح';
+  if(/كهرب|مياه|وقود|ديزل|غاز/.test(text))return 'المرافق والطاقة';
+  if(/نقل|شحن|مواصلات/.test(text))return 'النقل';
+  return 'مصروفات أخرى';
+}
 export function summarizeFinancials(events:LivestockEvent[],fromDate:string,toDate:string):FinancialSummary {
-  const rows=events.filter(e=>e.date>=fromDate&&e.date<=toDate&&typeof e.amount==='number'&&Number.isFinite(e.amount)&&e.amount>=0);
+  const rows=events.filter(e=>(e.type==='sale'||e.type==='expense')&&e.date>=fromDate&&e.date<=toDate&&typeof e.amount==='number'&&Number.isFinite(e.amount)&&e.amount>=0);
   const income=rows.filter(e=>e.type==='sale');
   const expenses=rows.filter(e=>e.type==='expense');
   const incomeEgp=income.reduce((sum,e)=>sum+(e.amount??0),0);
   const expensesEgp=expenses.reduce((sum,e)=>sum+(e.amount??0),0);
-  return {incomeEgp,expensesEgp,netEgp:incomeEgp-expensesEgp,incomeCount:income.length,expenseCount:expenses.length};
+  const group=(label:string,items:LivestockEvent[]):FinancialGroup=>{
+    const inc=items.filter(e=>e.type==='sale').reduce((sum,e)=>sum+(e.amount??0),0);
+    const exp=items.filter(e=>e.type==='expense').reduce((sum,e)=>sum+(e.amount??0),0);
+    return {label,incomeEgp:inc,expensesEgp:exp,netEgp:inc-exp,records:items.length};
+  };
+  const byAnimalMap=new Map<string,LivestockEvent[]>();
+  const byCategoryMap=new Map<string,LivestockEvent[]>();
+  for(const event of rows){
+    const animal=event.animalTag||'القطيع العام';
+    byAnimalMap.set(animal,[...(byAnimalMap.get(animal)??[]),event]);
+    const category=financialCategory(event);
+    byCategoryMap.set(category,[...(byCategoryMap.get(category)??[]),event]);
+  }
+  return {incomeEgp,expensesEgp,netEgp:incomeEgp-expensesEgp,incomeCount:income.length,expenseCount:expenses.length,
+    byAnimal:[...byAnimalMap.entries()].map(([label,items])=>group(label,items)).sort((a,b)=>b.expensesEgp-a.expensesEgp),
+    byCategory:[...byCategoryMap.entries()].map(([label,items])=>group(label,items)).sort((a,b)=>b.expensesEgp-a.expensesEgp)};
 }
 
 export function getUpcomingHealthFollowUps(events:LivestockEvent[],today:string):Array<LivestockEvent&{followUpDate:string}> {

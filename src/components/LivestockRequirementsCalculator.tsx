@@ -25,6 +25,7 @@ export const LivestockRequirementsCalculator: React.FC = () => {
   const [adg, setAdg] = useState('');
   const [result, setResult] = useState<BeefGrowthRequirementResponse | null>(null);
   const [dairyProfileId, setDairyProfileId] = useState('dairy-early-lactation');
+  const [actualDmi, setActualDmi] = useState('');
   const [dairyResult, setDairyResult] = useState<DairyReferenceResponse | null>(null);
   const [smallRuminantProfileId, setSmallRuminantProfileId] = useState('sheep-maintenance');
   const [smallRuminantResult, setSmallRuminantResult] = useState<SmallRuminantReferenceResult | null>(null);
@@ -86,14 +87,15 @@ export const LivestockRequirementsCalculator: React.FC = () => {
       )}
       <section style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid var(--border)' }}>
         <h3>حاسبة الكميات اليومية المرجعية للأبقار الحلاب – NASEM 2021</h3>
-        <p>اختَر مرحلة الإنتاج المطابقة للحيوان المرجعي في جدول NASEM. الأداة تحول تركيز العناصر في المادة الجافة إلى كميات يومية باستخدام DMI المنشور لنفس الحيوان؛ ولا تدّعي أنها نموذج فردي كامل.</p>
+        <p>اختَر مرحلة الإنتاج الأقرب للحيوان المرجعي. يمكنك إدخال DMI الفعلي لتحويل تركيزات ذلك المرجع إلى كميات يومية عند استهلاكك؛ هذا لا يحسب الاحتياجات الفردية من معادلات الوزن واللبن والحمل.</p>
         <label style={{ display: 'block', maxWidth: 520 }}>
           مرحلة الإنتاج / الحيوان المرجعي
           <select value={dairyProfileId} onChange={(event) => { setDairyProfileId(event.target.value); setDairyResult(null); }} style={field}>
             {dairyProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.stage}</option>)}
           </select>
         </label>
-        <button type="button" onClick={() => setDairyResult(calculateDairyReferenceDailyAmounts(dairyProfileId))} style={{ border: 0, borderRadius: 9, padding: '10px 16px', marginTop: 12, background: 'var(--primary)', color: '#fff', fontFamily: 'inherit', fontWeight: 800, cursor: 'pointer' }}>
+        <label style={{ display: 'block', maxWidth: 520, marginTop: 12 }}>استهلاك المادة الجافة الفعلي DMI (كجم/يوم، اختياري)<input type="number" min="0.1" step="0.1" value={actualDmi} onChange={(event) => setActualDmi(event.target.value)} placeholder="اتركه فارغًا لاستخدام DMI المرجعي" style={field} /></label>
+        <button type="button" onClick={() => setDairyResult(calculateDairyReferenceDailyAmounts(dairyProfileId, actualDmi.trim() ? Number(actualDmi) : undefined))} style={{ border: 0, borderRadius: 9, padding: '10px 16px', marginTop: 12, background: 'var(--primary)', color: '#fff', fontFamily: 'inherit', fontWeight: 800, cursor: 'pointer' }}>
           احسب الكميات اليومية المرجعية
         </button>
         {dairyResult?.status === 'unavailable' && <p role="status">{dairyResult.reason}</p>}
@@ -113,7 +115,7 @@ export const LivestockRequirementsCalculator: React.FC = () => {
             <p><b>طريقة التحويل:</b> {dairyResult.method}</p>
             <p><b>حدود الاستخدام:</b> {dairyResult.profile.applicability} {dairyResult.profile.limitations}</p>
             <p><a href={dairyResult.profile.sourceUrl} target="_blank" rel="noreferrer">{dairyResult.profile.sourceName} – فتح المصدر</a></p>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>هذه كميات يومية محسوبة للحيوان المرجعي المنشور فقط. لا تضربها أو تقسمها بنسبة الوزن لتقدير بقرة أخرى؛ ولا تعتبرها وصفة عليقة نهائية. قيم NDF والنشا التي تظهر كنطاقات تظل تركيزات مرجعية ولا نحولها إلى أرقام يومية مصطنعة.</p>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>هذه كميات يومية محسوبة من تركيز المرجع وDMI المعروض. عند إدخال DMI فعلي فهي تقدير لكمية العناصر عند هذا الاستهلاك، وليست نموذج احتياجات فرديًا كاملًا ولا يجوز اعتبارها وصفة عليقة نهائية. قيم NDF والنشا التي تظهر كنطاقات تظل تركيزات مرجعية ولا نحولها إلى أرقام يومية مصطنعة.</p>
           </div>
         )}
       </section>
