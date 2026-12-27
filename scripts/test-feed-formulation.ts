@@ -35,11 +35,20 @@ const female=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'female',currentAge
 assert.equal(female.days[0].gramsPerBird,46);
 const waste=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:9,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:5})!;
 assert.equal(waste.totalKg,504);
-const mortality=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:9,daysToFeed:2,liveBirds:10000,expectedMortalityPct:10,wastePct:0})!;
+const mortality=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:9,daysToFeed:2,liveBirds:10000,expectedMortalityPct:10,wastePct:0,cycleEndAgeDay:42})!;
 assert.ok(mortality.days[1].birds<mortality.days[0].birds);
 assert.equal(estimateFlockFeed({profileId:'cobb500_medium_large',sex:'as_hatched',currentAgeDays:9,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0}),null);
 assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:56,daysToFeed:1,liveBirds:10000,expectedMortalityPct:0,wastePct:0}),null);
 assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:9,daysToFeed:1,liveBirds:0,expectedMortalityPct:0,wastePct:0}),null);
+
+const wholeCycle=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:0,daysToFeed:42,liveBirds:10000,expectedMortalityPct:8,wastePct:3,cycleEndAgeDay:42})!;
+const starterCycle=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:0,daysToFeed:10,liveBirds:10000,expectedMortalityPct:8,wastePct:3,phaseStartAgeDay:0,phaseEndAgeDay:10,cycleEndAgeDay:42})!;
+const growerCycle=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:10,daysToFeed:14,liveBirds:10000,expectedMortalityPct:8,wastePct:3,phaseStartAgeDay:11,phaseEndAgeDay:24,cycleEndAgeDay:42})!;
+const finisher1Cycle=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:24,daysToFeed:15,liveBirds:10000,expectedMortalityPct:8,wastePct:3,phaseStartAgeDay:25,phaseEndAgeDay:39,cycleEndAgeDay:42})!;
+const finisher2Cycle=estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:39,daysToFeed:3,liveBirds:10000,expectedMortalityPct:8,wastePct:3,phaseStartAgeDay:40,phaseEndAgeDay:42,cycleEndAgeDay:42})!;
+const phaseSum=starterCycle.totalKg+growerCycle.totalKg+finisher1Cycle.totalKg+finisher2Cycle.totalKg;
+assert.ok(Math.abs(phaseSum-wholeCycle.totalKg)<1e-8,'phase-by-phase feed estimate must equal whole-cycle estimate when mortality is spread over the full cycle');
+assert.equal(estimateFlockFeed({profileId:'ross_2_3_5kg',sex:'as_hatched',currentAgeDays:9,daysToFeed:2,liveBirds:10000,expectedMortalityPct:10,wastePct:0,cycleEndAgeDay:1}),null,'cycle end age cannot be shorter than the requested estimate');
 assert.equal(FEED_CONSUMPTION_CURVES.length,3);
 const starterBounds=getPhaseAgeBounds('0–10 أيام','11–24 يومًا')!;
 assert.deepEqual(starterBounds,{startDay:0,endDay:10});
