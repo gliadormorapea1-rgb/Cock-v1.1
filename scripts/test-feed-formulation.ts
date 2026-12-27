@@ -89,8 +89,8 @@ assert.equal(rossStarterK.value,0.60);
 assert.equal(rossStarterK.max,0.90);
 assert.ok(ADDED_MICRONUTRIENT_KEYS.length >= 18);
 for (const key of ADDED_MICRONUTRIENT_KEYS) {
-  assert.equal(maize.nutrients[key], 0, 'base-ingredient added-micronutrient contribution must be explicitly zero');
-  assert.equal(soy.nutrients[key], 0, 'base-ingredient added-micronutrient contribution must be explicitly zero');
+  assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='yellow-maize')!.nutrients[key], 0, 'base-ingredient added-micronutrient contribution must be explicitly zero');
+  assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-meal-48')!.nutrients[key], 0, 'base-ingredient added-micronutrient contribution must be explicitly zero');
 }
 assert.equal(lightProfile.phases[0].requirements.find((x)=>x.key==='vitamin_a_iu_kg')?.kind,'added');
 assert.equal(lightProfile.phases[0].requirements.find((x)=>x.key==='copper_mg_kg')?.kind,'added');
