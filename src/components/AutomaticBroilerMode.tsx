@@ -91,7 +91,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
       const current = ingredients.find((item) => item.id === ingredientId);
       if (!current) return;
       const incomingDate = row.market_date || '';
-      if ((current.priceUpdatedAt || '') > incomingDate) {
+      if ((current.priceSource || '').includes('يدوي') || (current.priceUpdatedAt || '') >= incomingDate) {
         appliedMarketDates.current[ingredientId] = incomingDate;
         return;
       }
@@ -151,6 +151,22 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
     setNotice(results.every((item) => item.result.status === 'optimal')
       ? 'اكتمل تحسين المراحل وفق القيود الغذائية التي اجتازت التحقق.'
       : 'تم حساب كميات العلف. لكن تكوين بعض العلائق متوقف حتى تكتمل بيانات الخامات والأسعار والقيود الغذائية الموثقة؛ لن نعرض تركيبة غير مؤكدة على أنها متوازنة.');
+  };
+
+  const applyMarketPrices = () => {
+    let applied = 0;
+    marketPrices.forEach((row) => {
+      const ingredientId = marketIngredientMap[row.commodity_code];
+      if (!ingredientId) return;
+      onUpdateIngredient(ingredientId, {
+        priceEgpKg: Number(row.price_egp_kg),
+        priceSource: row.source_name,
+        priceSourceUrl: row.source_url,
+        priceUpdatedAt: row.market_date,
+      });
+      applied += 1;
+    });
+    setNotice(applied ? 'تم تطبيق أسعار السوق على ' + applied + ' خامات مطابقة.' : 'لا توجد خامات مطابقة لأسعار السوق الحالية.');
   };
 
   const saveManualPrices = () => {
@@ -260,6 +276,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         </table>
       </div> : !marketLoading && <p style={muted}>جدول الأسعار فارغ حتى الآن. سيظهر السعر بعد نجاح أول تحديث من المصدر.</p>}
       <p style={muted}><a href="https://alafpro.com/prices/" target="_blank" rel="noreferrer">فتح نشرة الأسعار اليومية</a> · <a href="https://www.emx.com.eg/MarketData.aspx" target="_blank" rel="noreferrer">بيانات البورصة السلعية المصرية الرسمية</a></p>
+      <button type="button" onClick={applyMarketPrices} disabled={!marketPrices.length} style={{ ...field, width: 'auto', marginTop: 8, cursor: marketPrices.length ? 'pointer' : 'not-allowed' }}>إعادة تطبيق أسعار السوق على الخامات المطابقة</button>
       <details style={{ marginTop: 10 }}>
         <summary style={{ cursor: 'pointer', fontWeight: 700 }}>سجل تغير الأسعار</summary>
         {marketHistory.length ? <div style={{ overflowX: 'auto', marginTop: 8 }}>
