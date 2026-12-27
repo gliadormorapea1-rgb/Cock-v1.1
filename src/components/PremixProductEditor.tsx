@@ -98,7 +98,7 @@ export const PremixProductEditor: React.FC<Props> = ({kind,ingredient,profile,on
     setExpanded(false);
   };
   const title= TITLES[kind];
-  return <details open={expanded} onToggle={(event)=>setExpanded((event.currentTarget as HTMLDetailsElement).open} style={{marginTop:12,border:'1px solid var(--border)',borderRadius:12,padding:12}}>
+  return <details open={expanded} onToggle={(event)=>setExpanded((event.currentTarget as HTMLDetailsElement).open)} style={{marginTop:12,border:'1px solid var(--border)',borderRadius:12,padding:12}}>
     <summary style={{cursor:'pointer',fontWeight:800}}>{title} · {ingredient.priceEgpKg==null?'بيانات المنتج غير مكتملة':'بيانات محفوظة'}</summary>
     <p style={muted}>{DESCRIPTIONS[kind]}</p>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:9}}>
