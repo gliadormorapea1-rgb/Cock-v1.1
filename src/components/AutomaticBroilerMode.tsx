@@ -33,7 +33,7 @@ const field: React.CSSProperties = { width: '100%', padding: '11px 12px', border
 const muted: React.CSSProperties = { color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.7 };
 
 export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIngredient, onOpenAdvanced }) => {
-  const [birdCount, setBirdCount] = useState('10000');
+  const [birdCount, setBirdCount] = useState('');
   const [cycleDays, setCycleDays] = useState(42);
   const [profileId, setProfileId] = useState('ross_2_3_5kg');
   const [sex, setSex] = useState<FeedCurveSex>('as_hatched');
@@ -179,7 +179,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
 
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px,1fr) minmax(180px,1fr)', gap: 12, marginTop: 18 }}>
       <label style={{ fontWeight: 700 }}>عدد الطيور
-        <input style={{ ...field, marginTop: 7, fontSize: 22, fontWeight: 800 }} type="number" min="1" step="1" value={birdCount} onChange={(event) => { setBirdCount(event.target.value); setHasCalculated(false); }} />
+        <input style={{ ...field, marginTop: 7, fontSize: 22, fontWeight: 800 }} type="number" min="1" step="1" value={birdCount} placeholder="مثلاً 10000" onChange={(event) => { setBirdCount(event.target.value); setHasCalculated(false); }} />
       </label>
       <div style={{ border: '1px solid var(--border)', borderRadius: 12, padding: 12 }}>
         <div style={muted}>برنامج التغذية الافتراضي</div>
@@ -228,7 +228,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
       <div style={{ overflowX: 'auto', marginTop: 10 }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 520 }}>
           <thead><tr><th style={{ textAlign: 'right', padding: 9 }}>المرحلة</th><th style={{ textAlign: 'right', padding: 9 }}>العمر</th><th style={{ textAlign: 'right', padding: 9 }}>كمية العلف (كجم)</th></tr></thead>
-          <tbody>{phases.map((item) => <tr key={item.phase.id} style={{ borderTop: '1px solid var(--border)' }}>
+          <tbody>{validCount ? phases.map((item) => <tr key={item.phase.id} style={{ borderTop: '1px solid var(--border)' }}>
             <td style={{ padding: 9 }}>{item.phase.label}</td><td style={{ padding: 9 }}>{item.startDay}–{item.endDay}</td><td style={{ padding: 9, fontWeight: 700 }}>{item.estimate.totalKg.toLocaleString('en', { maximumFractionDigits: 1 })}</td>
           </tr>)}</tbody>
           <tfoot><tr style={{ borderTop: '2px solid var(--border)' }}><td colSpan={2} style={{ padding: 9, fontWeight: 800 }}>إجمالي الدورة</td><td style={{ padding: 9, fontWeight: 800 }}>{totalFeedKg.toLocaleString('en', { maximumFractionDigits: 1 })} كجم</td></tr></tfoot>
