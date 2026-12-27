@@ -102,6 +102,16 @@ assert.ok(soy.name.includes('48%'));
 assert.ok(soy.sourceBasis.includes('protein + oil') || soy.notes.includes('Type 48'),'soybean reference identity must not be presented as 48% crude protein');
 assert.equal(maize.nutrients.p_available_pct,0.06);
 assert.equal(soy.nutrients.p_available_pct,0.14);
+const soy44=REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-meal-44-46')!;
+assert.equal(soy44.nutrients.amen_kcal_kg,2220);
+assert.equal(soy44.nutrients.sid_lysine_pct,2.38);
+assert.equal(soy44.nutrients.sid_methionine_cystine_pct,1.06);
+assert.equal(soy44.nutrients.p_available_pct,0.14);
+assert.ok(soy44.maxInclusionPct>0,'market-linked soybean 44-46 reference matrix should be eligible for formulation');
+const soybeanOil=REFERENCE_INGREDIENTS.find((x)=>x.id==='soybean-oil-market')!;
+assert.equal(soybeanOil.nutrients.amen_kcal_kg,8980);
+assert.equal(soybeanOil.nutrients.sid_lysine_pct,0);
+assert.equal(soybeanOil.priceEgpKg,79);
 assert.equal(REFERENCE_INGREDIENTS.find((x)=>x.id==='l-lysine-hcl-feedtables')?.nutrients.sid_lysine_pct,79.8);
 
 assert.ok(!analysis.warnings.some((x)=>x.includes('ME')||x.includes('AMEn')),'complete AMEn data must not trigger an ME warning');
