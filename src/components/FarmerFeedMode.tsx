@@ -1,14 +1,15 @@
-import React,{useMemo,useState} from 'react';
+import React,{useState} from 'react';
 import {estimateFlockFeed,type FeedCurveSex} from '../data/feedConsumptionData';
 
 type FeedOption={id:string;name:string;category:string;source?:string;sourceUrl?:string;note?:string};
-type Props={mode:'poultry'|'livestock';feeds:FeedOption[];onAdvanced:()=>void};
+type SelectedFeed={id:string;name:string;priceEgpKg:number|null};
+type Props={mode:'poultry'|'livestock';feeds:FeedOption[];onAdvanced:(selected:SelectedFeed[])=>void};
 const box:React.CSSProperties={background:'var(--bg-elevated)',border:'1px solid var(--border)',borderRadius:16,padding:18,marginBottom:16};
 const input:React.CSSProperties={width:'100%',padding:'10px',border:'1px solid var(--border)',borderRadius:9,background:'var(--bg)',color:'var(--text)',fontFamily:'inherit'};
 export const FarmerFeedMode:React.FC<Props>=({mode,feeds,onAdvanced})=>{
  const [species,setSpecies]=useState(mode==='poultry'?'broiler':'cattle');
- const [breed,setBreed]=useState('ross_2_3_5kg');
- const [age,setAge]=useState('1');
+ const breed='ross_2_3_5kg';
+ const [age,setAge]=useState('0');
  const [days,setDays]=useState('7');
  const [count,setCount]=useState('1000');
  const [weight,setWeight]=useState('250');
@@ -22,20 +23,20 @@ export const FarmerFeedMode:React.FC<Props>=({mode,feeds,onAdvanced})=>{
  const phase=Number(age)<10?'starter':Number(age)<24?'grower':'finisher';
  const phaseStart=phase==='starter'?1:phase==='grower'?11:25;
  const phaseEnd=phase==='starter'?10:phase==='grower'?24:56;
- const validPoultryAge=Number(age)>=0&&Number(age)<56&&Number(days)>0&&Number(days)<=phaseEnd-Number(age);
- const flock=mode==='poultry'&&validPoultryAge?estimateFlockFeed({profileId:breed,sex,currentAgeDays:Math.max(0,Number(age)-1),daysToFeed:Math.min(Math.max(1,Number(days)||1),phaseEnd-Number(age)+1),liveBirds:Math.max(0,Number(count)||0),expectedMortalityPct:Math.max(0,Math.min(100,Number(mortality)||0)),wastePct:Math.max(0,Math.min(100,Number(waste)||0)),phaseStartAgeDay:phaseStart,phaseEndAgeDay:phaseEnd}):null;
+ const validPoultryAge=Number(age)>=0&&Number(age)<56&&Number(count)>0&&Number(days)>0&&Number(days)<=phaseEnd-Number(age);
+ const flock=mode==='poultry'&&validPoultryAge?estimateFlockFeed({profileId:breed,sex,currentAgeDays:Math.max(0,Number(age)),daysToFeed:Math.min(Math.max(1,Number(days)||1),phaseEnd-Number(age)+1),liveBirds:Math.max(0,Number(count)||0),expectedMortalityPct:Math.max(0,Math.min(100,Number(mortality)||0)),wastePct:Math.max(0,Math.min(100,Number(waste)||0)),phaseStartAgeDay:phaseStart,phaseEndAgeDay:phaseEnd}):null;
  const toggleFeed=(id:string)=>setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
  const submit=()=>setSubmitted(true);
  return <section style={box} dir="rtl">
   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
    <div><span style={{fontSize:12,color:'var(--primary)',fontWeight:800}}>وضع المزارع البسيط</span><h2 style={{margin:'6px 0'}}>خلّينا نجهز بيانات العليقة</h2><p style={{margin:0,color:'var(--text-muted)'}}>اكتب المعلومات اللي تعرفها فقط. القيم الغذائية المرجعية يجيبها الموقع من مكتبته.</p></div>
-   <button type="button" onClick={onAdvanced} style={{padding:'9px 13px',borderRadius:9,border:'1px solid var(--border)',background:'var(--bg-subtle)',color:'var(--text)',fontFamily:'inherit',fontWeight:700,cursor:'pointer'}}>الوضع المتقدم</button>
+   <button type="button" onClick={()=>onAdvanced(selected.map(id=>({id,name:feeds.find(f=>f.id===id)?.name||id,priceEgpKg:prices[id]&&Number(prices[id])>0?Number(prices[id]):null})))} style={{padding:'9px 13px',borderRadius:9,border:'1px solid var(--border)',background:'var(--bg-subtle)',color:'var(--text)',fontFamily:'inherit',fontWeight:700,cursor:'pointer'}}>الوضع المتقدم</button>
   </div>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:12,marginTop:16}}>
    {mode==='poultry'?<>
     <label>نوع التربية<select style={input} value={species} onChange={e=>setSpecies(e.target.value)}><option value="broiler">بداري تسمين</option></select></label>
-    <label>السلالة / دليل الاحتياجات<select style={input} value={breed} onChange={e=>setBreed(e.target.value)}><option value="ross_2_3_5kg">Ross 308</option><option value="indian_river_2_3_5kg">Indian River</option><option value="arbor_acres_2_3_5kg">Arbor Acres</option><option value="cobb500_medium_large">Cobb 500</option><option value="hubbard_efficiency_plus_2_2_3">Hubbard Efficiency Plus</option></select></label>
-    <label>عمر الطيور الحالي (يوم)<input style={input} type="number" min="1" max="56" value={age} onChange={e=>setAge(e.target.value)}/></label>
+    <label>السلالة / منحنى الاستهلاك<input style={input} readOnly value="Ross 308 · منحنى استهلاك 2022"/></label>
+    <label>آخر عمر مكتمل (يوم)<input style={input} type="number" min="0" max="55" value={age} onChange={e=>setAge(e.target.value)}/></label>
     <label>عدد الطيور الحية<input style={input} type="number" min="1" value={count} onChange={e=>setCount(e.target.value)}/></label>
     <label>عدد أيام التغذية<input style={input} type="number" min="1" max="56" value={days} onChange={e=>setDays(e.target.value)}/></label>
     <label>نوع القطيع<select style={input} value={sex} onChange={e=>setSex(e.target.value as FeedCurveSex)}><option value="as_hatched">مختلط</option><option value="male">ذكور</option><option value="female">إناث</option></select></label>
@@ -72,7 +73,7 @@ export const FarmerFeedMode:React.FC<Props>=({mode,feeds,onAdvanced})=>{
    {selected.some(id=>!prices[id]||Number(prices[id])<=0)&&<p style={{color:'var(--text-muted)'}}>بعض الأسعار غير مدخلة؛ يمكن متابعة مراجعة الخامات، لكن التكلفة لن تكون مكتملة.</p>}
    <p style={{fontSize:12,color:'var(--text-muted)'}}>القيم الغذائية في المكتبة متوسطات منشورة وليست تحليلًا للدفعة الموجودة عندك. اختيار الخامات والأسعار وحده لا يكفي لإعلان عليقة متوازنة.</p>
    {feeds.filter(f=>selected.includes(f.id)).map(f=><div key={f.id} style={{padding:'8px 0',borderTop:'1px solid var(--border)'}}><b>{f.name}</b><small style={{display:'block',color:'var(--text-muted)'}}>{f.source||'المصدر غير محدد'} {f.sourceUrl?'· '+f.sourceUrl:''}</small>{f.note&&<small style={{display:'block'}}>{f.note}</small>}</div>)}
-   <button type="button" onClick={onAdvanced} style={{marginTop:10,padding:'10px 14px',border:0,borderRadius:9,background:'var(--primary)',color:'#fff',fontFamily:'inherit',fontWeight:800,cursor:'pointer'}}>الانتقال للحساب التفصيلي</button>
+   <button type="button" onClick={onAdvanced} style={{marginTop:10,padding:'10px 14px',border:0,borderRadius:9,background:'var(--primary)',color:'#fff',fontFamily:'inherit',fontWeight:800,cursor:'pointer'}}>نقل الخامات المختارة إلى الحساب التفصيلي</button>
   </div>}
  </section>;
 };
