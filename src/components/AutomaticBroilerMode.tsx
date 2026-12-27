@@ -91,11 +91,12 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
       const current = ingredients.find((item) => item.id === ingredientId);
       if (!current) return;
       const incomingDate = row.market_date || '';
-      if ((current.priceSource || '').includes('يدوي') || (current.priceUpdatedAt || '') >= incomingDate) {
-        appliedMarketDates.current[ingredientId] = incomingDate;
+      if ((current.priceSource || '').includes('يدوي')) {
+        appliedMarketDates.current[ingredientId] = row.fetched_at;
         return;
       }
-      appliedMarketDates.current[ingredientId] = incomingDate;
+      // Compare fetch versions rather than bulletin dates: a newly fetched bulletin may retain the same publication date.
+      appliedMarketDates.current[ingredientId] = row.fetched_at;
       onUpdateIngredient(ingredientId, {
         priceEgpKg: Number(row.price_egp_kg),
         priceSource: row.source_name,
@@ -121,6 +122,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
       wastePct,
       phaseStartAgeDay: startDay,
       phaseEndAgeDay: endDay,
+      cycleEndAgeDay: cycleDays,
     });
     return estimate ? { phase, startDay, endDay, estimate } : null;
   }).filter((item): item is NonNullable<typeof item> => item !== null), [profile, cycleDays, profileId, sex, validCount, count, mortalityPct, wastePct]);
