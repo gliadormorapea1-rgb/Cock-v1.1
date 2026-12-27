@@ -397,6 +397,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
   <details style={{ marginTop: 18, border: '1px solid var(--border)', borderRadius: 12, padding: 12 }}>
     <summary style={{ cursor: 'pointer', fontWeight: 800 }}>إدخال بريمكس الشركة (ضروري لاكتمال الفيتامينات والعناصر النادرة)</summary>
     <p style={muted}>انقل القيم من بطاقة المنتج/TDS أو شهادة التحليل كما هي، لكل كجم من المنتج. اكتب صفرًا فقط إذا كانت البطاقة تؤكد عدم وجود العنصر. سيُثبت النظام معدل الشركة لكل مرحلة بدل تخمين الجرعة.</p>
+    <p style={{ ...muted, color: 'var(--warning, #9a6700)' }}>تنبيه فني: دليل Aviagen 2025 يوصي باستبعاد كلوريد الكولين والعناصر النادرة والملح من بريمكس الفيتامينات. لا تستخدم منتجًا مركبًا إلا إذا كانت الشركة توضح صراحةً توافقه وطريقة استخدامه. دعم عدة منتجات منفصلة سيُستكمل قبل اعتبار النظام جاهزًا لكل أنواع البريمكس.</p>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 10, marginTop: 10 }}>
       <label>اسم المنتج<input style={field} value={premixProductName || (premixIngredient?.name !== 'بريمكس فيتامينات ومعادن' ? premixIngredient?.name ?? '' : '')} onChange={(event) => setPremixProductName(event.target.value)} placeholder="اسم البريمكس التجاري" /></label>
       <label>السعر (ج.م/كجم)<input style={field} type="number" min="0.01" step="0.01" value={premixPrice || (premixIngredient?.priceEgpKg != null ? String(premixIngredient.priceEgpKg) : '')} onChange={(event) => setPremixPrice(event.target.value)} placeholder="سعر المورد" /></label>
