@@ -145,7 +145,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         .filter((requirement) => (requirement.kind === 'minimum' || requirement.kind === 'range') && !coreConstraints.includes(requirement.key));
       const optimized = optimizeLeastCost(candidates, estimate.totalKg, phase.requirements, constraints.map((requirement) => requirement.key), phase.id, true);
       const result: OptimizationResult = optimized.status === 'optimal' && omittedConstraints.length
-        ? { ...optimized, status: 'partial', message: 'تم تركيب خليط أولي يوازن الطاقة والأحماض الأمينية SID فقط. القيود المعدنية والفيتامينات لم تدخل الحساب؛ لا تعتمد التركيبة كعليقة مكتملة.', details: ['قيود لم تدخل التحسين: '+omittedConstraints.map((item) => item.label).join('، '), 'يلزم استكمال Ca وP والصوديوم والكلور والبريمكس والفيتامينات والمعادن الدقيقة قبل اعتماد العليقة.'] }
+        ? { ...optimized, status: 'partial', costEgp: null, message: 'تم تركيب خليط أولي يوازن الطاقة والأحماض الأمينية SID فقط. القيود المعدنية والفيتامينات لم تدخل الحساب؛ لا تعتمد التركيبة كعليقة مكتملة.', details: ['قيود لم تدخل التحسين: '+omittedConstraints.map((item) => item.label).join('، '), 'التكلفة الكلية غير متاحة لأن مصادر المعادن والبريمكس لم تدخل التركيبة.', 'يلزم استكمال Ca وP والصوديوم والكلور والبريمكس والفيتامينات والمعادن الدقيقة قبل اعتماد العليقة.'] }
         : optimized;
       return {
         id: phase.id,
@@ -334,7 +334,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
         <p style={muted}>{item.result.message}</p>
         {item.result.status === 'partial' && <p style={{ ...muted, color: 'var(--danger, #b45309)', fontWeight: 700 }}>تركيبة أولية غير مكتملة — لا تعتمدها للتصنيع قبل استكمال العناصر الموضحة.</p>}
         {item.result.status === 'optimal' || item.result.status === 'partial' ? <>
-          <p>تكلفة المرحلة: {item.result.costEgp===null?'غير مكتملة — توجد خامات بلا سعر':item.result.costEgp.toLocaleString('en', { maximumFractionDigits: 2 })+' ج.م'}</p>
+          <p>تكلفة المرحلة: {item.result.costEgp===null?'غير مكتملة — توجد خامات أو قيود لم تدخل الحساب':item.result.costEgp.toLocaleString('en', { maximumFractionDigits: 2 })+' ج.م'}</p>
           {item.result.costEgp!==null && <p>تكلفة الكيلو: {(item.result.costEgp/item.feedKg).toFixed(3)} ج.م/كجم</p>}
           <p style={muted}>تحليل التركيبة الأولي: AMEn {nutrientValue('amen_kcal_kg',0)} kcal/kg · البروتين الخام {nutrientValue('cp_pct',2)}% · SID Lys {nutrientValue('sid_lysine_pct',3)}% · SID Met+Cys {nutrientValue('sid_methionine_cystine_pct',3)}% · SID Thr {nutrientValue('sid_threonine_pct',3)}%.</p>
           <p style={muted}>الكالسيوم {nutrientValue('ca_pct',3)}% · الفوسفور المتاح {nutrientValue('p_available_pct',3)}%؛ هذه القيم للعرض فقط ولم تدخل قيود الموازنة النهائية.</p>
