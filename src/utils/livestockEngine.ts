@@ -71,6 +71,7 @@ export function summarizeEvents(events:LivestockEvent[]){return {health:events.f
 export interface LivestockLeastCostConstraints {
  minCrudeProteinPctDM?:number;minMeMcalKgDM?:number;minNdfPctDM?:number;maxNdfPctDM?:number;
  minCalciumPctDM?:number;minPhosphorusPctDM?:number;
+ minAdfPctDM?:number;maxAdfPctDM?:number;minStarchPctDM?:number;maxStarchPctDM?:number;maxEtherExtractPctDM?:number;
  inclusionBounds?:Record<string,{minPct?:number;maxPct?:number}>;
 }
 export interface LivestockLeastCostLine {ingredientId:string;kg:number;inclusionPct:number}

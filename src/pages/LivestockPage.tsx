@@ -86,8 +86,7 @@ export const LivestockPage:React.FC=()=>{
   if(!cloudUser)return;
   const timer=window.setTimeout(()=>{
    getSupabaseClient()?.from('livestock_workspaces').upsert({user_id:cloudUser,payload,updated_at:updatedAt},{onConflict:'user_id'})
-    .then(({error})=>setCloudLabel(error?'فشل رفع آخر تعديل؛ النسخة المحلية محفوظة':'متزامن مع سحابة Supabase'))
-    .catch(()=>setCloudLabel('تعذر الاتصال؛ النسخة المحلية محفوظة'));
+    .then(({error})=>setCloudLabel(error?'فشل رفع آخر تعديل؛ النسخة المحلية محفوظة':'متزامن مع سحابة Supabase'),()=>setCloudLabel('تعذر الاتصال؛ النسخة المحلية محفوظة'));
   },900);
   return()=>window.clearTimeout(timer);
  },[loaded,store,cloudUser]);
