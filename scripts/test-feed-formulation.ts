@@ -291,6 +291,6 @@ for(const key of ['ash_pct','nfe_pct','available_lysine_pct','total_histidine_pc
 assert.ok(SOURCE_REFERENCES.some((source)=>source.title.includes('أسس تغذية دواجن – الجزء الأول')));
 assert.ok(SOURCE_REFERENCES.some((source)=>source.title.includes('أسس تغذية دواجن – الجزء الثاني')));
 assert.ok(SOURCE_REFERENCES.some((source)=>source.title.includes('حساب احتياجات الطيور من الطاقة والبروتين')));
-assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.title.includes('الليسين المتاح')));
+assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.application.includes('الليسين المتاح')&&item.application.includes('SID')));
 assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.mode==='quality'&&item.title.includes('الملوثات')));
 assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.mode==='reference'&&item.title.includes('الصيانة')));
