@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from 'react';
-import {estimateFlockFeed,getPhaseAgeBounds,type FeedCurveSex} from '../data/feedConsumptionData';
+import {estimateFlockFeed,type FeedCurveSex} from '../data/feedConsumptionData';
 
 type FeedOption={id:string;name:string;category:string;source?:string;sourceUrl?:string;note?:string};
 type Props={mode:'poultry'|'livestock';feeds:FeedOption[];onAdvanced:()=>void};
@@ -19,11 +19,10 @@ export const FarmerFeedMode:React.FC<Props>=({mode,feeds,onAdvanced})=>{
  const [selected,setSelected]=useState<string[]>([]);
  const [prices,setPrices]=useState<Record<string,string>>({});
  const [submitted,setSubmitted]=useState(false);
- const poultryBounds=useMemo(()=>mode==='poultry'?getPhaseAgeBounds(ageNumberToPhase(Number(age)),undefined,56):null,[mode,age]);
- const phase=Number(age)<=10?'starter':Number(age)<=24?'grower':'finisher';
- const phaseStart=phase==='starter'?0:phase==='grower'?10:24;
+ const phase=Number(age)<10?'starter':Number(age)<24?'grower':'finisher';
+ const phaseStart=phase==='starter'?1:phase==='grower'?11:25;
  const phaseEnd=phase==='starter'?10:phase==='grower'?24:56;
- const validPoultryAge=Number(age)>=phaseStart&&Number(age)<phaseEnd;
+ const validPoultryAge=Number(age)>=0&&Number(age)<56&&Number(days)>0&&Number(days)<=phaseEnd-Number(age);
  const flock=mode==='poultry'&&validPoultryAge?estimateFlockFeed({profileId:breed,sex,currentAgeDays:Math.max(0,Number(age)-1),daysToFeed:Math.min(Math.max(1,Number(days)||1),phaseEnd-Number(age)+1),liveBirds:Math.max(0,Number(count)||0),expectedMortalityPct:Math.max(0,Math.min(100,Number(mortality)||0)),wastePct:Math.max(0,Math.min(100,Number(waste)||0)),phaseStartAgeDay:phaseStart,phaseEndAgeDay:phaseEnd}):null;
  const toggleFeed=(id:string)=>setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
  const submit=()=>setSubmitted(true);
@@ -77,4 +76,3 @@ export const FarmerFeedMode:React.FC<Props>=({mode,feeds,onAdvanced})=>{
   </div>}
  </section>;
 };
-function ageNumberToPhase(age:number):string{return age<=10?'starter':age<=24?'grower':'finisher';}
