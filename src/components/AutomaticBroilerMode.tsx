@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseClient } from '../lib/supabase';
-import { REQUIREMENT_PROFILES, type Ingredient } from '../data/feedFormulationData';
+import { REQUIREMENT_PROFILES, type Ingredient, type NutrientKey } from '../data/feedFormulationData';
 import { estimateFlockFeed, getPhaseAgeBounds, type FeedCurveSex } from '../data/feedConsumptionData';
 import { optimizeLeastCost, type OptimizationResult } from '../utils/feedFormulationEngine';
 
@@ -138,10 +138,15 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
       coreMatrixKeys.every((key) => Number.isFinite(item.nutrients[key]))
     );
     const results: PhaseResult[] = phases.map(({ phase, startDay, endDay, estimate }) => {
+      const coreConstraints: NutrientKey[] = ['amen_kcal_kg','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct'];
       const constraints = phase.requirements
-        .filter((requirement) => requirement.kind === 'minimum' || requirement.kind === 'range')
-        .map((requirement) => requirement.key);
-      const result = optimizeLeastCost(candidates, estimate.totalKg, phase.requirements, constraints, phase.id, true);
+        .filter((requirement) => (requirement.kind === 'minimum' || requirement.kind === 'range') && coreConstraints.includes(requirement.key));
+      const omittedConstraints = phase.requirements
+        .filter((requirement) => (requirement.kind === 'minimum' || requirement.kind === 'range') && !coreConstraints.includes(requirement.key));
+      const optimized = optimizeLeastCost(candidates, estimate.totalKg, phase.requirements, constraints.map((requirement) => requirement.key), phase.id, true);
+      const result: OptimizationResult = optimized.status === 'optimal' && omittedConstraints.length
+        ? { ...optimized, status: 'partial', message: 'تم تركيب خليط أولي يوازن الطاقة والأحماض الأمينية SID فقط. القيود المعدنية والفيتامينات لم تدخل الحساب؛ لا تعتمد التركيبة كعليقة مكتملة.', details: ['قيود لم تدخل التحسين: '+omittedConstraints.map((item) => item.label).join('، '), 'يلزم استكمال Ca وP والصوديوم والكلور والبريمكس والفيتامينات والمعادن الدقيقة قبل اعتماد العليقة.'] }
+        : optimized;
       return {
         id: phase.id,
         label: phase.label,
@@ -155,7 +160,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
     setNotice(results.every((item) => item.result.status === 'optimal')
       ? 'اكتمل تحسين المراحل وفق القيود الغذائية التي اجتازت التحقق.'
       : results.every((item) => item.result.status === 'optimal' || item.result.status === 'partial')
-        ? 'تم إنشاء تركيبات أولية محسوبة. بعض العناصر الغذائية لم تدخل التحسين بسبب نقص بياناتها؛ لا تعتمدها كعليقة مكتملة قبل استكمال البريمكس والفيتامينات والمعادن الدقيقة.'
+        ? 'تم إنشاء تركيبات أولية للطاقة والأحماض الأمينية SID. لم تُوازن المعادن والفيتامينات بعد؛ لا تعتمدها كعليقة مكتملة.'
         : 'تعذر إنشاء تركيبة لبعض المراحل؛ راجع أسعار الخامات وبياناتها الغذائية والقيود.');
   };
 
