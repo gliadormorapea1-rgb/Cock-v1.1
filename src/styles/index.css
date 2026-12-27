@@ -5994,3 +5994,27 @@ mark.hl {
 .livestock-footer{margin-top:22px;padding:14px;border-radius:12px;background:var(--bg-subtle);color:var(--text-muted);font-size:.8rem;line-height:1.8}
 @media(max-width:760px){.specialty-grid,.livestock-two-col,.livestock-library-grid{grid-template-columns:1fr}.specialty-capabilities{grid-template-columns:1fr}.livestock-species-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.livestock-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.livestock-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.livestock-ration-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.livestock-event-row{grid-template-columns:1fr 1fr}.livestock-event-row small{grid-column:1/-1}}
 @media(max-width:460px){.specialty-card{padding:22px;min-height:0}.livestock-form-grid{grid-template-columns:1fr}.livestock-filter-row{flex-direction:column;align-items:stretch}.livestock-filter-row label{min-width:0}.livestock-ration-row{grid-template-columns:1fr 90px}.livestock-ration-row span{grid-column:1/-1}}
+
+
+/* ===== Clear, grouped navigation ===== */
+.site-nav-group{margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid var(--border)}
+.site-nav-group:last-child{border-bottom:0}
+.site-nav-group-title{padding:8px 12px 6px;color:var(--text-muted);font-size:.72rem;font-weight:950;letter-spacing:.02em}
+.site-nav-group .sidebar-home-link{margin-bottom:3px}
+.site-nav-note{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border:1px solid var(--border);border-radius:11px;background:var(--bg-subtle);color:var(--text-secondary);font-size:.8rem;line-height:1.8}
+.site-nav-note svg{flex:0 0 auto;margin-top:3px;color:var(--primary)}
+.specialty-capabilities{grid-template-columns:repeat(4,minmax(0,1fr))}
+.specialty-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:900px){.specialty-capabilities{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  .app-header{gap:6px;padding:0 9px}
+  .brand-title{font-size:.9rem}
+  .brand-sub{font-size:.65rem}
+  .header-search-btn{min-width:0;padding:0 10px}
+  .kbd-hint{display:none}
+  .header-left{gap:5px}
+  .specialty-capabilities{grid-template-columns:1fr}
+}
+
+/* Keep the two supported livestock species visually balanced. */
+.livestock-species-strip{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}
