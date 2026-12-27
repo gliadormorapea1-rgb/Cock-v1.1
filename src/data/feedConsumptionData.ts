@@ -27,7 +27,8 @@ export function estimateFlockFeed(input:FlockFeedEstimateInput):FlockFeedEstimat
  const days=Array.from({length:input.daysToFeed},(_,i)=>{
   const ageDay=input.currentAgeDays+i+1;
   const gramsPerBird=curve.cumulativeIntakeG[ageDay]-curve.cumulativeIntakeG[ageDay-1];
-  // Spread expected cumulative mortality over the whole flock cycle, not separately within each requested phase.\n  const mortalityFraction=input.expectedMortalityPct/100*((ageDay-0.5)/cycleEndAgeDay);
+  // Spread expected cumulative mortality over the whole flock cycle, not separately within each requested phase.
+  const mortalityFraction=input.expectedMortalityPct/100*((ageDay-0.5)/cycleEndAgeDay);
   const birds=input.liveBirds*(1-mortalityFraction);
   return {ageDay,gramsPerBird,birds,feedKg:gramsPerBird*birds/1000};
  });
