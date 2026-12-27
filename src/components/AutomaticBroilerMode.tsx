@@ -146,14 +146,49 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
           : item.maxInclusionPct;
         return phaseMax > 0 && Number.isFinite(item.priceEgpKg) && item.priceEgpKg! >= 0;
       });
-      // Never solve a reduced problem by dropping nutrients or assigning artificial prices.
-      // A candidate is eligible only when its full matrix covers every active requirement.
+      // Keep every mandatory nutrient active. Diagnostics below expose exactly where the
+      // priced ingredient matrix is incomplete; unknown values are never treated as zero.
       const candidates = eligibleIngredients.filter((item) =>
         requiredKeys.every((key) => Number.isFinite(item.nutrients[key]))
       );
       const missingMatrix = requiredConstraints
         .filter((requirement) => !eligibleIngredients.some((item) => Number.isFinite(item.nutrients[requirement.key])))
         .map((requirement) => requirement.label);
+      const coverageDetails = [
+        'عدد الخامات ذات السعر المتاح والحد الأقصى المسموح: ' + eligibleIngredients.length,
+        'عدد الخامات التي تحتوي على بيانات رقمية لكل القيود الإلزامية: ' + candidates.length,
+        'تغطية كل احتياج إلزامي (عدد الخامات ذات القيمة المعروفة / إجمالي الخامات المسعّرة):',
+        ...requiredConstraints.map((requirement) => {
+          const known = eligibleIngredients.filter((item) => Number.isFinite(item.nutrients[requirement.key]));
+          const missing = eligibleIngredients.filter((item) => !Number.isFinite(item.nutrients[requirement.key]));
+          return requirement.label + ': ' + known.length + '/' + eligibleIngredients.length
+            + (missing.length ? '؛ البيانات ناقصة في: ' + missing.slice(0, 8).map((item) => item.name).join('، ')
+              + (missing.length > 8 ? '، و' + (missing.length - 8) + ' خامات أخرى' : '') : '');
+        }),
+        'أمثلة للخامات التي ينقصها أكثر من عنصر غذائي (أول 15 خامة):',
+        ...eligibleIngredients
+          .map((item) => ({
+            name: item.name,
+            missing: requiredConstraints.filter((requirement) => !Number.isFinite(item.nutrients[requirement.key])).map((requirement) => requirement.label),
+          }))
+          .filter((item) => item.missing.length > 0)
+          .sort((a, b) => b.missing.length - a.missing.length)
+          .slice(0, 15)
+          .map((item) => item.name + ': ينقصها ' + item.missing.slice(0, 10).join('، ')
+            + (item.missing.length > 10 ? '، و' + (item.missing.length - 10) + ' عناصر أخرى' : '')),
+        'ملاحظة: الخانة غير المسجلة تعني بيانات غير معروفة، وليست صفرًا؛ لن يفترض النظام قيمة صفرية أو جرعة بريمكس من تلقاء نفسه.',
+      ];
+      const unpricedAvailable = ingredients.filter((item) => {
+        const phaseMax = item.phaseMaxInclusionPct?.[phase.id] !== undefined
+          ? (item.phaseMaxInclusionPct[phase.id] ?? 0)
+          : item.maxInclusionPct;
+        return phaseMax > 0 && (!Number.isFinite(item.priceEgpKg) || item.priceEgpKg! < 0);
+      });
+      if (unpricedAvailable.length) {
+        coverageDetails.push('خامات مسموح استخدامها لكن بلا سعر، لذلك لا تدخل أقل تكلفة: '
+          + unpricedAvailable.slice(0, 20).map((item) => item.name).join('، ')
+          + (unpricedAvailable.length > 20 ? '، و' + (unpricedAvailable.length - 20) + ' خامات أخرى' : ''));
+      }
       const optimized = optimizeLeastCost(
         candidates,
         estimate.totalKg,
@@ -168,10 +203,10 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
             status: 'blocked',
             lines: [],
             costEgp: null,
-            message: 'لا يمكن تكوين عليقة مكتملة: لا توجد بيانات غذائية موثقة لبعض الاحتياجات الإلزامية.',
+            message: 'لا يمكن تكوين عليقة مكتملة: لا توجد بيانات غذائية مسجلة لبعض الاحتياجات الإلزامية في أي خامة مسعّرة.',
             details: [
-              ...missingMatrix.map((label) => 'لا توجد خامة مسعّرة ذات قيمة موثقة للقيد: ' + label),
-              'القيود الإلزامية التي لم تدخل بياناتها: ' + missingMatrix.join('، '),
+              ...missingMatrix.map((label) => 'لا توجد خامة مسعّرة لها قيمة مسجلة للقيد: ' + label),
+              ...coverageDetails,
               'أكمل تحليل الخامات أو أدخل بطاقة تركيب البريمكس/الإضافات ومعدل استخدامها؛ لن يتم تخمين القيم.'
             ]
           }
@@ -181,14 +216,16 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
               status: 'blocked',
               lines: [],
               costEgp: null,
-              message: 'لا توجد خامتان مسعّرتان على الأقل ببيانات مكتملة لكل احتياجات هذه المرحلة.',
+              message: 'بيانات الخامات المسعّرة غير مكتملة بما يكفي لتشغيل التحسين الغذائي.',
               details: [
-                'عدد الخامات المؤهلة ذات المصفوفة الغذائية الكاملة: ' + candidates.length,
-                'الخامات ذات البيانات الناقصة أو السعر غير المحدد لا تدخل التحسين.',
+                ...coverageDetails,
+                'يلزم وجود خامتين مسعّرتين على الأقل، ولكل خامة تدخل التحسين قيمة رقمية معروفة لكل قيد غذائي إلزامي.',
                 'أكمل التحاليل والأسعار، ثم أعد المحاولة.'
               ]
             }
-          : optimized;
+          : optimized.status !== 'optimal'
+            ? { ...optimized, details: [...optimized.details, ...coverageDetails] }
+            : optimized;
       return {
         id: phase.id,
         label: phase.label,
@@ -396,7 +433,7 @@ export const AutomaticBroilerMode: React.FC<Props> = ({ ingredients, onUpdateIng
             const inclusionPct = item.feedKg > 0 ? line.kg / item.feedKg * 100 : 0;
             return <li key={line.ingredientId}>{ingredient?.name ?? line.ingredientId}: {line.kg.toFixed(2)} كجم ({inclusionPct.toFixed(3)}%)</li>;
           })}</ul>
-        </> : item.result.details.length > 0 && <ul>{item.result.details.slice(0, 16).map((detail) => <li key={detail}>{detail}</li>)}</ul>}
+        </> : item.result.details.length > 0 && <ul>{item.result.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}
       </article>;
       })}
       {phaseResults.some((item) => item.result.status !== 'optimal') && <p style={{ ...muted, marginTop: 12 }}>لم يتم اعتماد تركيبة نهائية لبعض المراحل. أكمل مصفوفات الخامات، خصوصًا الفيتامينات والعناصر النادرة والبريمكس، وأدخل الأسعار ومعدلات الإضافة الموثقة، ثم أعد التحسين.</p>}
