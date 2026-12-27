@@ -238,4 +238,39 @@ const workbook=createXlsxWorkbook([{name:'اختبار',rows:[['العنصر','�
 const archive=unzipSync(workbook);
 assert.ok(archive['xl/workbook.xml']);
 assert.ok(strFromU8(archive['xl/worksheets/sheet1.xml']).includes('عليقة'));
+const macroMatrixKeys:NutrientKey[]=['amen_kcal_kg','cp_pct','sid_lysine_pct','sid_methionine_pct','sid_methionine_cystine_pct','sid_threonine_pct','sid_valine_pct','sid_isoleucine_pct','sid_arginine_pct','sid_tryptophan_pct','sid_leucine_pct','ca_pct','p_available_pct','na_pct','cl_pct','k_pct','magnesium_pct','choline_mg_kg','linoleic_acid_pct'];
+for(const id of ['yellow-maize','soybean-meal-44-46','soybean-oil-market','limestone','dicalcium-phosphate-anhydrous','common-salt','sodium-bicarbonate-feed-grade','l-lysine-hcl-feedtables','dl-methionine-feedtables','l-threonine-feedtables','l-tryptophan-feedtables']){
+ const item=REFERENCE_INGREDIENTS.find((x)=>x.id===id)!;
+ assert.ok(item, 'automatic macro matrix ingredient exists: '+id);
+ for(const key of macroMatrixKeys)assert.ok(Number.isFinite(item.nutrients[key]),id+' must have a complete '+key+' matrix');
+}
+assert.equal(maize.nutrients.ca_pct,0.04,'maize calcium uses the as-fed Feedtables poultry matrix');
+assert.equal(maize.nutrients.na_pct,0.003);
+assert.equal(maize.nutrients.cl_pct,0.05);
+assert.equal(maize.nutrients.choline_mg_kg,532);
+assert.equal(maize.nutrients.linoleic_acid_pct,1.83);
+assert.equal(soy44.nutrients.choline_mg_kg,2792);
+assert.equal(soy44.nutrients.linoleic_acid_pct,0.69);
+assert.equal(soybeanOil.nutrients.linoleic_acid_pct,51.2);
+const macroRequirements:Requirement[]=[
+ {key:'amen_kcal_kg',label:'AMEn',labelEn:'AMEn',unit:'kcal/kg',value:3000,kind:'minimum'},
+ {key:'sid_lysine_pct',label:'SID Lys',labelEn:'SID Lys',unit:'%',value:1,kind:'minimum'},
+ {key:'ca_pct',label:'Ca',labelEn:'Ca',unit:'%',value:0.95,kind:'minimum'},
+ {key:'p_available_pct',label:'Available P',labelEn:'Available P',unit:'%',value:0.5,kind:'minimum'},
+ {key:'na_pct',label:'Na',labelEn:'Na',unit:'%',value:0.18,max:0.23,kind:'range'},
+ {key:'cl_pct',label:'Cl',labelEn:'Cl',unit:'%',value:0.18,max:0.23,kind:'range'},
+ {key:'k_pct',label:'K',labelEn:'K',unit:'%',value:0.6,kind:'minimum'},
+ {key:'magnesium_pct',label:'Mg',labelEn:'Mg',unit:'%',value:0.05,kind:'minimum'},
+ {key:'choline_mg_kg',label:'Choline',labelEn:'Choline',unit:'mg/kg',value:1700,kind:'minimum'},
+ {key:'linoleic_acid_pct',label:'Linoleic acid',labelEn:'Linoleic acid',unit:'%',value:1.25,kind:'minimum'}
+];
+const macroNutrients={amen_kcal_kg:3000,sid_lysine_pct:1,ca_pct:0.95,p_available_pct:0.5,na_pct:0.18,cl_pct:0.18,k_pct:0.6,magnesium_pct:0.05,choline_mg_kg:1700,linoleic_acid_pct:1.25};
+const macroTestItems:Ingredient[]=[
+ {...synthetic('macro-a','Macro A',10,3000,1),nutrients:{...macroNutrients}},
+ {...synthetic('macro-b','Macro B',20,3000,1),nutrients:{...macroNutrients}}
+];
+const macroBalanced=optimizeLeastCost(macroTestItems,100,macroRequirements,macroRequirements.map((x)=>x.key));
+assert.equal(macroBalanced.status,'optimal','the optimizer must enforce macro minerals, choline and linoleic acid when their matrices are complete');
+assert.equal(macroBalanced.lines.find((x)=>x.ingredientId==='macro-a')?.kg,100);
+assert.equal(macroBalanced.costEgp,1000);
 console.log('Feed formulation tests passed: flock feed curves, mortality/waste forecast, weighted analysis, missing SID guard, LP optimum/infeasibility, unit conversions, supplementation, and XLSX archive.');
