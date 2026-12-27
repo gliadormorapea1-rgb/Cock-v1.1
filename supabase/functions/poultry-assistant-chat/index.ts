@@ -47,6 +47,57 @@ Deno.serve(async (request) => {
   if (!contents.length || contents[contents.length - 1].role !== 'user') return reply({ error: 'اكتب رسالة قبل الإرسال.' }, request, 400);
   if (contents.some((item: { parts: { text: string }[] }) => item.parts[0].text.length > 4000)) return reply({ error: 'الرسالة الواحدة أطول من الحد المسموح.' }, request, 413);
 
+  const lastUserMessage = contents.filter((item: { role: string }) => item.role === 'user').slice(-1)[0]?.parts[0].text || '';
+  const asksFeedMarket = /سعر|أسعار|بكام|بكم|بورصة|خامات|عليقة|علف|تغذية|تكلفة|الطن|الكيلو|ذرة|صويا|ردة|برسيم|عباد الشمس/i.test(lastUserMessage);
+  let marketPriceContext = '';
+  if (asksFeedMarket) {
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (serviceRoleKey) {
+      const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
+      const { data: marketRows, error: marketError } = await admin
+        .from('feed_market_prices')
+        .select('market_name,price_egp_ton,price_egp_kg,source_name,source_url,market_date,fetched_at,source_note')
+        .order('market_name');
+      const { data: userWorkspace, error: workspaceError } = await admin
+        .from('poultry_feed_workspaces').select('payload').eq('user_id', userData.user.id).maybeSingle();
+      if (workspaceError) console.error('[poultry-assistant-chat] user feed workspace lookup failed', workspaceError.message);
+      const savedIngredients = Array.isArray(userWorkspace?.payload?.ingredients) ? userWorkspace.payload.ingredients : [];
+      const manualOverrides = savedIngredients.filter((item: Record<string, unknown>) =>
+        typeof item.priceSource === 'string' && item.priceSource.includes('يدوي') &&
+        Number.isFinite(Number(item.priceEgpKg)) && Number(item.priceEgpKg) > 0
+      );
+      const manualLines = manualOverrides.map((item: Record<string, unknown>) =>
+        '- ' + clean(item.name, 100) + ': ' + Number(item.priceEgpKg).toFixed(2) +
+        ' جنيه/كجم (سعر يدوي أدخله المستخدم، تاريخ: ' + clean(item.priceUpdatedAt, 20) + ')'
+      );
+      if (marketError) {
+        console.error('[poultry-assistant-chat] market price lookup failed', marketError.message);
+        marketPriceContext = ['لا توجد بيانات أسعار سوق متاحة حاليًا؛ لا تخمّن أي سعر.', ...manualLines].join('\\n');
+      } else if (marketRows?.length) {
+        const latestFetchedAt = marketRows.reduce((latest, row) => row.fetched_at > latest ? row.fetched_at : latest, '');
+        const isStale = !latestFetchedAt || Date.now() - new Date(latestFetchedAt).getTime() > 36 * 60 * 60 * 1000;
+        const lines = marketRows.map((row) =>
+          '- ' + clean(row.market_name, 100) + ': ' +
+          Number(row.price_egp_ton).toLocaleString('en') + ' جنيه/طن (' +
+          Number(row.price_egp_kg).toFixed(2) + ' جنيه/كجم)، تاريخ النشرة: ' + clean(row.market_date, 20)
+        );
+        marketPriceContext = [
+          'بيانات أسعار خامات الأعلاف المتاحة من قاعدة الأسعار الحالية:',
+          ...lines,
+          ...(manualLines.length ? ['أسعار يدوية خاصة بهذا المستخدم، وهي التي تُقدّم على سعر السوق للخامة نفسها:', ...manualLines] : []),
+          'المصدر: ' + clean(marketRows[0].source_name, 120) + ' — ' + clean(marketRows[0].source_url, 300),
+          'هذه نشرة سوق خاصة استرشادية وليست تسعيرة رسمية من البورصة السلعية المصرية؛ قد تختلف الأسعار حسب المنشأ والكمية والنقل والمحافظة.',
+          isStale ? 'تنبيه: آخر جلب أقدم من 36 ساعة؛ اذكر أن الأسعار قديمة ولا تقدمها كسعر اليوم.' : 'آخر جلب للبيانات: ' + latestFetchedAt,
+          'لا تحوّل سعر كسب الصويا 44% إلى سعر كسب 48%، ولا تستنتج سعر خامة غير موجودة في القائمة.',
+        ].join('\\n');
+      } else {
+        marketPriceContext = ['لا توجد بيانات أسعار سوق مخزنة حاليًا؛ لا تخمّن أي سعر، واذكر أن التحديث لم يصل بعد.', ...manualLines].join('\\n');
+      }
+    } else {
+      marketPriceContext = 'تعذر الوصول إلى قاعدة أسعار السوق حاليًا؛ لا تخمّن أي سعر أو تصفه بأنه سعر اليوم.';
+    }
+  }
+
   const system = `أنت المساعد الحواري العلمي داخل تطبيق Cock-v1.1 المتخصص في الدواجن والطب البيطري وإدارة القطيع والتشريح والأمراض والتغذية والتحصين والتشخيص المعملي. أجب بالعربية الواضحة، ويمكنك استخدام اللهجة المصرية إذا استخدمها السائل. اشرح خطوة بخطوة وبأسلوب تعليمي.
 قواعد الدقة:
 - ميّز بين المعلومة العامة، وملاحظة المستخدم، والاحتمال التشخيصي، ونتيجة الفحص المؤكدة.
@@ -57,7 +108,7 @@ Deno.serve(async (request) => {
 - لا تعتبر العضو سليمًا لمجرد عدم ذكره، ولا تخلط بين الآفات المتشابهة.
 - كن صريحًا إذا لم تكن متأكدًا، وصحح الفرضية الخاطئة بلطف.
 - لا تدّعِ أنك تدربت أو تعلمت بشكل دائم من المحادثة؛ هذه محادثة استدلالية وليست تدريبًا دائمًا للنموذج.
-- لا تخرج JSON؛ أجب بنص منظم واضح.`;
+- عند السؤال عن أسعار خامات الأعلاف، استخدم بيانات السوق المرفقة إن وُجدت، واذكر تاريخ النشرة ومصدرها، ولا تصف نشرة السوق الخاصة بأنها بورصة حكومية. إذا وُجد سعر يدوي محفوظ لهذا المستخدم، قدّمه على سعر السوق للخامة نفسها ووضّح أنه سعر أدخله المستخدم.\n- لا تخرج JSON؛ أجب بنص منظم واضح.\n\n${marketPriceContext}`;
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const upstream = await fetch(endpoint, {
