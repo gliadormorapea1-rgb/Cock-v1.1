@@ -1,0 +1,70 @@
+import React,{useEffect,useMemo,useState} from 'react';
+import type {FormulaAnalysis} from '../utils/feedFormulationEngine';
+import type {Requirement,NutrientKey} from '../data/feedFormulationData';
+
+type BrandProduct={id:string;company:string;product:string;phase:string;price:number;priceDate:string;source:string;values:Partial<Record<NutrientKey,number>>};
+const STORAGE_KEY='cock-egyptian-feed-brand-products-v1';
+const fields:{key:NutrientKey;label:string;unit:string}[]=[
+ {key:'amen_kcal_kg',label:'AMEn',unit:'kcal/kg'},
+ {key:'me_kcal_kg',label:'ME',unit:'kcal/kg'},
+ {key:'cp_pct',label:'بروتين خام',unit:'%'},
+ {key:'sid_lysine_pct',label:'لايسين SID',unit:'%'},
+ {key:'sid_methionine_cystine_pct',label:'ميثيونين + سيستين SID',unit:'%'},
+ {key:'sid_threonine_pct',label:'ثريونين SID',unit:'%'},
+ {key:'ca_pct',label:'كالسيوم',unit:'%'},
+ {key:'p_available_pct',label:'فوسفور متاح',unit:'%'},
+ {key:'na_pct',label:'صوديوم',unit:'%'},
+];
+const blankValues=()=>Object.fromEntries(fields.map(x=>[x.key,''])) as Record<NutrientKey,string>;
+export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requirements:Requirement[];phaseLabel:string;formulaName:string;onOptimize:()=>void}> = ({analysis,requirements,phaseLabel,formulaName,onOptimize})=>{
+ const [products,setProducts]=useState<BrandProduct[]>([]);
+ const [company,setCompany]=useState('');
+ const [product,setProduct]=useState('');
+ const [phase,setPhase]=useState(phaseLabel);
+ const [price,setPrice]=useState('');
+ const [priceDate,setPriceDate]=useState(new Date().toISOString().slice(0,10));
+ const [source,setSource]=useState('');
+ const [values,setValues]=useState<Record<NutrientKey,string>>(blankValues);
+ const [showForm,setShowForm]=useState(false);
+ useEffect(()=>{try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setProducts(parsed);}}catch{}},[]);
+ useEffect(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(products));}catch{}},[products]);
+ const currentDeficits=useMemo(()=>requirements.filter(r=>r.kind==='minimum'||r.kind==='range').map(r=>{const actual=analysis.nutrients[r.key]?.value??null;const short=actual===null?null:r.value-actual;const high=actual!==null&&r.max!==undefined?actual-r.max:null;return {...r,actual,short,high,status:actual===null?'missing':short!==null&&short>0.0001?'low':high!==null&&high>0.0001?'high':'ok'};}),[requirements,analysis]);
+ const add=()=>{
+  const p=Number(price);if(!company.trim()||!product.trim()||!Number.isFinite(p)||p<=0||!source.trim()){return;}
+  const numeric:Partial<Record<NutrientKey,number>>={};
+  fields.forEach(f=>{const raw=values[f.key];if(raw!==''&&Number.isFinite(Number(raw)))numeric[f.key]=Number(raw);});
+  setProducts(old=>[{id:globalThis.crypto?.randomUUID?.()||String(Date.now()),company:company.trim(),product:product.trim(),phase,price:p,priceDate,source:source.trim(),values:numeric},...old]);
+  setCompany('');setProduct('');setPrice('');setSource('');setValues(blankValues());setShowForm(false);
+ };
+ const remove=(id:string)=>setProducts(old=>old.filter(x=>x.id!==id));
+ const metrics=fields.filter(f=>analysis.nutrients[f.key]?.value!==null&&analysis.nutrients[f.key]?.value!==undefined);
+ return <section className="feed-panel feed-brand-compare">
+  <div className="feed-panel-heading"><div><h2>مقارنة عليقتك بالأعلاف التجارية المصرية</h2><p>أدخل بيانات بطاقة العلف أو شهادة التحليل وسعر الطن لنفس المرحلة؛ المقارنة لا تفترض تركيبات أو أسعارًا غير موثقة.</p></div><button className="feed-secondary-btn" onClick={()=>setShowForm(x=>!x)}>{showForm?'إغلاق':'إضافة منتج شركة'}</button></div>
+  <div className="feed-brand-summary"><div><span>عليقتك الحالية</span><strong>{analysis.costPerKg===null?'التكلفة غير مكتملة':analysis.costPerKg.toFixed(2)+' ج.م/كجم'}</strong><small>{formulaName} · {phaseLabel}</small></div><div><span>نقاط النقص أو عدم اكتمال البيانات</span><strong>{currentDeficits.filter(x=>x.status!=='ok').length}</strong><small>من {currentDeficits.length} قيدًا غذائيًا</small></div><div><span>منتجات شركات مسجلة</span><strong>{products.length}</strong><small>بيانات مدخلة يدويًا وموثقة بالمصدر</small></div></div>
+  {showForm?<div className="feed-brand-entry">
+   <div className="feed-settings-grid">
+    <label>اسم الشركة<input value={company} onChange={e=>setCompany(e.target.value)} placeholder="اسم الشركة المصرية"/></label>
+    <label>اسم المنتج / الكود<input value={product} onChange={e=>setProduct(e.target.value)} placeholder="مثال: بادئ 23%"/></label>
+    <label>المرحلة<select value={phase} onChange={e=>setPhase(e.target.value)}><option>{phaseLabel}</option><option>بادئ</option><option>نامي</option><option>ناهي</option></select></label>
+    <label>السعر ج.م/طن<input type="number" min="1" value={price} onChange={e=>setPrice(e.target.value)} placeholder="سعر عرض الشركة"/></label>
+    <label>تاريخ السعر<input type="date" value={priceDate} onChange={e=>setPriceDate(e.target.value)}/></label>
+    <label>مصدر البيانات / رابط البطاقة<input value={source} onChange={e=>setSource(e.target.value)} placeholder="رابط رسمي أو صورة بطاقة المنتج / COA"/></label>
+   </div>
+   <h3>الضمانات الغذائية المنشورة على البطاقة</h3><div className="feed-settings-grid">{fields.map(f=><label key={f.key}>{f.label} ({f.unit})<input type="number" step="any" value={values[f.key]||''} onChange={e=>setValues(old=>({...old,[f.key]:e.target.value}))}/></label>)}</div>
+   <p className="feed-warning">اكتب القيم بنفس أساس البطاقة (as-fed أو DM) وسجّل المصدر. لا تدخل الأحماض الأمينية الكلية في حقول SID، ولا تعتبر قيمة غير منشورة صفرًا.</p>
+   <button className="feed-primary-btn" onClick={add} disabled={!company.trim()||!product.trim()||!(Number(price)>0)||!source.trim()}>حفظ بيانات المنتج للمقارنة</button>
+  </div>:null}
+  {products.length===0?<div className="feed-source-notice"><strong>قاعدة الشركات جاهزة للإضافة</strong><p>لم تُدخل بعد بطاقات منتجات شركات الأعلاف. أضف اسم الشركة والمرحلة والسعر والضمانات من كيس العلف أو النشرة الفنية أو COA؛ بعدها ستظهر مقارنة فعلية بدل ترتيب شركات بناءً على بيانات تخمينية.</p></div>:<div className="feed-brand-products">{products.map(p=>{
+   const priceKg=p.price/1000;const priceDiff=analysis.costPerKg===null?null:analysis.costPerKg-priceKg;
+   return <article key={p.id}><div className="feed-brand-product-head"><div><strong>{p.company} — {p.product}</strong><small>{p.phase} · {p.price.toLocaleString('en')} ج.م/طن · {p.priceDate}</small></div><button className="feed-danger-text" onClick={()=>remove(p.id)}>حذف</button></div>
+    <p className="feed-reference-note">المصدر: <a href={p.source} target="_blank" rel="noreferrer">{p.source}</a></p>
+    <div className="feed-brand-values">{fields.filter(f=>p.values[f.key]!==undefined).map(f=><span key={f.key}>{f.label}: <b>{p.values[f.key]} {f.unit}</b></span>)}</div>
+    <p>{priceDiff===null?'أدخل أسعار جميع خامات عليقتك لاستكمال مقارنة السعر.':priceDiff>0.001?'عليقتك أغلى بحوالي '+priceDiff.toFixed(2)+' ج.م/كجم من سعر هذا المنتج.':priceDiff< -0.001?'عليقتك أقل تكلفة بحوالي '+Math.abs(priceDiff).toFixed(2)+' ج.م/كجم.':'التكلفة متقاربة.'}</p>
+    <small>تنبيه: سعر العلف التجاري يقارن بسعر الكيلو فقط؛ لا تحسم الأفضلية قبل مقارنة العناصر الغذائية المتاحة، التحويل الغذائي، جودة التصنيع، الضمانات وشروط التسليم.</small>
+   </article>;
+  })}</div>}
+  <div className="feed-brand-gaps"><h3>إيه الناقص أو الزائد في عليقتك؟</h3><div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الحالة</th><th>البيانات الناقصة</th></tr></thead><tbody>{currentDeficits.map(r=><tr key={r.key}><td>{r.label}</td><td>{r.value}{r.max!==undefined?'–'+r.max:''} {r.unit}</td><td>{r.actual===null?'غير محسوب':r.actual.toFixed(4)}</td><td>{r.status==='ok'?'محقق':r.status==='low'?'ناقص':r.status==='high'?'أعلى من الحد':'بيانات غير كافية'}</td><td>{analysis.nutrients[r.key]?.missingIngredients.join('، ')||'—'}</td></tr>)}</tbody></table></div></div>
+  <div className="feed-brand-optimization"><div><h3>تقليل التكلفة مع الحفاظ على الجودة</h3><p>سيعيد المحرك تركيب العليقة بأقل تكلفة وفق القيود الغذائية التي اخترتها، وحدود الإضافة، والأسعار، والبيانات الموثقة. لن يخفض قيدًا غذائيًا أو يتجاوز حد خامة لإظهار توفير وهمي.</p></div><button className="feed-optimize-btn" onClick={onOptimize}>إعادة تحسين العليقة بأقل تكلفة</button></div>
+  <p className="feed-reference-note">المقارنة العادلة تحتاج نفس السلالة والمرحلة ونفس أساس التحليل. الأفضل مقابل السعر هو المنتج الذي يحقق الاحتياجات المطلوبة بأقل تكلفة فعلية مع بيانات كاملة وجودة تصنيع موثقة، وليس الأرخص للطن فقط.</p>
+ </section>;
+};
