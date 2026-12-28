@@ -24,6 +24,7 @@ type Props = {
 
 type BirdType = 'broiler' | 'layer';
 type GainBasis = 'target' | 'actual';
+type HousingSystem = 'floor' | 'cage' | 'custom';
 
 const numberValue = (value: string) => value.trim() === '' ? null : Number(value);
 const fmt = (value: number | null | undefined, digits = 2) =>
@@ -51,6 +52,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
   const [birdCount, setBirdCount] = useState('1000');
   const [energyModel, setEnergyModel] = useState<EnergyModel>('kleiber');
   const [activityFactor, setActivityFactor] = useState('1.5');
+  const [housingSystem, setHousingSystem] = useState<HousingSystem>('floor');
   const [scottEfficiencyPct, setScottEfficiencyPct] = useState('82');
   const [chickCoefficient, setChickCoefficient] = useState('0.0055');
   const [growthProteinPct, setGrowthProteinPct] = useState('18');
@@ -85,7 +87,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
     restoreString('projectionDays', setProjectionDays); restoreString('feedIntakeG', setFeedIntakeG);
     restoreString('feedCrudeProteinPct', setFeedCrudeProteinPct); restoreString('curveSex', (v) => setCurveSex(v as FeedCurveSex));
     restoreString('birdCount', setBirdCount); restoreString('energyModel', (v) => setEnergyModel(v as EnergyModel));
-    restoreString('activityFactor', setActivityFactor); restoreString('scottEfficiencyPct', setScottEfficiencyPct);
+    restoreString('activityFactor', setActivityFactor); restoreString('housingSystem', (v) => setHousingSystem(v as HousingSystem)); restoreString('scottEfficiencyPct', setScottEfficiencyPct);
     restoreString('chickCoefficient', setChickCoefficient); restoreString('growthProteinPct', setGrowthProteinPct);
     restoreString('growthFatPct', setGrowthFatPct); restoreString('growthEfficiencyPct', setGrowthEfficiencyPct);
     restoreString('eggWeightG', setEggWeightG); restoreString('layingRatePct', setLayingRatePct);
@@ -105,7 +107,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
     onModelStateChange({
       birdType, profileId, ageDays, currentWeightG, targetWeightG, daysToTarget, previousWeightG,
       daysBetweenWeights, gainBasis, projectionDays, feedIntakeG, feedCrudeProteinPct, curveSex, birdCount,
-      energyModel, activityFactor, scottEfficiencyPct, chickCoefficient, growthProteinPct, growthFatPct,
+      energyModel, activityFactor, housingSystem, scottEfficiencyPct, chickCoefficient, growthProteinPct, growthFatPct,
       growthEfficiencyPct, eggWeightG, layingRatePct, eggNetEnergyKcal, eggReferenceWeightG,
       eggEnergyEfficiencyPct, maintenanceProteinCoefficient, growthProteinEfficiencyPct, featherDepositionG,
       featherProteinPct, featherEfficiencyPct, eggProteinPct, eggProteinEfficiencyPct, growthProteinScope,
@@ -113,7 +115,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
     });
   }, [modelStateReady, birdType, profileId, ageDays, currentWeightG, targetWeightG, daysToTarget, previousWeightG,
     daysBetweenWeights, gainBasis, projectionDays, feedIntakeG, feedCrudeProteinPct, curveSex, birdCount,
-    energyModel, activityFactor, scottEfficiencyPct, chickCoefficient, growthProteinPct, growthFatPct,
+    energyModel, activityFactor, housingSystem, scottEfficiencyPct, chickCoefficient, growthProteinPct, growthFatPct,
     growthEfficiencyPct, eggWeightG, layingRatePct, eggNetEnergyKcal, eggReferenceWeightG,
     eggEnergyEfficiencyPct, maintenanceProteinCoefficient, growthProteinEfficiencyPct, featherDepositionG,
     featherProteinPct, featherEfficiencyPct, eggProteinPct, eggProteinEfficiencyPct, growthProteinScope,
@@ -326,8 +328,13 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
               <option value="chick_linear" disabled>نموذج الكتكوت حديث الفقس – غير متاح دون مرجع أولي متحقق</option>
             </select>
           </label>
-          <label style={labelStyle}>معامل النشاط (قابل للتعديل)
-            <input style={inputStyle} type="number" min="0.1" max="5" step="0.01" value={activityFactor} onChange={(event) => setActivityFactor(event.target.value)} />
+          <label style={labelStyle}>نظام التربية في نموذج Scott
+            <select style={inputStyle} value={housingSystem} onChange={(event) => { const next=event.target.value as HousingSystem; setHousingSystem(next); if(next==='floor')setActivityFactor('1.5'); else if(next==='cage')setActivityFactor('1.37'); }}>
+              <option value="floor">أرضي – معامل المحاضرة 1.5</option><option value="cage">أقفاص / حركة محدودة – 1.37</option><option value="custom">نظام آخر – معامل يدوي</option>
+            </select>
+          </label>
+          <label style={labelStyle}>معامل النشاط / الحركة
+            <input style={inputStyle} type="number" min="0.1" max="5" step="0.01" value={activityFactor} onChange={(event) => {setActivityFactor(event.target.value);setHousingSystem('custom');}} />
           </label>
           {energyModel === 'scott_1976' && <label style={labelStyle}>كفاءة NE إلى ME (%)
             <input style={inputStyle} type="number" min="1" max="100" step="any" value={scottEfficiencyPct} onChange={(event) => setScottEfficiencyPct(event.target.value)} />
@@ -469,6 +476,9 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
           <article className="feed-needs-result"><span>البروتين المقدر المترسب في النمو</span><strong>{fmt(proteinBalance?.growthProteinRetainedGDay)} g/طائر/يوم</strong><small>G × {fmt(Number(growthProteinPct))}% · {growthProteinScope === 'whole_gain_including_feathers' ? 'شامل الريش' : growthProteinScope === 'non_feather_tissue' ? 'أنسجة غير الريش' : 'نطاق غير محدد'}</small></article>
           <article className="feed-needs-result"><span>الفرق الحسابي</span><strong>{fmt(proteinBalance?.arithmeticDifferenceGDay)} g/طائر/يوم</strong><small>CP المتناول − البروتين المقدر المترسب في النمو فقط</small></article>
           <article className="feed-needs-result"><span>النيتروجين المتناول</span><strong>{fmt(proteinBalance?.nitrogenIntakeGDay)} g N/طائر/يوم</strong><small>CP intake ÷ 6.25</small></article>
+          <article className="feed-needs-result"><span>CP المتناول للقطيع</span><strong>{fmt((proteinBalance?.cpIntakeGDay??0)*(birds??0))} g/day</strong><small>لكل طائر × عدد الطيور</small></article>
+          <article className="feed-needs-result"><span>البروتين المترسب المقدر للقطيع</span><strong>{fmt((proteinBalance?.growthProteinRetainedGDay??0)*(birds??0))} g/day</strong><small>لا يساوي البروتين الغذائي المطلوب</small></article>
+          <article className="feed-needs-result"><span>الفرق الحسابي للقطيع</span><strong>{fmt((proteinBalance?.arithmeticDifferenceGDay??0)*(birds??0))} g/day</strong><small>ليس نيتروجينًا مطروحًا أو بروتين زرق</small></article>
           <article className="feed-needs-result"><span>البروتين غير المهضوم</span><strong>{proteinBalance?.undigestedProteinGDay === null || proteinBalance?.undigestedProteinGDay === undefined ? 'غير متاح' : fmt(proteinBalance.undigestedProteinGDay)+' g/day'}</strong><small>لا يحسب إلا بمعامل هضم موثق.</small></article>
           <article className="feed-needs-result"><span>النيتروجين المطروح / المحتجز فعليًا</span><strong>غير متاح</strong><small>يتطلب تحليل النيتروجين في العلف والزرق وقياس الاحتجاز.</small></article>
         </div>
