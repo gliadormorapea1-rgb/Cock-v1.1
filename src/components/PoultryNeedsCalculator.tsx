@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Calculator, ChevronDown, ChevronUp, Info, ArrowRight, Activity, Scale } from 'lucide-react';
 import { REQUIREMENT_PROFILES, SOURCE_REFERENCES } from '../data/feedFormulationData';
 import { calculateProteinBalance, type GrowthProteinScope } from '../utils/poultryProteinBalance';
@@ -16,6 +16,9 @@ type Props = {
   currentFormulaCostPerKg: number | null;
   currentFormulaCrudeProteinPct: number | null;
   onApplyCalculatedTargets: (energyKcalKg: number | null, crudeProteinPct: number | null, profileId: string, phaseId: string, dailyBatchKg: number | null) => void;
+  savedModelState: Record<string, unknown>;
+  modelStateReady: boolean;
+  onModelStateChange: (state: Record<string, unknown>) => void;
   onApplyOfficialPhase: (profileId: string, phaseId: string, dailyBatchKg: number | null, destination?: 'formula' | 'requirements') => void;
 };
 
@@ -29,7 +32,7 @@ const inputStyle: React.CSSProperties = { width: '100%', minWidth: 0, padding: '
 const labelStyle: React.CSSProperties = { display: 'grid', gap: 6, color: 'var(--text)', fontSize: 13, fontWeight: 700 };
 const sourceTitle = 'حساب احتياجات الطيور من الطاقة والبروتين · د. إبراهيم عبد التواب';
 
-export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerKg, currentFormulaCrudeProteinPct, onApplyOfficialPhase, onApplyCalculatedTargets }) => {
+export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerKg, currentFormulaCrudeProteinPct, onApplyOfficialPhase, onApplyCalculatedTargets, savedModelState, modelStateReady, onModelStateChange }) => {
   const [birdType, setBirdType] = useState<BirdType>('broiler');
   const [profileId, setProfileId] = useState('ross_2_3_5kg');
   const [ageDays, setAgeDays] = useState('1');
@@ -68,6 +71,54 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
   const [eggProteinEfficiencyPct, setEggProteinEfficiencyPct] = useState('50');
   const [showAssumptions, setShowAssumptions] = useState(false);
   const [showCalculations, setShowCalculations] = useState(true);
+  const restoredModelState = useRef(false);
+  const skipInitialSave = useRef(false);
+  useEffect(() => {
+    if (!modelStateReady || restoredModelState.current) return;
+    const s = savedModelState;
+    const restoreString = (key: string, setter: (value: string) => void) => { if (typeof s[key] === 'string') setter(s[key] as string); };
+    restoreString('birdType', (v) => setBirdType(v as BirdType));
+    restoreString('profileId', setProfileId); restoreString('ageDays', setAgeDays);
+    restoreString('currentWeightG', setCurrentWeightG); restoreString('targetWeightG', setTargetWeightG);
+    restoreString('daysToTarget', setDaysToTarget); restoreString('previousWeightG', setPreviousWeightG);
+    restoreString('daysBetweenWeights', setDaysBetweenWeights); restoreString('gainBasis', (v) => setGainBasis(v as GainBasis));
+    restoreString('projectionDays', setProjectionDays); restoreString('feedIntakeG', setFeedIntakeG);
+    restoreString('feedCrudeProteinPct', setFeedCrudeProteinPct); restoreString('curveSex', (v) => setCurveSex(v as FeedCurveSex));
+    restoreString('birdCount', setBirdCount); restoreString('energyModel', (v) => setEnergyModel(v as EnergyModel));
+    restoreString('activityFactor', setActivityFactor); restoreString('scottEfficiencyPct', setScottEfficiencyPct);
+    restoreString('chickCoefficient', setChickCoefficient); restoreString('growthProteinPct', setGrowthProteinPct);
+    restoreString('growthFatPct', setGrowthFatPct); restoreString('growthEfficiencyPct', setGrowthEfficiencyPct);
+    restoreString('eggWeightG', setEggWeightG); restoreString('layingRatePct', setLayingRatePct);
+    restoreString('eggNetEnergyKcal', setEggNetEnergyKcal); restoreString('eggReferenceWeightG', setEggReferenceWeightG);
+    restoreString('eggEnergyEfficiencyPct', setEggEnergyEfficiencyPct); restoreString('maintenanceProteinCoefficient', setMaintenanceProteinCoefficient);
+    restoreString('growthProteinEfficiencyPct', setGrowthProteinEfficiencyPct); restoreString('featherDepositionG', setFeatherDepositionG);
+    restoreString('featherProteinPct', setFeatherProteinPct); restoreString('featherEfficiencyPct', setFeatherEfficiencyPct);
+    restoreString('eggProteinPct', setEggProteinPct); restoreString('eggProteinEfficiencyPct', setEggProteinEfficiencyPct);
+    restoreString('growthProteinScope', (v) => setGrowthProteinScope(v as GrowthProteinScope));
+    restoreString('proteinDigestibilityPct', setProteinDigestibilityPct); restoreString('proteinDigestibilitySource', setProteinDigestibilitySource);
+    restoredModelState.current = true;
+    skipInitialSave.current = true;
+  }, [modelStateReady]);
+  useEffect(() => {
+    if (!modelStateReady || !restoredModelState.current) return;
+    if (skipInitialSave.current) { skipInitialSave.current = false; return; }
+    onModelStateChange({
+      birdType, profileId, ageDays, currentWeightG, targetWeightG, daysToTarget, previousWeightG,
+      daysBetweenWeights, gainBasis, projectionDays, feedIntakeG, feedCrudeProteinPct, curveSex, birdCount,
+      energyModel, activityFactor, scottEfficiencyPct, chickCoefficient, growthProteinPct, growthFatPct,
+      growthEfficiencyPct, eggWeightG, layingRatePct, eggNetEnergyKcal, eggReferenceWeightG,
+      eggEnergyEfficiencyPct, maintenanceProteinCoefficient, growthProteinEfficiencyPct, featherDepositionG,
+      featherProteinPct, featherEfficiencyPct, eggProteinPct, eggProteinEfficiencyPct, growthProteinScope,
+      proteinDigestibilityPct, proteinDigestibilitySource,
+    });
+  }, [modelStateReady, birdType, profileId, ageDays, currentWeightG, targetWeightG, daysToTarget, previousWeightG,
+    daysBetweenWeights, gainBasis, projectionDays, feedIntakeG, feedCrudeProteinPct, curveSex, birdCount,
+    energyModel, activityFactor, scottEfficiencyPct, chickCoefficient, growthProteinPct, growthFatPct,
+    growthEfficiencyPct, eggWeightG, layingRatePct, eggNetEnergyKcal, eggReferenceWeightG,
+    eggEnergyEfficiencyPct, maintenanceProteinCoefficient, growthProteinEfficiencyPct, featherDepositionG,
+    featherProteinPct, featherEfficiencyPct, eggProteinPct, eggProteinEfficiencyPct, growthProteinScope,
+    proteinDigestibilityPct, proteinDigestibilitySource]);
+
 
   const profile = REQUIREMENT_PROFILES.find((item) => item.id === profileId) ?? null;
   const age = numberValue(ageDays);
