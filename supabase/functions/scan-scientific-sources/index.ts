@@ -8,7 +8,7 @@ type Source = {
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-scan-token",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const REQUEST_TIMEOUT_MS = 20000;
@@ -33,13 +33,13 @@ Deno.serve(async (request: Request) => {
   if (!url || !key) return Response.json({ error: "Server configuration is incomplete." }, { status: 500, headers: cors });
   const admin = createClient(url, key, { auth: { persistSession: false } });
 
-  const suppliedToken = request.headers.get("x-scan-token");
-  const { data: guard, error: guardError } = await admin.from("scientific_source_scan_guard")
-    .select("scan_token").eq("id", true).maybeSingle();
-  if (guardError || !guard) return Response.json({ error: "Scientific scan guard is not configured." }, { status: 503, headers: cors });
-  if (!suppliedToken || suppliedToken !== guard.scan_token) {
-    return Response.json({ error: "Unauthorized scheduled scan." }, { status: 401, headers: cors });
-  }
+  const bearer = request.headers.get("Authorization") ?? "";
+  const accessToken = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!accessToken || !anonKey) return Response.json({ error: "Sign-in is required for manual refresh." }, { status: 401, headers: cors });
+  const authClient = createClient(url, anonKey, { global: { headers: { Authorization: "Bearer " + accessToken } }, auth: { persistSession: false } });
+  const { data: authData, error: authError } = await authClient.auth.getUser();
+  if (authError || !authData.user) return Response.json({ error: "Sign-in is required for manual refresh." }, { status: 401, headers: cors });
 
   const attemptAt = new Date().toISOString();
   const { error: attemptError } = await admin.from("scientific_source_scan_guard")
@@ -52,10 +52,6 @@ Deno.serve(async (request: Request) => {
   if (error) return Response.json({ error: error.message }, { status: 500, headers: cors });
 
   const scanOne = async (source: Source): Promise<{ source: string; status: string; message?: string }> => {
-    if (source.last_checked_at && !source.last_error && Date.now() - new Date(source.last_checked_at).getTime() < source.cadence_hours * 3600000) {
-      return { source: source.id, status: "not_due" };
-    }
-
     const startedAt = new Date().toISOString();
     let runId: string | null = null;
     try {
@@ -139,5 +135,5 @@ Deno.serve(async (request: Request) => {
     await admin.from("scientific_source_scan_guard")
       .update({ last_success_at: new Date().toISOString() }).eq("id", true);
   }
-  return Response.json({ checked: results.length, results }, { headers: cors });
+  return Response.json({ checked: results.length, changed: results.filter((x) => x.status === "change_detected").length, unchanged: results.filter((x) => x.status === "unchanged").length, failed: results.filter((x) => x.status === "failed").length, results }, { headers: cors });
 });
