@@ -114,7 +114,7 @@ const addedNutrientRequirements: Requirement[] = [
  {key:'vitamin_a_iu_kg',label:'Vitamin A added',labelEn:'Vitamin A added',unit:'IU/kg',value:2,kind:'added'}
 ];
 const baseForAdded: Ingredient = {id:'base-added',name:'Base',nameEn:'Base',category:'grain',priceEgpKg:1,minInclusionPct:0,maxInclusionPct:100,nutrients:{amen_kcal_kg:200,vitamin_a_iu_kg:0},source:'test',sourceUrl:'https://example.org/test-nutrient-matrix',sourceBasis:'test',notes:'',isReference:false};
-const premixForAdded: Ingredient = {id:'premix-added',name:'Premix',nameEn:'Premix',category:'بريمكس',priceEgpKg:5,minInclusionPct:0,maxInclusionPct:100,phaseMinInclusionPct:{starter:0.1,grower:0.2},phaseMaxInclusionPct:{starter:0.1,grower:0.2},nutrients:{amen_kcal_kg:0,vitamin_a_iu_kg:2000},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false};
+const premixForAdded: Ingredient = {id:'premix-added',name:'Premix',nameEn:'Premix',category:'بريمكس',priceEgpKg:5,minInclusionPct:0,maxInclusionPct:100,phaseMinInclusionPct:{starter:0.1,grower:0.2},phaseMaxInclusionPct:{starter:0.1,grower:0.2},nutrients:{amen_kcal_kg:0,vitamin_a_iu_kg:2000},source:'test',sourceUrl:'https://example.org/test-nutrient-matrix',sourceBasis:'test',notes:'',isReference:false};
 const addedSolve=optimizeLeastCost([baseForAdded,premixForAdded],1000,addedNutrientRequirements,['amen_kcal_kg','vitamin_a_iu_kg'],'starter');
 assert.equal(addedSolve.status,'optimal','added micronutrient requirement should be included in LP constraints');
 assert.ok(Math.abs((addedSolve.lines.find((x)=>x.ingredientId==='premix-added')?.kg??0)-1)<1e-5,'phase-specific fixed premix rate must be enforced');
