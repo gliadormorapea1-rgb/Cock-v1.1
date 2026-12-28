@@ -1,0 +1,61 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { extractFeedComposition, type FeedSource } from "../_shared/feed-source-extractor.ts";
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type, x-extraction-token","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const MAX_BYTES=12*1024*1024;
+const allowedHosts:Record<FeedSource,string[]>={feedipedia:["feedipedia.fao.org","www.feedipedia.org","feedipedia.org"],inrae_feed_tables:["www.feedtables.com","feedtables.com"]};
+function validSourceUrl(source:FeedSource,url:string):boolean{try{const parsed=new URL(url);return parsed.protocol==="https:"&&allowedHosts[source].includes(parsed.hostname);}catch{return false;}}
+Deno.serve(async(req:Request)=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+ if(req.method!=="POST")return Response.json({error:"Method not allowed"},{status:405,headers:cors});
+ const supabaseUrl=Deno.env.get("SUPABASE_URL"),serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+ if(!supabaseUrl||!serviceKey)return Response.json({error:"Server configuration incomplete"},{status:500,headers:cors});
+ const admin=createClient(supabaseUrl,serviceKey,{auth:{persistSession:false}});
+ const token=req.headers.get("x-extraction-token");
+ const {data:guard,error:guardError}=await admin.from("scientific_source_scan_guard").select("scan_token").eq("id",true).maybeSingle();
+ if(guardError||!guard)return Response.json({error:"Scientific extraction guard is not configured"},{status:503,headers:cors});
+ if(!token||token!==guard.scan_token)return Response.json({error:"Unauthorized extraction"},{status:401,headers:cors});
+ let body:{source_id?:string;ingredient_key?:string;feed_name?:string;source_page_url?:string;current_values?:Record<string,number|null>}={};
+ try{body=await req.json();}catch{return Response.json({error:"Invalid JSON body"},{status:400,headers:cors});}
+ const source=body.source_id as FeedSource;
+ if(!["feedipedia","inrae_feed_tables"].includes(source)||!body.ingredient_key||!body.source_page_url||!validSourceUrl(source,body.source_page_url))
+  return Response.json({error:"Provide a supported source_id, ingredient_key and HTTPS source page on the matching official domain."},{status:400,headers:cors});
+ const startedAt=new Date().toISOString();
+ const {data:run,error:runError}=await admin.from("scientific_update_runs").insert({source_id:source,status:"running",started_at:startedAt,message:"Structured feed nutrient extraction"}).select("id").single();
+ if(runError)return Response.json({error:runError.message},{status:500,headers:cors});
+ try{
+  const response=await fetch(body.source_page_url,{headers:{ "User-Agent":"CockScientificFeedExtractor/1.0 (scientific data provenance)","Accept":"text/html,application/xhtml+xml" },redirect:"follow",signal:AbortSignal.timeout(25000)});
+  if(!response.ok)throw new Error("Source returned HTTP "+response.status);
+  const finalUrl=response.url||body.source_page_url;if(!validSourceUrl(source,finalUrl))throw new Error("Source redirected outside the approved domain.");
+  const buffer=await response.arrayBuffer();if(buffer.byteLength>MAX_BYTES)throw new Error("Source page exceeds 12 MB.");
+  const html=new TextDecoder().decode(buffer);
+  const extraction=extractFeedComposition({source,html,sourceUrl:finalUrl,headers:response.headers,feedName:body.feed_name});
+  if(!extraction.values.length)throw new Error(extraction.warnings.join(" "));
+  const staged=[];
+  for(const item of extraction.values){
+   const hasCurrent=body.current_values&&Object.prototype.hasOwnProperty.call(body.current_values,item.fieldKey);
+   const current=hasCurrent?body.current_values![item.fieldKey]:null;
+   const delta=typeof current==="number"?item.value-current:null;
+   const relative=typeof current==="number"&&current!==0?Math.abs(delta!/current)*100:null;
+   const note=[
+    "استخراج آلي من جدول المصدر؛ لا تُعتمد القيمة قبل المراجعة.",
+    "الوحدة الأصلية: "+item.sourceUnit+"؛ الأساس: "+item.sourceBasis+".",
+    extraction.publicationDate?"تاريخ النشر/التعديل المكتشف: "+extraction.publicationDate+".":"لم يُعثر على تاريخ نشر موثوق داخل الصفحة.",
+    typeof current==="number"?"القيمة الحالية: "+current+"؛ الجديدة: "+item.value.toFixed(6)+"؛ الفرق النسبي: "+(relative===null?"غير محسوب":relative.toFixed(2)+"%")+".":"لم تُرسل القيمة الحالية للمقارنة؛ المقارنة غير مكتملة.",
+    item.sampleCount!==null?"عدد العينات المنشور: "+item.sampleCount+".":"عدد العينات غير متاح."
+   ].join(" ");
+   const {data,error}=await admin.from("scientific_staged_updates").insert({
+    source_id:source,run_id:run.id,entity_type:"ingredient",entity_key:body.ingredient_key,field_key:item.fieldKey,
+    old_value:hasCurrent?current:null,proposed_value:{value:item.value,source_value:item.sourceValue,source_unit:item.sourceUnit,normalized_unit:item.unit,basis:item.basis,feed_name:extraction.feedName,sample_count:item.sampleCount},
+    unit:item.unit,publication_date:extraction.publicationDate,source_url:finalUrl,confidence:null,review_status:"pending",review_note:note
+   }).select("id,field_key,old_value,proposed_value,unit,publication_date,source_url,review_status").single();
+   if(error)throw error;staged.push(data);
+  }
+  const finishedAt=new Date().toISOString();
+  await admin.from("scientific_update_runs").update({status:"change_detected",finished_at:finishedAt,http_status:response.status,message:"Extracted "+staged.length+" nutrient candidates for human review; active feed matrix was not modified."}).eq("id",run.id);
+  return Response.json({status:"staged_for_review",runId:run.id,source:source,ingredientKey:body.ingredient_key,feedName:extraction.feedName,publicationDate:extraction.publicationDate,publishedDateKind:extraction.publishedDateKind,extractedCount:staged.length,values:staged,warnings:extraction.warnings,activeDataChanged:false},{headers:cors});
+ }catch(error){
+  const message=error instanceof Error?error.message:"Unknown extraction error";
+  await admin.from("scientific_update_runs").update({status:"failed",finished_at:new Date().toISOString(),message}).eq("id",run.id);
+  return Response.json({error:message,activeDataChanged:false},{status:502,headers:cors});
+ }
+});
