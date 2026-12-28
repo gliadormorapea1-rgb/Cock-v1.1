@@ -4,6 +4,18 @@ import type {Requirement,NutrientKey} from '../data/feedFormulationData';
 
 type BrandProduct={id:string;company:string;product:string;phase:string;price:number;priceDate:string;source:string;values:Partial<Record<NutrientKey,number>>};
 const STORAGE_KEY='cock-egyptian-feed-brand-products-v1';
+const BRAND_SOURCES=[
+ {name:'أعلاف الوادي – Wadi Group',url:'https://www.wadigroup.com/'},
+ {name:'الدقهلية للدواجن',url:'https://dakahliapoultry.com/ar'},
+ {name:'Five Star Feed Mills',url:'https://www.fivestar.com.eg/feeds/products.php'},
+ {name:'دلتا مصر للأعلاف',url:'https://deltamasrgroup.com/ar/home-ar/'},
+ {name:'مجموعة سامي عايد',url:'https://samyayedgroup.com/'},
+ {name:'القائد للأعلاف',url:'https://alqaed.net/whoWe'},
+ {name:'الإيمان للأعلاف',url:'https://alemanfoundation.com/about'},
+ {name:'الأهرام للدواجن / Cairo 3A',url:'https://pyramidpoultry.com/ar-about.html'},
+ {name:'العادل للأعلاف',url:'https://aladel-feed.com/'},
+ {name:'الدكتور سيد زكريا للأعلاف',url:'https://www.doctorsayedzakaria.com/ar/من-نحن/'},
+];
 const fields:{key:NutrientKey;label:string;unit:string}[]=[
  {key:'amen_kcal_kg',label:'AMEn',unit:'kcal/kg'},
  {key:'me_kcal_kg',label:'ME',unit:'kcal/kg'},
@@ -42,7 +54,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
   <div className="feed-brand-summary"><div><span>عليقتك الحالية</span><strong>{analysis.costPerKg===null?'التكلفة غير مكتملة':analysis.costPerKg.toFixed(2)+' ج.م/كجم'}</strong><small>{formulaName} · {phaseLabel}</small></div><div><span>نقاط النقص أو عدم اكتمال البيانات</span><strong>{currentDeficits.filter(x=>x.status!=='ok').length}</strong><small>من {currentDeficits.length} قيدًا غذائيًا</small></div><div><span>منتجات شركات مسجلة</span><strong>{products.length}</strong><small>بيانات مدخلة يدويًا وموثقة بالمصدر</small></div></div>
   {showForm?<div className="feed-brand-entry">
    <div className="feed-settings-grid">
-    <label>اسم الشركة<input value={company} onChange={e=>setCompany(e.target.value)} placeholder="اسم الشركة المصرية"/></label>
+    <label>اسم الشركة<input list="egypt-feed-brand-options" value={company} onChange={e=>setCompany(e.target.value)} placeholder="اختر أو اكتب اسم الشركة"/><datalist id="egypt-feed-brand-options">{BRAND_SOURCES.map(b=><option key={b.name} value={b.name}/>)}</datalist></label>
     <label>اسم المنتج / الكود<input value={product} onChange={e=>setProduct(e.target.value)} placeholder="مثال: بادئ 23%"/></label>
     <label>المرحلة<select value={phase} onChange={e=>setPhase(e.target.value)}><option>{phaseLabel}</option><option>بادئ</option><option>نامي</option><option>ناهي</option></select></label>
     <label>السعر ج.م/طن<input type="number" min="1" value={price} onChange={e=>setPrice(e.target.value)} placeholder="سعر عرض الشركة"/></label>
@@ -50,9 +62,10 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
     <label>مصدر البيانات / رابط البطاقة<input value={source} onChange={e=>setSource(e.target.value)} placeholder="رابط رسمي أو صورة بطاقة المنتج / COA"/></label>
    </div>
    <h3>الضمانات الغذائية المنشورة على البطاقة</h3><div className="feed-settings-grid">{fields.map(f=><label key={f.key}>{f.label} ({f.unit})<input type="number" step="any" value={values[f.key]||''} onChange={e=>setValues(old=>({...old,[f.key]:e.target.value}))}/></label>)}</div>
-   <p className="feed-warning">اكتب القيم بنفس أساس البطاقة (as-fed أو DM) وسجّل المصدر. لا تدخل الأحماض الأمينية الكلية في حقول SID، ولا تعتبر قيمة غير منشورة صفرًا.</p>
+   <p className="feed-warning">اكتب القيم بنفس أساس البطاقة (as-fed أو DM) وسجّل المصدر. لا تدخل الأحماض الأمينية الكلية في حقول SID، ولا تعتبر قيمة غير منشورة صفرًا. أسماء الشركات هنا دليل بحث فقط، وليست ترتيب جودة أو توصية شراء.</p>
    <button className="feed-primary-btn" onClick={add} disabled={!company.trim()||!product.trim()||!(Number(price)>0)||!source.trim()}>حفظ بيانات المنتج للمقارنة</button>
   </div>:null}
+  <div className="feed-brand-directory"><h3>شركات ومصانع أعلاف مصرية للبحث والمقارنة</h3><p>قائمة تعريفية بمصادر الشركات التي تنشر نشاط تصنيع الأعلاف؛ لا تعني أن أسعارها أو تركيباتها متاحة علنًا أو أنها مرتبة حسب الجودة.</p><div>{BRAND_SOURCES.map(b=><a key={b.name} href={b.url} target="_blank" rel="noreferrer">{b.name}</a>)}</div></div>
   {products.length===0?<div className="feed-source-notice"><strong>قاعدة الشركات جاهزة للإضافة</strong><p>لم تُدخل بعد بطاقات منتجات شركات الأعلاف. أضف اسم الشركة والمرحلة والسعر والضمانات من كيس العلف أو النشرة الفنية أو COA؛ بعدها ستظهر مقارنة فعلية بدل ترتيب شركات بناءً على بيانات تخمينية.</p></div>:<div className="feed-brand-products">{products.map(p=>{
    const priceKg=p.price/1000;const priceDiff=analysis.costPerKg===null?null:analysis.costPerKg-priceKg;
    const required=requirements.filter(r=>r.kind==='minimum'||r.kind==='range');
