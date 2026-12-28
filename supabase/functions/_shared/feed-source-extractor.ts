@@ -20,15 +20,15 @@ const FIELD_MAP: Array<{key:string; label:string; patterns:RegExp[]; expected:"p
  {key:"na_pct",label:"الصوديوم",patterns:[/^sodium$/i],expected:"pct"},
  {key:"k_pct",label:"البوتاسيوم",patterns:[/^potassium$/i],expected:"pct"},
  {key:"magnesium_pct",label:"الماغنسيوم",patterns:[/^magnesium$/i],expected:"pct"},
- {key:"sid_lysine_pct",label:"لايسين SID",patterns:[/standardi[sz]ed ileal digestible lysine/i],expected:"pct"},
+ {key:"sid_lysine_pct",label:"لايسين SID",patterns:[/standardi[sz]ed ileal digestible lysine/i,/^lysine, ileal standardized, poultry$/i],expected:"pct"},
  {key:"sid_methionine_pct",label:"ميثيونين SID",patterns:[/standardi[sz]ed ileal digestible methionine(?!\s*\+\s*cystine)/i],expected:"pct"},
  {key:"sid_methionine_cystine_pct",label:"ميثيونين + سيستين SID",patterns:[/standardi[sz]ed ileal digestible methionine\s*\+\s*cystine/i],expected:"pct"},
- {key:"sid_threonine_pct",label:"ثريونين SID",patterns:[/standardi[sz]ed ileal digestible threonine/i],expected:"pct"},
- {key:"sid_valine_pct",label:"فالين SID",patterns:[/standardi[sz]ed ileal digestible valine/i],expected:"pct"},
- {key:"sid_isoleucine_pct",label:"أيزوليوسين SID",patterns:[/standardi[sz]ed ileal digestible isoleucine/i],expected:"pct"},
- {key:"sid_arginine_pct",label:"أرجينين SID",patterns:[/standardi[sz]ed ileal digestible arginine/i],expected:"pct"},
- {key:"sid_tryptophan_pct",label:"تريبتوفان SID",patterns:[/standardi[sz]ed ileal digestible tryptophan/i],expected:"pct"},
- {key:"sid_leucine_pct",label:"ليوسين SID",patterns:[/standardi[sz]ed ileal digestible leucine/i],expected:"pct"},
+ {key:"sid_threonine_pct",label:"ثريونين SID",patterns:[/standardi[sz]ed ileal digestible threonine/i,/^Threonine, ileal standardized, poultry$/i],expected:"pct"},
+ {key:"sid_valine_pct",label:"فالين SID",patterns:[/standardi[sz]ed ileal digestible valine/i,/^Valine, ileal standardized, poultry$/i],expected:"pct"},
+ {key:"sid_isoleucine_pct",label:"أيزوليوسين SID",patterns:[/standardi[sz]ed ileal digestible isoleucine/i,/^Isoleucine, ileal standardized, poultry$/i],expected:"pct"},
+ {key:"sid_arginine_pct",label:"أرجينين SID",patterns:[/standardi[sz]ed ileal digestible arginine/i,/^Arginine, ileal standardized, poultry$/i],expected:"pct"},
+ {key:"sid_tryptophan_pct",label:"تريبتوفان SID",patterns:[/standardi[sz]ed ileal digestible tryptophan/i,/^Tryptophan, ileal standardized, poultry$/i],expected:"pct"},
+ {key:"sid_leucine_pct",label:"ليوسين SID",patterns:[/standardi[sz]ed ileal digestible leucine/i,/^Leucine, ileal standardized, poultry$/i],expected:"pct"},
  {key:"total_lysine_pct",label:"لايسين كلي",patterns:[/^lysine$/i],expected:"pct"},
  {key:"total_methionine_pct",label:"ميثيونين كلي",patterns:[/^methionine$/i],expected:"pct"},
  {key:"total_threonine_pct",label:"ثريونين كلي",patterns:[/^threonine$/i],expected:"pct"},
@@ -36,7 +36,7 @@ const FIELD_MAP: Array<{key:string; label:string; patterns:RegExp[]; expected:"p
  {key:"total_isoleucine_pct",label:"أيزوليوسين كلي",patterns:[/^isoleucine$/i],expected:"pct"},
  {key:"total_arginine_pct",label:"أرجينين كلي",patterns:[/^arginine$/i],expected:"pct"},
  {key:"total_tryptophan_pct",label:"تريبتوفان كلي",patterns:[/^tryptophan$/i],expected:"pct"},
- {key:"amen_kcal_kg",label:"طاقة AMEn",patterns:[/AMEn.*poultry|poultry.*AMEn|apparent metabolizable energy.*nitrogen/i],expected:"kcal"},
+ {key:"amen_kcal_kg",label:"طاقة AMEn",patterns:[/AMEn.*broiler|AMEn.*poultry|poultry.*AMEn|apparent metabolizable energy.*nitrogen/i],expected:"kcal"},\n {key:"p_available_pct",label:"الفوسفور المتاح للدجاج",patterns:[/^available P broiler$/i],expected:"pct"},
 ];
 function decode(s:string):string{return s.replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();}
 function numeric(s:string):number|null{const v=s.replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);return v?Number(v[0]):null;}
@@ -67,7 +67,7 @@ function parseRow(cells:string[],source:FeedSource,dmFraction:number|null):Extra
  }else{
   raw=numeric(cells[1]??"");unit=cells[3]??"";sampleCount=numeric(cells[8]??"");
   basis=/^%$|g\/kg|mg\/kg|kcal\/kg|MJ\/kg/i.test(unit)?"as_fed":"unknown";
-  if(/standardi[sz]ed ileal digestible/i.test(label))basis="standardized_ileal_digestible";
+  if(/standardi[sz]ed ileal digestible|ileal standardized, poultry/i.test(label))basis="standardized_ileal_digestible";
  }
  if(raw===null||!Number.isFinite(raw))return null;
  if(basis==="unknown")return null;
