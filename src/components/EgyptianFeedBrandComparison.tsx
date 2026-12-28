@@ -28,6 +28,13 @@ const fields:{key:NutrientKey;label:string;unit:string}[]=[
  {key:'na_pct',label:'صوديوم',unit:'%'},
 ];
 const blankValues=()=>Object.fromEntries(fields.map(x=>[x.key,''])) as Record<NutrientKey,string>;
+const PUBLIC_PRODUCTS=[
+ {company:'دلتا مصر للأعلاف – Delta Pro',product:'بادي دلتا برو',phase:'بادئ',cp:23,source:'https://deltamasrgroup.com/ar/home-ar/'},
+ {company:'دلتا مصر للأعلاف – Delta Pro',product:'نامي دلتا برو',phase:'نامي',cp:21,source:'https://deltamasrgroup.com/ar/home-ar/'},
+ {company:'دلتا مصر للأعلاف – Delta Pro',product:'ناهي دلتا برو',phase:'ناهي',cp:19,source:'https://deltamasrgroup.com/ar/home-ar/'},
+ {company:'الدقهلية للدواجن',product:'بادئ سوبر محبب',phase:'بادئ',cp:24,source:'https://dakahliapoultry.com/ar'},
+];
+const phaseKey=(value:string)=>/starter|باد[ئىي]/i.test(value)?'starter':/grower|نام[ىي]/i.test(value)?'grower':/finisher|ناهي/i.test(value)?'finisher':value.toLowerCase();
 export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requirements:Requirement[];phaseLabel:string;formulaName:string;onOptimize:()=>void}> = ({analysis,requirements,phaseLabel,formulaName,onOptimize})=>{
  const [products,setProducts]=useState<BrandProduct[]>([]);
  const [company,setCompany]=useState('');
@@ -42,7 +49,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
  useEffect(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(products));}catch{}},[products]);
  const currentDeficits=useMemo(()=>requirements.filter(r=>r.kind==='minimum'||r.kind==='range').map(r=>{const actual=analysis.nutrients[r.key]?.value??null;const short=actual===null?null:r.value-actual;const high=actual!==null&&r.max!==undefined?actual-r.max:null;return {...r,actual,short,high,status:actual===null?'missing':short!==null&&short>0.0001?'low':high!==null&&high>0.0001?'high':'ok'};}),[requirements,analysis]);
  const requiredForPhase=requirements.filter(r=>r.kind==='minimum'||r.kind==='range');
- const bestValueProduct=products.filter(p=>p.phase===phaseLabel&&requiredForPhase.every(r=>{const v=p.values[r.key];return v!==undefined&&v>=r.value-0.0001&&(r.max===undefined||v<=r.max+0.0001);})).sort((a,b)=>a.price-b.price)[0]??null;
+ const bestValueProduct=products.filter(p=>phaseKey(p.phase)===phaseKey(phaseLabel)&&requiredForPhase.every(r=>{const v=p.values[r.key];return v!==undefined&&v>=r.value-0.0001&&(r.max===undefined||v<=r.max+0.0001);})).sort((a,b)=>a.price-b.price)[0]??null;
  const add=()=>{
   const p=Number(price);if(!company.trim()||!product.trim()||!Number.isFinite(p)||p<=0||!source.trim()){return;}
   const numeric:Partial<Record<NutrientKey,number>>={};
@@ -68,7 +75,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
    <p className="feed-warning">اكتب القيم بنفس أساس البطاقة (as-fed أو DM) وسجّل المصدر. لا تدخل الأحماض الأمينية الكلية في حقول SID، ولا تعتبر قيمة غير منشورة صفرًا. أسماء الشركات هنا دليل بحث فقط، وليست ترتيب جودة أو توصية شراء.</p>
    <button className="feed-primary-btn" onClick={add} disabled={!company.trim()||!product.trim()||!(Number(price)>0)||!source.trim()}>حفظ بيانات المنتج للمقارنة</button>
   </div>:null}
-  <div className="feed-brand-directory"><h3>شركات ومصانع أعلاف مصرية للبحث والمقارنة</h3><p>قائمة تعريفية بمصادر الشركات التي تنشر نشاط تصنيع الأعلاف؛ لا تعني أن أسعارها أو تركيباتها متاحة علنًا أو أنها مرتبة حسب الجودة.</p><div>{BRAND_SOURCES.map(b=><a key={b.name} href={b.url} target="_blank" rel="noreferrer">{b.name}</a>)}</div></div>
+  <div className="feed-brand-directory"><h3>شركات ومصانع أعلاف مصرية للبحث والمقارنة</h3><p>قائمة تعريفية بمصادر الشركات التي تنشر نشاط تصنيع الأعلاف؛ لا تعني أنها مرتبة حسب الجودة. المنتجات أدناه أُضيفت فقط بالضمانات المنشورة رسميًا، والسعر وباقي العناصر غير المنشورة يظلان فارغين.</p><div>{BRAND_SOURCES.map(b=><a key={b.name} href={b.url} target="_blank" rel="noreferrer">{b.name}</a>)}</div><h4>منتجات منشورة يمكن بدء المقارنة منها</h4><div className="feed-brand-public-products">{PUBLIC_PRODUCTS.map(p=><button type="button" key={p.product} onClick={()=>{setCompany(p.company);setProduct(p.product);setPhase(p.phase);setValues({...blankValues(),cp_pct:String(p.cp)});setSource(p.source);setShowForm(true);}}><strong>{p.company}</strong><span>{p.product} · {p.cp}% بروتين</span><small>أضف سعر العرض وباقي بيانات البطاقة</small></button>)}</div></div>
   {products.length===0?<div className="feed-source-notice"><strong>قاعدة الشركات جاهزة للإضافة</strong><p>لم تُدخل بعد بطاقات منتجات شركات الأعلاف. أضف اسم الشركة والمرحلة والسعر والضمانات من كيس العلف أو النشرة الفنية أو COA؛ بعدها ستظهر مقارنة فعلية بدل ترتيب شركات بناءً على بيانات تخمينية.</p></div>:<div className="feed-brand-products">{products.map(p=>{
    const priceKg=p.price/1000;const priceDiff=analysis.costPerKg===null?null:analysis.costPerKg-priceKg;
    const required=requirements.filter(r=>r.kind==='minimum'||r.kind==='range');
