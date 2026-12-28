@@ -311,8 +311,8 @@ const macroRequirements:Requirement[]=[
 macroRequirements.forEach((requirement)=>{requirement.source='Test requirement profile';requirement.sourceUrl='https://example.org/test-requirements';});
 const macroNutrients={amen_kcal_kg:3000,sid_lysine_pct:1,ca_pct:0.95,p_available_pct:0.5,na_pct:0.18,cl_pct:0.18,k_pct:0.6,magnesium_pct:0.05,choline_mg_kg:1700,linoleic_acid_pct:1.25};
 const macroTestItems:Ingredient[]=[
- {...synthetic('macro-a','Macro A',10,3000,1),nutrients:{...macroNutrients,sid_threonine_pct:0.7}},
- {...synthetic('macro-b','Macro B',20,3000,1),nutrients:{...macroNutrients}}
+ {...synthetic('macro-a','Macro A',10,3000,1),sidSourceUrl:'https://example.org/test-sid-source',nutrients:{...macroNutrients,sid_threonine_pct:0.7}},
+ {...synthetic('macro-b','Macro B',20,3000,1),sidSourceUrl:'https://example.org/test-sid-source',nutrients:{...macroNutrients}}
 ];
 const macroBalanced=optimizeLeastCost(macroTestItems,100,macroRequirements,macroRequirements.map((x)=>x.key));
 assert.equal(macroBalanced.status,'optimal','the optimizer must enforce macro minerals, choline and linoleic acid when their matrices are complete');
@@ -405,8 +405,14 @@ assert.ok(unsourcedAudit.warnings.some((warning)=>warning.includes('لا تحم�
 
 const unverifiedIngredientAudit = auditFormula(
  [{ingredientId:'macro-a',kg:100}],
- [{...macroTestItems[0],sourceUrl:'',nutrientMeta:undefined}],
+ [{...macroTestItems[0],sourceUrl:'https://example.org/general-feed-matrix',sidSourceUrl:undefined,nutrientMeta:undefined}],
  [{key:'sid_lysine_pct',label:'SID Lys',labelEn:'SID Lys',unit:'%',value:1,kind:'minimum',source:'Test source',sourceUrl:'https://example.org/source'}],undefined,100
 );
-assert.deepEqual(unverifiedIngredientAudit.rows[0].unverifiedIngredients,['Macro A']);
+assert.deepEqual(unverifiedIngredientAudit.rows[0].unverifiedIngredients,['Macro A'],'a general ingredient URL must not verify SID values without a SID-specific source URL');
 assert.ok(unverifiedIngredientAudit.warnings.some((warning)=>warning.includes('بلا رابط مصدر')));
+const sidSpecificSourceAudit = auditFormula(
+ [{ingredientId:'macro-a',kg:100}],
+ [{...macroTestItems[0],sourceUrl:'',nutrientMeta:undefined,sidSourceUrl:'https://example.org/sid-only'}],
+ [{key:'sid_lysine_pct',label:'SID Lys',labelEn:'SID Lys',unit:'%',value:1,kind:'minimum'}],undefined,100
+);
+assert.deepEqual(sidSpecificSourceAudit.rows[0].unverifiedIngredients,[],'a SID-specific source URL must verify SID data even without a general ingredient URL');
