@@ -48,6 +48,10 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
   const [feedCrudeProteinPct, setFeedCrudeProteinPct] = useState('20');
   const [proteinDigestibilityPct, setProteinDigestibilityPct] = useState('');
   const [proteinDigestibilitySource, setProteinDigestibilitySource] = useState('');
+  const [measuredNitrogenExcretedG, setMeasuredNitrogenExcretedG] = useState('');
+  const [nitrogenMeasurementSource, setNitrogenMeasurementSource] = useState('');
+  const [nitrogenMeasurementDays, setNitrogenMeasurementDays] = useState('');
+  const [nitrogenMeasurementBirdCount, setNitrogenMeasurementBirdCount] = useState('');
   const [curveSex, setCurveSex] = useState<FeedCurveSex>('as_hatched');
   const [birdCount, setBirdCount] = useState('1000');
   const [energyModel, setEnergyModel] = useState<EnergyModel>('kleiber');
@@ -98,6 +102,8 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
     restoreString('eggProteinPct', setEggProteinPct); restoreString('eggProteinEfficiencyPct', setEggProteinEfficiencyPct);
     restoreString('growthProteinScope', (v) => setGrowthProteinScope(v as GrowthProteinScope));
     restoreString('proteinDigestibilityPct', setProteinDigestibilityPct); restoreString('proteinDigestibilitySource', setProteinDigestibilitySource);
+    restoreString('measuredNitrogenExcretedG', setMeasuredNitrogenExcretedG); restoreString('nitrogenMeasurementSource', setNitrogenMeasurementSource);
+    restoreString('nitrogenMeasurementDays', setNitrogenMeasurementDays); restoreString('nitrogenMeasurementBirdCount', setNitrogenMeasurementBirdCount);
     restoredModelState.current = true;
     skipInitialSave.current = true;
   }, [modelStateReady]);
@@ -111,7 +117,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
       growthEfficiencyPct, eggWeightG, layingRatePct, eggNetEnergyKcal, eggReferenceWeightG,
       eggEnergyEfficiencyPct, maintenanceProteinCoefficient, growthProteinEfficiencyPct, featherDepositionG,
       featherProteinPct, featherEfficiencyPct, eggProteinPct, eggProteinEfficiencyPct, growthProteinScope,
-      proteinDigestibilityPct, proteinDigestibilitySource,
+      proteinDigestibilityPct, proteinDigestibilitySource, measuredNitrogenExcretedG, nitrogenMeasurementSource, nitrogenMeasurementDays, nitrogenMeasurementBirdCount,
     });
   }, [modelStateReady, birdType, profileId, ageDays, currentWeightG, targetWeightG, daysToTarget, previousWeightG,
     daysBetweenWeights, gainBasis, projectionDays, feedIntakeG, feedCrudeProteinPct, curveSex, birdCount,
@@ -119,7 +125,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
     growthEfficiencyPct, eggWeightG, layingRatePct, eggNetEnergyKcal, eggReferenceWeightG,
     eggEnergyEfficiencyPct, maintenanceProteinCoefficient, growthProteinEfficiencyPct, featherDepositionG,
     featherProteinPct, featherEfficiencyPct, eggProteinPct, eggProteinEfficiencyPct, growthProteinScope,
-    proteinDigestibilityPct, proteinDigestibilitySource]);
+    proteinDigestibilityPct, proteinDigestibilitySource, measuredNitrogenExcretedG, nitrogenMeasurementSource, nitrogenMeasurementDays, nitrogenMeasurementBirdCount]);
 
 
   const profile = REQUIREMENT_PROFILES.find((item) => item.id === profileId) ?? null;
@@ -212,6 +218,9 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
         eggProteinDepositedGDay: birdType === 'layer' ? protein?.eggDepositedGDay ?? null : null,
         eggProteinEfficiencyPct: Number(eggProteinEfficiencyPct),
         proteinDigestibilityPct: proteinDigestibilitySource.trim() ? numberValue(proteinDigestibilityPct) : null,
+        measuredNitrogenExcretedGDay: nitrogenMeasurementSource.trim() ? numberValue(measuredNitrogenExcretedG) : null,
+        nitrogenMeasurementSource, nitrogenMeasurementDays: numberValue(nitrogenMeasurementDays),
+        nitrogenMeasurementBirdCount: numberValue(nitrogenMeasurementBirdCount),
       }) : null;
   const targetGain = weightG !== null && targetG !== null && targetDays !== null && targetDays > 0
     ? (targetG - weightG) / targetDays
@@ -466,6 +475,18 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
           <label style={labelStyle}>مصدر معامل الهضم / رقم التحليل
             <input style={inputStyle} value={proteinDigestibilitySource} onChange={(event) => setProteinDigestibilitySource(event.target.value)} placeholder="المصدر أو رقم تقرير المعمل" />
           </label>
+          <label style={labelStyle}>النيتروجين في إجمالي الفضلات المختلطة (g N/طائر/يوم)
+            <input style={inputStyle} type="number" min="0" step="any" value={measuredNitrogenExcretedG} onChange={(event) => setMeasuredNitrogenExcretedG(event.target.value)} placeholder="قيمة تحليل/جمع فعلي فقط" />
+          </label>
+          <label style={labelStyle}>طريقة القياس / مصدر التحليل
+            <input style={inputStyle} value={nitrogenMeasurementSource} onChange={(event) => setNitrogenMeasurementSource(event.target.value)} placeholder="طريقة جمع الزرق وتحليل N" />
+          </label>
+          <label style={labelStyle}>مدة جمع العينات (يوم)
+            <input style={inputStyle} type="number" min="1" step="1" value={nitrogenMeasurementDays} onChange={(event) => setNitrogenMeasurementDays(event.target.value)} />
+          </label>
+          <label style={labelStyle}>عدد الطيور المقاسة
+            <input style={inputStyle} type="number" min="1" step="1" value={nitrogenMeasurementBirdCount} onChange={(event) => setNitrogenMeasurementBirdCount(event.target.value)} />
+          </label>
         </div>
         {currentFormulaCrudeProteinPct === null && <label style={labelStyle}>نسبة CP في العلف (%) – إدخال يدوي
           <input style={inputStyle} type="number" min="0" max="100" step="any" value={feedCrudeProteinPct} onChange={(event) => setFeedCrudeProteinPct(event.target.value)} />
@@ -479,9 +500,10 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
           <article className="feed-needs-result"><span>البروتين المترسب المقدر للقطيع</span><strong>{fmt((proteinBalance?.growthProteinRetainedGDay??0)*(birds??0))} g/day</strong><small>لا يساوي البروتين الغذائي المطلوب</small></article>
           <article className="feed-needs-result"><span>الفرق الحسابي للقطيع</span><strong>{fmt((proteinBalance?.arithmeticDifferenceGDay??0)*(birds??0))} g/day</strong><small>ليس نيتروجينًا مطروحًا أو بروتين زرق</small></article>
           <article className="feed-needs-result"><span>البروتين غير المهضوم</span><strong>{proteinBalance?.undigestedProteinGDay === null || proteinBalance?.undigestedProteinGDay === undefined ? 'غير متاح' : fmt(proteinBalance.undigestedProteinGDay)+' g/day'}</strong><small>لا يحسب إلا بمعامل هضم موثق.</small></article>
-          <article className="feed-needs-result"><span>النيتروجين المطروح / المحتجز فعليًا</span><strong>غير متاح</strong><small>يتطلب تحليل النيتروجين في العلف والزرق وقياس الاحتجاز.</small></article>
+          <article className="feed-needs-result"><span>النيتروجين في الفضلات المقاس</span><strong>{fmt(proteinBalance?.nitrogenExcretedMeasuredGDay)} g N/طائر/يوم</strong><small>{proteinBalance?.nitrogenBalanceComplete ? 'قياس مدخل مع بيانات العينة' : 'غير متاح دون قياس موثق'}</small></article>
+          <article className="feed-needs-result"><span>النيتروجين المحتجز ظاهريًا</span><strong>{fmt(proteinBalance?.nitrogenRetainedMeasuredGDay)} g N/طائر/يوم</strong><small>N المتناول − N في الفضلات؛ يشمل احتجاز الجسم والمنتجات</small></article>
         </div>
-        <div className="feed-needs-note"><Info size={17}/><span><b>تنبيه:</b> الفرق الحسابي لا يمثل البروتين الخارج في الروث ولا البروتين المفقود. لا يمكن تحديد غير المهضوم أو النيتروجين المطروح من هذه البيانات وحدها.</span></div>
+        <div className="feed-needs-note"><Info size={17}/><span><b>تنبيه:</b> الفرق الحسابي لا يمثل البروتين الخارج في الروث ولا البروتين المفقود. النيتروجين في فضلات الطيور يمثل الزرق المختلط (البرازي واليوريني)، ولا يُسمى بروتينًا غير مهضوم. لا يعتمد ميزان النيتروجين إلا مع مصدر وطريقة ومدة وعدد طيور للقياس.</span></div>
         {proteinBalance?.warnings.map((warning,index)=><p className="feed-reference-note" key={index}>{warning}</p>)}
         <p className="feed-reference-note">مثال تحقق: 60 g علف × 20% CP = 12 g CP متناول؛ وإذا كان النمو 5 g/day ونسبة البروتين 18% يصبح الترسيب 0.9 g والفرق الحسابي 11.1 g فقط، وليس فاقدًا في الزرق.</p>
       </section>
