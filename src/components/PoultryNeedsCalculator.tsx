@@ -12,7 +12,7 @@ import {
 } from '../utils/poultryNeedsModels';
 
 type Props = {
-  onApplyOfficialPhase: (profileId: string, phaseId: string, dailyBatchKg: number | null) => void;
+  onApplyOfficialPhase: (profileId: string, phaseId: string, dailyBatchKg: number | null, destination?: 'formula' | 'requirements') => void;
 };
 
 type BirdType = 'broiler' | 'layer';
@@ -377,9 +377,14 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
             <div className="feed-source-notice">
               <strong>{profile.label} · {phaseInfo.phase.label} · {phaseInfo.phase.age}</strong>
               <p>المرجع: {profile.reference} · الإصدار: {profile.edition}. الأرقام التالية تركيزات رسمية/مرجعية كما سجلها ملف المتطلبات داخل الموقع؛ وليست ناتجة من نموذج BMR.</p>
-              <button type="button" className="feed-primary-btn" onClick={() => onApplyOfficialPhase(profile.id, phaseInfo.phase.id, dailyBatchKg)}>
-                <ArrowRight size={16} /> انقل السلالة والمرحلة وكمية علف اليوم إلى مُركّب العلائق
-              </button>
+              <div className="feed-actions-inline">
+                <button type="button" className="feed-primary-btn" onClick={() => onApplyOfficialPhase(profile.id, phaseInfo.phase.id, dailyBatchKg, 'formula')}>
+                  <ArrowRight size={16} /> انقل المرحلة إلى مُركّب العلائق
+                </button>
+                <button type="button" className="feed-secondary-btn" onClick={() => onApplyOfficialPhase(profile.id, phaseInfo.phase.id, dailyBatchKg, 'requirements')}>
+                  قارن الاحتياجات بالتركيبة الحالية
+                </button>
+              </div>
             </div>
             <div className="feed-table-wrap">
               <table className="feed-table">
