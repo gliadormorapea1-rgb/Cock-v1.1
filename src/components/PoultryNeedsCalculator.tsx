@@ -311,7 +311,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
           <article className="feed-needs-result"><span>الطاقة المحتجزة يوميًا في البيض</span><strong>{fmt(eggEnergy?.netEnergyRetainedKcalDay)} kcal/day</strong><small>الطاقة الصافية × معدل الإنتاج</small></article>
           <article className="feed-needs-result"><span>الطاقة الغذائية لإنتاج البيض</span><strong>{fmt(eggEnergy?.dietaryEnergyKcalDay)} kcal/day</strong><small>الطاقة المحتجزة ÷ كفاءة الاستخدام</small></article>
         </div>
-        <p className="feed-reference-note">قيمة 86 kcal هي افتراض المحاضرة لبيضة مرجعية وزنها 56 g، وليست قيمة ثابتة لكل البيض. غيّر وزن البيضة والطاقة المرجعية ومعدل الإنتاج حسب بيانات القطيع والمصدر.</p>
+        <p className="feed-reference-note">قيمة 86 kcal هي افتراض المحاضرة لبيضة مرجعية وزنها 56 g، وليست قيمة ثابتة لكل البيض. تعديلها حسب وزن البيضة هنا يتم بالتناسب الخطي مع الكتلة، وهو افتراض تعليمي صريح وليس معادلة رسمية عامة. غيّر وزن البيضة والطاقة المرجعية ومعدل الإنتاج حسب بيانات القطيع والمصدر.</p>
       </section>
 
       <section className="feed-panel">
