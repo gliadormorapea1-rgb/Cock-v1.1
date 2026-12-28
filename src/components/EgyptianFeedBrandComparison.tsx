@@ -41,6 +41,8 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
  useEffect(()=>{try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setProducts(parsed);}}catch{}},[]);
  useEffect(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(products));}catch{}},[products]);
  const currentDeficits=useMemo(()=>requirements.filter(r=>r.kind==='minimum'||r.kind==='range').map(r=>{const actual=analysis.nutrients[r.key]?.value??null;const short=actual===null?null:r.value-actual;const high=actual!==null&&r.max!==undefined?actual-r.max:null;return {...r,actual,short,high,status:actual===null?'missing':short!==null&&short>0.0001?'low':high!==null&&high>0.0001?'high':'ok'};}),[requirements,analysis]);
+ const requiredForPhase=requirements.filter(r=>r.kind==='minimum'||r.kind==='range');
+ const bestValueProduct=products.filter(p=>p.phase===phaseLabel&&requiredForPhase.every(r=>{const v=p.values[r.key];return v!==undefined&&v>=r.value-0.0001&&(r.max===undefined||v<=r.max+0.0001);})).sort((a,b)=>a.price-b.price)[0]??null;
  const add=()=>{
   const p=Number(price);if(!company.trim()||!product.trim()||!Number.isFinite(p)||p<=0||!source.trim()){return;}
   const numeric:Partial<Record<NutrientKey,number>>={};
@@ -52,6 +54,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
  return <section className="feed-panel feed-brand-compare">
   <div className="feed-panel-heading"><div><h2>مقارنة عليقتك بالأعلاف التجارية المصرية</h2><p>أدخل بيانات بطاقة العلف أو شهادة التحليل وسعر الطن لنفس المرحلة؛ المقارنة لا تفترض تركيبات أو أسعارًا غير موثقة.</p></div><button className="feed-secondary-btn" onClick={()=>setShowForm(x=>!x)}>{showForm?'إغلاق':'إضافة منتج شركة'}</button></div>
   <div className="feed-brand-summary"><div><span>عليقتك الحالية</span><strong>{analysis.costPerKg===null?'التكلفة غير مكتملة':analysis.costPerKg.toFixed(2)+' ج.م/كجم'}</strong><small>{formulaName} · {phaseLabel}</small></div><div><span>نقاط النقص أو عدم اكتمال البيانات</span><strong>{currentDeficits.filter(x=>x.status!=='ok').length}</strong><small>من {currentDeficits.length} قيدًا غذائيًا</small></div><div><span>منتجات شركات مسجلة</span><strong>{products.length}</strong><small>بيانات مدخلة يدويًا وموثقة بالمصدر</small></div></div>
+  <div className="feed-brand-best"><strong>أفضل قيمة بين المنتجات المسجلة المطابقة لكل الاحتياجات:</strong> {bestValueProduct?bestValueProduct.company+' — '+bestValueProduct.product+' · '+bestValueProduct.price.toLocaleString('en')+' ج.م/طن':'لا يمكن تحديد فائز بعد؛ أضف بيانات كاملة لمنتج من نفس المرحلة، ولن نعتبر البيانات الناقصة مطابقة.'}</div>
   {showForm?<div className="feed-brand-entry">
    <div className="feed-settings-grid">
     <label>اسم الشركة<input list="egypt-feed-brand-options" value={company} onChange={e=>setCompany(e.target.value)} placeholder="اختر أو اكتب اسم الشركة"/><datalist id="egypt-feed-brand-options">{BRAND_SOURCES.map(b=><option key={b.name} value={b.name}/>)}</datalist></label>
@@ -81,7 +84,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
    </article>;
   })}</div>}
   <div className="feed-brand-gaps"><h3>إيه الناقص أو الزائد في عليقتك؟</h3><div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الحالة</th><th>البيانات الناقصة</th></tr></thead><tbody>{currentDeficits.map(r=><tr key={r.key}><td>{r.label}</td><td>{r.value}{r.max!==undefined?'–'+r.max:''} {r.unit}</td><td>{r.actual===null?'غير محسوب':r.actual.toFixed(4)}</td><td>{r.status==='ok'?'محقق':r.status==='low'?'ناقص':r.status==='high'?'أعلى من الحد':'بيانات غير كافية'}</td><td>{analysis.nutrients[r.key]?.missingIngredients.join('، ')||'—'}</td></tr>)}</tbody></table></div></div>
-  <div className="feed-brand-optimization"><div><h3>تقليل التكلفة مع الحفاظ على الجودة</h3><p>سيعيد المحرك تركيب العليقة بأقل تكلفة وفق القيود الغذائية التي اخترتها، وحدود الإضافة، والأسعار، والبيانات الموثقة. لن يخفض قيدًا غذائيًا أو يتجاوز حد خامة لإظهار توفير وهمي.</p></div><button className="feed-optimize-btn" onClick={onOptimize}>إعادة تحسين العليقة بأقل تكلفة</button></div>
+  <div className="feed-brand-optimization"><div><h3>تقليل التكلفة مع الحفاظ على الجودة</h3><p>سيعيد المحرك تركيب العليقة بأقل تكلفة مع فرض جميع الاحتياجات الغذائية المسجلة للمرحلة (وليس القيود المختارة فقط)، وحدود الإضافة، والأسعار، والبيانات الموثقة. إذا نقصت بيانات عنصر أساسي سيتوقف بدل خفض الجودة.</p></div><button className="feed-optimize-btn" onClick={onOptimize}>إعادة التحسين مع كل الاحتياجات</button></div>
   <p className="feed-reference-note">المقارنة العادلة تحتاج نفس السلالة والمرحلة ونفس أساس التحليل. لا نعلن منتجًا «أفضل قيمة» إلا إذا اكتملت بيانات القيود الغذائية المطلوبة وكان مطابقًا لها؛ ثم نقارن تكلفة الكيلو. بيانات بطاقة المنتج تحفظ في هذا المتصفح فقط حاليًا.</p>
  </section>;
 };
