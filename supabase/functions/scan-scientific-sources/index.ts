@@ -1,0 +1,104 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+type Source = {
+  id: string; name: string; category: string; url: string; cadence_hours: number;
+  etag: string | null; last_modified: string | null; content_fingerprint: string | null;
+  last_checked_at: string | null;
+};
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-scan-token",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+async function fingerprint(response: Response): Promise<string> {
+  const body = await response.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", body);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+Deno.serve(async (request: Request) => {
+  if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (request.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers: cors });
+
+  const expectedToken = Deno.env.get("SCIENTIFIC_SCAN_TOKEN");
+  const suppliedToken = request.headers.get("x-scan-token");
+  if (!expectedToken || !suppliedToken || suppliedToken !== expectedToken) {
+    return Response.json({ error: "Unauthorized scheduled scan." }, { status: 401, headers: cors });
+  }
+
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return Response.json({ error: "Server configuration is incomplete." }, { status: 500, headers: cors });
+  const admin = createClient(url, key, { auth: { persistSession: false } });
+  const { data: sources, error } = await admin.from("scientific_data_sources")
+    .select("id,name,category,url,cadence_hours,etag,last_modified,content_fingerprint,last_checked_at")
+    .eq("enabled", true).limit(100);
+  if (error) return Response.json({ error: error.message }, { status: 500, headers: cors });
+
+  const now = Date.now();
+  const results: Array<{ source: string; status: string; message?: string }> = [];
+  for (const source of (sources ?? []) as Source[]) {
+    if (source.last_checked_at && now - new Date(source.last_checked_at).getTime() < source.cadence_hours * 3600000) {
+      results.push({ source: source.id, status: "not_due" });
+      continue;
+    }
+    const startedAt = new Date().toISOString();
+    let runId: string | null = null;
+    try {
+      const { data: run, error: runError } = await admin.from("scientific_update_runs")
+        .insert({ source_id: source.id, status: "running", started_at: startedAt }).select("id").single();
+      if (runError) throw runError;
+      runId = run.id;
+
+      const headers = new Headers({ "User-Agent": "CockScientificSourceMonitor/1.0", "Accept": "text/html,application/pdf,application/rss+xml,application/xml;q=0.9,*/*;q=0.8" });
+      if (source.etag) headers.set("If-None-Match", source.etag);
+      if (source.last_modified) headers.set("If-Modified-Since", source.last_modified);
+      const response = await fetch(source.url, { headers, redirect: "follow", signal: AbortSignal.timeout(25000) });
+      const checkedAt = new Date().toISOString();
+
+      if (response.status === 304) {
+        await admin.from("scientific_data_sources").update({ last_checked_at: checkedAt, last_http_status: 304, last_error: null }).eq("id", source.id);
+        await admin.from("scientific_update_runs").update({ status: "unchanged", finished_at: checkedAt, http_status: 304, message: "HTTP validators report no change." }).eq("id", runId);
+        results.push({ source: source.id, status: "unchanged" });
+        continue;
+      }
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const nextFingerprint = await fingerprint(response.clone());
+      const changed = Boolean(source.content_fingerprint && source.content_fingerprint !== nextFingerprint);
+      const etag = response.headers.get("etag");
+      const lastModified = response.headers.get("last-modified");
+      await admin.from("scientific_data_sources").update({
+        last_checked_at: checkedAt, last_http_status: response.status, etag: etag ?? source.etag,
+        last_modified: lastModified ?? source.last_modified, content_fingerprint: nextFingerprint,
+        last_changed_at: changed ? checkedAt : undefined, last_error: null,
+      }).eq("id", source.id);
+
+      if (changed) {
+        await admin.from("scientific_staged_updates").insert({
+          source_id: source.id, run_id: runId, entity_type: source.category === "ingredients" ? "ingredient" :
+            source.category === "requirements" ? "requirement_profile" : source.category === "prices" ? "market_price" :
+            source.category === "premix_medicines" ? "premix" : source.category === "diseases" ? "disease" : "growth_guide",
+          entity_key: null, field_key: null, old_value: null, proposed_value: null,
+          source_url: source.url, source_fingerprint: nextFingerprint, confidence: null,
+          review_status: "pending",
+          review_note: "تم رصد تغير في محتوى المصدر. يلزم استخراج التغييرات العلمية والتحقق منها قبل تعديل بيانات Cock.",
+        });
+      }
+      await admin.from("scientific_update_runs").update({
+        status: changed ? "change_detected" : "unchanged", finished_at: checkedAt,
+        http_status: response.status, fingerprint: nextFingerprint,
+        message: changed ? "Content changed; staged for human review. No production data was modified." : "No content change detected.",
+      }).eq("id", runId);
+      results.push({ source: source.id, status: changed ? "change_detected" : "unchanged" });
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Unknown source monitor error";
+      const checkedAt = new Date().toISOString();
+      await admin.from("scientific_data_sources").update({ last_checked_at: checkedAt, last_error: message }).eq("id", source.id);
+      if (runId) await admin.from("scientific_update_runs").update({ status: "failed", finished_at: checkedAt, message }).eq("id", runId);
+      results.push({ source: source.id, status: "failed", message });
+    }
+  }
+  return Response.json({ checked: results.length, results }, { headers: cors });
+});

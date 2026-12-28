@@ -1,0 +1,28 @@
+name: Monitor scientific data sources
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check configured source registry
+        env:
+          SUPABASE_URL: https://psmhgpkgjjmltswwlyvj.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_NdzcBlWDvNZyn2LJX4VFLQ_s3gK01cx
+          SCIENTIFIC_SCAN_TOKEN: ${{ secrets.SCIENTIFIC_SCAN_TOKEN }}
+        run: |
+          test -n "$SCIENTIFIC_SCAN_TOKEN"
+          curl --fail-with-body --silent --show-error \
+            -X POST "$SUPABASE_URL/functions/v1/scan-scientific-sources" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" \
+            -H "x-scan-token: $SCIENTIFIC_SCAN_TOKEN" \
+            -d '{}'

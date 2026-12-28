@@ -1,0 +1,88 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, BookOpenCheck, Clock3, Database, ExternalLink, FileClock, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { getSupabaseClient } from '../lib/supabase';
+
+type Source = {
+  id: string; name: string; category: string; source_type: string; url: string;
+  region: string; cadence_hours: number; trust_level: string; enabled: boolean;
+  last_checked_at: string | null; last_changed_at: string | null; last_http_status: number | null; last_error: string | null;
+};
+type Run = { id: string; source_id: string | null; started_at: string; status: string; message: string | null };
+type Staged = { id: string; source_id: string; entity_type: string; detected_at: string; review_status: string; review_note: string | null };
+
+const categories = [
+  { id: 'ingredients', title: 'الخامات العلفية', cadence: 'أسبوعي', detail: 'Feedipedia وINRAE-CIRAD-AFZ؛ القيم الغذائية وAMEn وSID والمعادن ومخاطر الخامات.' },
+  { id: 'requirements', title: 'احتياجات السلالات', cadence: 'أسبوعي', detail: 'أدلة Ross وCobb وأي إصدار رسمي جديد حسب السلالة والعمر.' },
+  { id: 'prices', title: 'أسعار السوق المصري', cadence: 'يومي / أسبوعي', detail: 'نشرات حكومية وعروض سوقية منفصلة مع تاريخ السعر والمصدر والمنشأ.' },
+  { id: 'premix_medicines', title: 'البريمكس والإضافات والأدوية', cadence: 'أسبوعي', detail: 'نشرات الشركات وTDS وCOA ومعدلات الاستخدام وفترات السحب.' },
+  { id: 'diseases', title: 'الأمراض والتشخيص', cadence: 'أسبوعي', detail: 'WOAH وFAO والجهات الرسمية والأبحاث؛ أي تغيير علاجي أو تشخيصي يحتاج مراجعة.' },
+  { id: 'performance', title: 'النمو والأداء الإنتاجي', cadence: 'أسبوعي', detail: 'أوزان العمر واستهلاك العلف وFCR والنفوق وأدلة البياض الرسمية.' },
+];
+const categoryLabel = (id: string) => categories.find((x) => x.id === id)?.title ?? id;
+const dateLabel = (value: string | null) => value ? new Date(value).toLocaleString('ar-EG') : 'لم يتم الفحص بعد';
+
+export const ScientificUpdatesPage: React.FC = () => {
+  const client = getSupabaseClient();
+  const [sources, setSources] = useState<Source[]>([]);
+  const [runs, setRuns] = useState<Run[]>([]);
+  const [staged, setStaged] = useState<Staged[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [authenticated, setAuthenticated] = useState(false);
+
+  const load = async () => {
+    if (!client) { setError('الاتصال بقاعدة البيانات السحابية غير مضبوط في هذه النسخة.'); setLoading(false); return; }
+    setLoading(true); setError('');
+    const [sourceResult, runResult, stagedResult, session] = await Promise.all([
+      client.from('scientific_data_sources').select('*').order('category').order('name'),
+      client.from('scientific_update_runs').select('id,source_id,started_at,status,message').order('started_at', { ascending: false }).limit(12),
+      client.from('scientific_staged_updates').select('id,source_id,entity_type,detected_at,review_status,review_note').order('detected_at', { ascending: false }).limit(30),
+      client.auth.getSession(),
+    ]);
+    setAuthenticated(Boolean(session.data.session));
+    if (sourceResult.error) setError(sourceResult.error.message.includes('does not exist') ? 'قاعدة التحديثات لم تُنشأ بعد. يلزم تطبيق ملف Migration الخاص بمركز التحديثات على Supabase.' : sourceResult.error.message);
+    else setSources((sourceResult.data ?? []) as Source[]);
+    if (!runResult.error) setRuns((runResult.data ?? []) as Run[]);
+    if (!stagedResult.error) setStaged((stagedResult.data ?? []) as Staged[]);
+    setLoading(false);
+  };
+  useEffect(() => { void load(); }, []);
+
+  const counts = useMemo(() => ({
+    enabled: sources.filter((x) => x.enabled).length,
+    pending: staged.filter((x) => x.review_status === 'pending').length,
+    failed: runs.filter((x) => x.status === 'failed').length,
+  }), [sources, staged, runs]);
+
+  return <div className="page-container scientific-updates-page">
+    <Link to="/" className="admin-back-link"><ArrowRight size={16}/> العودة للرئيسية</Link>
+    <header className="scientific-updates-header">
+      <div><span className="admin-eyebrow">إدارة البيانات والمراجع</span><h1>مركز التحديثات العلمية</h1>
+        <p>متابعة المصادر المتغيرة، ورصد الإصدارات الجديدة، وتجهيز التعديلات للمراجعة قبل اعتمادها في قواعد Cock.</p></div>
+      <button className="feed-secondary-btn" onClick={() => void load()} disabled={loading}><RefreshCw size={16}/> تحديث الحالة</button>
+    </header>
+    <div className="scientific-updates-stats">
+      <article><Database/><strong>{counts.enabled}</strong><span>مصدر مفعّل</span></article>
+      <article><BookOpenCheck/><strong>{counts.pending}</strong><span>تحديث ينتظر المراجعة</span></article>
+      <article><TriangleAlert/><strong>{counts.failed}</strong><span>فحص فاشل ضمن آخر 12 فحصًا</span></article>
+    </div>
+    {error && <div className="scientific-updates-notice"><TriangleAlert size={18}/><span>{error}</span></div>}
+    <section className="scientific-updates-categories"><h2>أنظمة المتابعة الستة</h2><div className="scientific-updates-grid">
+      {categories.map((item) => <article key={item.id}><div><h3>{item.title}</h3><span>{item.cadence}</span></div><p>{item.detail}</p><small>{sources.filter((s) => s.category === item.id).length} مصدر مسجل</small></article>)}
+    </div></section>
+    <section className="scientific-updates-sources"><h2>سجل المصادر الخارجية</h2>
+      {loading ? <p>جارٍ تحميل المصادر...</p> : sources.length === 0 ? <p>لا توجد مصادر متاحة حتى الآن.</p> :
+        <div className="scientific-updates-table-wrap"><table><thead><tr><th>المصدر</th><th>النظام</th><th>المنطقة</th><th>الثقة</th><th>دورية الفحص</th><th>آخر فحص</th><th>الحالة</th></tr></thead><tbody>
+          {sources.map((source) => <tr key={source.id}><td><a href={source.url} target="_blank" rel="noreferrer">{source.name}<ExternalLink size={12}/></a></td><td>{categoryLabel(source.category)}</td><td>{source.region}</td><td>{source.trust_level === 'high' ? 'موثوق' : source.trust_level === 'medium' ? 'متوسط' : 'استرشادي'}</td><td>{source.cadence_hours < 48 ? 'كل ' + source.cadence_hours + ' ساعة' : 'كل ' + Math.round(source.cadence_hours / 24) + ' يوم'}</td><td>{dateLabel(source.last_checked_at)}</td><td>{source.last_error ? <span className="scientific-status-error">{source.last_error}</span> : source.last_http_status ? 'متاح · HTTP ' + source.last_http_status : 'بانتظار أول فحص'}</td></tr>)}
+        </tbody></table></div>}
+    </section>
+    <section className="scientific-updates-review"><h2><FileClock size={20}/> التحديثات المكتشفة</h2>
+      {!authenticated ? <p>سجّل الدخول لعرض تفاصيل سجل الفحوصات والتحديثات المقترحة؛ قائمة المصادر العامة تظل ظاهرة.</p> :
+        staged.length === 0 ? <p>لا توجد تغييرات مرصودة حتى الآن. أول فحص يبني بصمة مرجعية، وبعدها تُسجل أي تغييرات جديدة للمراجعة.</p> :
+        <div className="scientific-updates-table-wrap"><table><thead><tr><th>المصدر</th><th>نوع البيانات</th><th>تاريخ الرصد</th><th>حالة المراجعة</th><th>ملاحظة</th></tr></thead><tbody>{staged.map((item) => <tr key={item.id}><td>{sources.find((s) => s.id === item.source_id)?.name ?? item.source_id}</td><td>{item.entity_type}</td><td>{dateLabel(item.detected_at)}</td><td>{item.review_status === 'pending' ? 'بانتظار المراجعة' : item.review_status}</td><td>{item.review_note}</td></tr>)}</tbody></table></div>}
+    </section>
+    <section className="scientific-updates-runs"><h2><Clock3 size={20}/> آخر عمليات الفحص</h2>{runs.length ? runs.map((run) => <article key={run.id}><strong>{sources.find((s) => s.id === run.source_id)?.name ?? run.source_id ?? 'مصدر غير معروف'}</strong><span>{dateLabel(run.started_at)}</span><span>{run.status}</span><p>{run.message}</p></article>) : <p>لا توجد عمليات فحص مسجلة.</p>}</section>
+    <div className="scientific-updates-safety"><ShieldCheck/><p><strong>قاعدة الأمان العلمي:</strong> الفحص التلقائي يرصد تغيّر صفحات المصدر فقط. لا يغيّر أي قيمة غذائية أو سعر أو جرعة أو توصية علاجية تلقائيًا. يلزم استخراج القيمة الجديدة ومقارنتها بالمصدر الأصلي ومراجعتها واعتمادها؛ ثم يُحفظ الإصدار السابق والجديد في سجل تاريخي.</p></div>
+  </div>;
+};

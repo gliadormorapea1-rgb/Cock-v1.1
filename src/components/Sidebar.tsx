@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   Bookmark, BookOpenText, CheckCircle2, ChevronDown, ChevronLeft, FileText,
   Home, Search, Star, Image as ImageIcon, ShieldCheck, Stethoscope,
-  BrainCircuit, MessageCircle, Sparkles, Wheat, Beef, Bird, Activity,
+  BrainCircuit, MessageCircle, Sparkles, Wheat, Beef, Bird, Activity, Database,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { normalizeArabic } from '../utils/arabic';
@@ -123,6 +123,7 @@ export const Sidebar: React.FC = () => {
           <Link to="/library" onClick={closeOnMobile} className={navClass('/library')}><FileText size={17}/><span>مكتبة المراجع PDF</span></Link>
           <Link to="/favorites" onClick={closeOnMobile} className={navClass('/favorites')}><Bookmark size={17}/><span>المفضلة وسجل القراءة</span></Link>
           {isPoultry && <Link to="/admin/images" onClick={closeOnMobile} className={navClass('/admin/images')}><ImageIcon size={17}/><span>إدارة الصور</span></Link>}
+          {isPoultry && <Link to="/admin/scientific-updates" onClick={closeOnMobile} className={navClass('/admin/scientific-updates')}><Database size={17}/><span>مركز التحديثات العلمية</span></Link>}
         </div>
       </nav>
     </aside>

@@ -1,2 +1,5 @@
 [functions.refresh-feed-market-prices]
 verify_jwt = false
+
+[functions.scan-scientific-sources]
+verify_jwt = false
