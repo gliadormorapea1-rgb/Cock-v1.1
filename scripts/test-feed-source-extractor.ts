@@ -38,4 +38,12 @@ const visibleDate=extractFeedComposition({source:"feedipedia",html:"<html><body>
 assert.equal(visibleDate.publicationDate,"2019-09-25");
 assert.equal(visibleDate.publishedDateKind,"modified");
 
+
+const forageCardHtml=`<html><body><h2>Maize silage, dry matter 25-30%</h2><div>28.2 Dry matter % as fed 7.2 Crude protein % DM 24.6 ADF % DM 46.1 NDF % DM 3.9 Ash % DM</div><h2>Maize silage, dry matter 30-35%</h2><div>32.5 Dry matter % as fed 6.9 Crude protein % DM 23.3 ADF % DM 44.3 NDF % DM 3.7 Ash % DM</div></body></html>`;
+const forageCards=extractFeedComposition({source:"feedipedia",html:forageCardHtml,sourceUrl:"https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables",region:"Maize silage, dry matter 30-35%"});
+assert.equal(forageCards.values.find(x=>x.fieldKey==="dm_pct")?.value,32.5);
+assert.ok(Math.abs((forageCards.values.find(x=>x.fieldKey==="cp_pct")?.value??0)-6.9*.325)<1e-9,"Feedipedia card-layout CP must convert from DM to as-fed");
+assert.ok(Math.abs((forageCards.values.find(x=>x.fieldKey==="adf_pct")?.value??0)-23.3*.325)<1e-9,"Feedipedia card-layout ADF must be extracted");
+assert.ok(Math.abs((forageCards.values.find(x=>x.fieldKey==="ndf_pct")?.value??0)-44.3*.325)<1e-9,"Feedipedia card-layout NDF must be extracted");
+
 console.log("Feed source extraction adapter tests passed.");
