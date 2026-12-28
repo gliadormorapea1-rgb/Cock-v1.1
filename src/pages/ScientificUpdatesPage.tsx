@@ -66,7 +66,7 @@ export const ScientificUpdatesPage: React.FC = () => {
     });
     if (invokeError) setExtractionNotice('فشل الاستخراج: ' + invokeError.message);
     else if (data?.error) setExtractionNotice('فشل الاستخراج: ' + data.error);
-    else setExtractionNotice('تم فحص ' + (data?.extractedCount ?? 0) + ' قيمة؛ ' + (data?.stagedCount ?? 0) + ' اختلافات تنتظر الاعتماد، و' + (data?.unchangedCount ?? 0) + ' قيمة مطابقة. لم تتغير المصفوفة النشطة.');
+    else setExtractionNotice('تم فحص ' + (data?.extractedCount ?? 0) + ' قيمة؛ ' + (data?.stagedCount ?? 0) + ' اختلافات تنتظر الاعتماد، و' + (data?.unchangedCount ?? 0) + ' قيمة مطابقة. ' + (data?.comparisonComplete ? 'المقارنة مكتملة مع مصفوفة المرجع.' : 'بعض القيم لم يتوفر لها مقابل حالي. ') + 'لم تتغير المصفوفة النشطة.');
     setExtracting(null);
     await load();
   };
