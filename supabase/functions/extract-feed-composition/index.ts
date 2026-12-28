@@ -23,8 +23,19 @@ Deno.serve(async(req:Request)=>{
  const source=body.source_id as FeedSource;
  if(!["feedipedia","inrae_feed_tables"].includes(source)||!body.ingredient_key||!body.source_page_url||!validSourceUrl(source,body.source_page_url))
   return Response.json({error:"Provide a supported source_id, ingredient_key and HTTPS source page on the matching official domain."},{status:400,headers:cors});
+ const {data:profile,error:profileError}=await admin.from("scientific_feed_extraction_profiles")
+  .select("feed_name,source_page_url,region").eq("source_id",source).eq("ingredient_key",body.ingredient_key)
+  .eq("source_page_url",body.source_page_url).eq("enabled",true).maybeSingle();
+ if(profileError||!profile)return Response.json({error:"No enabled approved extraction profile matches this source, ingredient and page."},{status:404,headers:cors});
+ if(authenticatedUser&&authData?.user){
+  const since=new Date(Date.now()-10*60*1000).toISOString();
+  const {count, error:rateError}=await admin.from("scientific_update_runs").select("id",{count:"exact",head:true})
+   .eq("requested_by",authData.user.id).gte("started_at",since);
+  if(rateError)return Response.json({error:rateError.message},{status:500,headers:cors});
+  if((count??0)>=5)return Response.json({error:"Extraction rate limit reached. Try again in 10 minutes."},{status:429,headers:cors});
+ }
  const startedAt=new Date().toISOString();
- const {data:run,error:runError}=await admin.from("scientific_update_runs").insert({source_id:source,status:"running",started_at:startedAt,message:"Structured feed nutrient extraction"}).select("id").single();
+ const {data:run,error:runError}=await admin.from("scientific_update_runs").insert({source_id:source,requested_by:authData?.user?.id??null,status:"running",started_at:startedAt,message:"Structured feed nutrient extraction"}).select("id").single();
  if(runError)return Response.json({error:runError.message},{status:500,headers:cors});
  try{
   const response=await fetch(body.source_page_url,{headers:{ "User-Agent":"CockScientificFeedExtractor/1.0 (scientific data provenance)","Accept":"text/html,application/xhtml+xml" },redirect:"follow",signal:AbortSignal.timeout(25000)});
@@ -32,7 +43,7 @@ Deno.serve(async(req:Request)=>{
   const finalUrl=response.url||body.source_page_url;if(!validSourceUrl(source,finalUrl))throw new Error("Source redirected outside the approved domain.");
   const buffer=await response.arrayBuffer();if(buffer.byteLength>MAX_BYTES)throw new Error("Source page exceeds 12 MB.");
   const html=new TextDecoder().decode(buffer);
-  const extraction=extractFeedComposition({source,html,sourceUrl:finalUrl,headers:response.headers,feedName:body.feed_name,region:body.region});
+  const extraction=extractFeedComposition({source,html,sourceUrl:finalUrl,headers:response.headers,feedName:profile.feed_name,region:profile.region});
   if(!extraction.values.length)throw new Error(extraction.warnings.join(" "));
   const staged=[];
   let unchangedCount=0;
