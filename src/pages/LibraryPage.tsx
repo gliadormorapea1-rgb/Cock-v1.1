@@ -165,17 +165,19 @@ export const LibraryPage: React.FC = () => {
         </div>
 
         <div className="library-card-actions" style={{ flexWrap: 'wrap' }}>
-          <Link
-            to={`/archive/${doc.id}`}
-            className="btn-primary library-action-btn"
-          >
-            <BookOpenText size={16} />
-            <span>النص المفرّغ والصور</span>
-          </Link>
+          {doc.hasArchive !== false && (
+            <Link
+              to={`/archive/${doc.id}`}
+              className="btn-primary library-action-btn"
+            >
+              <BookOpenText size={16} />
+              <span>النص المفرّغ والصور</span>
+            </Link>
+          )}
 
           <button
             type="button"
-            className="btn-outline library-action-btn"
+            className={`${doc.hasArchive === false ? 'btn-primary' : 'btn-outline'} library-action-btn`}
             onClick={() => setActiveDoc(doc)}
           >
             <Eye size={16} />
@@ -200,13 +202,13 @@ export const LibraryPage: React.FC = () => {
       <section className="hero-card library-hero">
         <div className="hero-kicker">
           <Sparkles size={15} />
-          <span>قسم جديد منظّم • جميع الملفات المرفقة في مكان واحد</span>
+          <span>قسم الدواجن فقط • مفصول تماماً عن مكتبة الإنتاج الحيواني</span>
         </div>
 
-        <h1 className="hero-title">مكتبة المراجع والملفات العلمية (PDF)</h1>
+        <h1 className="hero-title">مكتبة مراجع وملفات الدواجن (PDF)</h1>
         <p className="hero-subtitle">
-          تضم هذه المكتبة جميع المراجع والمحاضرات المرفقة مصنفةً حسب الموضوع مع فهرس داخلي لكل ملف
-          وإمكانية المعاينة المباشرة داخل التطبيق أو التحميل بصيغة PDF.
+          تضم هذه المكتبة جميع المراجع والمحاضرات الخاصة بالدواجن فقط، مصنفةً حسب الموضوع مع فهرس
+          داخلي لكل ملف وإمكانية البحث السريع والمعاينة المباشرة أو التحميل بصيغة PDF.
         </p>
 
         <div className="library-search-wrap">
@@ -214,10 +216,10 @@ export const LibraryPage: React.FC = () => {
           <input
             type="search"
             className="library-search-input"
-            placeholder="ابحث باسم المرض، اللقاح، الاختبار المخبري، أو محتوى الملف (مثل: IB، سالمونيلا، Deventer، PCR)..."
+            placeholder="ابحث في مراجع الدواجن (مثل: تغذية، طاقة، بروتين، IB، سالمونيلا، Deventer، PCR)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="البحث في مكتبة الملفات PDF"
+            aria-label="البحث في مكتبة ملفات الدواجن PDF"
           />
           {query && (
             <button

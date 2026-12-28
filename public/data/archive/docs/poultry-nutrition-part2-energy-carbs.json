@@ -1,0 +1,718 @@
+{
+  "id": "poultry-nutrition-part2-energy-carbs",
+  "order": 11,
+  "title": "تغذية الدواجن — الجزء الثاني: الكربوهيدرات والدهون والطاقة والماء",
+  "titleEn": "Poultry Nutrition Part 2: Carbohydrates, Lipids, Energy & Water",
+  "category": "nutrition",
+  "categories": [
+    "nutrition"
+  ],
+  "pdfUrl": "./assets/aistudio/s_1__1__1__1__1__1__1__1__1__1__1__1__1__1__1__1__1__1__1_-5_5a19bae0.pdf",
+  "numPages": 36,
+  "imagePages": 0,
+  "wordCount": 1068,
+  "headingsCount": 12,
+  "transcriptionNote": "تفريغ نصي منظم لمحتوى الصفحات 1–36 (تقابل ص 73–108 من الكتاب) — أ.د. ناجي السعيد أحمد عسكر.",
+  "pages": [
+    {
+      "page": 1,
+      "title": "الكربوهيدرات والألياف الخام (ص 73)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 46,
+      "sourceType": "curated",
+      "headings": [
+        "الكربوهيدرات والألياف الخام"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الكربوهيدرات في تغذية الدواجن (ص 73)"
+        },
+        {
+          "type": "text",
+          "text": "تقسم الكربوهيدرات في التحليل الغذائي إلى الألياف الخام (Crude Fiber) والكربوهيدرات الذائبة (مستخلص خالٍ من الآزوت NFE). يتم تقدير الألياف الخام بالغلي في حمض الكبريتيك H2SO4 بتركيز 1.25% ثم في هيدروكسيد الصوديوم NaOH بتركيز 1.25%."
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "title": "حدود الألياف الخام ودورها في منع الافتراس (ص 74)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 46,
+      "sourceType": "curated",
+      "headings": [
+        "حدود الألياف الخام"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "أهمية الألياف الخام وحدودها في علائق الدواجن"
+        },
+        {
+          "type": "text",
+          "text": "لا تتجاوز نسبة الألياف الخام عادة 7% في علائق الكتاكيت و10% في علائق الطيور البالغة، ولها دور هام في تنشيط حركة القناة الهضمية والوقاية من ظاهرة الافتراس (Cannibalism) ونقر الريش."
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "title": "الكربوهيدرات الذائبة NFE ومشتقاتها (ص 75)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 34,
+      "sourceType": "curated",
+      "headings": [
+        "الكربوهيدرات الذائبة"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الكربوهيدرات الذائبة ومشتقات السكريات"
+        },
+        {
+          "type": "text",
+          "text": "تشمل النشويات والسكريات الأحادية والثنائية (NFE)، ومشتقات مثل حمض الجلوكونيك (Gluconic acid) وحمض الجلوكورونيك (Glucoronic acid)، ومركبات مرتبطة بها مثل فيتامين C والإينوسيتول (Inositol)."
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "title": "دورة الكربوهيدرات في جسم الطائر (ص 76)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 24,
+      "sourceType": "curated",
+      "headings": [
+        "دورة الكربوهيدرات"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "دورة الكربوهيدرات"
+        },
+        {
+          "type": "text",
+          "text": "مسار تحول الجلوكوز إلى جليكوجين بالكبد والعضلات، والتحلل الجليكولي لإنتاج حمض البيروفيك والطاقة اللازمة للأنسجة."
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "title": "دورة كربس أو حمض الستريك (ص 77)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 33,
+      "sourceType": "curated",
+      "headings": [
+        "دورة كربس (حمض الستريك)"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "دورة كربس (Krebs / Citric Acid Cycle)"
+        },
+        {
+          "type": "text",
+          "text": "الأكسدة النهائية لأسيتيل مرافق الإنزيم أ (Acetyl-CoA) داخل الميتوكوندريا لإطلاق الطاقة الكيميائية في صورة ATP وثاني أكسيد الكربون وماء."
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "title": "الدهون والليبيدات وتصنيفها (ص 78)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 33,
+      "sourceType": "curated",
+      "headings": [
+        "الدهون وتصنيفها"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الدهون (Lipids) — التصنيف الكيميائي"
+        },
+        {
+          "type": "list",
+          "items": [
+            "دهون بسيطة (Simple lipids): الدهون والزيوت والشموع.",
+            "دهون مركبة (Compound lipids): الفوسفوليبيدات والجليكوليبيدات والليبوبروتينات.",
+            "دهون مشتقة (Derived lipids): الأحماض الدهنية والستيرولات مثل الكوليسترول."
+          ]
+        }
+      ]
+    },
+    {
+      "page": 7,
+      "title": "الأهمية التغذوية للدهون والفيتامينات الذائبة (ص 79)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 32,
+      "sourceType": "curated",
+      "headings": [
+        "أهمية الدهون في علائق الدواجن"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "القيمة الطاقية للدهون"
+        },
+        {
+          "type": "text",
+          "text": "تعطي الدهون طاقة تعادل 2.25 إلى 2.50 ضعف ما تعطيه الكربوهيدرات، وهي ضرورية لامتصاص الفيتامينات الذائبة في الدهون (A, D, E, K)."
+        }
+      ]
+    },
+    {
+      "page": 8,
+      "title": "الأحماض الدهنية الأساسية (ص 80)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 30,
+      "sourceType": "curated",
+      "headings": [
+        "الأحماض الدهنية الأساسية"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الأحماض الدهنية الأساسية (Essential Fatty Acids)"
+        },
+        {
+          "type": "text",
+          "text": "تشمل حمض اللينوليك (Linoleic) واللينولينيك (Linolenic) والأراكيدونيك (Arachidonic)، ولا يستطيع الطائر تخليقها بالكميات الكافية؛ لذلك يجب توفيرها في العليقة."
+        }
+      ]
+    },
+    {
+      "page": 9,
+      "title": "نسبة إضافة الدهون ومضادات الأكسدة (ص 81)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 42,
+      "sourceType": "curated",
+      "headings": [
+        "إضافة الدهون في علائق التسمين"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "حدود إضافة الدهون ومضادات الأكسدة"
+        },
+        {
+          "type": "text",
+          "text": "لا تتجاوز إضافة الدهون عادة 7–10% في العلائق لتجنب التزنخ والمشاكل الهضمية، مع إضافة مضادات الأكسدة لحمايتها، للوصول لمستويات طاقة عالية مثل 3200 كيلو كالوري طاقة ممثلة/كجم في بداري التسمين."
+        }
+      ]
+    },
+    {
+      "page": 10,
+      "title": "وحدات قياس الطاقة الحرارية (ص 82)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 30,
+      "sourceType": "curated",
+      "headings": [
+        "وحدات الطاقة"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "تقييم الطاقة ووحداتها"
+        },
+        {
+          "type": "text",
+          "text": "السعر الحراري (Calorie) = 4.184 جول؛ الكيلو كالوري (Kcal) = 1000 كالوري؛ الميجا كالوري (Mcal / Therm) = 1000 كيلو كالوري."
+        }
+      ]
+    },
+    {
+      "page": 11,
+      "title": "تقسيم الطاقة: الكلية والمهضومة والممثلة والصافية (ص 83)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 40,
+      "sourceType": "curated",
+      "headings": [
+        "أشكال الطاقة الغذائية"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "تدرج الطاقة من العلف إلى أنسجة الطائر"
+        },
+        {
+          "type": "text",
+          "text": "الطاقة الكلية (GE) ← الطاقة المهضومة (DE) ← الطاقة الممثلة (ME) ← الطاقة الصافية (NE)، وتنقسم الطاقة الصافية إلى طاقة حافظة (NEm) وطاقة إنتاجية (NEp)."
+        }
+      ]
+    },
+    {
+      "page": 12,
+      "title": "صعوبة فصل الروث والبول في الطيور (ص 84)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 33,
+      "sourceType": "curated",
+      "headings": [
+        "خصوصية تقييم الطاقة في الطيور"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "في الطيور يخرج الروث والبول مختلطين في المجمع (باستثناء النعام)، لذا تُستخدم الطاقة الممثلة (ME) بدلاً من الطاقة المهضومة (DE) كأساس عملي لتقييم أعلاف الدواجن."
+        }
+      ]
+    },
+    {
+      "page": 13,
+      "title": "الزرق الحراري والزيادة الحرارية (ص 85)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 27,
+      "sourceType": "curated",
+      "headings": [
+        "الزيادة الحرارية Heat Increment"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "تشرح الصفحة الفقد الحراري المصاحب لعمليات الهضم والامتصاص والتمثيل الغذائي (Heat increment) وأثره على صافي الطاقة المتاحة للنمو أو إنتاج البيض."
+        }
+      ]
+    },
+    {
+      "page": 14,
+      "title": "العوامل المؤثرة على الاستفادة من الطاقة (ص 86)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "curated",
+      "headings": [
+        "العوامل المؤثرة على الطاقة"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "نوع الغذاء وتركيبه، عمر الطائر، درجة حرارة البيئة المحيطة، ومستوى الإنتاجية."
+        }
+      ]
+    },
+    {
+      "page": 15,
+      "title": "مقارنة الطاقة الممثلة والكلية (ص 87)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 21,
+      "sourceType": "curated",
+      "headings": [
+        "العلاقة بين GE وME"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "توضيح حسابات الفقد في الزرق والغازات ومقارنة قيم الطاقة الكلية والممثلة بين الخامات العلفية المختلفة."
+        }
+      ]
+    },
+    {
+      "page": 16,
+      "title": "مصادر الطاقة: الجلوكوز (ص 88)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 26,
+      "sourceType": "curated",
+      "headings": [
+        "مصادر الطاقة — الكربوهيدرات"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "احتراق الجلوكوز التام ينتج حوالي 3.74 كيلو كالوري/جرام في المتوسط، وتعتبر الحبوب (الذرة الصفراء والقمح) المصدر الرئيسي للطاقة في علائق الدواجن."
+        }
+      ]
+    },
+    {
+      "page": 17,
+      "title": "مصادر الطاقة: الدهون وأكسدة بيتا (ص 89)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 32,
+      "sourceType": "curated",
+      "headings": [
+        "أكسدة بيتا للدهون"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "مثال أكسدة حمض الستياريك (Stearic acid) عن طريق أكسدة بيتا (β-oxidation) بمردود يصل إلى 9.53 كيلو كالوري/جم، وتبلغ الطاقة الكلية للدهون حوالي 9.4 كيلو كالوري/جم."
+        }
+      ]
+    },
+    {
+      "page": 18,
+      "title": "نسبة الطاقة إلى البروتين (Calorie:Protein Ratio) (ص 90)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 35,
+      "sourceType": "curated",
+      "headings": [
+        "نسبة الطاقة إلى البروتين"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "أهمية اتزان نسبة السعرات الحرارية (الطاقة الممثلة) إلى نسبة البروتين الخام في العليقة لضمان أفضل كفاءة تحويل غذائي وتجنب تراكم الدهون الزائدة أو هدر البروتين كمصدر طاقة."
+        }
+      ]
+    },
+    {
+      "page": 19,
+      "title": "البروتينات كمصدر للطاقة (ص 91)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 21,
+      "sourceType": "curated",
+      "headings": [
+        "الأحماض الأمينية الجليكوجينية والكيتوجينية"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "تنقسم الأحماض الأمينية إلى جليكوجينية (Glycogenic) وكيتوجينية (Ketogenic)، وبمتوسط طاقة ممثلة للبروتين حوالي 4.1 كيلو كالوري/جرام."
+        }
+      ]
+    },
+    {
+      "page": 20,
+      "title": "الطاقة الحافظة ومعامل التنفس RQ (ص 92)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 33,
+      "sourceType": "curated",
+      "headings": [
+        "الطاقة الحافظة ومعامل التنفس"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "معامل التنفس (RQ) يساوي عند الصيام حوالي 0.717، وللكربوهيدرات 1.0، وللدهون 0.71، وللبروتين في الطيور حوالي 0.7؛ وتُقدّر الطاقة الإنتاجية بنحو 1.5–3 كيلو كالوري/جرام زيادة وزن."
+        }
+      ]
+    },
+    {
+      "page": 21,
+      "title": "نظم تقييم الطاقة في تغذية الدواجن (ص 93)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 24,
+      "sourceType": "curated",
+      "headings": [
+        "نظم تقييم الطاقة"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "استعراض أنظمة الطاقة الممثلة (ME)، والطاقة الإنتاجية (PE)، ومجموع العناصر الغذائية المهضومة (TDN)، والطاقة الفعّالة (EDN)."
+        }
+      ]
+    },
+    {
+      "page": 22,
+      "title": "الطاقة الممثلة المصححة للآزوت (MEn) (ص 94)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 34,
+      "sourceType": "curated",
+      "headings": [
+        "الطاقة الممثلة المصححة للآزوت MEn"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "يتم التصحيح باستخدام معامل 8.73 كيلو كالوري لكل جرام آزوت محتجز (طاقة حمض اليوريك في الطيور)، مع مثال تطبيقي على الذرة الصفراء (3000 ← 3145 كيلو كالوري/كجم)."
+        }
+      ]
+    },
+    {
+      "page": 23,
+      "title": "جدول تايتوس (Titus) لتقدير الطاقة في الذرة (ص 95)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 24,
+      "sourceType": "curated",
+      "headings": [
+        "جدول تايتوس Titus"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "حساب الطاقة الممثلة للذرة الصفراء وفق معاملات Titus ومقارنة القيم (3398.50 ← 3399 كيلو كالوري/كجم)."
+        }
+      ]
+    },
+    {
+      "page": 24,
+      "title": "معادل النشا (Starch Equivalent) (ص 96)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 27,
+      "sourceType": "curated",
+      "headings": [
+        "معادل النشا"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "نسب التحويل القياسية بين العناصر الغذائية لحساب معادل النشا (1 : 1.03 : 3.11) ومدى صلاحيته في تغذية الدواجن مقارنة بالمجترات."
+        }
+      ]
+    },
+    {
+      "page": 25,
+      "title": "الطاقة الإنتاجية لـ Fraps (ص 97)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 23,
+      "sourceType": "curated",
+      "headings": [
+        "نظام الطاقة الإنتاجية لـ Fraps"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "الأسس التي اعتمد عليها Fraps لتقدير الطاقة الإنتاجية (معاملات 3.0 و6.75) وأسباب تفضيل ME وMEn عملياً عنها."
+        }
+      ]
+    },
+    {
+      "page": 26,
+      "title": "مقارنة بين ME وPE (ص 98)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 23,
+      "sourceType": "curated",
+      "headings": [
+        "مقارنة نظم الطاقة"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "تتميز الطاقة الممثلة بسهولة القياس وقلة التباين بين التجارب مقارنة بالطاقة الإنتاجية الأكثر تأثراً بظروف الطائر والبيئة."
+        }
+      ]
+    },
+    {
+      "page": 27,
+      "title": "ملخص حسابات أنظمة الطاقة (ص 99)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 17,
+      "sourceType": "curated",
+      "headings": [
+        "ملخص حسابات الطاقة"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "مراجعة شاملة للمعادلات والتطبيقات العملية لحساب الطاقة في تركيب علائق الدواجن."
+        }
+      ]
+    },
+    {
+      "page": 28,
+      "title": "الطاقة الممثلة الحقيقية (TME وTMEn) (ص 100)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 38,
+      "sourceType": "curated",
+      "headings": [
+        "الطاقة الممثلة الحقيقية TME"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "معادلة الطاقة الممثلة الحقيقية (Sibbald)"
+        },
+        {
+          "type": "text",
+          "text": "Tx = Ix − (Fx + Ux) + Fmx + Uex، حيث يُخصم الفاقد الأيضي في الزرق والبول الداخلي (Fmx + Uex) باستخدام طيور صائمة للمقارنة."
+        }
+      ]
+    },
+    {
+      "page": 29,
+      "title": "خطوات تقدير TME على الديوك البالغة (ص 101)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 25,
+      "sourceType": "curated",
+      "headings": [
+        "خطوات تجربة TME"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "استخدام ديوك بالغة، تصويم لمدة 24 ساعة لإفراغ القناة الهضمية، التغذية الإجبارية بكمية موزونة من المادة العلفية."
+        }
+      ]
+    },
+    {
+      "page": 30,
+      "title": "استخدام الحامل (ذرة:زيت 90:10) (ص 102)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 23,
+      "sourceType": "curated",
+      "headings": [
+        "تحضير العينة والحامل"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "خلط المواد المختبرة الصعبة مع حامل قياسي مثل الذرة والزيت بنسبة 90:10 لضمان سهولة التغذية ودقة التقدير."
+        }
+      ]
+    },
+    {
+      "page": 31,
+      "title": "جمع الزرق لمدة 24 ثم 48 ساعة (ص 103)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 27,
+      "sourceType": "curated",
+      "headings": [
+        "جمع الزرق وتصحيحه"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "جمع الزرق على فترتين (24 ثم 48 ساعة) لضمان خروج بقايا المادة العلفية المختبرة بالكامل قبل التجفيف والتقدير."
+        }
+      ]
+    },
+    {
+      "page": 32,
+      "title": "الاحتياطات الفنية لتقدير TME (1–8) (ص 104)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 25,
+      "sourceType": "curated",
+      "headings": [
+        "الاحتياطات الفنية (1)"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "ضبط أوزان الديوك، تجنب تلوث الزرق بالريش أو القشور، توفير ماء شرب نظيف باستمرار، وتوحيد درجة حرارة القاعة."
+        }
+      ]
+    },
+    {
+      "page": 33,
+      "title": "تابع الاحتياطات الفنية لتقدير TME (9–15) (ص 105)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 23,
+      "sourceType": "curated",
+      "headings": [
+        "الاحتياطات الفنية (2)"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "دقة طحن العينة، التغذية الإجبارية الآمنة، معايرة جهاز البومب كالوريميتر، وتصحيح قيم الآزوت لحساب TMEn."
+        }
+      ]
+    },
+    {
+      "page": 34,
+      "title": "الماء والرطوبة في جسم الطائر (ص 106)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 32,
+      "sourceType": "curated",
+      "headings": [
+        "الماء في تغذية الدواجن"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "يشكل الماء نحو 85% من جسم الكتكوت الصغير و55% من جسم الطائر البالغ. فقد 10% من ماء الجسم يسبب اضطرابات شديدة، وفقد 20% يؤدي للنفوق."
+        }
+      ]
+    },
+    {
+      "page": 35,
+      "title": "تقدير الرطوبة والماء التمثيلي (ص 107)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 39,
+      "sourceType": "curated",
+      "headings": [
+        "تقدير الرطوبة والماء الأيضي"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "تُقدّر الرطوبة بالتجفيف في فرن عند 105°م لمدة 3 ساعات. الماء التمثيلي الناتج عن الأكسدة يعادل تقريباً 40% للبروتين و60% للكربوهيدرات وأكثر من 100% للدهون (أو 10% من إجمالي الاحتياج وفق صياغة المرجع)."
+        }
+      ]
+    },
+    {
+      "page": 36,
+      "title": "حدود الرطوبة في خامات الأعلاف وتخزينها (ص 108)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 27,
+      "sourceType": "curated",
+      "headings": [
+        "حدود الرطوبة في الأعلاف"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "أهمية ألا تتجاوز الرطوبة في الحبوب ومكونات العلائق الحدود الآمنة لمنع نمو الفطريات وإنتاج السموم الفطرية (Mycotoxins) أثناء التخزين."
+        }
+      ]
+    }
+  ]
+}

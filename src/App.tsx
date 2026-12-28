@@ -23,6 +23,8 @@ import { LearningStudioPage } from './pages/LearningStudioPage';
 import { FeedFormulationPage } from './pages/FeedFormulationPage';
 import { SpecialtySelectorPage } from './pages/SpecialtySelectorPage';
 import { LivestockPage } from './pages/LivestockPage';
+import LivestockArchivePage from './pages/LivestockArchivePage';
+import LivestockArchiveDocPage from './pages/LivestockArchiveDocPage';
 import { ScientificUpdatesPage } from './pages/ScientificUpdatesPage';
 import './styles/scientific-updates.css';
 
@@ -30,6 +32,7 @@ const AppShell: React.FC = () => {
   const { toast } = useApp();
   const location = useLocation();
   const isLivestock = location.pathname.startsWith('/livestock');
+  const isHome = location.pathname === '/';
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
@@ -115,6 +118,10 @@ const AppShell: React.FC = () => {
             <Route path="/" element={<SpecialtySelectorPage />} />
             <Route path="/poultry" element={<HomePage />} />
             <Route path="/livestock" element={<LivestockPage />} />
+            <Route path="/livestock/library" element={<LivestockPage initialTab="library" />} />
+            <Route path="/livestock/archive" element={<LivestockArchivePage />} />
+            <Route path="/livestock/archive/:docId" element={<LivestockArchiveDocPage />} />
+            <Route path="/livestock/favorites" element={<FavoritesPage domain="livestock" />} />
             <Route path="/chapter/:slug" element={<ChapterPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/archive" element={<ArchivePage />} />
@@ -138,7 +145,7 @@ const AppShell: React.FC = () => {
       <SearchModal />
       <ImageLightbox />
 
-      {!isLivestock && <Link
+      {!isLivestock && !isHome && <Link
           to="/assistant"
           className="floating-assistant-link"
           aria-label="افتح المساعد الذكي للدواجن"

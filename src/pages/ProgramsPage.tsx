@@ -421,7 +421,7 @@ export const ProgramsPage: React.FC = () => {
           <div>
             <div className="prg-kicker">
               <Sparkles size={14} />
-              <span>موثّق مباشرةً من 51 فصلاً و10 مراجع PDF داخل الموقع</span>
+              <span>موثّق مباشرةً من 51 فصلاً و14 مرجعاً بصيغة PDF داخل الموقع</span>
             </div>
             <h1 className="prg-title">برامج التحصين والتطهير والطوارئ المتكاملة</h1>
             <p className="prg-subtitle">

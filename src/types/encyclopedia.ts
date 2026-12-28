@@ -155,4 +155,4 @@ export interface ReadingPosition {
   updatedAt: number;
 }
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark' | 'sepia';

@@ -1,0 +1,167 @@
+{
+  "title": "أرشيف التفريغ النصي — الإنتاج الحيواني",
+  "subtitle": "تفريغ نصي منظّم وقابل للبحث السريع لمراجع صحة وأمراض الحيوان، إدارة القطعان، الإسكان والأمان الحيوي، الطوارئ الحقلية، وتغذية المجترات.",
+  "stats": {
+    "documents": 9,
+    "pages": 529,
+    "imagePages": 0,
+    "words": 28429
+  },
+  "documents": [
+    {
+      "id": "livestock-health-diseases-comprehensive",
+      "order": 1,
+      "title": "صحة وأمراض الحيوان (المرجع الشامل)",
+      "titleEn": "Animal Health & Diseases — Comprehensive Lecture Deck",
+      "category": "health",
+      "categories": [
+        "health",
+        "housing"
+      ],
+      "pdfUrl": "./assets/aistudio/__________________-nilepdf_ee27fa9a.pdf",
+      "numPages": 218,
+      "imagePages": 0,
+      "wordCount": 7262,
+      "headingsCount": 150,
+      "hasCuratedTranscription": true,
+      "coverImage": null
+    },
+    {
+      "id": "cattle-herd-health-management",
+      "order": 2,
+      "title": "برنامج صحة وإدارة قطعان الماشية والأغنام",
+      "titleEn": "Cattle, Fattening Calf & Small Ruminant Herd Management",
+      "category": "management",
+      "categories": [
+        "management"
+      ],
+      "pdfUrl": "./assets/aistudio/_2-_________________________________159b0a19.pdf",
+      "numPages": 25,
+      "imagePages": 0,
+      "wordCount": 1897,
+      "headingsCount": 34,
+      "hasCuratedTranscription": true,
+      "coverImage": null
+    },
+    {
+      "id": "livestock-farm-emergencies",
+      "order": 3,
+      "title": "الحالات الطارئة في المزارع الحيوانية وكيفية التعامل معها",
+      "titleEn": "Emergency Conditions & First Aid in Livestock Farms",
+      "category": "health",
+      "categories": [
+        "health"
+      ],
+      "pdfUrl": "./assets/aistudio/_4-____________________________17e46b33.pdf",
+      "numPages": 29,
+      "imagePages": 0,
+      "wordCount": 1913,
+      "headingsCount": 34,
+      "hasCuratedTranscription": true,
+      "coverImage": null
+    },
+    {
+      "id": "livestock-env-housing-requirements",
+      "order": 4,
+      "title": "الاحتياجات البيئية ونظم الإيواء الصحية للحيوان",
+      "titleEn": "Environmental Requirements & Healthy Animal Housing",
+      "category": "housing",
+      "categories": [
+        "housing"
+      ],
+      "pdfUrl": "./assets/aistudio/_3_______________________________________64baffe6.pdf",
+      "numPages": 20,
+      "imagePages": 0,
+      "wordCount": 1368,
+      "headingsCount": 26,
+      "hasCuratedTranscription": true,
+      "coverImage": null
+    },
+    {
+      "id": "livestock-farm-biosecurity",
+      "order": 5,
+      "title": "الأمن الحيوي في مزارع الإنتاج الحيواني",
+      "titleEn": "Biosecurity Procedures in Livestock Farms",
+      "category": "housing",
+      "categories": [
+        "housing",
+        "health"
+      ],
+      "pdfUrl": "./assets/aistudio/__________________________________30b399ce.pdf",
+      "numPages": 10,
+      "imagePages": 0,
+      "wordCount": 643,
+      "headingsCount": 10,
+      "hasCuratedTranscription": true,
+      "coverImage": null
+    },
+    {
+      "id": "livestock-bad-habits-receiving",
+      "order": 6,
+      "title": "العادات السيئة في حيوانات المزرعة وبرنامج استقبال العجول",
+      "titleEn": "Farm Animal Vices & Fattening Calf Receiving Protocol",
+      "category": "management",
+      "categories": [
+        "management"
+      ],
+      "pdfUrl": "./assets/aistudio/_______________________e22201b7.pdf",
+      "numPages": 16,
+      "imagePages": 0,
+      "wordCount": 1142,
+      "headingsCount": 17,
+      "hasCuratedTranscription": true,
+      "coverImage": null
+    },
+    {
+      "id": "sheep-goat-health-care",
+      "order": 7,
+      "title": "الرعاية الصحية للأغنام والماعز",
+      "titleEn": "Sheep & Goat Health Care & Major Diseases",
+      "category": "health",
+      "categories": [
+        "health"
+      ],
+      "pdfUrl": "./assets/aistudio/_______________________________________530d5372.pdf",
+      "numPages": 28,
+      "imagePages": 0,
+      "wordCount": 1574,
+      "headingsCount": 30,
+      "hasCuratedTranscription": true,
+      "coverImage": null
+    },
+    {
+      "id": "livestock-nutrition-fayoum-part1",
+      "order": 8,
+      "title": "تغذية حيوان – المستوى الثالث (الجزء المخصص للحيوان: ص 1–78)",
+      "titleEn": "Animal Nutrition (Level 3 — Livestock Portion pp. 1–78)",
+      "category": "nutrition",
+      "categories": [
+        "nutrition"
+      ],
+      "pdfUrl": "./assets/aistudio/livestock-nutrition-fayoum-p1-78.pdf",
+      "numPages": 78,
+      "imagePages": 0,
+      "wordCount": 7521,
+      "headingsCount": 150,
+      "hasCuratedTranscription": true,
+      "coverImage": null
+    },
+    {
+      "id": "ruminant-digestion-2026",
+      "order": 9,
+      "title": "الهضم والتخمر الميكروبي في المجترات (Digestion in Ruminants 2026)",
+      "titleEn": "Digestion in Ruminants 2026",
+      "category": "nutrition",
+      "categories": [
+        "nutrition"
+      ],
+      "pdfUrl": "./assets/aistudio/Digestion_in_Ruminants_2026_b9570a40.pdf",
+      "numPages": 105,
+      "imagePages": 0,
+      "wordCount": 5109,
+      "headingsCount": 83,
+      "hasCuratedTranscription": true,
+      "coverImage": null
+    }
+  ]
+}

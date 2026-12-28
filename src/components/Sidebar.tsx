@@ -11,8 +11,9 @@ import { normalizeArabic } from '../utils/arabic';
 export const Sidebar: React.FC = () => {
   const { manifest, bookmarks, readChapters, sidebarOpen, setSidebarOpen } = useApp();
   const location = useLocation();
+  const isHome = location.pathname === '/';
   const isLivestock = location.pathname.startsWith('/livestock');
-  const isPoultry = location.pathname.startsWith('/poultry') || location.pathname.startsWith('/chapter') || (!isLivestock && location.pathname !== '/');
+  const isPoultry = !isHome && !isLivestock;
   const { slug: activeSlug } = useParams<{ slug?: string }>();
   const [tab, setTab] = useState<'all' | 'favs'>('all');
   const [filterText, setFilterText] = useState('');
@@ -50,6 +51,10 @@ export const Sidebar: React.FC = () => {
   const closeOnMobile = () => { if (window.innerWidth <= 960) setSidebarOpen(false); };
   const active = (path: string) => location.pathname === path || (path !== '/' && location.pathname.startsWith(path + '/'));
   const navClass = (path: string) => `sidebar-home-link ${active(path) ? 'active' : ''}`;
+  const isLivestockLibrary =
+    location.pathname === '/livestock/library' ||
+    (location.pathname === '/livestock' && new URLSearchParams(location.search).get('tab') === 'library');
+  const isLivestockMain = location.pathname === '/livestock' && !isLivestockLibrary;
 
   return <>
     <div className={`sidebar-backdrop ${sidebarOpen ? 'visible' : ''}`} onClick={() => setSidebarOpen(false)} aria-hidden="true" />
@@ -65,14 +70,20 @@ export const Sidebar: React.FC = () => {
         </div>
       </div>}
       <nav className="sidebar-scroll">
-        <div className="site-nav-group">
-          <div className="site-nav-group-title">الرئيسية والتخصصات</div>
-          <Link to="/" onClick={closeOnMobile} className={navClass('/')}><Home size={17}/><span>الرئيسية واختيار المجال</span></Link>
-          <Link to="/poultry" onClick={closeOnMobile} className={navClass('/poultry')}><Bird size={17}/><span>الدواجن</span></Link>
-          <Link to="/livestock" onClick={closeOnMobile} className={navClass('/livestock')}><Beef size={17}/><span>الإنتاج الحيواني</span></Link>
-        </div>
+        {isHome && (
+          <div className="site-nav-group">
+            <div className="site-nav-group-title">اختر المجال</div>
+            <Link to="/" onClick={closeOnMobile} className={navClass('/')}><Home size={17}/><span>الرئيسية واختيار المجال</span></Link>
+            <Link to="/poultry" onClick={closeOnMobile} className={navClass('/poultry')}><Bird size={17}/><span>قسم الدواجن</span></Link>
+            <Link to="/livestock" onClick={closeOnMobile} className={navClass('/livestock')}><Beef size={17}/><span>قسم الإنتاج الحيواني</span></Link>
+          </div>
+        )}
 
         {isPoultry && <>
+          <div className="site-nav-group">
+            <div className="site-nav-group-title">قسم الدواجن</div>
+            <Link to="/poultry" onClick={closeOnMobile} className={navClass('/poultry')}><Bird size={17}/><span>رئيسية الدواجن</span></Link>
+          </div>
           <div className="site-nav-group">
             <div className="site-nav-group-title">إدارة وصحة الدواجن</div>
             <Link to="/diagnosis" onClick={closeOnMobile} className={navClass('/diagnosis')}><Stethoscope size={17}/><span>التشخيص التفريقي</span></Link>
@@ -109,22 +120,36 @@ export const Sidebar: React.FC = () => {
                 </div>;
               })}
           </div>
+          <div className="site-nav-group">
+            <div className="site-nav-group-title">مكتبة الدواجن والحساب</div>
+            <Link to="/search" onClick={closeOnMobile} className={navClass('/search')}><Search size={17}/><span>البحث الشامل</span></Link>
+            <Link to="/archive" onClick={closeOnMobile} className={navClass('/archive')}><BookOpenText size={17}/><span>الأرشيف العلمي</span></Link>
+            <Link to="/library" onClick={closeOnMobile} className={navClass('/library')}><FileText size={17}/><span>مكتبة مراجع الدواجن PDF</span></Link>
+            <Link to="/favorites" onClick={closeOnMobile} className={navClass('/favorites')}><Bookmark size={17}/><span>المفضلة وسجل القراءة</span></Link>
+            <Link to="/admin/images" onClick={closeOnMobile} className={navClass('/admin/images')}><ImageIcon size={17}/><span>إدارة الصور</span></Link>
+            <Link to="/admin/scientific-updates" onClick={closeOnMobile} className={navClass('/admin/scientific-updates')}><Database size={17}/><span>مركز التحديثات العلمية</span></Link>
+          </div>
+          <div className="site-nav-group">
+            <Link to="/" onClick={closeOnMobile} className="sidebar-home-link"><Home size={17}/><span>تبديل المجال</span></Link>
+          </div>
         </>}
 
-        {isLivestock && <div className="site-nav-group">
-          <div className="site-nav-group-title">إدارة الإنتاج الحيواني</div>
-          <div className="site-nav-note"><Activity size={16}/><span>استخدم تبويبات صفحة الإنتاج الحيواني للتنقل بين لوحة التحكم والقطيع والتغذية والتناسل والصحة والإنتاج والاقتصاديات والمراجع.</span></div>
-        </div>}
-
-        <div className="site-nav-group">
-          <div className="site-nav-group-title">المكتبة والحساب الشخصي</div>
-          <Link to="/search" onClick={closeOnMobile} className={navClass('/search')}><Search size={17}/><span>البحث الشامل</span></Link>
-          <Link to="/archive" onClick={closeOnMobile} className={navClass('/archive')}><BookOpenText size={17}/><span>الأرشيف العلمي</span></Link>
-          <Link to="/library" onClick={closeOnMobile} className={navClass('/library')}><FileText size={17}/><span>مكتبة المراجع PDF</span></Link>
-          <Link to="/favorites" onClick={closeOnMobile} className={navClass('/favorites')}><Bookmark size={17}/><span>المفضلة وسجل القراءة</span></Link>
-          {isPoultry && <Link to="/admin/images" onClick={closeOnMobile} className={navClass('/admin/images')}><ImageIcon size={17}/><span>إدارة الصور</span></Link>}
-          {isPoultry && <Link to="/admin/scientific-updates" onClick={closeOnMobile} className={navClass('/admin/scientific-updates')}><Database size={17}/><span>مركز التحديثات العلمية</span></Link>}
-        </div>
+        {isLivestock && <>
+          <div className="site-nav-group">
+            <div className="site-nav-group-title">قسم الإنتاج الحيواني</div>
+            <Link to="/livestock" onClick={closeOnMobile} className={`sidebar-home-link ${isLivestockMain ? 'active' : ''}`}><Beef size={17}/><span>لوحة الإنتاج الحيواني</span></Link>
+            <Link to="/livestock?tab=library" onClick={closeOnMobile} className={`sidebar-home-link ${isLivestockLibrary ? 'active' : ''}`}><FileText size={17}/><span>مكتبة ملفات الإنتاج الحيواني PDF</span></Link>
+            <Link to="/livestock/archive" onClick={closeOnMobile} className={navClass('/livestock/archive')}><BookOpenText size={17}/><span>أرشيف التفريغ والبحث</span></Link>
+            <Link to="/livestock/favorites" onClick={closeOnMobile} className={navClass('/livestock/favorites')}><Bookmark size={17}/><span>مفضلة الإنتاج الحيواني</span></Link>
+          </div>
+          <div className="site-nav-group">
+            <div className="site-nav-group-title">تنقل سريع</div>
+            <div className="site-nav-note"><Activity size={16}/><span>استخدم تبويبات لوحة الإنتاج الحيواني للتنقل بين القطيع والتغذية والتناسل والصحة والإنتاج والاقتصاديات.</span></div>
+          </div>
+          <div className="site-nav-group">
+            <Link to="/" onClick={closeOnMobile} className="sidebar-home-link"><Home size={17}/><span>تبديل المجال</span></Link>
+          </div>
+        </>}
       </nav>
     </aside>
   </>;

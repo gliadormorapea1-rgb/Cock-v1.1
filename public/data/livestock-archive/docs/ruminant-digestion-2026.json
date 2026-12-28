@@ -1,0 +1,3466 @@
+{
+  "id": "ruminant-digestion-2026",
+  "order": 9,
+  "title": "الهضم والتخمر الميكروبي في المجترات (Digestion in Ruminants 2026)",
+  "titleEn": "Digestion in Ruminants 2026",
+  "category": "nutrition",
+  "categories": [
+    "nutrition"
+  ],
+  "pdfUrl": "./assets/aistudio/Digestion_in_Ruminants_2026_b9570a40.pdf",
+  "numPages": 105,
+  "imagePages": 0,
+  "wordCount": 5109,
+  "headingsCount": 83,
+  "transcriptionNote": "تفريغ نصي منسّق لجميع شرائح العرض الأصلي (105 شرائح) باللغتين العربية والإنجليزية.",
+  "pages": [
+    {
+      "page": 1,
+      "title": "Digestion in Ruminants",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 6,
+      "sourceType": "extracted",
+      "headings": [
+        "Digestion in Ruminants"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Digestion in Ruminants"
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "title": "Ruminants",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 14,
+      "sourceType": "extracted",
+      "headings": [
+        "Ruminants"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Ruminants"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Herbivore"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "mammals"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Eg. Cow, goat,"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "giraffe, deer"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Feed on plant -"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "cellulose"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "title": "الهضم والامتصاص والتمثيل الغذائي للمركبات الغذائية",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 12,
+      "sourceType": "extracted",
+      "headings": [
+        "الهضم والامتصاص والتمثيل الغذائي للمركبات الغذائية"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الهضم والامتصاص والتمثيل الغذائي للمركبات الغذائية"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "title": "تناول الغذاء Prehension",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 29,
+      "sourceType": "extracted",
+      "headings": [
+        "تناول الغذاء Prehension"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "تناول الغذاء Prehension"
+        },
+        {
+          "type": "text",
+          "text": "تختلف حيوانات المزرعه في طريقة تناولها للغذاء تختلف في تركيب الفم )الشفاه واللسان والفكوك والأسنان( أختالفا كبيرا تبعا لنوع الغذاء الغالب في حياتها"
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "title": "الفصيلة البقرية Bovidae",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 46,
+      "sourceType": "extracted",
+      "headings": [
+        "الفصيلة البقرية Bovidae"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الفصيلة البقرية Bovidae"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تستخدم حيواناتها اللسان الطويل القوي كوسيلة لتناول"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الغذاء"
+        },
+        {
+          "type": "list",
+          "items": [
+            "سطح اللسان خشن ويغطي بحلمات حيث تمد اللسان وتلفة"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "حول النباتات في صورة حلقة متينة ثم سحبه لداخل الفم ثم قفل الفكين لقطع النباتات بين القواطع السفلي والوسادة الصلبة في الفك العلوي"
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "title": "الفصيلة الغنمية Ovidae",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 68,
+      "sourceType": "extracted",
+      "headings": [
+        "الفصيلة الغنمية Ovidae"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الفصيلة الغنمية Ovidae"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تتميز بوجود شق في الشفة العليا يقسمها إلي نصفين تركيبها"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "العضلي يسمح بأنفراجهما بعيدا عن القواطع السفلي جهه الجانبين مما يسمح بتقريب القواطع إلي أقصي حد ممكن لقاعده النباتات في المرعي"
+        },
+        {
+          "type": "list",
+          "items": [
+            "يمكن الحيوانات من الرعي في المراعي ذات النباتات القصيرة أكفأ"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "من الفصيله البقرية ويالحظ ايضا وجود وسادة علي الفك العلوي بدال من القواطع والأبقار والأغنام تستخدم ايضا اللسان لتناول المادة المركزة"
+        }
+      ]
+    },
+    {
+      "page": 7,
+      "title": "الفصيلة الجملية Camilidae",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 25,
+      "sourceType": "extracted",
+      "headings": [
+        "الفصيلة الجملية Camilidae"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الفصيلة الجملية Camilidae"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تجمع الميزات السابقة في الفصيله البقرية والغنمية",
+            "طول القوائم والرقبة مما يمكن الحيوانات من تناول غذائها من أطراف"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الشجيرات"
+        }
+      ]
+    },
+    {
+      "page": 8,
+      "title": "الفصيلة الخيلية Equidae",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 56,
+      "sourceType": "extracted",
+      "headings": [
+        "الفصيلة الخيلية Equidae"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الفصيلة الخيلية Equidae"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تتميز بشفاه غليظة حساسة جدا",
+            "سهله الحركة تستعين بها في تجميع الغذاء",
+            "سرعه تداول الأغذية المطحونة أو المركزة والأعشاب المقطعه قطعا"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "صغيرة"
+        },
+        {
+          "type": "list",
+          "items": [
+            "يوجد في الفك العلوي قواطع تقابل القواطع الموجودة في الفك السفلي"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "وليست وسادة"
+        },
+        {
+          "type": "list",
+          "items": [
+            "يمكنها من تقطيع الأعشاب أو النباتات الطويلة إلي قطع صغيرة قبل تناولها"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "بالشفاه وليس الأسنان."
+        }
+      ]
+    },
+    {
+      "page": 9,
+      "title": "المضغ Mastication",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 84,
+      "sourceType": "extracted",
+      "headings": [
+        "المضغ Mastication"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "المضغ Mastication"
+        },
+        {
+          "type": "list",
+          "items": [
+            "العملية الأساسية في الهضم الميكانيكي",
+            "يشكل أهمية خاصة في الحيوانات آكلة العشب مقارنة بما يحدث في"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الحيوانات آكلة اللحوم"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تتحقق كفاءة المضغ في آكلة العشب بسبب طبيعه تكوين الأضراس،"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "والحركة الرأسية الأفقية للفكوك وقوة العضالت المحركة للفكوك."
+        },
+        {
+          "type": "list",
+          "items": [
+            "معدالت المضغ",
+            "الحصان إلي 1.25 ساعه لمضغ كيلو دريس في 65-60 بلعه Bolus"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "وحركه الفكوك -70 80 مرة /دقيقة"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الأبقار تؤدي 94 مضغه /دقيقة للحبوب ، 78 للدريس أي أنها تؤدي يوميا"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "4700 مرة للحبوب+ 10500مرة للدريس + 26400 لالجترار بمجموع 41600 مرة"
+        }
+      ]
+    },
+    {
+      "page": 10,
+      "title": "الخلط باللعاب",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 27,
+      "sourceType": "extracted",
+      "headings": [
+        "الخلط باللعاب"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الخلط باللعاب"
+        },
+        {
+          "type": "list",
+          "items": [
+            "خلط الكتلة الغذائية باللعاب أثناء المضغ",
+            "يقوم بإفراز اللعاب ثلاثة أزواج رئيسية من الغدد اللعابية",
+            "الغدد النكافية",
+            "الغدد تحت الفك",
+            "الغدد تحت اللسان"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 11,
+      "title": "شريحة 11 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 12,
+      "title": "الغدد النكافية",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 35,
+      "sourceType": "extracted",
+      "headings": [
+        "الغدد النكافية"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الغدد النكافية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تقع أمام الأذن وتتصل قنواتها بفراغ الفم علي الجانبين عند ضروس الفك"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "العلوي"
+        },
+        {
+          "type": "list",
+          "items": [
+            "في معظم الثدييات عبارة عن غدد مصلية",
+            "يحتوي أفرازها علي أنزيم التيالين في بعض الحيوانات كما في الأنسان."
+          ]
+        }
+      ]
+    },
+    {
+      "page": 13,
+      "title": "الغدد تحت الفك",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 35,
+      "sourceType": "extracted",
+      "headings": [
+        "الغدد تحت الفك"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الغدد تحت الفك"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تقع علي جانبي الفك العلوي وتفتح قنواتها علي جانبي قاعده اللسان",
+            "أما أن تكون مصلية Serous كما في القواض",
+            "مختلطة Mixed )مصلية + مخاطية( كما في الأنسان والأبقار"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "والأغنام."
+        }
+      ]
+    },
+    {
+      "page": 14,
+      "title": "الغدد تحت اللسان",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 43,
+      "sourceType": "extracted",
+      "headings": [
+        "الغدد تحت اللسان"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الغدد تحت اللسان"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تقع في قاع الفم وتصب أفرازها عن طريق قنوات متعددة تفتح في"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "فتحات متعددة متقاربة أسفل اللسان في قاع الفم"
+        },
+        {
+          "type": "list",
+          "items": [
+            "أما أن تكون مخاطية Mucous كما في القوارض",
+            "مخلتطة كما هو الحال في الفصيلة الخيلية والفصيلة البقرية."
+          ]
+        }
+      ]
+    },
+    {
+      "page": 15,
+      "title": "تركيب اللعاب",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 104,
+      "sourceType": "extracted",
+      "headings": [
+        "تركيب اللعاب"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "تركيب اللعاب"
+        },
+        {
+          "type": "list",
+          "items": [
+            "اللعاب سائل لزج شبة شفاف",
+            "تأثيرة قلوي في المجترات الـ pH حوالي 1,8 في الثور بينما في الحصان"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "6,7 وفي الأنسان 8,6"
+        },
+        {
+          "type": "list",
+          "items": [
+            "%99 ماء",
+            "%1 مادة صلبة",
+            "المادة العضوية منها 2, -6, % وهي عبارة عن بروتينات أهمها الميوسين"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "وأنزيم التيالين في الحيوانات التي تفرزة في لعابها وكذلك بعض الخلايا الطالئية وبعض كرات الدم الحمراء"
+        },
+        {
+          "type": "list",
+          "items": [
+            "المواد غير العضوية 5, -8, % من اللعاب وهي تشبة الموجودة في الدم"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "ولكن وأن أختلفت في النسبة والتركيب ( صوديوم وبوتاسيوم) بنفس تركيزها في الدم"
+        },
+        {
+          "type": "list",
+          "items": [
+            "يحتوي اللعاب علي اليوريا التي مرة أخري للكرش وتمثل هذه الظاهرة"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "أهمية خاصة في تمثيل المركبات النيتروجينية في المجترات"
+        }
+      ]
+    },
+    {
+      "page": 16,
+      "title": "وظائف اللعاب",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 65,
+      "sourceType": "extracted",
+      "headings": [
+        "وظائف اللعاب"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "وظائف اللعاب"
+        },
+        {
+          "type": "text",
+          "text": "-1 ترطيب الطعام ليسهل مضغه وبلعه كما أن محتواه من الميوسين يسهل مرور الغذاء للمعده -2 يهيئ البيئة الجيدة لنمو البكتريا وتنشيطها في كرش الحيوانات المجترة حيث يعادل الأحماض الناتجة من عمل البكتريا في الكرش وذلك لتأثيرة القلوي وفعلة التنظيمي بسبب وجود أمالح البيكربونات والفوسفات. -3 يمنع تكوين رغوة في كرش المجترات -4 يذيب بعض مواد الطعام مما ينبة أعصاب التذوق"
+        }
+      ]
+    },
+    {
+      "page": 17,
+      "title": "كمية اللعاب",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 67,
+      "sourceType": "extracted",
+      "headings": [
+        "كمية اللعاب"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "كمية اللعاب"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تختلف كمية اللعاب المفرز بأختالف أنواع الحيوانات وداخل النوع الواحد"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "تختلف بأختالف وزن الحيوان"
+        },
+        {
+          "type": "list",
+          "items": [
+            "محتوي الغذاء من الرطوبة",
+            "الأغذية الخشنه الجافة كالدريس والتبن تخلط بـ 4 أضعاف وزنها لعاب",
+            "الأغذية الخضراء تخلط بنصف وزنها لعاب",
+            "والأغذية المركزة تخلط بضعف وزنها لعاب",
+            "كمية اللعاب المفرزة في اليوم في الماشية من 160-60 لتر بمتوسط 120"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "لتر"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الأغنام من 16-8 لتر بمتوسط 10 لتر في اليوم."
+          ]
+        }
+      ]
+    },
+    {
+      "page": 18,
+      "title": "الأمداد العصبي للغدد اللعابية",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 80,
+      "sourceType": "extracted",
+      "headings": [
+        "الأمداد العصبي للغدد اللعابية"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الأمداد العصبي للغدد اللعابية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تمول الغدد اللعابية بنوعين من الأعصاب الواردة Efferent من الجهاز"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "العصبي المركزي"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الأعصاب الباراسمبثاوية Parasympathetic تأثيرها علي الغدد اللعابية"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "ناجما عن أطالق الأسيتيل كولين عند نهاية العصب )وهذا لزيادة الإفراز ( مائي القوام"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الأعصاب السمبثاوية Sympathetic تأثيرها ناجما عن أطالق مادة تشبة"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الأدرينالين يطلق عليها السيمباثين Sympathin . )يقلل الإفراز ويكون لزج القوام("
+        },
+        {
+          "type": "list",
+          "items": [
+            "الأعصاب الصادرة Afferent من الغدد اللعابية فهي أعصاب مشتركة تنقل"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "أشارات خاصة بالتذوق Tasteوأخري خاصة بالأحساس العام General .Sensibility"
+        }
+      ]
+    },
+    {
+      "page": 19,
+      "title": "أفراز اللعاب نتيجة",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 73,
+      "sourceType": "extracted",
+      "headings": [
+        "أفراز اللعاب نتيجة"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "أفراز اللعاب نتيجة"
+        },
+        {
+          "type": "text",
+          "text": "-1لفعل أنعكاس عصبي reflex Psychic يكفي رؤية الطعام أو شم رائحتة أو التفكير فية ويبدو أن هذا النوع من التنظيم العصبي يكون بسيط في الحصان ومعدوم في الغنم. -2رد فعل تنبيهي reflex Stimulation دخول الطعام للفم تنبية المستقبالت Receptors الخاصة بالتذوق في حلمات اللسان والخاصة بالأحساس العام المنتشرة في الفم تنقل التنبية إلي المراكز اللعابية Centers Salivary في المخ فترد الأشارات للغدد اللعابية مسببة تدفق اللعاب منها."
+        }
+      ]
+    },
+    {
+      "page": 20,
+      "title": "البلع Deglutition",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 60,
+      "sourceType": "extracted",
+      "headings": [
+        "البلع Deglutition"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "البلع Deglutition"
+        },
+        {
+          "type": "list",
+          "items": [
+            "عملية تابعه للمضغ ومرتبطة بة ويساعد عملية البلع ترطيب"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الغذاء بكمية كافية من اللعاب الذي يحتوي علي كمية كبيرة من الماء والمخاط"
+        },
+        {
+          "type": "list",
+          "items": [
+            "عند وصول المضغ وإضافة اللعاب إلي الحد الكافي فإنة ينبة"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الرغبة في البلع"
+        },
+        {
+          "type": "list",
+          "items": [
+            "علي مراحل يبدأ بمرحلة إرادية ثم تتم بعمليات غير إرادية بفعل"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "عصبي منعكس وبسرعه حتي ال تتعرض عملية التنفس لفترة طويلة"
+        }
+      ]
+    },
+    {
+      "page": 21,
+      "title": "البلع Deglutition",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 46,
+      "sourceType": "extracted",
+      "headings": [
+        "البلع Deglutition"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "البلع Deglutition"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تنبة نهايات عصبية حسية للبلعوم فتحدث العمليات التالية معا"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "وبسرعه في ثوان )10-5("
+        },
+        {
+          "type": "list",
+          "items": [
+            "-1التصاق مقدم اللسان بسقف الحلق",
+            "-2أندفاع مؤخر اللسان للخلف",
+            "-3أرتفاع سقف الحلق اللين )مؤخرة سقف الحلق( لقفل فتحة"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الأنف"
+        },
+        {
+          "type": "list",
+          "items": [
+            "-4نزول لسان المزمار علي فتحة الحنجرة لقفل مسار الجهاز"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "التنفسي"
+        }
+      ]
+    },
+    {
+      "page": 22,
+      "title": "الهضم في المعدة المجترة in Digestion",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 33,
+      "sourceType": "extracted",
+      "headings": [
+        "الهضم في المعدة المجترة in Digestion"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الهضم في المعدة المجترة in Digestion"
+        },
+        {
+          "type": "text",
+          "text": "Ruminant stomac"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تتكون من أربع حجرات نتيجة تحورات في المعدة البسيطة هي :",
+            "الكرشRumen",
+            "الشبكية Reticulum",
+            "الورقيةomasum",
+            "الأنفحة )المعدة الحقيقية( Abomasum"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 23,
+      "title": "الكرش Rumen",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 68,
+      "sourceType": "extracted",
+      "headings": [
+        "الكرش Rumen"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الكرش Rumen"
+        },
+        {
+          "type": "list",
+          "items": [
+            "أكبر هذه الحجرات حجما",
+            "يتكون من جزئين أحدهما ظهري sac Dorsal والأخر بطنى"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "venteral sac"
+        },
+        {
+          "type": "list",
+          "items": [
+            "كل منها ينقسم إلى جزء أمامي Anterior وآخر خلفي posterior",
+            "يوجد جدارين عضليين بدايتهما عند المنطقة الفؤادية ويمران على"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "السطح الداخلي لجدار الكرش والشبكية وحتى فتحة الورقية في الحيوانات الرضيعة وهذين الجدارين يلتصقان جيدا ويكونا قناة يطلق عليها اسم الميزاب المريئ esophagedgroove"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ويتحكم في حركة الميزاب الجهاز العصبي ."
+          ]
+        }
+      ]
+    },
+    {
+      "page": 24,
+      "title": "الميزاب المريئ",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 47,
+      "sourceType": "extracted",
+      "headings": [
+        "الميزاب المريئ"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الميزاب المريئ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "العصب العاشر",
+            "ينشط هذا التأثير مرور اللبن"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "ومالمسته لنهايات الأعصاب في البلعوم والمرئ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "شرب الماء ال يحدث هذا التأثير",
+            "أيونات الصوديوم Na والكربونات"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Co3 أو كلوريد الصوديوم cl Na فعالة في التأثير على حركة الميزاب في الماشية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "أيونات النحاس تأثيرا أكبر في"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الأغنام"
+        }
+      ]
+    },
+    {
+      "page": 25,
+      "title": "الشبكية Reticulum",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 91,
+      "sourceType": "extracted",
+      "headings": [
+        "الشبكية Reticulum"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الشبكية Reticulum"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تقع خلف الحجاب الحاجز إلى جانب الكبد وتتصل مباشرا بالكرش",
+            "صغيرة الحجم نسبيا بالنسبة للكرش",
+            "وتتصل بالورقية بفتحة ضيقة نسبيا والغشاء المخاطي للشبكية خالي"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "من الغدد وتتخذ شكلا يشبه عش النحل ."
+        },
+        {
+          "type": "list",
+          "items": [
+            "الجزئيين الأول والثاني من المعدة المركبة ) الكرش والشبكية ("
+          ]
+        },
+        {
+          "type": "text",
+          "text": "وحدة واحدة فسيولوجيا فمن الناحية التشريحية ال يوجد فاصل كبير بينهما ) مجرد حافة قصيرة ("
+        },
+        {
+          "type": "list",
+          "items": [
+            "حيث يمكن أن تمر محتويات جزء إلى الجزء الثاني – أما بالنسبة"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "لإلجزاء الأخرى فتوجد فاصل محددة بينهما ) بين الشبكية والورقية ( بين الورقية والمعدة الحقيقية ( ."
+        }
+      ]
+    },
+    {
+      "page": 26,
+      "title": "الورقيةomasum",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 48,
+      "sourceType": "extracted",
+      "headings": [
+        "الورقيةomasum"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الورقيةomasum"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تقع إلى جانب مقدم الكرش",
+            "تغطى جزء من الشبكية وتتصل بها عن طريق فتحة يطلق"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "عليها omasalorificel – Reticulo"
+        },
+        {
+          "type": "list",
+          "items": [
+            "يليها ممر قصير تنبت منه وريقات laminae تمتد رأسيا إلى"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "فتحة ori– abomasal– omaso"
+        },
+        {
+          "type": "list",
+          "items": [
+            "هذه الوريقات تختلف في الطول وينتشر على سطحها حلمات"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "تغطي بغشاء مقترن ."
+        }
+      ]
+    },
+    {
+      "page": 27,
+      "title": "الأنفحةAbomasum",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 52,
+      "sourceType": "extracted",
+      "headings": [
+        "الأنفحةAbomasum"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الأنفحةAbomasum"
+        },
+        {
+          "type": "list",
+          "items": [
+            "عبارة عن المعدة الحقيقية",
+            "تتصل بالورقية عن طريق فتحة تعرف بــ – omaso"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Abomasal orifice"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تتصل بالأثنى عشر بواسطة فتحة البواب",
+            "الغشاء المخاطي المبطن لالنفحة إلى قسمين الأول يتكون من"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "12 انثناء حلزوني وتنتشر به الغدد القاعية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الثاني يشبه الغشاء المخاطي لمنطقة البواب في المعدة البسيطة"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "وتنتشر به الغدد البوابية"
+        }
+      ]
+    },
+    {
+      "page": 28,
+      "title": "Digestive System of Ruminants",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 36,
+      "sourceType": "extracted",
+      "headings": [
+        "Digestive System of Ruminants"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Digestive System of Ruminants"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Feed on plant – cellulose",
+            "Need cellulase to digest it",
+            "But ruminants do not produce cellulase",
+            "However their digestive system are"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "specially adapted to carry out cellulose digestion"
+        }
+      ]
+    },
+    {
+      "page": 29,
+      "title": "Ruminants..",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 27,
+      "sourceType": "extracted",
+      "headings": [
+        "Ruminants.."
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Ruminants.."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Has a stomach with 4 chambers:",
+            "1. rumen",
+            "2. reticulum",
+            "3. omasum",
+            "4. abomasum",
+            "Carry out rumination – process of"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "regurgitating food and rechewing it"
+        }
+      ]
+    },
+    {
+      "page": 30,
+      "title": "شريحة 30 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 31,
+      "title": "شريحة 31 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 32,
+      "title": "Ruminants..",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 28,
+      "sourceType": "extracted",
+      "headings": [
+        "Ruminants.."
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Ruminants.."
+        },
+        {
+          "type": "list",
+          "items": [
+            "the saliva of a cow contains no"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "salivary amylase"
+        },
+        {
+          "type": "list",
+          "items": [
+            "To digest the plant material,"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "herbivores need to depend on the cellulase-secreting microorganism in its digestive system"
+        }
+      ]
+    },
+    {
+      "page": 33,
+      "title": "Ruminants..",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 21,
+      "sourceType": "extracted",
+      "headings": [
+        "Ruminants.."
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Ruminants.."
+        },
+        {
+          "type": "text",
+          "text": "▪Rumen"
+        },
+        {
+          "type": "list",
+          "items": [
+            "first & largest compartment",
+            "contain bacteria that produced"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "cellulase for the cellulose digestion"
+        },
+        {
+          "type": "list",
+          "items": [
+            "function as the fermentation"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "chamber"
+        }
+      ]
+    },
+    {
+      "page": 34,
+      "title": "شريحة 34 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 35,
+      "title": "شريحة 35 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 36,
+      "title": "Organisms in rumen",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 6,
+      "sourceType": "extracted",
+      "headings": [
+        "Organisms in rumen"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Organisms in rumen"
+        }
+      ]
+    },
+    {
+      "page": 37,
+      "title": "Ruminants..",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [
+        "Ruminants.."
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Ruminants.."
+        },
+        {
+          "type": "text",
+          "text": "▪Reticulum"
+        },
+        {
+          "type": "list",
+          "items": [
+            "also contains bacteria for"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "digestion"
+        },
+        {
+          "type": "list",
+          "items": [
+            "content of reticulum called cud",
+            "regurgitation occurs",
+            "has a ‘honeycomb’ wall"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 38,
+      "title": "شريحة 38 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 39,
+      "title": "شريحة 39 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 40,
+      "title": "Ruminants..",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [
+        "Ruminants.."
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Ruminants.."
+        },
+        {
+          "type": "text",
+          "text": "▪Omasum"
+        },
+        {
+          "type": "list",
+          "items": [
+            "reswallowed cud will be sent"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "here"
+        },
+        {
+          "type": "list",
+          "items": [
+            "large particle are broken"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "down by peristalsis"
+        },
+        {
+          "type": "list",
+          "items": [
+            "water is removed"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 41,
+      "title": "شريحة 41 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 42,
+      "title": "شريحة 42 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 43,
+      "title": "Ruminants..",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 16,
+      "sourceType": "extracted",
+      "headings": [
+        "Ruminants.."
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Ruminants.."
+        },
+        {
+          "type": "text",
+          "text": "▪Abomasum"
+        },
+        {
+          "type": "list",
+          "items": [
+            "true stomach of the ruminants",
+            "gastric juice containing"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "digestive enzymes"
+        },
+        {
+          "type": "list",
+          "items": [
+            "HCl and pepsin"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 44,
+      "title": "Flow of food in ruminant",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 26,
+      "sourceType": "extracted",
+      "headings": [
+        "Flow of food in ruminant"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Flow of food in ruminant"
+        },
+        {
+          "type": "text",
+          "text": "chyme mouth abomasum swallow"
+        },
+        {
+          "type": "list",
+          "items": [
+            "H O"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "2 oesophagus omasum swallow curd rumen reticulum mouth fermentation regurgitation"
+        }
+      ]
+    },
+    {
+      "page": 45,
+      "title": "شريحة 45 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 46,
+      "title": "reticulum",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 5,
+      "sourceType": "extracted",
+      "headings": [
+        "reticulum"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "reticulum"
+        },
+        {
+          "type": "text",
+          "text": "omasum rumen abomasum"
+        }
+      ]
+    },
+    {
+      "page": 47,
+      "title": "شريحة 47 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 48,
+      "title": "الهضم في المعدة المجترة",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [
+        "الهضم في المعدة المجترة"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الهضم في المعدة المجترة"
+        },
+        {
+          "type": "text",
+          "text": "عمليات ميكانيكية factors Mechanical عمليات كيماوية وميكروبيولوجية Chemical & Microbiological Factors"
+        }
+      ]
+    },
+    {
+      "page": 49,
+      "title": "ا",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 55,
+      "sourceType": "extracted",
+      "headings": [
+        "ا"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "ا"
+        },
+        {
+          "type": "text",
+          "text": "أوال : العمليات الميكانيكية الكرش والشبكية يختلف شكل ووزن وقوام البلعات bolus بأختالف نوع الغذاء المواد المالئة تعطي بلعات بيضاوية الشكل خفيفة ومتماسكة المواد المركزة بلعات كروية الشكل أو غير منتظم الشكل وأكثر صالبة وأثقل وزنا من المواد المالئة تذهب البلعات الخفيفة إلى الجزء الظهري الأمامي للكرش بينما تذهب البلعات الثقيلة إلى الشبكية"
+        }
+      ]
+    },
+    {
+      "page": 50,
+      "title": "حركات الكرش والشبكية",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 42,
+      "sourceType": "extracted",
+      "headings": [
+        "حركات الكرش والشبكية"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "حركات الكرش والشبكية"
+        },
+        {
+          "type": "text",
+          "text": "المجموعة الأولى تبدأ بأنقبتضين متتاليين في الشبكية يتبعها بالتوالي انقباضات في الكرش والجيب الظهري الأمامي فالخلفي فالجيب البطني الخلفي فالأمامي )عكس عقارب الساعة ( المجموعة الثانية تكون قاصرة على موجات انقباضات الكرش فقط مع ارتخاء الشبكية"
+        }
+      ]
+    },
+    {
+      "page": 51,
+      "title": "حالة الحيوان عدد مرات الأنقباض",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 20,
+      "sourceType": "extracted",
+      "headings": [
+        "حالة الحيوان عدد مرات الأنقباض"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "حالة الحيوان عدد مرات الأنقباض"
+        },
+        {
+          "type": "text",
+          "text": "الكرش الشبكية أثناء الأكل 168 85 أثناء الأجترار 108 56"
+        }
+      ]
+    },
+    {
+      "page": 52,
+      "title": "الأجترار Rumination",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 46,
+      "sourceType": "extracted",
+      "headings": [
+        "الأجترار Rumination"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الأجترار Rumination"
+        },
+        {
+          "type": "list",
+          "items": [
+            "أحد التطورات الأساسية لكفاءة هضم الألياف وقدرة الحيوانات المجترة على"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "المعيشة الكلية على المراعي العشبية والتغذية النباتية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "والأجترار هو العملية التي يتم فيها رجوع الغذاء الخشن الذي ابتلعه الحيوان"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "بعد عملية مضغ سريعة من الكرش إلى الفم إلعادة مضغه جيدا او ابتالعه"
+        }
+      ]
+    },
+    {
+      "page": 53,
+      "title": "تؤدي عملية الأجترار",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 33,
+      "sourceType": "extracted",
+      "headings": [
+        "تؤدي عملية الأجترار"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "تؤدي عملية الأجترار"
+        },
+        {
+          "type": "text",
+          "text": "-1 زيادة معدل هضم الغذاء بالتخمر الميكروبي في الكرش -2 كفاءة التحكم في مرور الكتلة الغذائية من الكرش – شبكية إلى الورقية ثم الأنفحة وبالتالي إلى الأمعاء"
+        }
+      ]
+    },
+    {
+      "page": 54,
+      "title": "ميكانيكية الأجترار Rumination of Mechanism",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 54,
+      "sourceType": "extracted",
+      "headings": [
+        "ميكانيكية الأجترار Rumination of Mechanism"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "ميكانيكية الأجترار Rumination of Mechanism"
+        },
+        {
+          "type": "text",
+          "text": "تنبة عملية الأجترار بواسطة حك الأغذية الخشنة لجدار الشبكية والكرش وتتم العملية في دورات متتابعة -1 الأرجاع -2 إعادة المضغ -3 اضافة اللعاب -4 إعادة البلع فترات الأجترار periods Rumination"
+        },
+        {
+          "type": "list",
+          "items": [
+            "دقائق",
+            "ساعات"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "نوع الحيوان ، عمره ، نشاطه الفسيولوجي ونوعية الغذاء والحالة الصحية للحيوان"
+        }
+      ]
+    },
+    {
+      "page": 55,
+      "title": "الدريس يبدأ الأجترار مباشرة بعد تناول الوجبة",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 70,
+      "sourceType": "extracted",
+      "headings": [
+        "الدريس يبدأ الأجترار مباشرة بعد تناول الوجبة"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الدريس يبدأ الأجترار مباشرة بعد تناول الوجبة"
+        },
+        {
+          "type": "list",
+          "items": [
+            "المخلوط الناعم فإن الأجترار ال يحدث بالمرة",
+            "التبن والحبوب فإن الأجترار ال يبدأ قبل انقضاء حوالي نصف"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "ساعة على تناول هذه العليقة ."
+        },
+        {
+          "type": "list",
+          "items": [
+            "مدة الأجترارفي العجول الرضيعة حوالي 20 دقيقة عمر شهر",
+            "ساعة في عجول الجاموس عند الفطام",
+            "تزايد الفترة مع تقدم العمر وتطور نمو الكرش",
+            "زيادة مدة الأجترار تزيد بزيادة فترة التغذية وكمية المادة المأكولة"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 56,
+      "title": "التحكم في عملية الأجترار",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 59,
+      "sourceType": "extracted",
+      "headings": [
+        "التحكم في عملية الأجترار"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "التحكم في عملية الأجترار"
+        },
+        {
+          "type": "list",
+          "items": [
+            "رد فعل عصبي برغم ان معظم مراحلها تتحكم فيها الأرادة مثل الأرجاع"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "وإعادة المضغ والبلع"
+        },
+        {
+          "type": "list",
+          "items": [
+            "التنظيم العصبي لالجترار",
+            "اعصاب واردة الأعصاب المحركة لعضالت الشهيق ) الحجاب الحاجز"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "والضلوع ( والبلعوم والمرئ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "اعصاب صادرة اعصاب الحس الموجودة في الكرش والشبكية والتي"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "تصل عن طريق العصب التائه"
+        },
+        {
+          "type": "list",
+          "items": [
+            "قطع العصبين التائهين يوقف عملية الأجترار"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 57,
+      "title": "ثانيا : العمليات الكيماوية والميكروبيولوجية",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 56,
+      "sourceType": "extracted",
+      "headings": [
+        "ثانيا : العمليات الكيماوية والميكروبيولوجية"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "ثانيا : العمليات الكيماوية والميكروبيولوجية"
+        },
+        {
+          "type": "text",
+          "text": "الوظائف البيولوجية الهامة"
+        },
+        {
+          "type": "list",
+          "items": [
+            "هضم السليولوز إلى أحماض دهنية",
+            "تمثيل النيتروجين العضوي والغير عضوي والكربوهيدرات والدهون بفعل"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الميكروبات والبكتريا والبروتوزوا"
+        },
+        {
+          "type": "list",
+          "items": [
+            "امتصاص نواتج الهضم والتمثيل وجدار الكرش والشبكية والورقية ذو"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "قدرة مرتفعة في هذه الخاصية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تقوم الأنفحة بعمليات الهضم الإنزيمي وتشابه المعدة البسيطة في التركيب"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "والوظيفة لحد كبير"
+        }
+      ]
+    },
+    {
+      "page": 58,
+      "title": "بيئة الكرش – شبكية",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 90,
+      "sourceType": "extracted",
+      "headings": [
+        "بيئة الكرش – شبكية"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "بيئة الكرش – شبكية"
+        },
+        {
+          "type": "text",
+          "text": "حجم البيئة في الماشية 100 لتر وفي الغنم إلى 8 لتر"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ويخزن فيه الغذاء لفترة حيث يتم عليه النشاط الميكروبي",
+            "تتوافر الظروف المناسبة لنشاط الميكروبات بالنسبة",
+            "للــ PH ) 6 -7 (",
+            "درجة الحرارة ) 38 – °42 ( م",
+            "توافر الرطوبة ، توافر الغذاء",
+            "توافر الظروف اللاهوائية"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "عينة من غازات الكرش"
+        },
+        {
+          "type": "list",
+          "items": [
+            "65 % Co - 27 % CH ميثان - %7 N نيتروجين - 0.6 % O أكسجين-0.2 % H"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "2 2 2 4 2 هيدروجين -%0.01 H2s كبرتيد هيدروجين ."
+        }
+      ]
+    },
+    {
+      "page": 59,
+      "title": "الكائنات الميكروبية في الكرش – شبكية",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 33,
+      "sourceType": "extracted",
+      "headings": [
+        "الكائنات الميكروبية في الكرش – شبكية"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الكائنات الميكروبية في الكرش – شبكية"
+        },
+        {
+          "type": "text",
+          "text": ".1 بكتريا ويطلق عليها Microflora .2 بروتوزوا ) أوليات ( Protozoa .3 أنواع الخمائر والفطريات ولكن لم يعرف لها دور بعد"
+        }
+      ]
+    },
+    {
+      "page": 60,
+      "title": "البكتريا",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 34,
+      "sourceType": "extracted",
+      "headings": [
+        "البكتريا"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "البكتريا"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الجاموس ) 6.9 – 32.7 ( × 10 10 / جم",
+            "البقر ) 5.4 – 31.4 ( × 10 10 / جم",
+            "الغنم ) 18 – 88 ( × 10 /10 جم"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 61,
+      "title": "البروتوزوا",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 35,
+      "sourceType": "extracted",
+      "headings": [
+        "البروتوزوا"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "البروتوزوا"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الجاموس ) 1.8 – 13.8 ( × 10 4 / جم",
+            "البقر ) 0.3 – 19.7 ( × 10 4 / جم",
+            "الغنم ) 1.4 – 7.8 ( × 10 4 / جم"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 62,
+      "title": "الخمائر",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 35,
+      "sourceType": "extracted",
+      "headings": [
+        "الخمائر"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الخمائر"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الجاموس ) 6 – 18 ( × 10 3 / جم",
+            "البقر ) صفر – 10 ( × 10 3 / جم",
+            "الغنم ) 8 – 13 ( × 10 3 / جم"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 63,
+      "title": "البكتريا Bacteria",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 87,
+      "sourceType": "extracted",
+      "headings": [
+        "البكتريا Bacteria"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "البكتريا Bacteria"
+        },
+        {
+          "type": "list",
+          "items": [
+            "بكتريا الكرش الحقيقية",
+            "البكتريا التي تتواجد بالصدفة )مع الغذاء أو ماء الشرب ("
+          ]
+        },
+        {
+          "type": "text",
+          "text": "-1 أن يكون الهوائي حتما أو الهوائي أختياري . -2 أن يتكرر عزل 10 سالالت من نفس النوع من اعداد من الحيوانات ال يقل عن حيوانين . -3 أن يتكرر عزل نفس النوع من حيوانات تعيش في منطقين جغرافيتين مختلفتين . -4 ال يقل عدده عن 1 مليون خلية / جم من محتويات الكرش . -5 أن يشارك هذا النوع في تفاعالت تحدث في الكرش ويكون نواتج هذه التفاعالت مألوفة"
+        }
+      ]
+    },
+    {
+      "page": 64,
+      "title": "تعدد أنواع الأبكتريا في الكرش",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 43,
+      "sourceType": "extracted",
+      "headings": [
+        "تعدد أنواع الأبكتريا في الكرش"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "تعدد أنواع الأبكتريا في الكرش"
+        },
+        {
+          "type": "text",
+          "text": "-1 تعدد مكونات غذاء الحيوانات المجترة حيث يحتوي كربوهيدرات وبروتينات ودهون ومركبات عضوية مختلفة ومواد معدنية . -2 العالقة بين النموات البكتيرية والحيوان . -3 التغيرات التي تحدث في ظروف البيئة الداخلية للحيوان"
+        }
+      ]
+    },
+    {
+      "page": 65,
+      "title": "تقسيم البكتريا",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 123,
+      "sourceType": "extracted",
+      "headings": [
+        "تقسيم البكتريا"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "تقسيم البكتريا"
+        },
+        {
+          "type": "text",
+          "text": "ً ً أوال : تبعا لنشاطها الحيوي النوع المركبات الناتجة * بكتريا محلله للسليلوز حامض خليلك – حامض سكسنيك – حامض بيوتريك – حامض الكتيك - Ruminococcus succrmgeeas Bacteroiles حامض فورميك – خليك – بيوتريك Flavefaciens colostridium cellodioparus * بكتريا محلله للنشا سكريات عديدة – حامض الكتيك– خليك – فورميك Streptococcus bovis * بكتريا محلله للسكريات ruminatium Eubacterium حمض بيوتريك – ثاني أكسيد كربون * البكتريا المستخدمة لألحماض بروبيونات – أستيات – ايدروجين – ثاني اكسيد الكربون Micrococcus Laotilyticus * البكتريا المحللة للبروتين بيتيدات عديدة – أحماض أمينية Clostridrium lach headei البكتريا المحللة للدهون جلسرول – أحماض دهنية Anaerovibrio Lipolytica البكتريا المنتجة للفيتامينات Flavobacrerium فيتامينB ا لمركب vitarumen البكتريا المنتجة للميثان bacterium Methano ميثان – ثاني أكسيد الكربون Raminetrum"
+        }
+      ]
+    },
+    {
+      "page": 66,
+      "title": "ً",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 29,
+      "sourceType": "extracted",
+      "headings": [
+        "ً"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "ً"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تقسيم البكتريا تبعا الحتياجها لالكسجين",
+            "بكتريا الهوائية حتما",
+            "بكتريا الهوائية أختياريا",
+            "تقسيم البكتريا على أساس الشكل المورفولوجي",
+            "بكتريا كروية",
+            "بكتريا عصوية وهي توجد في سلاسل أو منفردة"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 67,
+      "title": "بروتوزوا الكرش",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 69,
+      "sourceType": "extracted",
+      "headings": [
+        "بروتوزوا الكرش"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "بروتوزوا الكرش"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ليست بنفس أهمية بكتريا الكرش",
+            "ممكن يعيش الحيوان بدونها مع حدوث التخمرات بصورة طبيعية",
+            "عددها أقل من عدد البكتريا ولكن حجمها أكبر من البكتريا بكثير",
+            "تنتقل من الأم للنتاج مباشرة",
+            "توجد في الكرش والشبكية بأعداد كبيرة ونشطة",
+            "الورقية والأنفحة توجد بأعداد قليلة وغير متحركة وال يوجد لها أي أثر في"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الأثنى عشر ."
+        },
+        {
+          "type": "list",
+          "items": [
+            "معظم بروتوزوا الكرش من الهدبيات Ciliates",
+            "توجد أنواع قليلة من السوطيات Flagillates"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 68,
+      "title": "لمنع تكوين البروتوزوا في الكرش أو لتحديد اعدادها منها",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 43,
+      "sourceType": "extracted",
+      "headings": [
+        "لمنع تكوين البروتوزوا في الكرش أو لتحديد اعدادها منها"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "لمنع تكوين البروتوزوا في الكرش أو لتحديد اعدادها منها"
+        },
+        {
+          "type": "text",
+          "text": "❑وضع حمض هيدروكلوريك مخفف في الكرش ❑التجوع ) التصويم ( Stomation ❑استمرار التغذية على لبن لفترات طويلة ❑اعطاء الحيوانات محلول كبريتات نحاس CuSo4 أثناء الصيام"
+        }
+      ]
+    },
+    {
+      "page": 69,
+      "title": "هضم الكربوهيدرات في الكرش – شبكية",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 52,
+      "sourceType": "extracted",
+      "headings": [
+        "هضم الكربوهيدرات في الكرش – شبكية"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "هضم الكربوهيدرات في الكرش – شبكية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تحليل الكربوهيدرات بواسطة بعض أنواع البكتريا والبروتوزوا",
+            "يكون التحليل سريعا للكربوهيدرات الذائبة ) السكريات يليها النشا"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "ويحتاج السليلوز والهيمسيلولوز وقتا أطول)"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الناتج النهائي لتحليل الكربوهيدرات هو الأحماض الدهنية الطيارة"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "VFA =Volatile Fatty a cids"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الخليك Acetic",
+            "البروبيونيك Propionic",
+            "البيوتريك Butyric"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 70,
+      "title": "شريحة 70 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 71,
+      "title": "هضم الدهون Digestion Lipids",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 31,
+      "sourceType": "extracted",
+      "headings": [
+        "هضم الدهون Digestion Lipids"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "هضم الدهون Digestion Lipids"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الجلسريدات تتحل إلى أحماض دهنية وجلسرين",
+            "يالحظ في المجترات عدم وجود المركبات الوسطية من جلسريدات"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "ثنائية وأحادية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "البكتريا يمكنها تركيب أحماض طويلة السلسلة"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 72,
+      "title": "شريحة 72 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 73,
+      "title": "هضم البروتينات واليوريا في الكرش",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 66,
+      "sourceType": "extracted",
+      "headings": [
+        "هضم البروتينات واليوريا في الكرش"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "هضم البروتينات واليوريا في الكرش"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تقوم البكتريا والبروتوزوا بتحليل البروتينات إلى مركبات أبسط حتى تصل"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "إلى أحماض أمينية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الأحماض الأمينية تتحلل إلى نشادر وثاني أكسيد كربون",
+            "تستخدم الميكروبات الأحماض الأمينية والنشادر في بناء بروتينها وتستخدم"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "VFA كمصدر للطاقة"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تقوم الكائنات الدقيقة بتحليل اليوريا إلنتاج نشادر تستخدمها في تكاثرها"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "وبذلك تصبح اليوريا التي مصدرها الغذاء أو في الجسم مصدر لنمو وتكاثر الميكروبات"
+        }
+      ]
+    },
+    {
+      "page": 74,
+      "title": "الجشاء",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 126,
+      "sourceType": "extracted",
+      "headings": [
+        "الجشاء"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الجشاء"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ينطلق عن عمليات التخمر الميكروبي في الكرش ) خاصة الكربوهيدرات ("
+          ]
+        },
+        {
+          "type": "text",
+          "text": "غازات متنوعة أهمها ثاني أكسيد الكربون والميثان وهذه الغازات تحتم وجود أسلوب فسيولوجي للتخلص منها."
+        },
+        {
+          "type": "list",
+          "items": [
+            "وإال تتجمع في الكرش وتسبب تمدده كثيرا أو ضغطه على الأحشاء الداخلية"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "كما يحدث في الحالة المرضية ) النفاخ bloat ("
+        },
+        {
+          "type": "list",
+          "items": [
+            "يمتص جزء من هذه الغازات من جدار الكرش إلى الدم الذي يحمله إلى"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الرئة ليخرج مع هواء الزفير"
+        },
+        {
+          "type": "list",
+          "items": [
+            "معدل التخلص من ثاني أكسيد الكربون من هذا الطريق أكبر من الميثان",
+            "بقية الغازات فتخرج عن طريق الجشاء من المرئ",
+            "حيث أن تمدد جدار الكرش نتيجة تجمع الغازات ينبه نهايات حسية تؤدي"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "إلى حدوث انقباض في الجيب الظهري للكرش حيث تتجمع الغازات مع ارتفاع في الحاجز بين الكرش والشبكية فتندفع الغازات إلى منطقة الفؤاد ومنها إلى المرئ فالفم ."
+        }
+      ]
+    },
+    {
+      "page": 75,
+      "title": "الامتصاص Absorption",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 110,
+      "sourceType": "extracted",
+      "headings": [
+        "الامتصاص Absorption"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الامتصاص Absorption"
+        },
+        {
+          "type": "list",
+          "items": [
+            "العملية التي يتم بها أنتقال المواد المهضومة والذائبة من القناة الهضمية إلى"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الدم أو الليمف حيث يتم نقل هذه المركبات إلى مناطق استخدامها في الأنسجة أو مناطق التخزين حاجز الامتصاص barrier Absorption"
+        },
+        {
+          "type": "list",
+          "items": [
+            "يتكون من النسيج المخاطي Mucosa المبطن للفراغ ) فراغ المعدة –"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الكرش – الأمعاء مثال ("
+        },
+        {
+          "type": "list",
+          "items": [
+            "النسيج الضام تحت المخاطي Submucosa",
+            "ثم جدار الشعيره الدموية أو الليمفاوية",
+            "تتجمع الشعيرات الدموية معا إلى فروع أكبر – أوردة – فأكبر",
+            "شبكة الأوردة البابية veins Portal التي تصب في وريد عام هو الوريد"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الأجوف الخلفي ."
+        },
+        {
+          "type": "list",
+          "items": [
+            "الشعيرات الليمفاوية فتتجمع معا مكونة أوعية أكبر تكون شبكة تصب في"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "القناة الليمفاوية الصدرية التي تفتح في الوريد الأجوف الأمامي ."
+        }
+      ]
+    },
+    {
+      "page": 76,
+      "title": "الامتصاص Absorption",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 103,
+      "sourceType": "extracted",
+      "headings": [
+        "الامتصاص Absorption"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الامتصاص Absorption"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ال يحدث امتصاص في الفم أو في المرئ",
+            "هناك دالئل على أن بعض المواد ومنها الأستريكنين strychnine قد يمتص"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "في الفم أو البلعوم"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الامتصاص في المعدة محدود جدا حيث يمكن أن يمتص الكحول",
+            "الجلوكوز يمتص مباشرة في الأمعاء",
+            "للكرش والشبكية كفاءة عالية جدا في امتصاص نواتج الهضم الميكروبي"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "ويزيد من كفاءته زيادة مسطح الامتصاص زيادة كبيرة بواسطة الحلمات"
+        },
+        {
+          "type": "list",
+          "items": [
+            "معظم الأحماض الدهنية الطيارة VFA تمتص من جدار الكرش إلى"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الشعيرات الدموية فالأوعية البابية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ينقل حمض الخليك مباشرة إلى الشعيرات الدموية",
+            "حمض البروبيونيك فيتحول داخل الخلايا الطالئية للكرش إلى حمض الكتيك",
+            "حمض البيوتريك فيتحول معظمه داخل الخلايا الطالئية إلى أجسام كيتونية"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 77,
+      "title": "الامتصاص السلبي Absorption Passive",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 39,
+      "sourceType": "extracted",
+      "headings": [
+        "الامتصاص السلبي Absorption Passive"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الامتصاص السلبي Absorption Passive"
+        },
+        {
+          "type": "list",
+          "items": [
+            "يتم بدون دخل للنشاط الحيوي للخلايا فيه وفي هذه الحالة يعمل"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الغشاء المخاطي عمل غشاء غيرحي الامتصاص الحيوي Absorption Active"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تبذل الخلايا طاقة بالقدر الذي يتحكم في معدل نفاذية المادة الممتصة"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 78,
+      "title": "الامتصاص السلبي Abs Passive",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 47,
+      "sourceType": "extracted",
+      "headings": [
+        "الامتصاص السلبي Abs Passive"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الامتصاص السلبي Abs Passive"
+        },
+        {
+          "type": "list",
+          "items": [
+            "يعمل الغشاء المخاطي كغشاء شبه منفذ وتتوقف سرعة نفاذية المواد"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الممتصة من الغشاء المخاطي على مجموعة من العوامل الطبيعية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الضغط المائي pressure Hydrostatic",
+            "الضغط الأسموزي pre Osmotic",
+            "حجم الجزيئات الممتصة particle Acsorbed of Size",
+            "ذوبان الوحدة في الدهون Lipeid"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 79,
+      "title": "الامتصاص الحيوي Abos Active",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 40,
+      "sourceType": "extracted",
+      "headings": [
+        "الامتصاص الحيوي Abos Active"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الامتصاص الحيوي Abos Active"
+        },
+        {
+          "type": "list",
+          "items": [
+            "لتنظيم محتويات الجسم وظروفه البيوكيميائية فقد يحتاج الجسم"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "العناصر بمعدل أكبر من معدل الامتصاص السلبي"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تتم عملية أطالق الطاقة من الخلايا الماصة وتستغل هذه الطاقة في"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "زيادة نفاذية المادة أو المواد المطلوبة"
+        }
+      ]
+    },
+    {
+      "page": 80,
+      "title": "امتصاص الكربوهيدرات",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 87,
+      "sourceType": "extracted",
+      "headings": [
+        "امتصاص الكربوهيدرات"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "امتصاص الكربوهيدرات"
+        },
+        {
+          "type": "list",
+          "items": [
+            "النواتج النهائية لهضم الكربوهيدرات بواسطة الأنزيمات هي السكريات"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الأحادية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "أما نواتج هضمها بواسطة البكتريا فهي الأحماض الدهنية الطيارة",
+            "تمتص السكريات الأحادية عن طريق الدم البابي أساسا",
+            "جزء من السكريات الأحادية يمتص عن طريق الليمف",
+            "الأحماض الدهنية الطيارة فتمتص عن طريق الدم وال تمتص الأحماض"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الدهنية الطيارة من الأمعاء الدقيقة"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تمتص أساسا من الأعور والقولون في الحيوانات آكلة العشب ذات المعدة"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "البسيطة"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تمتص من الكرش والشبكية والورقية إلى جانب الأعور والقولون في"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الحيوانات المجترة ."
+        },
+        {
+          "type": "list",
+          "items": [
+            "تمتص إما بالنقل النشط ضد التركيز أو بالأنتشار البسيط"
+          ]
+        }
+      ]
+    },
+    {
+      "page": 81,
+      "title": "أمتصاص البروتين",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 89,
+      "sourceType": "extracted",
+      "headings": [
+        "أمتصاص البروتين"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "أمتصاص البروتين"
+        },
+        {
+          "type": "list",
+          "items": [
+            "يمتص البروتين على صورة الناتج النهائي لهضمة وهو الأحماض"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الأمينية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تمتص من الأمعاء للشعيرات الدموية إلى الوريد البابي",
+            "قد يتم تحليل بعض الببتيدات الثنائية في جدار الأمعاء",
+            "يوجد أختالف بين امتصاص مشابهات الحمض الأمين في الأمعاء فنجد"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "أن L – Isomer ينقل نقل نشط من خلال جدار الأمعاء ويلزمه ATP وفيتامين B6 له دور في ذلك"
+        },
+        {
+          "type": "list",
+          "items": [
+            "بينما D – isomer ينقل بالأنتشار البسيط .",
+            "تبقى الأحماض الأمينية في الدم على صورتها وتزيد نسبتها في الدم"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "عقب هضم البروتين أو إدخال أحماض أمينية في الأمعاء ."
+        }
+      ]
+    },
+    {
+      "page": 82,
+      "title": "امتصاص اللبيدات",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 74,
+      "sourceType": "extracted",
+      "headings": [
+        "امتصاص اللبيدات"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "امتصاص اللبيدات"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تحلل للدهون إلى أحماض دهنية وجلسرول أساسا في الأمعاء حيث تمتص"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "على هذه الصورة."
+        },
+        {
+          "type": "list",
+          "items": [
+            "الأحماض الدهنية ال تذوب في الماء فتكون مع أمالح الصفراء مكونات يسهل"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "ذوبانها في الماء"
+        },
+        {
+          "type": "list",
+          "items": [
+            "بالتالي يسهل امتصاصها وتتخلل الأحماض الدهنية والجلسرول الخلايا"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الطالئية المبطنة لألمعاء"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تصل هذه الجزيئات إلى قاعدة الخلايا الطالئية تصغر في الحجم وتدخل في"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "المسافات البينية للنسيج ومنها إلى الشعيرات الليمفاوية في الخميلة وتتخذ طريقها في الجهاز الليمفاوي ومنه إلى الجهاز الوريدي"
+        }
+      ]
+    },
+    {
+      "page": 83,
+      "title": "امتصاص الفيتـامينـــــــات",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 66,
+      "sourceType": "extracted",
+      "headings": [
+        "امتصاص الفيتـامينـــــــات"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "امتصاص الفيتـامينـــــــات"
+        },
+        {
+          "type": "text",
+          "text": "ُ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تمتص الفيتامينات القابلة للذوبان في الماء بسرعـــــــة، بطريقة الأنتشار"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "البسيط مثل فيتامين سي ، ب"
+        },
+        {
+          "type": "list",
+          "items": [
+            "فيتامين ب 12 يحتاج لعامل مساعد غالبا ما تنتجه المعدة",
+            "أما الفيتاميـنـات التي تذوب في الدهون مثل فيتامين أ،د،هـ،ك فإن"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "امتصاصها يتم مع الدهون المهضومة في الأمعاء"
+        },
+        {
+          "type": "list",
+          "items": [
+            "يقل امتصاص الفيتاميـنـات التي تذوب في الدهون إذا كان هناك خلل في"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "امتصاص الدهون أو نقص في أمالح الصفراء"
+        }
+      ]
+    },
+    {
+      "page": 84,
+      "title": "امتصاص المـــــــــاء",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 68,
+      "sourceType": "extracted",
+      "headings": [
+        "امتصاص المـــــــــاء"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "امتصاص المـــــــــاء"
+        },
+        {
+          "type": "list",
+          "items": [
+            "حجم السوائل الكلي اليومي الى الأمعاء حوالي 9 لترات ومصدرها",
+            "اما من المواد الغذائية )1.5 لتر (",
+            "او سوائل العصارات الهاضمة )5,7 لتر(",
+            "ويقدر ان حوالي )8.5-8 لتر ( يعاد امتصاصها في الأمعاء الدقيقة",
+            "البقية فيتم امتصاصها في الأمعاء الغليظة لكي تعود الى سوائل الجسم .",
+            "امتصاص الماء يتم بالخاصية الأسموزية )Osmosis( من تجويف المعي"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "عبر الطالئية المخاطية ثم إلى الشعيرات الدموية في الخمالت"
+        }
+      ]
+    },
+    {
+      "page": 85,
+      "title": "امتصاص الأمالح المعدنيــــــــة",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 59,
+      "sourceType": "extracted",
+      "headings": [
+        "امتصاص الأمالح المعدنيــــــــة"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "امتصاص الأمالح المعدنيــــــــة"
+        },
+        {
+          "type": "text",
+          "text": "ُ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "تمتــص الأمالح بسهولة بواسطة الأنتشار إذا كان فرق التركيز م الئما"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "ُ لتحركها في هذا الأتجاه"
+        },
+        {
+          "type": "list",
+          "items": [
+            "نسبة منها تنقل بواسطة النقل النشط"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "ُ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "وان امتصاص بعض الأمالح يعتمد على وجود أو غياب مواد أخرى"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "فمثال امتصاص الكالسيوم والفوسفات يعتمد بدرجة كبيرة على وجود فيتامين د، ويقل امتصاصها كثيرا في غيـاب هذا الفيتاميــــن"
+        }
+      ]
+    },
+    {
+      "page": 86,
+      "title": "التمثيل الغذائي",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 81,
+      "sourceType": "extracted",
+      "headings": [
+        "التمثيل الغذائي"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "التمثيل الغذائي"
+        },
+        {
+          "type": "list",
+          "items": [
+            "عملية البناء Anabolism",
+            "عملية بناء أو تصنيع كل الجزئيات والمركبات العضوية التي تحتاجها"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الخلايا لبناء مكوناتها والتي تحتاجها ايضا للقيام بكل وظائفها."
+        },
+        {
+          "type": "list",
+          "items": [
+            "تكوين مركبات عضوية معقدة مثل الكربوهيدرات والبروتينات"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "والدهون من مركبات عضوية بسيطة وCo2 و H2Oبالتالي اختزان طاقة في تلك المركبات المعقدة"
+        },
+        {
+          "type": "list",
+          "items": [
+            "عملية الهدم Catabolism",
+            "عملية يتم فيها هدم الجزئيات بالخلية بغرض انتاج الطاقة التي تحتاجها"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الخلية لكي تستطيع اداء وظائفها علي الوجه الأكمل."
+        },
+        {
+          "type": "list",
+          "items": [
+            "تحليل مركبات عضوية معقدة مثل الكربوهيدرات والبروتينات"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "والدهون الى مواد عضوية بسيطة"
+        }
+      ]
+    },
+    {
+      "page": 87,
+      "title": "تمر عملية هدم المواد الغذائية المنتجة للطاقة بثلاثة مراحل رئيسية",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 67,
+      "sourceType": "extracted",
+      "headings": [
+        "تمر عملية هدم المواد الغذائية المنتجة للطاقة بثلاثة مراحل رئيسية"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "تمر عملية هدم المواد الغذائية المنتجة للطاقة بثلاثة مراحل رئيسية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "المرحلة الأولى: التحليل الأنزيمي للجزيئات الكبيرة إلى لبناتها البنائية.",
+            "المرحلة الثانية: تحول نواتج المرحلة الأولى إلى سكريات مفسفرة ثم إلى"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "بيروفيت الذي يتحول إلى أستيل CoA"
+        },
+        {
+          "type": "list",
+          "items": [
+            "المرحلة الثلاثة: تغذية مجاميع الأستيل CoAإلى دورة كرب وهي المسار"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "النهائي العام التي تتأكسد فيها مجاميع الأستيل إلى H2O ,Co2 ."
+        }
+      ]
+    },
+    {
+      "page": 88,
+      "title": "شريحة 88 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 89,
+      "title": "خطوات التمثيل الغذائي للكربوهيدرات",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 118,
+      "sourceType": "extracted",
+      "headings": [
+        "خطوات التمثيل الغذائي للكربوهيدرات"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "خطوات التمثيل الغذائي للكربوهيدرات"
+        },
+        {
+          "type": "text",
+          "text": ".1 بناء جليكوجين Glycogenesis بناء الجليكوجين من الجلوكوز أو البروتينات أو الدهون أو تحول حمض البيروفيك والالكتيك. .2 تحلل الجليكوجين Glycogenolysis يتفكك الجليكوجين الي جلوكوز في الكبد أو بيروفات أو الكتيتات في العضالت. .3تحلل الجلوكوز Glycolysis يتأكسد الجلوكوز الي جلوكوز سداسي الفوسفات G.6.P ثم الي بيروفات أو الكتيتات بواسطة أمبدن ميرهوف. )تحدث في السيتوبالزم( .4دورة كربس أو دورة حمض الستريك Cycle acid Citrical or s’Kreb المرحلة النهائية في اكسدة الكربوهيدرات والدهون والبروتينات. يتم اكسدة انزيم اسيتيل أ المرافق A coenzyme Acetylالي ثاني اكسيد الكربون وماء وطاقة في الميتوكوندريا. .5 استحداث الجليكوجين Glyconeogenesis عملية تكوين الجليكوجين أوالجلوكوز من مصادر غير كربوهيدراتية من الأحماض الأمينية وحمض الالكتيك والجلسرين... تحدث في الكبد والكلى."
+        }
+      ]
+    },
+    {
+      "page": 90,
+      "title": "شريحة 90 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 91,
+      "title": "شريحة 91 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 92,
+      "title": "شريحة 92 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 93,
+      "title": "التمثيل الغذائي للبروتينات",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 83,
+      "sourceType": "extracted",
+      "headings": [
+        "التمثيل الغذائي للبروتينات"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "التمثيل الغذائي للبروتينات"
+        },
+        {
+          "type": "text",
+          "text": "يتم تخزين الأحماض الأمينيه بعد امتصاصها في الأنسجه ويتم تخزين %80 منها في الكبد. تتجمع الأحماض الأمينيه الممتصه من الأمعاء مع الأحماض الأمينيه الناتجه من تكسير بروتينات الجسم مع الأحماض الأمينيه التي يصنعها الجسم تستغل في عملية البناء تصنيع بروتينات الأنسجة, بروتينات البالزما, الأنزيمات وبعض الهرمونات )الأدرينالين و الثيروكسين( تصنيع مركبات نيتروجنيه مثل القواعد البيورية والبريمدينية. عملية الهدم حيث يتم تكسير الأحماض الأمينيه الى امونيا وهيكل كربوني. أكسدة الأحماض الأمينيه للحصول على الطاقه أو الحصول على جلوكوز"
+        }
+      ]
+    },
+    {
+      "page": 94,
+      "title": "الأحماض الأمينية الزائدة يحدث لها احدي عمليات التمثيل",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 145,
+      "sourceType": "extracted",
+      "headings": [
+        "الأحماض الأمينية الزائدة يحدث لها احدي عمليات التمثيل"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الأحماض الأمينية الزائدة يحدث لها احدي عمليات التمثيل"
+        },
+        {
+          "type": "text",
+          "text": "-1 عملية نقل الأمين Transamination انتقال مجموعة الأمين من حمض الأميني الي حمض كيتوني لتكون حمضا امينيا جديد مختلفا"
+        },
+        {
+          "type": "list",
+          "items": [
+            "حمض الأسبارتيك حمض الأوكسالوخليك",
+            "حمض جلوتاميك حمض الفاكيتوجلوتاريك",
+            "حمض الالنين حمض البيروفيك"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "-2عملية نزع الأمين Deamination فصل مجموعة الأمين من جزي حمض اميني لينتج جزيئ من حمض كيتوني وجزيء امونيا.تتم هذه العملية في الكبد والكلي ُ مصير الأمونيا المزاحه من الأحماض الأمينية: -1 تستغل في تصنيع الأحماض الأمينيه الغير اساسيه )حامض بيوتيرك و الألنين( -2 تستغل في تصنيع البيورين والبيردين وهي القواعد النيتروجينيه التى تدخل في تصنيع الأحماض النوويه RNA– DNA تستغل في تصنيع السكريات الأمينيه مثل جلوكوز أمين-جالأكتوز أمين. مايزيد عن حاجة الجسم البد من التخلص منه فورا حيث ان الأمونيا سامه جدا بالنسبه لألنسجه ويتم ذلك اما عن طريق اخراجها من الكلى او بتحويلها الى جلوتامين او يوريا."
+        }
+      ]
+    },
+    {
+      "page": 95,
+      "title": "شريحة 95 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 96,
+      "title": "شريحة 96 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 97,
+      "title": "شريحة 97 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 98,
+      "title": "فوائد نزع الأمين تشمل: تقويض الأحماض الأمينية الزائدة لصنع الطاقة أو تحويلها إلى مكونات",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 187,
+      "sourceType": "extracted",
+      "headings": [
+        "فوائد نزع الأمين تشمل: تقويض الأحماض الأمينية الزائدة لصنع الطاقة أو تحويلها إلى مكونات"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "فوائد نزع الأمين تشمل: تقويض الأحماض الأمينية الزائدة لصنع الطاقة أو تحويلها إلى مكونات"
+        },
+        {
+          "type": "text",
+          "text": "أخرى، إنتاج الأمونيا )الذي يتحول إلى يوريا للتخلص منه( في الكبد، والمساهمة في التنوع الجيني من خلال تعزيز طفرات في الحمض النووي. فوائد نزع الأمين استخدام الأحماض الأمينية الزائدة عندما ال يتمكن الجسم من تخزين جميع الأحماض الأمينية، تتم إزالة مجموعات الأمين الزائدة منها الستخدامها في إنتاج الطاقة. تخليق أحماض أمينية غير أساسية ُ تستخدم عملية نزع الأمين في نقل مجموعة الأمين إلى مركبات أخرى لتخليق الأحماض الأمينية غير الأساسية التي يحتاجها الجسم. إزالة السموم يتم إنتاج الأمونيا السامة كمنتج ثانوي لعملية نزع الأمين التأكسدي. في الكبد، يتم تحويل هذه الأمونيا إلى يوريا )عن طريق دورة اليوريا( ثم يتم إخراجها من الجسم. المساهمة في التنوع الجيني في سياقات أخرى، يساهم نزع الأمين في تغيير بنية الحمض النووي ) مما يؤدي إلى طفرات (DNA، جينية قد تكون مفيدة في تعزيز التنوع الجيني والأستجابات المناعية. دعم الصحة العقلية تعمل مثبطات إنزيمات نزع الأمين )مثل مثبطات أوكسيديز أحادي الأمين( على زيادة مستويات الناقالت العصبية في الدماغ، مما يساعد في علاج أعراض الأكتئاب"
+        }
+      ]
+    },
+    {
+      "page": 99,
+      "title": "الدهون المخزنة",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 14,
+      "sourceType": "extracted",
+      "headings": [
+        "الدهون المخزنة"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "الدهون المخزنة"
+        },
+        {
+          "type": "text",
+          "text": "ابتالع الدهون كأنسجة دهنية العزل دعم الأعضاء الحيوية توليد الحرارة"
+        }
+      ]
+    },
+    {
+      "page": 100,
+      "title": "التمثيل الغذائي للدهون",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 78,
+      "sourceType": "extracted",
+      "headings": [
+        "التمثيل الغذائي للدهون"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "التمثيل الغذائي للدهون"
+        },
+        {
+          "type": "text",
+          "text": "بناء الدهون يتم بناء الدهون بواسطة الأحماض الدهنية + جلسرين تتكون الأحماض الدهنية عن طريق مركب خلات مرافق الإنزيم (أ Acetyl A Co( الذي يتكون أساسا من ايض الكربوهيدرات والبروتينات هدم الدهون بعد امتصاص الدهون تخزن الجليسريدات الثلاثية على هيئة دهون متعادلة ثلاثية الجليسرول في النسيج الدهنى وفي حالة الجوع الشديد او الصيام او التمارين الرياضية العنيفة تحلل الجليسريدات الثلاثية بفعل انزيم الليبيز الى احماض دهنية وجليسيرول أو يتم اكسدتها النتاج الطاقة"
+        }
+      ]
+    },
+    {
+      "page": 101,
+      "title": "Beta oxidation",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 55,
+      "sourceType": "extracted",
+      "headings": [
+        "Beta oxidation"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Beta oxidation"
+        },
+        {
+          "type": "list",
+          "items": [
+            "حيث يتفاعل جزيء الجليسرول من جزيء الدهن مع ATP ليعطي"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "جليسرول فوسفيت الذي يتأكسد لينتج جليسرين ثلاثي الفوسفات الذي يتحول الي جليكوجين أو حمض أو مركبات البيروفات حسب طبيعة السلسلة الكربونية."
+        },
+        {
+          "type": "list",
+          "items": [
+            "هذا التأكسد يسمي اكسدة بيتا oxidation Beta حيث يتم تكوين انزيم"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "اسيتيل أ المرافق حيث تكتمل اكسدته في دورة كربس."
+        }
+      ]
+    },
+    {
+      "page": 102,
+      "title": "شريحة 102 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 103,
+      "title": "شريحة 103 (رسم توضيحي / بدون نص)",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 19,
+      "sourceType": "extracted",
+      "headings": [],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "شريحة مرئية أو رسم توضيحي في الملف الأصلي بدون نص قابل للاستخراج."
+        }
+      ]
+    },
+    {
+      "page": 104,
+      "title": "تشمل عملية أيض اللبيدات بشكل عام على عمليتين رئيستان هما",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 92,
+      "sourceType": "extracted",
+      "headings": [
+        "تشمل عملية أيض اللبيدات بشكل عام على عمليتين رئيستان هما"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "تشمل عملية أيض اللبيدات بشكل عام على عمليتين رئيستان هما"
+        },
+        {
+          "type": "text",
+          "text": "1 - عملية تحلل واكسدة اللبيدات 2 - عملية تصنيع وبناء اللبيدات تعتبر هاتان العمليتان متكاملتان ومتكافئتان وغير منعزلتان عن بعض وتحدثان ضمن محور الكبد- النسيج الدهنى ، وذلك للمحافظة على مستوى الدهون في الدم وكذلك تزويد الجسم بالطاقة. ينتج من ايض الدهون مركبات :-1 خلات الخليك -2 بيتاهيدروكسي بيوترات -3 الأسيتون تعرف هذه المواد بالأجسام الكيتونية bodies .Ketone التستطيع أنسجة الكبد استخدام هذه المركبات لذا تمر الي البول بمعدل من الدم،1mg/100ml"
+        }
+      ]
+    },
+    {
+      "page": 105,
+      "title": "يمكن تلخيص دور الكبد في أيض الدهون",
+      "hasImage": false,
+      "imageUrl": null,
+      "imageCount": 0,
+      "wordCount": 122,
+      "sourceType": "extracted",
+      "headings": [
+        "يمكن تلخيص دور الكبد في أيض الدهون"
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "يمكن تلخيص دور الكبد في أيض الدهون"
+        },
+        {
+          "type": "text",
+          "text": ".1 يستطيع الكبد اطالة او تقصير السلاسل الكربونية للأحماض الدهنية ، كذلك اضافة روابط مزدوجة الى الأحماض الدهنية"
+        },
+        {
+          "type": "list",
+          "items": [
+            "يستطيع الكبد اضافة رابطة مزدوجة الى حمض الأسبارتك لتكوين حمض"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "الأوليك"
+        },
+        {
+          "type": "list",
+          "items": [
+            "اال انه ال يستطيع الكبد اضافة رابطة مزدوجة الى حمض الأوليك لتكوين"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "حمض اللينوليك .2 يمكن للكبد ان يحلل الجليسريدات الثلاثية الى ابسط مكونتها .3 يمكن للكبد ان يصنع الجليسريدات الثلاثية من الأحماض الدهنية والجلوكوز او الأحماض الأمينية وكذلك تصنيع الليبوبروتين والفوسفولبيدات واطالقها الى الدورة الدموية او سحبها منها للمحافظة على مستوها الطبيعى في الدم. -4 يستطيع الكبد ان يتحكم في تصنيع الكوليسترول الداخلى وأزالته من الدورة الدموية وتحويله الى احماض الصفراء وكذلك افراز الكوليسترول واحماض الصفراء الى الأمعاء."
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {Link} from 'react-router-dom';
-import {Plus,Trash2,Download,Users,Milk,HeartPulse,Wheat,Stethoscope,Wallet,BookOpen,ChartNoAxesCombined,ArrowRight,Save} from 'lucide-react';
+import {Link,useSearchParams} from 'react-router-dom';
+import {Plus,Trash2,Download,Users,Milk,HeartPulse,Wheat,Stethoscope,Wallet,BookOpen,FileSearch,ChartNoAxesCombined,ArrowRight,Save} from 'lucide-react';
 import {EMPTY_LIVESTOCK_STORE,LIVESTOCK_EVENT_TYPES,LIVESTOCK_SPECIES,LIVESTOCK_STORAGE_KEY,type LivestockAnimal,type LivestockEvent,type LivestockEventType,type LivestockFeedIngredient,type LivestockSex,type LivestockSpeciesId,type LivestockStore} from '../data/livestockData';
 import {calculateLivestockRation,summarizeEvents,summarizeHerd,validateAnimalTag} from '../utils/livestockEngine';
 import {LIVESTOCK_SCIENTIFIC_SOURCES,SCIENTIFIC_FEED_REFERENCES} from '../data/livestockScientificData';
@@ -14,10 +14,12 @@ import {LivestockLeastCostOptimizer} from '../components/LivestockLeastCostOptim
 import {FarmerFeedMode} from '../components/FarmerFeedMode';
 import {LivestockVaccinationGuidance} from '../components/LivestockVaccinationGuidance';
 import {getSupabaseClient} from '../lib/supabase';
-type Tab='overview'|'herd'|'nutrition'|'reproduction'|'health'|'production'|'economics'|'library';
+import {LivestockPdfLibrary} from '../components/LivestockPdfLibrary';
+import LivestockArchivePage from './LivestockArchivePage';
+type Tab='overview'|'herd'|'nutrition'|'reproduction'|'health'|'production'|'economics'|'library'|'archive';
 const ACTIVE_LIVESTOCK_SPECIES = LIVESTOCK_SPECIES.filter(s => s.id === 'cattle' || s.id === 'buffalo');
 const tabs:{id:Tab;label:string;icon:React.ReactNode}[]=[
-{id:'overview',label:'لوحة التحكم',icon:<ChartNoAxesCombined size={17}/>},{id:'herd',label:'إدارة القطيع',icon:<Users size={17}/>},{id:'nutrition',label:'التغذية وتركيب العلائق',icon:<Wheat size={17}/>},{id:'reproduction',label:'التناسل والولادة',icon:<HeartPulse size={17}/>},{id:'health',label:'الصحة والتحصين',icon:<Stethoscope size={17}/>},{id:'production',label:'الإنتاج والأداء',icon:<Milk size={17}/>},{id:'economics',label:'الاقتصاديات',icon:<Wallet size={17}/>},{id:'library',label:'المكتبة والمراجع',icon:<BookOpen size={17}/>},
+{id:'overview',label:'لوحة التحكم',icon:<ChartNoAxesCombined size={17}/>},{id:'herd',label:'إدارة القطيع',icon:<Users size={17}/>},{id:'nutrition',label:'التغذية وتركيب العلائق',icon:<Wheat size={17}/>},{id:'reproduction',label:'التناسل والولادة',icon:<HeartPulse size={17}/>},{id:'health',label:'الصحة والتحصين',icon:<Stethoscope size={17}/>},{id:'production',label:'الإنتاج والأداء',icon:<Milk size={17}/>},{id:'economics',label:'الاقتصاديات',icon:<Wallet size={17}/>},{id:'library',label:'مكتبة PDF',icon:<BookOpen size={17}/>},{id:'archive',label:'الأرشيف المفرّغ',icon:<FileSearch size={17}/>},
 ];
 const makeId=()=>globalThis.crypto?.randomUUID?.()??('lv-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
 const today=()=>new Date().toISOString().slice(0,10);
@@ -26,16 +28,23 @@ const blankEvent=()=>({animalId:'',type:'health' as LivestockEventType,date:toda
 const blankIngredient=()=>({name:'',dryMatterPct:'',crudeProteinPct:'',meMcalKg:'',ndfPct:'',calciumPct:'',phosphorusPct:'',adfPct:'',starchPct:'',etherExtractPct:'',nutrientBasis:'dry_matter' as 'dry_matter'|'as_fed',sourceKind:'lab' as 'lab'|'reference'|'estimate',priceEgpPerKg:''});
 const card:React.CSSProperties={background:'var(--bg-elevated)',border:'1px solid var(--border)',borderRadius:16,padding:18};
 const field:React.CSSProperties={width:'100%',minWidth:0,padding:'10px 11px',border:'1px solid var(--border)',borderRadius:9,background:'var(--bg)',color:'var(--text)',fontFamily:'inherit'};
-const btn:React.CSSProperties={display:'inline-flex',alignItems:'center',justifyContent:'center',gap:7,border:0,borderRadius:9,padding:'10px 14px',background:'var(--primary)',color:'#fff',fontFamily:'inherit',fontWeight:800,cursor:'pointer'};
+const btn:React.CSSProperties={display:'inline-flex',alignItems:'center',justifyContent:'center',gap:7,border:0,borderRadius:9,padding:'10px 14px',background:'var(--primary)',color:'var(--primary-contrast, #fff)',fontFamily:'inherit',fontWeight:800,cursor:'pointer'};
 const secondary:React.CSSProperties={...btn,background:'var(--bg-subtle)',color:'var(--text)',border:'1px solid var(--border)'};
 const fmt=(n:number)=>new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(n);
 const readStore=():LivestockStore=>{try{const raw=localStorage.getItem(LIVESTOCK_STORAGE_KEY);if(!raw)return EMPTY_LIVESTOCK_STORE;const parsed=JSON.parse(raw) as Partial<LivestockStore>;return {...EMPTY_LIVESTOCK_STORE,...parsed,animals:Array.isArray(parsed.animals)?parsed.animals:[],events:Array.isArray(parsed.events)?parsed.events:[],ingredients:Array.isArray(parsed.ingredients)?parsed.ingredients.map(i=>({...i,nutrientBasis:i.nutrientBasis??'unknown',sourceKind:i.sourceKind??'unknown',priceEgpPerKg:i.priceEgpPerKg??null})):[],rationLines:Array.isArray(parsed.rationLines)?parsed.rationLines:[]};}catch{return EMPTY_LIVESTOCK_STORE;}};
-export const LivestockPage:React.FC=()=>{
+export const LivestockPage:React.FC<{initialTab?:Tab}>=({initialTab})=>{
+ const [searchParams,setSearchParams]=useSearchParams();
+ const tabParam=searchParams.get('tab');
+ const validTabParam=tabs.some(t=>t.id===tabParam)?(tabParam as Tab):null;
  const [store,setStore]=useState<LivestockStore>(()=>readStore());
  const [cloudUser,setCloudUser]=useState<string|null>(null);
  const [cloudLabel,setCloudLabel]=useState('حفظ محلي');
  const [loaded,setLoaded]=useState(false);
- const [tab,setTab]=useState<Tab>('overview');
+ const [tab,setTab]=useState<Tab>(validTabParam??initialTab??'overview');
+ useEffect(()=>{
+  if(validTabParam)setTab(validTabParam);
+  else if(initialTab)setTab(initialTab);
+ },[validTabParam,initialTab]);
  const [speciesFilter,setSpeciesFilter]=useState<'all'|LivestockSpeciesId>('all');
  const [query,setQuery]=useState('');
  const [animalForm,setAnimalForm]=useState(blankAnimal());
@@ -110,7 +119,7 @@ export const LivestockPage:React.FC=()=>{
  return <div className="page-container livestock-page" dir="rtl">
   <header className="livestock-heading"><div><small>التخصص الثاني · إدارة وتشغيل المزرعة · {cloudLabel}</small><h1>منصة الإنتاج الحيواني</h1><p>نظام مستقل لإدارة الأبقار والجاموس.</p></div><Link to="/" className="livestock-switch"><ArrowRight size={16}/> تغيير التخصص</Link></header>
   <div className="livestock-species-strip">{ACTIVE_LIVESTOCK_SPECIES.map(s=><button key={s.id} type="button" onClick={()=>{setSpeciesFilter(s.id);setTab('herd');}} className={speciesFilter===s.id?'active':''}><strong>{s.name}</strong><small>{s.production}</small></button>)}</div>
-  <nav className="livestock-tabs" aria-label="أقسام الإنتاج الحيواني">{tabs.map(t=><button type="button" key={t.id} onClick={()=>setTab(t.id)} className={tab===t.id?'active':''}>{t.icon}<span>{t.label}</span></button>)}</nav>
+  <nav className="livestock-tabs" aria-label="أقسام الإنتاج الحيواني">{tabs.map(t=><button type="button" key={t.id} onClick={()=>{setTab(t.id);setSearchParams(t.id==='overview'?{}:{tab:t.id},{replace:true});}} className={tab===t.id?'active':''}>{t.icon}<span>{t.label}</span></button>)}</nav>
   {notice&&<div role="status" className="livestock-notice">{notice}</div>}
   {tab==='overview'&&<section>
    <div className="livestock-kpis">{[{label:'الحيوانات النشطة',value:herd.total,icon:<Users/>},{label:'الإناث',value:herd.females,icon:<HeartPulse/>},{label:'الذكور',value:herd.males,icon:<Users/>},{label:'متوسط الوزن',value:herd.averageWeight?fmt(herd.averageWeight)+' كجم':'—',icon:<ChartNoAxesCombined/>},{label:'اللبن المسجل',value:fmt(summary.milkLitres)+' لتر',icon:<Milk/>},{label:'المصروفات',value:fmt(summary.expenses)+' ج.م',icon:<Wallet/>}].map((x,i)=><article style={card} key={i}><span style={{color:'var(--primary)'}}>{x.icon}</span><strong>{x.value}</strong><small>{x.label}</small></article>)}</div>
@@ -147,7 +156,7 @@ export const LivestockPage:React.FC=()=>{
    <div className="livestock-table-wrap"><table className="livestock-table"><thead><tr><th>التاريخ</th><th>نوع السجل</th><th>الحيوان</th><th>العنوان</th><th>الكمية</th><th>القيمة ج.م</th><th>التفاصيل</th></tr></thead><tbody>{eventsForTab.map(e=><tr key={e.id}><td>{e.date}</td><td>{LIVESTOCK_EVENT_TYPES.find(x=>x.id===e.type)?.name}</td><td>{e.animalTag}</td><td>{e.title}</td><td>{e.quantity??'—'} {e.unit}</td><td>{e.amount??'—'}</td><td>{e.details||'—'}</td></tr>)}</tbody></table></div>{!eventsForTab.length&&<p>لا توجد سجلات في هذا القسم.</p>}
    {tab==='health'&&<><LivestockDiseaseLibrary/><LivestockVaccinationGuidance/></>}
   </section>}
-  {tab==='library'&&<section><h2>المكتبة العلمية للإنتاج الحيواني</h2><p>مراجع قابلة للفتح، وبيانات خامات موثقة مع المتوسط والمدى وعدد العينات. الأرقام المنشورة استرشادية وليست بديلًا عن تحليل دفعة العلف.</p>
+  {tab==='library'&&<section><LivestockPdfLibrary /><h2 style={{marginTop:24}}>المراجع الرقمية وقواعد الخامات للإنتاج الحيواني</h2><p>مراجع قابلة للفتح، وبيانات خامات موثقة مع المتوسط والمدى وعدد العينات. الأرقام المنشورة استرشادية وليست بديلًا عن تحليل دفعة العلف.</p>
    <article style={{...card,marginBottom:16}}><h3>قاعدة تركيب الخامات المنشورة</h3><p>البروتين وNDF والمعادن معروضة على أساس المادة الجافة (DM)، بينما المادة الجافة نفسها على أساس العلف كما يُقدّم. لا تخلط بين الأساسين.</p><div className="livestock-table-wrap"><table className="livestock-table"><thead><tr><th>الخامة</th><th>المنطقة/النطاق</th><th>DM % كما يُقدّم</th><th>CP % من DM</th><th>NDF % من DM</th><th>ملاحظات</th><th>المصدر</th></tr></thead><tbody>{SCIENTIFIC_FEED_REFERENCES.map(feed=><tr key={feed.id}><td><b>{feed.nameAr}</b><small style={{display:'block'}}>{feed.nameEn}</small></td><td>{feed.region}</td><td>{feed.values.dryMatterAsFed?fmt(feed.values.dryMatterAsFed.mean)+' ('+fmt(feed.values.dryMatterAsFed.min)+'–'+fmt(feed.values.dryMatterAsFed.max)+')':'—'}</td><td>{feed.values.crudeProteinDM?fmt(feed.values.crudeProteinDM.mean)+' ('+fmt(feed.values.crudeProteinDM.min)+'–'+fmt(feed.values.crudeProteinDM.max)+')':'—'}</td><td>{feed.values.ndfDM?fmt(feed.values.ndfDM.mean)+' ('+fmt(feed.values.ndfDM.min)+'–'+fmt(feed.values.ndfDM.max)+')':'—'}</td><td>{feed.caution}</td><td><a href={feed.id==='maize-na-me'?'https://www.feedipedia.org/node/556':feed.id==='wheat-bran'?'https://www.feedipedia.org/node/726':feed.id==='rice-straw'?'https://www.feedipedia.org/node/557':feed.id==='alfalfa-hay'?'https://www.feedipedia.org/node/11743':feed.id==='barley-grain'?'https://www.feedipedia.org/node/11705':feed.id==='maize-silage-low-dm'?'https://www.feedipedia.org/node/12869':feed.id==='sunflower-meal-solvent'?'https://www.feedipedia.org/node/732':feed.id==='soybean-meal-48'?'https://www.feedipedia.org/node/674':feed.id==='wheat-straw'?'https://www.feedipedia.org/node/12758':feed.id==='berseem-fresh'?'https://www.feedipedia.org/node/11851':feed.id==='berseem-hay'?'https://www.feedipedia.org/node/11852':feed.id==='cottonseed-meal-low-fibre-high-oil'?'https://www.feedipedia.org/node/550':'https://www.feedipedia.org/node/550'} target="_blank" rel="noreferrer">عرض البيانات</a></td></tr>)}</tbody></table></div><p style={{fontSize:13,color:'var(--text-muted)'}}>عدد العينات يختلف حسب العنصر؛ افتح مرجع Feedipedia لمراجعة المنهجية والجداول الكاملة. لا تُحوّل الطاقة الإجمالية إلى ME دون معادلة أو بيانات هضم مناسبة.</p></article>
    <LivestockRequirementsCalculator />
    <BuffaloDairyCalculator />
@@ -160,6 +169,7 @@ export const LivestockPage:React.FC=()=>{
   <article style={{...card,marginBottom:16}}><h3>المراجع والمعايير العلمية</h3><div className="livestock-library-grid">{LIVESTOCK_SCIENTIFIC_SOURCES.filter(source=>!['nrc-small-ruminants-2007','merck-goat-nutrition','merck-sheep-2025','merck-goat-2026','camel-farid-1995'].includes(source.id)).map(source=><article style={card} key={source.id}><small>{source.organization} · {source.year}</small><h4>{source.title}</h4><p>{source.scope}</p><p><b>حدود الاستخدام:</b> {source.limitation}</p><a href={source.url} target="_blank" rel="noreferrer">فتح المرجع الأصلي</a></article>)}</div></article>
    <article style={card}><h3>نطاق التغطية العلمية الحالي</h3><ul><li>الأبقار الحلاب: NASEM 2021.</li><li>أبقار اللحم: NASEM 2016.</li><li>الجاموس: نستخدم المراجع المتخصصة المتاحة، ولا ننسخ احتياجات الأبقار تلقائيًا. بعض مراحل الإنتاج ما زالت تحتاج بيانات مصرية أدق.</li></ul><p>نطاق هذه المساحة هو الأبقار والجاموس فقط. بيانات الأنواع الأخرى القديمة لا تُحذف من التخزين، لكنها لا تظهر كخيارات تشغيلية هنا.</p></article>
   </section>}
+  {tab==='archive'&&<section><LivestockArchivePage embedded /></section>}
   <footer className="livestock-footer">تُحفظ البيانات محليًا دائمًا، وتُزامن إلى مساحة خاصة بحسابك في Supabase عند تسجيل الدخول وتوفر الاتصال. صدّر نسخة CSV دوريًا. الحسابات الغذائية لا تُعد اعتمادًا نهائيًا قبل مراجعة المختص والمرجع المناسب.</footer>
  </div>;
 };

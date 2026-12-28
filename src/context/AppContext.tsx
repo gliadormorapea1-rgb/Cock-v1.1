@@ -29,6 +29,7 @@ interface AppContextValue {
   loading: boolean;
   error: string | null;
   theme: ThemeMode;
+  setTheme: (mode: ThemeMode) => void;
   toggleTheme: () => void;
   bookmarks: string[];
   toggleBookmark: (slug: string, title?: string) => void;
@@ -156,7 +157,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [searchOpen, lightbox]);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setTheme((prev) => (prev === 'light' ? 'dark' : prev === 'dark' ? 'sepia' : 'light'));
   }, []);
 
   const toggleBookmark = useCallback(
@@ -227,6 +228,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       loading,
       error,
       theme,
+      setTheme,
       toggleTheme,
       bookmarks,
       toggleBookmark,

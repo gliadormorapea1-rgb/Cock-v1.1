@@ -30,7 +30,7 @@ function writeJson<T>(key: string, value: T): void {
 export function loadTheme(): ThemeMode {
   try {
     const saved = localStorage.getItem(KEYS.theme);
-    if (saved === 'light' || saved === 'dark') return saved;
+    if (saved === 'light' || saved === 'dark' || saved === 'sepia') return saved;
   } catch {
     // ignore
   }
