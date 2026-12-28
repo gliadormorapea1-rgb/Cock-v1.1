@@ -206,3 +206,25 @@
 .feed-requirement-provenance>summary small{display:block;color:var(--text-muted);font-weight:500;margin-top:3px}
 .feed-requirement-provenance label{display:flex;flex-direction:column;gap:4px;margin-top:7px;font-size:.68rem;color:var(--text-secondary);font-weight:700}
 .feed-requirement-provenance input{width:100%;min-width:130px;border:1px solid var(--border-strong);border-radius:6px;padding:6px;background:var(--bg);color:var(--text);font:500 .72rem var(--font-sans)}
+
+/* Daily poultry needs and growth calculator */
+.feed-needs { display: grid; gap: 16px; }
+.feed-needs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.feed-needs-result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin-top: 14px; }
+.feed-needs-result { display: grid; align-content: start; gap: 7px; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-elevated); }
+.feed-needs-result > span { color: var(--text-muted); font-size: 12px; font-weight: 700; }
+.feed-needs-result > strong { color: var(--text); font-size: 21px; line-height: 1.25; overflow-wrap: anywhere; }
+.feed-needs-result > small { color: var(--text-muted); font-size: 11px; line-height: 1.6; }
+.feed-needs-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 13px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px; color: var(--text-muted); font-size: 12px; line-height: 1.75; }
+.feed-needs-note svg { flex: 0 0 auto; margin-top: 2px; }
+.feed-needs .feed-table td small, .feed-needs .feed-table th small { display: block; color: var(--text-muted); font-size: 11px; margin-top: 3px; }
+.feed-needs .feed-table td a { display: inline-block; margin-top: 4px; font-size: 11px; }
+.feed-needs .feed-equations { display: grid; gap: 7px; }
+.feed-needs .feed-equations code { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .feed-needs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .feed-needs-grid { grid-template-columns: minmax(0, 1fr); }
+  .feed-needs-result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feed-needs-result { padding: 11px; }
+  .feed-needs-result > strong { font-size: 17px; }
+}
