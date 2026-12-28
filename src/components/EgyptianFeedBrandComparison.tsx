@@ -126,8 +126,6 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
  }),[products,activeRequirements,currentPhase]);
  const eligible=candidates.filter(p=>p.comparable).sort((a,b)=>Number(a.price_egp_kg||Infinity)-Number(b.price_egp_kg||Infinity));
  const selectedBest=eligible[0];
- const totalMissing=products.filter(p=>toPhase(p.phase)===toPhase(currentPhase)).length;
- const recentScan=scans[0];
 
  return <section className="feed-panel feed-brand-compare feed-brand-sync">
   <div className="feed-panel-heading"><div><h2>مقارنة العليقة بشركات الأعلاف المصرية</h2><p>كتالوج مركزي على Supabase: يكتشف المنتجات والضمانات والأسعار المنشورة من مواقع الشركات والموزعين، ثم يحدث المقارنة تلقائيًا بعد كل فحص ناجح.</p></div><button className="feed-secondary-btn" onClick={()=>void load()} disabled={loading||refreshing}>تحديث عرض البيانات</button></div>
