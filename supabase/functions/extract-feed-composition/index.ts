@@ -14,7 +14,7 @@ Deno.serve(async(req:Request)=>{
  const {data:guard,error:guardError}=await admin.from("scientific_source_scan_guard").select("scan_token").eq("id",true).maybeSingle();
  if(guardError||!guard)return Response.json({error:"Scientific extraction guard is not configured"},{status:503,headers:cors});
  if(!token||token!==guard.scan_token)return Response.json({error:"Unauthorized extraction"},{status:401,headers:cors});
- let body:{source_id?:string;ingredient_key?:string;feed_name?:string;source_page_url?:string;current_values?:Record<string,number|null>}={};
+ let body:{source_id?:string;ingredient_key?:string;feed_name?:string;source_page_url?:string;region?:string;current_values?:Record<string,number|null>}={};
  try{body=await req.json();}catch{return Response.json({error:"Invalid JSON body"},{status:400,headers:cors});}
  const source=body.source_id as FeedSource;
  if(!["feedipedia","inrae_feed_tables"].includes(source)||!body.ingredient_key||!body.source_page_url||!validSourceUrl(source,body.source_page_url))
@@ -28,7 +28,7 @@ Deno.serve(async(req:Request)=>{
   const finalUrl=response.url||body.source_page_url;if(!validSourceUrl(source,finalUrl))throw new Error("Source redirected outside the approved domain.");
   const buffer=await response.arrayBuffer();if(buffer.byteLength>MAX_BYTES)throw new Error("Source page exceeds 12 MB.");
   const html=new TextDecoder().decode(buffer);
-  const extraction=extractFeedComposition({source,html,sourceUrl:finalUrl,headers:response.headers,feedName:body.feed_name});
+  const extraction=extractFeedComposition({source,html,sourceUrl:finalUrl,headers:response.headers,feedName:body.feed_name,region:body.region});
   if(!extraction.values.length)throw new Error(extraction.warnings.join(" "));
   const staged=[];
   for(const item of extraction.values){
