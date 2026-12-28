@@ -28,15 +28,13 @@ Deno.serve(async (request: Request) => {
   const admin = createClient(url, key, { auth: { persistSession: false } });
 
   const suppliedToken = request.headers.get("x-scan-token");
-  const { data: guard, error: guardError } = await admin.schema("private")
-    .from("scientific_source_scan_guard").select("scan_token").eq("id", true).maybeSingle();
+  const { data: guard, error: guardError } = await admin.from("scientific_source_scan_guard").select("scan_token").eq("id", true).maybeSingle();
   if (guardError || !guard) return Response.json({ error: "Scientific scan guard is not configured." }, { status: 503, headers: cors });
   if (!suppliedToken || suppliedToken !== guard.scan_token) {
     return Response.json({ error: "Unauthorized scheduled scan." }, { status: 401, headers: cors });
   }
   const attemptAt = new Date().toISOString();
-  const { error: attemptError } = await admin.schema("private")
-    .from("scientific_source_scan_guard").update({ last_attempt_at: attemptAt }).eq("id", true);
+  const { error: attemptError } = await admin.from("scientific_source_scan_guard").update({ last_attempt_at: attemptAt }).eq("id", true);
   if (attemptError) return Response.json({ error: attemptError.message }, { status: 500, headers: cors });
   const { data: sources, error } = await admin.from("scientific_data_sources")
     .select("id,name,category,url,cadence_hours,etag,last_modified,content_fingerprint,last_checked_at")
@@ -107,7 +105,7 @@ Deno.serve(async (request: Request) => {
     }
   }
   if (results.every((item) => item.status !== "failed")) {
-    await admin.schema("private").from("scientific_source_scan_guard")
+    await admin.from("scientific_source_scan_guard")
       .update({ last_success_at: new Date().toISOString() }).eq("id", true);
   }
   return Response.json({ checked: results.length, results }, { headers: cors });
