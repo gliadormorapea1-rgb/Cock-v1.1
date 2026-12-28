@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, Calculator, ChevronDown, ChevronUp, Info, ArrowRight, Activity, Scale } from 'lucide-react';
 import { REQUIREMENT_PROFILES, SOURCE_REFERENCES } from '../data/feedFormulationData';
-import { getPhaseAgeBounds } from '../data/feedConsumptionData';
+import { FEED_CONSUMPTION_CURVES, getPhaseAgeBounds, type FeedCurveSex } from '../data/feedConsumptionData';
 import {
   calculateBmr,
   calculateEggEnergy,
@@ -36,6 +36,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
   const [gainBasis, setGainBasis] = useState<GainBasis>('target');
   const [projectionDays, setProjectionDays] = useState('7');
   const [feedIntakeG, setFeedIntakeG] = useState('');
+  const [curveSex, setCurveSex] = useState<FeedCurveSex>('as_hatched');
   const [birdCount, setBirdCount] = useState('1000');
   const [energyModel, setEnergyModel] = useState<EnergyModel>('kleiber');
   const [activityFactor, setActivityFactor] = useState('1.5');
@@ -141,6 +142,12 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
   const dailyBatchKg = intakeG !== null && intakeG > 0 && birds !== null && birds > 0
     ? intakeG * birds / 1000
     : null;
+  const rossFeedCurve = profile?.breed === 'Ross 308' && age !== null && Number.isInteger(age) && age >= 1 && age <= 56
+    ? FEED_CONSUMPTION_CURVES.find((curve) => curve.sex === curveSex) ?? null
+    : null;
+  const officialCurveFeedG = rossFeedCurve && age !== null
+    ? rossFeedCurve.cumulativeIntakeG[age] - rossFeedCurve.cumulativeIntakeG[age - 1]
+    : null;
 
   const source = SOURCE_REFERENCES.find((item) => item.title.includes(sourceTitle));
   const officialRows = phaseInfo?.phase.requirements ?? [];
@@ -207,10 +214,14 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
           <label style={labelStyle}>استهلاك العلف الفعلي/المخطط (جرام/طائر/يوم)
             <input style={inputStyle} type="number" min="0" step="any" value={feedIntakeG} onChange={(event) => setFeedIntakeG(event.target.value)} placeholder="أدخل الاستهلاك اليومي" />
           </label>
+          {profile?.breed === 'Ross 308' && <label style={labelStyle}>نوع منحنى استهلاك Ross
+            <select style={inputStyle} value={curveSex} onChange={(event) => setCurveSex(event.target.value as FeedCurveSex)}><option value="as_hatched">مختلط As-hatched</option><option value="male">ذكور</option><option value="female">إناث</option></select>
+          </label>}
           <label style={labelStyle}>عدد الطيور لنقل كمية اليوم للمُركّب
             <input style={inputStyle} type="number" min="1" step="1" value={birdCount} onChange={(event) => setBirdCount(event.target.value)} />
           </label>
         </div>
+        {officialCurveFeedG !== null && rossFeedCurve && <div className="feed-needs-note"><Info size={17}/><span>منحنى استهلاك العلف الرسمي {rossFeedCurve.source} · {rossFeedCurve.label}: اليوم {age} = {fmt(officialCurveFeedG, 1)} g/طائر/يوم. <button type="button" className="feed-secondary-btn" style={{ marginInlineStart: 8 }} onClick={() => setFeedIntakeG(String(officialCurveFeedG))}>استخدم قيمة المنحنى</button></span></div>}
         <div className="feed-needs-note">
           <Info size={17} />
           <span>الزيادة المستهدفة = (الوزن المستهدف − الوزن الحالي) ÷ الأيام. الزيادة الفعلية لا تُستنتج من منحنى وهمي؛ أدخلها من قياسات الوزن. لا يوجد حاليًا منحنى وزن حي رسمي مدمج لهذه السلالات داخل المشروع.</span>
