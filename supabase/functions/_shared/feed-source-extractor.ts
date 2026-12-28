@@ -59,7 +59,9 @@ function dateFromHtml(html:string,headers?:Headers):{date:string|null;kind:"publ
   {re:/<meta[^>]+(?:property|name)=["']article:modified_time["'][^>]+content=["']([^"']+)/i,kind:"modified" as const},
  ];
  for(const p of patterns){const m=html.match(p.re);if(m){const d=new Date(m[1]);if(!Number.isNaN(d.getTime()))return {date:d.toISOString().slice(0,10),kind:p.kind};}}
- const visibleUpdate=html.match(/last\s+updated\s+on\s+([A-Za-z]+\s+\d{1,2},\s+\d{4}(?:,\s+\d{1,2}:\d{2})?)/i);\n if(visibleUpdate){const d=new Date(visibleUpdate[1]);if(!Number.isNaN(d.getTime()))return {date:d.toISOString().slice(0,10),kind:"modified"};}\n const lm=headers?.get("last-modified");if(lm){const d=new Date(lm);if(!Number.isNaN(d.getTime()))return {date:d.toISOString().slice(0,10),kind:"modified"};}
+ const visibleUpdate=html.match(/last\s+updated\s+on\s+([A-Za-z]+\s+\d{1,2},\s+\d{4}(?:,\s+\d{1,2}:\d{2})?)/i);
+ if(visibleUpdate){const d=new Date(visibleUpdate[1]);if(!Number.isNaN(d.getTime()))return {date:d.toISOString().slice(0,10),kind:"modified"};}
+ const lm=headers?.get("last-modified");if(lm){const d=new Date(lm);if(!Number.isNaN(d.getTime()))return {date:d.toISOString().slice(0,10),kind:"modified"};}
  return {date:null,kind:"not_found"};
 }
 function extractRows(html:string):string[][]{
