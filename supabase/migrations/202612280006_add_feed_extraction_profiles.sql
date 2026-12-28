@@ -18,7 +18,7 @@ grant select on public.scientific_feed_extraction_profiles to authenticated;
 grant all on public.scientific_feed_extraction_profiles to service_role;
 
 insert into public.scientific_feed_extraction_profiles(id,source_id,ingredient_key,feed_name,source_page_url,region) values
- ('feedipedia_maize_grain','feedipedia','maize_grain','Maize grain','https://feedipedia.fao.org/feeds/maize-grain?tab=nutritional-tables','North Africa and Middle-east'),
+ ('feedipedia_maize_grain','feedipedia','maize_grain','Maize grain','https://feedipedia.fao.org/feeds/maize-grain?tab=nutritional-tables','Maize grain, yellow'),
  ('feedtables_maize','inrae_feed_tables','maize_grain','Maize','https://www.feedtables.com/content/maize','global')
 on conflict(source_id,ingredient_key,source_page_url) do update set feed_name=excluded.feed_name,region=excluded.region;
 
