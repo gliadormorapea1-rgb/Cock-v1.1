@@ -22,7 +22,8 @@
     "test:openai-vision": "node scripts/test-openai-vision.mjs",
     "test:feed-formulation": "tsx scripts/test-feed-formulation.ts",
     "test:poultry-needs": "tsx scripts/test-poultry-needs.ts",
-    "test:livestock": "tsx scripts/test-livestock-engine.ts"
+    "test:livestock": "tsx scripts/test-livestock-engine.ts",
+    "test:feed-source-extractor": "tsx scripts/test-feed-source-extractor.ts"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",

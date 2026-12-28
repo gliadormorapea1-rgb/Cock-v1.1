@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpenCheck, Clock3, Database, ExternalLink, FileClock, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getSupabaseClient } from '../lib/supabase';
+import { REFERENCE_INGREDIENTS } from '../data/feedFormulationData';
 
 type Source = {
   id: string; name: string; category: string; source_type: string; url: string;
@@ -9,7 +10,7 @@ type Source = {
   last_checked_at: string | null; last_changed_at: string | null; last_http_status: number | null; last_error: string | null;
 };
 type Run = { id: string; source_id: string | null; started_at: string; status: string; message: string | null };
-type Staged = { id: string; source_id: string; entity_type: string; detected_at: string; review_status: string; review_note: string | null };
+type Staged = { id: string; source_id: string; entity_type: string; entity_key: string | null; field_key: string | null; old_value: unknown; proposed_value: { value?: number; relative_delta_pct?: number | null; comparison_status?: string } | null; unit: string | null; publication_date: string | null; source_url: string; detected_at: string; review_status: string; review_note: string | null };
 
 const categories = [
   { id: 'ingredients', title: 'الخامات العلفية', cadence: 'أسبوعي', detail: 'Feedipedia وINRAE-CIRAD-AFZ؛ القيم الغذائية وAMEn وSID والمعادن ومخاطر الخامات.' },
@@ -30,6 +31,8 @@ export const ScientificUpdatesPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [authenticated, setAuthenticated] = useState(false);
+  const [extracting, setExtracting] = useState<string | null>(null);
+  const [extractionNotice, setExtractionNotice] = useState('');
 
   const load = async () => {
     if (!client) { setError('الاتصال بقاعدة البيانات السحابية غير مضبوط في هذه النسخة.'); setLoading(false); return; }
@@ -37,7 +40,7 @@ export const ScientificUpdatesPage: React.FC = () => {
     const [sourceResult, runResult, stagedResult, session] = await Promise.all([
       client.from('scientific_data_sources').select('*').order('category').order('name'),
       client.from('scientific_update_runs').select('id,source_id,started_at,status,message').order('started_at', { ascending: false }).limit(12),
-      client.from('scientific_staged_updates').select('id,source_id,entity_type,detected_at,review_status,review_note').order('detected_at', { ascending: false }).limit(30),
+      client.from('scientific_staged_updates').select('id,source_id,entity_type,entity_key,field_key,old_value,proposed_value,unit,publication_date,source_url,detected_at,review_status,review_note').order('detected_at', { ascending: false }).limit(30),
       client.auth.getSession(),
     ]);
     setAuthenticated(Boolean(session.data.session));
@@ -48,6 +51,25 @@ export const ScientificUpdatesPage: React.FC = () => {
     setLoading(false);
   };
   useEffect(() => { void load(); }, []);
+
+  const runFeedExtraction = async (sourceId: 'feedipedia' | 'inrae_feed_tables') => {
+    if (!client || !authenticated) { setExtractionNotice('سجّل الدخول أولًا لتشغيل الاستخراج.'); return; }
+    const ingredient = REFERENCE_INGREDIENTS.find((item) => item.id === 'yellow-maize');
+    if (!ingredient) { setExtractionNotice('لم يتم العثور على مصفوفة الذرة الصفراء الحالية للمقارنة.'); return; }
+    const profile = sourceId === 'feedipedia'
+      ? { url: 'https://feedipedia.fao.org/feeds/maize-grain?tab=nutritional-tables', region: 'Maize grain, yellow', name: 'Maize grain – yellow maize' }
+      : { url: 'https://www.feedtables.com/content/maize', region: 'Poultry tables', name: 'Maize – INRAE Feed Tables' };
+    setExtracting(sourceId); setExtractionNotice('');
+    const currentValues = Object.fromEntries(Object.entries(ingredient.nutrients).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])));
+    const { data, error: invokeError } = await client.functions.invoke('extract-feed-composition', {
+      body: { source_id: sourceId, ingredient_key: ingredient.id, feed_name: profile.name, region: profile.region, source_page_url: profile.url, current_values: currentValues }
+    });
+    if (invokeError) setExtractionNotice('فشل الاستخراج: ' + invokeError.message);
+    else if (data?.error) setExtractionNotice('فشل الاستخراج: ' + data.error);
+    else setExtractionNotice('تم فحص ' + (data?.extractedCount ?? 0) + ' قيمة؛ ' + (data?.stagedCount ?? 0) + ' اختلافات تنتظر الاعتماد، و' + (data?.unchangedCount ?? 0) + ' قيمة مطابقة. ' + (data?.comparisonComplete ? 'المقارنة مكتملة مع المصفوفة المرجعية الافتراضية.' : 'بعض القيم لم يتوفر لها مقابل حالي. ') + 'لم تتغير المصفوفة النشطة.');
+    setExtracting(null);
+    await load();
+  };
 
   const counts = useMemo(() => ({
     enabled: sources.filter((x) => x.enabled).length,
@@ -71,6 +93,16 @@ export const ScientificUpdatesPage: React.FC = () => {
     <section className="scientific-updates-categories"><h2>أنظمة المتابعة الستة</h2><div className="scientific-updates-grid">
       {categories.map((item) => <article key={item.id}><div><h3>{item.title}</h3><span>{item.cadence}</span></div><p>{item.detail}</p><small>{sources.filter((s) => s.category === item.id).length} مصدر مسجل</small></article>)}
     </div></section>
+    <section className="scientific-updates-review">
+      <h2>استخراج فعلي لقيم الخامات</h2>
+      <p>اختبار المحولات على الذرة الصفراء أولًا. تتم مقارنة القيم المستخرجة بمصفوفة المرجع الافتراضية المدمجة بالموقع، ثم تُسجل الفروق للمراجعة فقط.</p>
+      <div className="scientific-updates-grid">
+        <article><h3>Feedipedia</h3><p>قسم الذرة الصفراء؛ القيم على أساس DM تتحول إلى as-fed فقط عند توفر المادة الجافة.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('feedipedia')}>{extracting === 'feedipedia' ? 'جارٍ الاستخراج...' : 'استخراج من Feedipedia'}</button></article>
+        <article><h3>INRAE-CIRAD-AFZ Feed Tables</h3><p>جدول الذرة؛ يشمل AMEn للدجاج اللاحم وSID والفوسفور المتاح فقط عندما تكون مسماة صراحةً في صفوف الدواجن.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('inrae_feed_tables')}>{extracting === 'inrae_feed_tables' ? 'جارٍ الاستخراج...' : 'استخراج من Feed Tables'}</button></article>
+      </div>
+      {!authenticated ? <p>يلزم تسجيل الدخول لتشغيل الاستخراج.</p> : null}
+      {extractionNotice ? <div className="scientific-updates-notice">{extractionNotice}</div> : null}
+    </section>
     <section className="scientific-updates-sources"><h2>سجل المصادر الخارجية</h2>
       {loading ? <p>جارٍ تحميل المصادر...</p> : sources.length === 0 ? <p>لا توجد مصادر متاحة حتى الآن.</p> :
         <div className="scientific-updates-table-wrap"><table><thead><tr><th>المصدر</th><th>النظام</th><th>المنطقة</th><th>الثقة</th><th>دورية الفحص</th><th>آخر فحص</th><th>الحالة</th></tr></thead><tbody>
@@ -80,7 +112,7 @@ export const ScientificUpdatesPage: React.FC = () => {
     <section className="scientific-updates-review"><h2><FileClock size={20}/> التحديثات المكتشفة</h2>
       {!authenticated ? <p>سجّل الدخول لعرض تفاصيل سجل الفحوصات والتحديثات المقترحة؛ قائمة المصادر العامة تظل ظاهرة.</p> :
         staged.length === 0 ? <p>لا توجد تغييرات مرصودة حتى الآن. أول فحص يبني بصمة مرجعية، وبعدها تُسجل أي تغييرات جديدة للمراجعة.</p> :
-        <div className="scientific-updates-table-wrap"><table><thead><tr><th>المصدر</th><th>نوع البيانات</th><th>تاريخ الرصد</th><th>حالة المراجعة</th><th>ملاحظة</th></tr></thead><tbody>{staged.map((item) => <tr key={item.id}><td>{sources.find((s) => s.id === item.source_id)?.name ?? item.source_id}</td><td>{item.entity_type}</td><td>{dateLabel(item.detected_at)}</td><td>{item.review_status === 'pending' ? 'بانتظار المراجعة' : item.review_status}</td><td>{item.review_note}</td></tr>)}</tbody></table></div>}
+        <div className="scientific-updates-table-wrap"><table><thead><tr><th>المصدر</th><th>الخامة</th><th>العنصر الغذائي</th><th>القيمة الحالية</th><th>القيمة المستخرجة</th><th>الفرق النسبي</th><th>الوحدة</th><th>تاريخ النشر</th><th>حالة المراجعة</th><th>ملاحظة</th></tr></thead><tbody>{staged.map((item) => <tr key={item.id}><td><a href={item.source_url} target="_blank" rel="noreferrer">{sources.find((s) => s.id === item.source_id)?.name ?? item.source_id}</a></td><td>{item.entity_key ?? item.entity_type}</td><td>{item.field_key ?? '—'}</td><td>{typeof item.old_value === 'number' ? item.old_value.toFixed(4) : 'غير متاح'}</td><td>{typeof item.proposed_value?.value === 'number' ? item.proposed_value.value.toFixed(4) : '—'}</td><td>{typeof item.proposed_value?.relative_delta_pct === 'number' ? item.proposed_value.relative_delta_pct.toFixed(2) + '%' : '—'}</td><td>{item.unit ?? '—'}</td><td>{item.publication_date ?? 'غير منشور'}</td><td>{item.review_status === 'pending' ? 'بانتظار المراجعة' : item.review_status}</td><td>{item.review_note}</td></tr>)}</tbody></table></div>}
     </section>
     <section className="scientific-updates-runs"><h2><Clock3 size={20}/> آخر عمليات الفحص</h2>{runs.length ? runs.map((run) => <article key={run.id}><strong>{sources.find((s) => s.id === run.source_id)?.name ?? run.source_id ?? 'مصدر غير معروف'}</strong><span>{dateLabel(run.started_at)}</span><span>{run.status}</span><p>{run.message}</p></article>) : <p>لا توجد عمليات فحص مسجلة.</p>}</section>
     <div className="scientific-updates-safety"><ShieldCheck/><p><strong>قاعدة الأمان العلمي:</strong> الفحص التلقائي يرصد تغيّر صفحات المصدر فقط. لا يغيّر أي قيمة غذائية أو سعر أو جرعة أو توصية علاجية تلقائيًا. يلزم استخراج القيمة الجديدة ومقارنتها بالمصدر الأصلي ومراجعتها واعتمادها؛ ثم يُحفظ الإصدار السابق والجديد في سجل تاريخي.</p></div>

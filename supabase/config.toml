@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.scan-scientific-sources]
 verify_jwt = false
+
+[functions.extract-feed-composition]
+verify_jwt = false
