@@ -250,3 +250,5 @@
 .feed-brand-directory p{color:var(--text-muted);font-size:.83rem;margin:0 0 10px}
 .feed-brand-directory>div{display:flex;gap:8px;flex-wrap:wrap}
 .feed-brand-directory a{border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--accent);text-decoration:none;font-size:.83rem;background:var(--surface)}
+
+.feed-brand-best{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);margin:10px 0 16px;line-height:1.7}
