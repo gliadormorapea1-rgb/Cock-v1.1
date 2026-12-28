@@ -48,7 +48,7 @@ const FIELD_MAP: Array<{key:string; label:string; patterns:RegExp[]; expected:"p
  {key:"amen_kcal_kg",label:"طاقة AMEn",patterns:[/AMEn.*broiler|AMEn.*poultry|poultry.*AMEn|apparent metabolizable energy.*nitrogen/i],expected:"kcal"},
  {key:"p_available_pct",label:"الفوسفور المتاح للدجاج",patterns:[/^available P broiler$/i],expected:"pct"},
 ];
-function decode(s:string):string{return s.replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();}
+function decode(s:string):string{return s.replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\s+/g," ").trim();}
 function numeric(s:string):number|null{const v=s.replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);return v?Number(v[0]):null;}
 function dateFromHtml(html:string,headers?:Headers):{date:string|null;kind:"published"|"modified"|"not_found"}{
  const patterns=[
