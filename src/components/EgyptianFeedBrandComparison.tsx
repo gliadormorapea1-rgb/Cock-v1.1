@@ -20,12 +20,20 @@ const fields:{key:NutrientKey;label:string;unit:string}[]=[
  {key:'amen_kcal_kg',label:'AMEn',unit:'kcal/kg'},
  {key:'me_kcal_kg',label:'ME',unit:'kcal/kg'},
  {key:'cp_pct',label:'بروتين خام',unit:'%'},
+ {key:'total_lysine_pct',label:'لايسين كلي',unit:'%'},
+ {key:'total_methionine_pct',label:'ميثيونين كلي',unit:'%'},
+ {key:'total_methionine_cystine_pct',label:'ميثيونين + سيستين كلي',unit:'%'},
+ {key:'total_threonine_pct',label:'ثريونين كلي',unit:'%'},
  {key:'sid_lysine_pct',label:'لايسين SID',unit:'%'},
  {key:'sid_methionine_cystine_pct',label:'ميثيونين + سيستين SID',unit:'%'},
  {key:'sid_threonine_pct',label:'ثريونين SID',unit:'%'},
  {key:'ca_pct',label:'كالسيوم',unit:'%'},
  {key:'p_available_pct',label:'فوسفور متاح',unit:'%'},
  {key:'na_pct',label:'صوديوم',unit:'%'},
+ {key:'cf_pct',label:'ألياف خام',unit:'%'},
+ {key:'ee_pct',label:'دهن خام',unit:'%'},
+ {key:'ash_pct',label:'رماد',unit:'%'},
+ {key:'dm_pct',label:'مادة جافة',unit:'%'},
 ];
 const blankValues=()=>Object.fromEntries(fields.map(x=>[x.key,''])) as Record<NutrientKey,string>;
 const PUBLIC_PRODUCTS=[
