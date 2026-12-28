@@ -67,7 +67,7 @@ import {strFromU8,unzipSync} from 'fflate';
 import {createXlsxWorkbook} from '../src/utils/xlsxExport.ts';
 import { ADDED_MICRONUTRIENT_KEYS, REFERENCE_INGREDIENTS, REQUIREMENT_PROFILES } from '../src/data/feedFormulationData.ts';
 import type { Ingredient, NutrientKey, Requirement } from '../src/data/feedFormulationData.ts';
-import { calculateFormula, calculateSupplementAmount, convertFromCanonical, convertToCanonical, massToKg, optimizeLeastCost } from '../src/utils/feedFormulationEngine.ts';
+import { auditFormula, calculateFormula, calculateSupplementAmount, convertFromCanonical, convertToCanonical, massToKg, optimizeLeastCost } from '../src/utils/feedFormulationEngine.ts';
 
 const lightProfile=REQUIREMENT_PROFILES.find((x)=>x.id==='ross_le_2kg')!;
 const mediumProfile=REQUIREMENT_PROFILES.find((x)=>x.id==='ross_2_3_5kg')!;
@@ -329,3 +329,56 @@ assert.ok(SOURCE_REFERENCES.some((source)=>source.title.includes('حساب اح�
 assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.application.includes('الليسين المتاح')&&item.application.includes('SID')));
 assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.mode==='quality'&&item.title.includes('الملوثات')));
 assert.ok(POULTRY_NUTRITION_KNOWLEDGE.some((item)=>item.mode==='reference'&&item.title.includes('الصيانة')));
+
+
+const auditedBalanced = auditFormula(
+ [{ingredientId:'macro-a',kg:50},{ingredientId:'macro-b',kg:50}],
+ macroTestItems,
+ macroRequirements,
+ undefined,
+ 100
+);
+assert.equal(auditedBalanced.status,'balanced','independent audit should confirm all supplied requirements when they are met');
+assert.equal(auditedBalanced.passed,macroRequirements.length);
+assert.equal(auditedBalanced.failed,0);
+assert.equal(auditedBalanced.missing,0);
+
+const auditWithMissing = auditFormula(
+ [{ingredientId:'macro-a',kg:50},{ingredientId:'macro-b',kg:50}],
+ macroTestItems,
+ [...macroRequirements,{key:'sid_threonine_pct',label:'SID Thr',labelEn:'SID Thr',unit:'%',value:0.65,kind:'minimum'}],
+ undefined,
+ 100
+);
+assert.equal(auditWithMissing.status,'needs_review','missing formula nutrient data must prevent a balanced label');
+assert.equal(auditWithMissing.missing,1);
+
+const auditWithExcess = auditFormula(
+ [{ingredientId:'macro-a',kg:50},{ingredientId:'macro-b',kg:50}],
+ macroTestItems.map((item)=>({...item,nutrients:{...item.nutrients,na_pct:0.3}})),
+ macroRequirements,
+ undefined,
+ 100
+);
+assert.equal(auditWithExcess.status,'not_balanced','a nutrient above its allowed range must fail the audit');
+assert.equal(auditWithExcess.failed,1);
+
+const auditWithInclusionViolation = auditFormula(
+ [{ingredientId:'macro-a',kg:60},{ingredientId:'macro-b',kg:40}],
+ [{...macroTestItems[0],maxInclusionPct:50},macroTestItems[1]],
+ macroRequirements,
+ undefined,
+ 100
+);
+assert.equal(auditWithInclusionViolation.status,'not_balanced','ingredient inclusion limits must be independently verified');
+assert.equal(auditWithInclusionViolation.inclusionViolations,1);
+
+const auditWithWrongBatch = auditFormula(
+ [{ingredientId:'macro-a',kg:50},{ingredientId:'macro-b',kg:50}],
+ macroTestItems,
+ macroRequirements,
+ undefined,
+ 120
+);
+assert.equal(auditWithWrongBatch.status,'needs_review','formula weight must match the requested batch size');
+assert.ok(auditWithWrongBatch.warnings.some((warning)=>warning.includes('وزن الخلطة')));
