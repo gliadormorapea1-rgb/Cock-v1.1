@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { extractFeedComposition } from "../supabase/functions/_shared/feed-source-extractor.ts";
+const feedipediaHtml=`<html><head><title>Maize grain | Feedipedia</title><meta property="article:published_time" content="2025-03-10T00:00:00Z"></head><body><h1>Maize grain, North Africa</h1><table><tr><th>Parameter</th><th>Unit</th><th>Avg</th><th>SD</th><th>Min</th><th>Max</th><th>Nb</th></tr><tr><td>Dry matter</td><td>% as fed</td><td>86.2</td><td>1.1</td><td>84.9</td><td>90.6</td><td>78</td></tr><tr><td>Crude protein</td><td>% DM</td><td>8.8</td><td>0.5</td><td>8.1</td><td>10.5</td><td>78</td></tr><tr><td>Crude fibre</td><td>% DM</td><td>2.7</td><td>0.4</td><td>2.0</td><td>3.4</td><td>7</td></tr><tr><td>Ether extract</td><td>% DM</td><td>4.3</td><td>0.2</td><td>3.8</td><td>4.7</td><td>58</td></tr><tr><td>Calcium</td><td>g/kg DM</td><td>1.8</td><td>0.5</td><td>1.0</td><td>2.0</td><td>4</td></tr><tr><td>Phosphorus</td><td>g/kg DM</td><td>2.7</td><td>0.5</td><td>2.0</td><td>3.2</td><td>6</td></tr><tr><td>Gross energy</td><td>MJ/kg DM</td><td>18.7</td></tr></table></body></html>`;
+const a=extractFeedComposition({source:"feedipedia",html:feedipediaHtml,sourceUrl:"https://feedipedia.fao.org/feeds/maize-grain?tab=nutritional-tables"});
+assert.equal(a.publicationDate,"2025-03-10");
+assert.equal(a.values.find(x=>x.fieldKey==="cp_pct")?.value,8.8*.862);
+assert.equal(a.values.find(x=>x.fieldKey==="ca_pct")?.value,.18*.862);
+assert.equal(a.values.some(x=>x.fieldKey==="amen_kcal_kg"),false,"gross energy must never be mislabelled as AMEn");
+const feedtablesHtml=`<html><head><title>Maize | Feed Tables</title></head><body><h1>Maize</h1><table><tr><th>Parameter</th><th>As fed</th><th>On DM</th><th>Unit</th><th>Other</th><th>Unit</th><th>SD</th><th>Range</th><th>Count</th></tr><tr><td>Dry matter</td><td>86.3</td><td>100</td><td>%</td><td></td><td>-</td><td>1.2</td><td>78.6 -98.7</td><td>7222</td></tr><tr><td>Crude protein</td><td>7.6</td><td>8.8</td><td>%</td><td></td><td>-</td><td>0.6</td><td>5.7 -10.8</td><td>7801</td></tr><tr><td>Calcium</td><td>0.4</td><td>0.5</td><td>g/kg</td><td></td><td>-</td><td>0.4</td><td>0 -8.4</td><td>934</td></tr><tr><td>Gross energy</td><td>3840</td><td>4450</td><td>kcal/kg</td></tr></table></body></html>`;
+const b=extractFeedComposition({source:"inrae_feed_tables",html:feedtablesHtml,sourceUrl:"https://www.feedtables.com/content/maize"});
+assert.equal(b.values.find(x=>x.fieldKey==="cp_pct")?.value,7.6);
+assert.equal(b.values.find(x=>x.fieldKey==="ca_pct")?.value,.04);
+assert.equal(b.values.some(x=>x.fieldKey==="amen_kcal_kg"),false,"gross energy must never be mapped to AMEn");
+const noDm=extractFeedComposition({source:"feedipedia",html:"<table><tr><td>Crude protein</td><td>% DM</td><td>9</td></tr></table>",sourceUrl:"https://feedipedia.fao.org/x"});
+assert.equal(noDm.values.length,0,"DM values must not be converted without a DM value");
+console.log("Feed source extraction adapter tests passed.");
