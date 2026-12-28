@@ -440,8 +440,8 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
       <section className="feed-panel">
         <div className="feed-panel-heading"><div><h2><Scale size={19} style={{ verticalAlign: 'middle', marginInlineEnd: 7 }} />من الاحتياج اليومي إلى تركيز العليقة</h2><p>التحويل لا يصح إلا إذا أدخلت استهلاك العلف اليومي للطائر بنفس الفترة.</p></div></div>
         <div className="feed-actions-inline" style={{ marginBottom: 12 }}>
-          <button type="button" className="feed-primary-btn" disabled={density.energyKcalKg === null || density.crudeProteinPct === null || !phaseInfo} onClick={() => phaseInfo && onApplyCalculatedTargets(density.energyKcalKg, density.crudeProteinPct, profileId, phaseInfo.phase.id, dailyBatchKg)}>
-            انقل أهداف الطاقة والبروتين المحسوبة إلى مُركّب العلائق
+          <button type="button" className="feed-primary-btn" disabled={density.crudeProteinPct === null || !phaseInfo} onClick={() => phaseInfo && onApplyCalculatedTargets(energyModel === 'scott_1976' ? density.energyKcalKg : null, density.crudeProteinPct, profileId, phaseInfo.phase.id, dailyBatchKg)}>
+            انقل تركيز البروتين والطاقة المتوافقة فقط إلى مُركّب العلائق
           </button>
         </div>
         <p className="feed-reference-note">سيتم تسجيل تركيز الطاقة والبروتين المحسوبين كقيود مخصصة تعليمية في المُركّب؛ ويمكن مراجعتها قبل تشغيل التحسين. لا يحلان محل أهداف SID والمعادن والفيتامينات الرسمية.</p>
