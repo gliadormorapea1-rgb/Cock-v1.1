@@ -3,7 +3,7 @@ import {FarmerFeedMode} from '../components/FarmerFeedMode';
 import {AutomaticBroilerMode} from '../components/AutomaticBroilerMode';
 import {PoultryNeedsCalculator} from '../components/PoultryNeedsCalculator';
 import {EgyptianFeedBrandComparison} from '../components/EgyptianFeedBrandComparison';
-import {Activity,BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,Trash2,TrendingDown,Upload,AlertTriangle} from 'lucide-react';
+import {Activity,BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,Trash2,TrendingDown,Upload,AlertTriangle,RefreshCw} from 'lucide-react';
 import '../styles/feed-formulation.css';
 import {createXlsxWorkbook} from '../utils/xlsxExport';
 import {getSupabaseClient} from '../lib/supabase';
