@@ -400,3 +400,12 @@ const unsourcedAudit = auditFormula(
  [{key:'sid_lysine_pct',label:'SID Lys',labelEn:'SID Lys',unit:'%',value:1,kind:'minimum'}],undefined,100
 );
 assert.ok(unsourcedAudit.warnings.some((warning)=>warning.includes('لا تحمل اسم مصدر')));
+
+
+const unverifiedIngredientAudit = auditFormula(
+ [{ingredientId:'macro-a',kg:100}],
+ [{...macroTestItems[0],sourceUrl:'',nutrientMeta:undefined}],
+ [{key:'sid_lysine_pct',label:'SID Lys',labelEn:'SID Lys',unit:'%',value:1,kind:'minimum',source:'Test source',sourceUrl:'https://example.org/source'}],undefined,100
+);
+assert.deepEqual(unverifiedIngredientAudit.rows[0].unverifiedIngredients,['Macro A']);
+assert.ok(unverifiedIngredientAudit.warnings.some((warning)=>warning.includes('بلا رابط مصدر')));
