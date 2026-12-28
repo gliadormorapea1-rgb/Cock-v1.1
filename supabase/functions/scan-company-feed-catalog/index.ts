@@ -128,6 +128,25 @@ function jsonLdIngredient(product: any): string | null {
   if (typeof value === "string") return value.slice(0, 4000);
   return null;
 }
+function fallbackProduct(html: string, pageUrl: string, text: string): any | null {
+  const titleMatch = html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i) ?? html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);
+  const name = titleMatch ? plain(titleMatch[1]).split(/[|–—]/)[0].trim() : "";
+  if (!name || name.length < 4 || name.length > 180) return null;
+  const pathAndTitle = name + " " + new URL(pageUrl).pathname;
+  if (!/(باد[ئىي]|نام[ىي]|ناه[ىي]|علف|أعلاف|feed|broiler|starter|grower|finisher|poultry)/i.test(pathAndTitle)) return null;
+  if (!/(بروتين|protein|طاقة|energy|كالسيوم|calcium|ج\\.?م|جنيه|EGP)/i.test(text)) return null;
+  const priceMatch = text.match(/(?:السعر|price)\\s*[:：]?\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)\\s*(?:ج\\.?م|جنيه|EGP)/i);
+  const tonUnit = /(?:ل|لكل|per|\\/)\\s*(?:طن|ton|tonne)/i.test(text.slice(Math.max(0, priceMatch?.index ?? 0), (priceMatch?.index ?? 0) + 100));
+  return {
+    name,
+    description: text.slice(0, 16000),
+    ingredients: null,
+    _cockFallback: true,
+    offers: priceMatch ? { price: Number(priceMatch[1].replace(/,/g, "")), priceCurrency: "EGP",
+      ...(tonUnit ? { priceSpecification: { unitText: "ton" } } : {}) } : undefined,
+    weight: undefined,
+  };
+}
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -204,7 +223,6 @@ Deno.serve(async (request: Request) => {
     if (runError) throw runError;
     const rootUrl = safeHttps(source.source_url);
     const pages = [rootUrl.toString()];
-    let rootHtml = "";
     let pagesScanned = 0, productsFound = 0, pricesFound = 0;
     const errors: string[] = [];
     const seenPages = new Set<string>();
@@ -215,11 +233,14 @@ Deno.serve(async (request: Request) => {
       try {
         const page = await fetchPage(pageUrl, rootUrl.hostname);
         if (i === 0) {
-          rootHtml = page.html;
           for (const link of linksFor(page.html, rootUrl)) if (!seenPages.has(link)) pages.push(link);
         }
         pagesScanned++;
         const products = structuredProducts(page.html);
+        if (!products.length) {
+          const fallback = fallbackProduct(page.html, page.url, page.text);
+          if (fallback) products.push(fallback);
+        }
         for (const product of products) {
           const productName = String(product.name ?? "").trim().slice(0, 240);
           if (!productName) continue;
@@ -232,8 +253,8 @@ Deno.serve(async (request: Request) => {
             company_id: companyId, product_name: productName, product_key: productKey, phase,
             species: /بياض|layers?/i.test(combinedText) ? "layer" : "broiler",
             guaranteed_values: values, declared_ingredients: jsonLdIngredient(product),
-            data_basis: "Structured Product metadata; values extracted only when explicitly labeled on source page.",
-            source_id: sourceId, source_url: page.url, confidence: 0.9, last_seen_at: new Date().toISOString(),
+            data_basis: product._cockFallback ? "Product detail page fallback; values extracted only when explicitly labeled on that page." : "Structured Product metadata; values extracted only when explicitly labeled on source page.",
+            source_id: sourceId, source_url: page.url, confidence: product._cockFallback ? 0.6 : 0.9, last_seen_at: new Date().toISOString(),
           }, { onConflict: "company_id,product_key,phase" }).select("id").single();
           if (productError) { errors.push(productError.message); continue; }
           productsFound++;
