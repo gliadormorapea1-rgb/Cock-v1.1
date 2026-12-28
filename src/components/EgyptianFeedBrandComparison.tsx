@@ -57,7 +57,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
   {products.length===0?<div className="feed-source-notice"><strong>قاعدة الشركات جاهزة للإضافة</strong><p>لم تُدخل بعد بطاقات منتجات شركات الأعلاف. أضف اسم الشركة والمرحلة والسعر والضمانات من كيس العلف أو النشرة الفنية أو COA؛ بعدها ستظهر مقارنة فعلية بدل ترتيب شركات بناءً على بيانات تخمينية.</p></div>:<div className="feed-brand-products">{products.map(p=>{
    const priceKg=p.price/1000;const priceDiff=analysis.costPerKg===null?null:analysis.costPerKg-priceKg;
    return <article key={p.id}><div className="feed-brand-product-head"><div><strong>{p.company} — {p.product}</strong><small>{p.phase} · {p.price.toLocaleString('en')} ج.م/طن · {p.priceDate}</small></div><button className="feed-danger-text" onClick={()=>remove(p.id)}>حذف</button></div>
-    <p className="feed-reference-note">المصدر: <a href={p.source} target="_blank" rel="noreferrer">{p.source}</a></p>
+    <p className="feed-reference-note">المصدر: {/^https?:\\/\\//i.test(p.source)?<a href={p.source} target="_blank" rel="noreferrer">{p.source}</a>:p.source}</p>
     <div className="feed-brand-values">{fields.filter(f=>p.values[f.key]!==undefined).map(f=><span key={f.key}>{f.label}: <b>{p.values[f.key]} {f.unit}</b></span>)}</div>
     <p>{priceDiff===null?'أدخل أسعار جميع خامات عليقتك لاستكمال مقارنة السعر.':priceDiff>0.001?'عليقتك أغلى بحوالي '+priceDiff.toFixed(2)+' ج.م/كجم من سعر هذا المنتج.':priceDiff< -0.001?'عليقتك أقل تكلفة بحوالي '+Math.abs(priceDiff).toFixed(2)+' ج.م/كجم.':'التكلفة متقاربة.'}</p>
     <small>تنبيه: سعر العلف التجاري يقارن بسعر الكيلو فقط؛ لا تحسم الأفضلية قبل مقارنة العناصر الغذائية المتاحة، التحويل الغذائي، جودة التصنيع، الضمانات وشروط التسليم.</small>
