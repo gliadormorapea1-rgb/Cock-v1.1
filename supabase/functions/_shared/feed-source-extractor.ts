@@ -73,7 +73,7 @@ function parseRow(cells:string[],source:FeedSource,dmFraction:number|null):Extra
  if(basis==="unknown")return null;
  let value=raw;
  if(mapping.expected==="pct"){
-  if(/^g\/kg$/i.test(unit))value=raw/10;
+  if(/^g\/kg(?:\s+DM)?$/i.test(unit))value=raw/10;
   else if(/^mg\/kg$/i.test(unit))value=raw/10000;
   else if(/%/i.test(unit))value=raw;
   else return null;
