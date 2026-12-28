@@ -10,10 +10,10 @@ Deno.serve(async(req:Request)=>{
  const supabaseUrl=Deno.env.get("SUPABASE_URL"),serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
  if(!supabaseUrl||!serviceKey)return Response.json({error:"Server configuration incomplete"},{status:500,headers:cors});
  const admin=createClient(supabaseUrl,serviceKey,{auth:{persistSession:false}});
- const token=req.headers.get("x-extraction-token");
+ const token=req.headers.get("x-extraction-token");\n const authorization=req.headers.get("Authorization")??"";\n const bearer=authorization.replace(/^Bearer\\s+/i,"");\n const {data:authData}=bearer?await admin.auth.getUser(bearer):{data:{user:null}};\n const authenticatedUser=Boolean(authData?.user);
  const {data:guard,error:guardError}=await admin.from("scientific_source_scan_guard").select("scan_token").eq("id",true).maybeSingle();
  if(guardError||!guard)return Response.json({error:"Scientific extraction guard is not configured"},{status:503,headers:cors});
- if(!token||token!==guard.scan_token)return Response.json({error:"Unauthorized extraction"},{status:401,headers:cors});
+ if(!authenticatedUser&&(!token||token!==guard.scan_token))return Response.json({error:"Sign in or provide the scheduled extraction token."},{status:401,headers:cors});
  let body:{source_id?:string;ingredient_key?:string;feed_name?:string;source_page_url?:string;region?:string;current_values?:Record<string,number|null>}={};
  try{body=await req.json();}catch{return Response.json({error:"Invalid JSON body"},{status:400,headers:cors});}
  const source=body.source_id as FeedSource;
