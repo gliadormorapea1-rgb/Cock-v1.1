@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {FarmerFeedMode} from '../components/FarmerFeedMode';
 import {AutomaticBroilerMode} from '../components/AutomaticBroilerMode';
 import {PoultryNeedsCalculator} from '../components/PoultryNeedsCalculator';
+import {EgyptianFeedBrandComparison} from '../components/EgyptianFeedBrandComparison';
 import {Activity,BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,Trash2,TrendingDown,Upload,AlertTriangle} from 'lucide-react';
 import '../styles/feed-formulation.css';
 import {createXlsxWorkbook} from '../utils/xlsxExport';
@@ -437,6 +438,7 @@ export const FeedFormulationPage:React.FC=()=>{
     <p className="feed-reference-note">عند إدخال هدف AMEn، يُستخدم مع مصدره ورابطه. عند تغيير السلالة، يبدّل النظام قيد الطاقة الافتراضي تلقائيًا بين ME وAMEn حسب المواصفة المختارة. لا تفعّل الأساسين معًا إلا إذا كانت بيانات كل الخامات موثقة على الأساسين.</p>
    </div>
    <div className="feed-constraints"><strong>القيود المطلوب فرضها:</strong>{displayRequirements.filter((x)=>x.kind==='minimum'||x.kind==='range').map((r)=><label key={r.key}><input type="checkbox" checked={constraints.includes(r.key)} onChange={(e)=>toggle(r.key,e.target.checked)}/>{r.label} · {r.value}{r.max?'–'+r.max:''} {r.unit}</label>)}</div><p className="feed-warning">إذا كانت قيمة قيد غذائي مفقودة في خامة مسعّرة، سيوقف النظام التحسين بدل افتراض صفر. أساس الطاقة المختار هنا هو {energyLabel} وفق مواصفة {profile.breed}. يجب أن تتوافر قيم {energyLabel} موثقة لكل خامة مسعّرة قبل التحسين؛ لا يستخدم المحرك ME بدل AMEn أو العكس. لا تلغِ قيد الطاقة لمجرد تجاوز نقص البيانات. كما أن اكتمال الحل يتطلب بيانات الأحماض الأمينية على الأساس الذي تحدده السلالة (SID أو Digestible) وبقية العناصر المطلوبة.</p><button className="feed-optimize-btn" onClick={run}><TrendingDown size={16}/> تشغيل التحسين</button>{result&&<div className={result.status==='optimal'?'feed-optimal-result':'feed-error-result'}><strong>{result.status==='optimal'?'حل أمثل':'لم يتم اعتماد حل'}</strong><p>{result.message}</p>{result.details.map((x)=><small key={x}>{x}؛ </small>)}</div>}</section>
+   <EgyptianFeedBrandComparison analysis={analysis} requirements={displayRequirements} phaseLabel={phase.label} formulaName={formulaName} onOptimize={run}/>
   </>}
   {tab==='ingredients'&&<section className="feed-panel feed-ingredients-panel">
    <div className="feed-panel-heading feed-ingredients-heading">
