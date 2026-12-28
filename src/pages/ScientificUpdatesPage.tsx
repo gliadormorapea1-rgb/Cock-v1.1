@@ -97,13 +97,13 @@ export const ScientificUpdatesPage: React.FC = () => {
       <div className="scientific-updates-grid">
         {[
           { title: 'الخامات المركزة', items: [
-            ['soybean-meal-44-46-market','كسب صويا 44–46%','https://feedipedia.fao.org/feeds/soybean-meal?tab=nutritional-tables','Soybean meal, low protein, type 44-46 and similar'],
+            ['soybean-meal-44-46','كسب صويا 44–46%','https://feedipedia.fao.org/feeds/soybean-meal?tab=nutritional-tables','Soybean meal, low protein, type 44-46 and similar','https://www.feedtables.com/content/soybean-meal-oil-5-46-protein-oil'],
             ['soybean-meal-46-market','كسب صويا 46% – متوسط Feedipedia','https://feedipedia.fao.org/feeds/soybean-meal?tab=nutritional-tables','Soybean meal, low protein, type 44-46 and similar'],
-            ['sunflower-meal-36-market','كسب عباد الشمس','https://feedipedia.fao.org/feeds/sunflower-meal?tab=nutritional-tables','Sunflower meal, solvent-extracted, non-dehulled'],
-            ['wheat-bran-market','ردة القمح','https://feedipedia.fao.org/feeds/wheat-bran?tab=nutritional-tables','Wheat bran'],
-            ['corn-gluten-feed-market','جلوتوفيد / Corn Gluten Feed','https://feedipedia.fao.org/feeds/corn-gluten-feed?tab=nutritional-tables','Corn gluten feed'],
-            ['corn-gluten-meal-60-market','جلوتين ذرة 60%','https://feedipedia.fao.org/feeds/corn-gluten-meal?tab=nutritional-tables','Maize gluten meal'],
-            ['ddgs-market','DDGS ذرة','https://feedipedia.fao.org/feeds/corn-distillers-grain?tab=nutritional-tables','Maize distillers dried grains and solubles'],
+            ['sunflower-meal-36-market','كسب عباد الشمس','https://feedipedia.fao.org/feeds/sunflower-meal?tab=nutritional-tables','Sunflower meal, solvent-extracted, non-dehulled','https://www.feedtables.com/content/sunflower-meal-oil-5-non-dehulled'],
+            ['wheat-bran-market','ردة القمح','https://feedipedia.fao.org/feeds/wheat-bran?tab=nutritional-tables','Wheat bran','https://www.feedtables.com/content/wheat-bran'],
+            ['corn-gluten-feed-market','جلوتوفيد / Corn Gluten Feed','https://feedipedia.fao.org/feeds/corn-gluten-feed?tab=nutritional-tables','Corn gluten feed','https://www.feedtables.com/content/corn-gluten-feed'],
+            ['corn-gluten-meal-60-market','جلوتين ذرة 60%','https://feedipedia.fao.org/feeds/corn-gluten-meal?tab=nutritional-tables','Maize gluten meal','https://www.feedtables.com/content/corn-gluten-meal'],
+            ['ddgs-market','DDGS ذرة','https://feedipedia.fao.org/feeds/corn-distillers-grain?tab=nutritional-tables','Maize distillers dried grains and solubles','https://www.feedtables.com/content/maize-distillers-grains-and-solubles-oil-6-dried'],
           ] },
           { title: 'الدريس (Hay)', items: [
             ['alfalfa-hay-market','دريس برسيم حجازي','https://feedipedia.fao.org/feeds/alfalfa-medicago-sativa?tab=nutritional-tables','Alfalfa hay'],
@@ -120,7 +120,7 @@ export const ScientificUpdatesPage: React.FC = () => {
             ['sorghum-silage-market','سيلاج سورجم','https://feedipedia.fao.org/feeds/sorghum-forage?tab=nutritional-tables','Sorghum, aerial part, silage'],
             ['timothy-silage-market','سيلاج تيموثي','https://feedipedia.fao.org/feeds/timothy-grass-phleum-pratense?tab=nutritional-tables','Timothy grass (Phleum pratense) silage'],
           ] },
-        ].map((group) => <article key={group.title}><h3>{group.title}</h3><div className="scientific-feed-profile-list">{group.items.map(([ingredientKey,label,url,region]) => <div key={ingredientKey}><span>{label}</span><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('feedipedia',{ingredientKey,url,region,name:label})}>{extracting === ingredientKey ? 'جارٍ الاستخراج...' : 'استخراج'}</button></div>)}</div></article>)}
+        ].map((group) => <article key={group.title}><h3>{group.title}</h3><div className="scientific-feed-profile-list">{group.items.map(([ingredientKey,label,url,region,feedTablesUrl]) => <div className="scientific-feed-profile-row" key={ingredientKey}><span>{label}</span><div><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('feedipedia',{ingredientKey,url,region,name:label})}>{extracting === ingredientKey ? 'جارٍ...' : 'Feedipedia'}</button>{feedTablesUrl ? <button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('inrae_feed_tables',{ingredientKey,url:feedTablesUrl,region:'Poultry tables',name:label+' – Feed Tables'})}>{extracting === ingredientKey ? 'جارٍ...' : 'Feed Tables'}</button> : null}</div></div>)}</div></article>)}
         <article><h3>INRAE-CIRAD-AFZ Feed Tables</h3><p>المحولات نفسها تدعم AMEn للّاحم وSID والفوسفور المتاح عندما تكون منشورة صراحةً؛ صفحة الذرة هي ملف Feed Tables المعتمد حاليًا.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('inrae_feed_tables',{ingredientKey:'yellow-maize',url:'https://www.feedtables.com/content/maize',region:'Poultry tables',name:'Maize – INRAE Feed Tables'})}>{extracting === 'yellow-maize' ? 'جارٍ الاستخراج...' : 'استخراج الذرة من Feed Tables'}</button></article>
       </div>
       {!authenticated ? <p>يلزم تسجيل الدخول لتشغيل الاستخراج.</p> : null}
