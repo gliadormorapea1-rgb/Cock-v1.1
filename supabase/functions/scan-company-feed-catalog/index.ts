@@ -89,7 +89,7 @@ function nutrientValues(text: string): Record<string, number> {
   for (const [key, patterns] of specs) { const n = numberAfter(text, patterns); if (n !== null) result[key] = n; }
   return result;
 }
-function priceFromProduct(product: any, text: string): { priceTon: number; note: string; publishedAt: string | null } | null {
+function priceFromProduct(product: any, _text: string): { priceTon: number; note: string; publishedAt: string | null } | null {
   const offers = Array.isArray(product.offers) ? product.offers[0] : product.offers;
   if (!offers || String(offers.priceCurrency ?? "").toUpperCase() !== "EGP") return null;
   const price = Number(offers.price ?? offers.lowPrice);
@@ -101,13 +101,13 @@ function priceFromProduct(product: any, text: string): { priceTon: number; note:
     const unit = String(weightObj.unitCode ?? weightObj.unitText ?? "").toUpperCase();
     if (Number.isFinite(n) && n > 0 && ["KGM","KG","KGS"].includes(unit)) packKg = n;
   }
-  const weightText = (String(product.name ?? "") + " " + text.slice(0, 10000)).match(/(?:عبوة|شكارة|كيس|وزن)?\s*(\d+(?:\.\d+)?)\s*(?:كجم|كيلوجرام|kg)\b/i);
+  const weightText = (String(product.name ?? "") + " " + String(product.description ?? "")).match(/(?:عبوة|شكارة|كيس|وزن)?\s*(\d+(?:\.\d+)?)\s*(?:كجم|كيلوجرام|kg)\b/i);
   if (!packKg && weightText) { const n = Number(weightText[1]); if (n > 0 && n <= 1000) packKg = n; }
   const published = offers.validFrom ?? product.datePublished ?? null;
   if (packKg) return { priceTon: price * 1000 / packKg, note: "تم تحويل سعر العبوة المنشور (" + price + " ج.م/" + packKg + " كجم) إلى سعر طن حسابيًا.", publishedAt: published };
-  if (/جنيه\s*(?:ل|لكل)?\s*طن|EGP\s*\/\s*(?:ton|tonne)|price\s*(?:per|\/)\s*ton/i.test(text)) {
-    return { priceTon: price, note: "السعر منشور للطن.", publishedAt: published };
-  }
+  const priceSpec = Array.isArray(offers.priceSpecification) ? offers.priceSpecification[0] : offers.priceSpecification;
+  const unitText = String(priceSpec?.unitText ?? priceSpec?.referenceQuantity?.unitCode ?? "").toLowerCase();
+  if (/ton|tonne|طن/.test(unitText)) return { priceTon: price, note: "السعر المنشور محدد للطن في بيانات المنتج.", publishedAt: published };
   return null;
 }
 function linksFor(html: string, base: URL): string[] {
@@ -136,15 +136,23 @@ Deno.serve(async (request: Request) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   if (!supabaseUrl || !serviceKey || !anonKey) return Response.json({ error: "Server configuration is incomplete." }, { status: 500, headers: cors });
+  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
   const bearer = request.headers.get("Authorization") ?? "";
   const token = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
-  if (!token) return Response.json({ error: "Sign-in is required." }, { status: 401, headers: cors });
-  const authClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: "Bearer " + token } }, auth: { persistSession: false } });
-  const { data: auth, error: authError } = await authClient.auth.getUser();
-  if (authError || !auth.user) return Response.json({ error: "Sign-in is required." }, { status: 401, headers: cors });
-  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+  const internalToken = request.headers.get("x-refresh-token") ?? "";
+  const { data: guard } = await admin.from("feed_catalog_refresh_guard").select("refresh_token").eq("id", true).maybeSingle();
+  const isInternal = Boolean(internalToken && guard?.refresh_token && internalToken === guard.refresh_token);
+  let authUser: { id: string } | null = null;
+  if (!isInternal) {
+    if (!token || !anonKey) return Response.json({ error: "Sign-in is required." }, { status: 401, headers: cors });
+    const authClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: "Bearer " + token } }, auth: { persistSession: false } });
+    const { data: auth, error: authError } = await authClient.auth.getUser();
+    if (authError || !auth.user) return Response.json({ error: "Sign-in is required." }, { status: 401, headers: cors });
+    authUser = { id: auth.user.id };
+  }
   const body = await request.json().catch(() => ({}));
-  const mode = body.mode === "add_source" ? "add_source" : "register_company";
+  const mode = ["register_company","add_source","rescan_source","scan_existing_source"].includes(body.mode) ? body.mode : "register_company";
+  if (mode === "scan_existing_source" && !isInternal) return Response.json({ error: "Internal authorization required." }, { status: 403, headers: cors });
   let companyId = String(body.companyId ?? "");
   let sourceId = String(body.sourceId ?? "");
   try {
@@ -154,7 +162,7 @@ Deno.serve(async (request: Request) => {
       if (!name) throw new Error("اسم الشركة مطلوب.");
       const normalized = normalizeName(name);
       const { data: company, error: companyError } = await admin.from("feed_companies").upsert({
-        name, normalized_name: normalized, official_url: officialUrl, created_by: auth.user.id,
+        name, normalized_name: normalized, official_url: officialUrl, created_by: authUser?.id ?? null,
       }, { onConflict: "normalized_name" }).select("id").single();
       if (companyError) throw companyError;
       companyId = company.id;
@@ -162,19 +170,25 @@ Deno.serve(async (request: Request) => {
       const sourceType = (["manufacturer","distributor","marketplace","other"].includes(body.sourceType) ? body.sourceType : "manufacturer") as SourceType;
       const { data: source, error: sourceError } = await admin.from("feed_company_sources").upsert({
         company_id: companyId, source_type: sourceType, source_name: String(body.sourceName ?? name).slice(0, 160),
-        source_url: sourceUrl, governorate: String(body.governorate ?? "").slice(0, 100) || null, created_by: auth.user.id,
+        source_url: sourceUrl, governorate: String(body.governorate ?? "").slice(0, 100) || null, created_by: authUser?.id ?? null,
+      }, { onConflict: "company_id,source_url" }).select("id").single();
+      if (sourceError) throw sourceError;
+      sourceId = source.id;
+    } else if (mode === "add_source") {
+      if (!authUser) throw new Error("Sign-in is required.");
+      const sourceUrl = safeHttps(String(body.sourceUrl ?? "")).toString();
+      const { data: source, error: sourceError } = await admin.from("feed_company_sources").upsert({
+        company_id: companyId, source_type: (["manufacturer","distributor","marketplace","other"].includes(body.sourceType) ? body.sourceType : "distributor"),
+        source_name: String(body.sourceName ?? "مصدر أسعار").slice(0, 160), source_url: sourceUrl,
+        governorate: String(body.governorate ?? "").slice(0, 100) || null, created_by: authUser.id,
       }, { onConflict: "company_id,source_url" }).select("id").single();
       if (sourceError) throw sourceError;
       sourceId = source.id;
     } else {
-      const sourceUrl = safeHttps(String(body.sourceUrl ?? "")).toString();
-      const { data: source, error: sourceError } = await admin.from("feed_company_sources").insert({
-        company_id: companyId, source_type: (["manufacturer","distributor","marketplace","other"].includes(body.sourceType) ? body.sourceType : "distributor"),
-        source_name: String(body.sourceName ?? "مصدر أسعار").slice(0, 160), source_url: sourceUrl,
-        governorate: String(body.governorate ?? "").slice(0, 100) || null, created_by: auth.user.id,
-      }).select("id").single();
-      if (sourceError) throw sourceError;
-      sourceId = source.id;
+      if (mode === "rescan_source" && !authUser) throw new Error("Sign-in is required.");
+      const { data: existingSource, error: existingSourceError } = await admin.from("feed_company_sources")
+        .select("id,company_id").eq("id", sourceId).eq("company_id", companyId).eq("enabled", true).single();
+      if (existingSourceError || !existingSource) throw existingSourceError ?? new Error("المصدر غير موجود.");
     }
     if (!companyId || !sourceId) throw new Error("لم يتم تحديد الشركة أو المصدر.");
     const { data: companyRow, error: companyReadError } = await admin.from("feed_companies").select("id,name").eq("id", companyId).single();
@@ -209,7 +223,7 @@ Deno.serve(async (request: Request) => {
         for (const product of products) {
           const productName = String(product.name ?? "").trim().slice(0, 240);
           if (!productName) continue;
-          const combinedText = [product.name, product.description, product.ingredients, page.text].filter(Boolean).join(" ");
+          const combinedText = [product.name, product.description, product.ingredients].filter(Boolean).join(" ");
           const phase = inferPhase(combinedText);
           const values = nutrientValues(combinedText);
           const productKey = normalizeName(productName);
