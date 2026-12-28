@@ -10,7 +10,11 @@ const feedtablesHtml=`<html><head><title>Maize | Feed Tables</title></head><body
 const b=extractFeedComposition({source:"inrae_feed_tables",html:feedtablesHtml,sourceUrl:"https://www.feedtables.com/content/maize"});
 assert.equal(b.values.find(x=>x.fieldKey==="cp_pct")?.value,7.6);
 assert.equal(b.values.find(x=>x.fieldKey==="ca_pct")?.value,.04);
-assert.equal(b.values.find(x=>x.fieldKey==="amen_kcal_kg")?.value,3090,"broiler AMEn must be extracted from the poultry-specific row");\nassert.equal(b.values.find(x=>x.fieldKey==="p_available_pct")?.value,.06);\nassert.equal(b.values.find(x=>x.fieldKey==="sid_lysine_pct")?.value,.21);\nassert.equal(b.values.find(x=>x.fieldKey==="sid_lysine_pct")?.basis,"standardized_ileal_digestible");\nassert.equal(b.values.find(x=>x.fieldKey==="sid_methionine_pct")?.value,.15);
+assert.equal(b.values.find(x=>x.fieldKey==="amen_kcal_kg")?.value,3090,"broiler AMEn must be extracted from the poultry-specific row");
+assert.equal(b.values.find(x=>x.fieldKey==="p_available_pct")?.value,.06);
+assert.equal(b.values.find(x=>x.fieldKey==="sid_lysine_pct")?.value,.21);
+assert.equal(b.values.find(x=>x.fieldKey==="sid_lysine_pct")?.basis,"standardized_ileal_digestible");
+assert.equal(b.values.find(x=>x.fieldKey==="sid_methionine_pct")?.value,.15);
 const noDm=extractFeedComposition({source:"feedipedia",html:"<table><tr><td>Crude protein</td><td>% DM</td><td>9</td></tr></table>",sourceUrl:"https://feedipedia.fao.org/x"});
 assert.equal(noDm.values.length,0,"DM values must not be converted without a DM value");
 const regionalHtml=`<html><body><h2>Maize grain, Europe</h2><div>86.3 Dry matter % as fed 9.4 Crude protein % DM 1.0 Calcium g/kg DM</div><h2>Maize grain, North Africa and Middle-east</h2><div>86.2 Dry matter % as fed 8.8 Crude protein % DM 1.8 Calcium g/kg DM</div></body></html>`;
