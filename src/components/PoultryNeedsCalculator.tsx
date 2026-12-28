@@ -261,6 +261,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
         <div className="feed-needs-result-grid">
           <article className="feed-needs-result"><span>{energyModel === 'scott_1976' ? 'الطاقة الصافية NE' : 'الطاقة الأساسية قبل النشاط'}</span><strong>{energyModel === 'scott_1976' ? fmt(bmr?.netEnergyKcalDay) : fmt(bmr?.baseEnergyKcalDay)} kcal/day</strong><small>{energyModel === 'scott_1976' ? 'NE = 83 × W^0.75' : bmr?.baseEnergyLabel ?? 'أدخل وزنًا صحيحًا'}</small></article>
           <article className="feed-needs-result"><span>تقدير الطاقة بعد معامل النشاط</span><strong>{fmt(bmr?.activityAdjustedKcalDay)} kcal/day</strong><small>الناتج الأساسي × {fmt(Number(activityFactor), 2)}</small></article>
+          {energyModel === 'scott_1976' && <article className="feed-needs-result"><span>ME قبل معامل النشاط</span><strong>{fmt(bmr?.baseEnergyKcalDay)} kcal/day</strong><small>NE ÷ {fmt(Number(scottEfficiencyPct) / 100, 3)}</small></article>}
           <article className="feed-needs-result"><span>الوزن التمثيلي W^0.75</span><strong>{fmt(bmr?.exponentWeight, 4)}</strong><small>قيمة حسابية وليست وزنًا حقيقيًا</small></article>
         </div>
         <p className="feed-reference-note">افتراضات المحاضرة لمعامل النشاط: 1.5 للطائر الحر الحركة و1.37 للطائر المحبوس أو محدود الحركة. عدّل المعامل حسب نظام التربية؛ ولا تسمِّ الطاقة بعد معامل النشاط BMR.</p>
