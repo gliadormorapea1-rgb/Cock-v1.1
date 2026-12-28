@@ -18,7 +18,7 @@ const categories = [
   { id: 'prices', title: 'أسعار السوق المصري', cadence: 'يدوي عند الطلب', detail: 'نشرات حكومية وعروض سوقية منفصلة مع تاريخ السعر والمصدر والمنشأ.' },
   { id: 'premix_medicines', title: 'البريمكس والإضافات والأدوية', cadence: 'يدوي عند الطلب', detail: 'نشرات الشركات وTDS وCOA ومعدلات الاستخدام وفترات السحب.' },
   { id: 'diseases', title: 'الأمراض والتشخيص', cadence: 'يدوي عند الطلب', detail: 'WOAH وFAO والجهات الرسمية والأبحاث؛ أي تغيير علاجي أو تشخيصي يحتاج مراجعة.' },
-  { id: 'performance', title: 'النمو والأداء الإنتاجي', cadence: 'أسبوعي', detail: 'أوزان العمر واستهلاك العلف وFCR والنفوق وأدلة البياض الرسمية.' },
+  { id: 'performance', title: 'النمو والأداء الإنتاجي', cadence: 'يدوي عند الطلب', detail: 'أوزان العمر واستهلاك العلف وFCR والنفوق وأدلة البياض الرسمية.' },
 ];
 const categoryLabel = (id: string) => categories.find((x) => x.id === id)?.title ?? id;
 const dateLabel = (value: string | null) => value ? new Date(value).toLocaleString('ar-EG') : 'لم يتم الفحص بعد';
