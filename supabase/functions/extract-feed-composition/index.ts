@@ -51,14 +51,14 @@ Deno.serve(async(req:Request)=>{
    ].join(" ");
    const {data,error}=await admin.from("scientific_staged_updates").insert({
     source_id:source,run_id:run.id,entity_type:"ingredient",entity_key:body.ingredient_key,field_key:item.fieldKey,
-    old_value:hasCurrent?current:null,proposed_value:{value:item.value,source_value:item.sourceValue,source_unit:item.sourceUnit,normalized_unit:item.unit,basis:item.basis,feed_name:extraction.feedName,sample_count:item.sampleCount},
+    old_value:hasCurrent?current:null,proposed_value:{value:item.value,source_value:item.sourceValue,source_unit:item.sourceUnit,normalized_unit:item.unit,basis:item.basis,feed_name:extraction.feedName,sample_count:item.sampleCount,current_value:typeof current==="number"?current:null,absolute_delta:delta,relative_delta_pct:relative,comparison_status:typeof current==="number"?"changed":"missing_current"},
     unit:item.unit,publication_date:extraction.publicationDate,source_url:finalUrl,confidence:null,review_status:"pending",review_note:note
    }).select("id,field_key,old_value,proposed_value,unit,publication_date,source_url,review_status").single();
    if(error)throw error;staged.push(data);
   }
   const finishedAt=new Date().toISOString();
-  await admin.from("scientific_update_runs").update({status:"change_detected",finished_at:finishedAt,http_status:response.status,message:"Extracted "+staged.length+" nutrient candidates for human review; active feed matrix was not modified."}).eq("id",run.id);
-  return Response.json({status:"staged_for_review",runId:run.id,source:source,ingredientKey:body.ingredient_key,feedName:extraction.feedName,publicationDate:extraction.publicationDate,publishedDateKind:extraction.publishedDateKind,extractedCount:extraction.values.length,stagedCount:staged.length,unchangedCount,comparisonComplete:extraction.values.every((item)=>body.current_values&&Object.prototype.hasOwnProperty.call(body.current_values,item.fieldKey)),values:staged,warnings:extraction.warnings,activeDataChanged:false},{headers:cors});
+  await admin.from("scientific_update_runs").update({status:staged.length?"change_detected":"unchanged",finished_at:finishedAt,http_status:response.status,message:staged.length?"Extracted "+staged.length+" changed nutrient candidates for human review; active feed matrix was not modified.":"All extracted nutrient values match the supplied reference matrix; no review candidates were created."}).eq("id",run.id);
+  return Response.json({status:staged.length?"staged_for_review":"no_changes",runId:run.id,source:source,ingredientKey:body.ingredient_key,feedName:extraction.feedName,publicationDate:extraction.publicationDate,publishedDateKind:extraction.publishedDateKind,extractedCount:extraction.values.length,stagedCount:staged.length,unchangedCount,comparisonComplete:extraction.values.every((item)=>body.current_values&&Object.prototype.hasOwnProperty.call(body.current_values,item.fieldKey)),values:staged,warnings:extraction.warnings,activeDataChanged:false},{headers:cors});
  }catch(error){
   const message=error instanceof Error?error.message:"Unknown extraction error";
   await admin.from("scientific_update_runs").update({status:"failed",finished_at:new Date().toISOString(),message}).eq("id",run.id);
