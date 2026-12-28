@@ -158,11 +158,13 @@ export function calculateGrowthEnergy(input: GrowthEnergyInput): GrowthEnergyRes
 }
 
 export function calculateEggEnergy(input: EggEnergyInput): EggEnergyResult | null {
-  if (!finitePositive(input.eggWeightG) || !finitePositive(input.referenceEggWeightG)) return null;
   if (!Number.isFinite(input.layingRatePct) || input.layingRatePct < 0 || input.layingRatePct > 100) return null;
+  if (input.layingRatePct === 0) return { netEnergyPerEggKcal: 0, netEnergyRetainedKcalDay: 0, dietaryEnergyKcalDay: 0 };
+  if (!finitePositive(input.eggWeightG) || !finitePositive(input.referenceEggWeightG)) return null;
   if (!Number.isFinite(input.netEnergyAtReferenceKcal) || input.netEnergyAtReferenceKcal < 0) return null;
   if (!validEfficiency(input.utilizationEfficiencyPct)) return null;
 
+  // Linear egg-mass scaling is an explicit teaching assumption, not a universal egg-energy equation.
   const netEnergyPerEggKcal = input.netEnergyAtReferenceKcal * input.eggWeightG / input.referenceEggWeightG;
   const netEnergyRetainedKcalDay = netEnergyPerEggKcal * fraction(input.layingRatePct);
   return {
@@ -181,8 +183,8 @@ export function calculateProteinRequirements(input: ProteinInput): ProteinResult
   if (!Number.isFinite(input.featherDepositionGDay) || input.featherDepositionGDay < 0) return null;
   if (!Number.isFinite(input.featherProteinPct) || input.featherProteinPct < 0 || input.featherProteinPct > 100) return null;
   if (!validEfficiency(input.featherEfficiencyPct)) return null;
-  if (!finitePositive(input.eggWeightG)) return null;
   if (!Number.isFinite(input.layingRatePct) || input.layingRatePct < 0 || input.layingRatePct > 100) return null;
+  if (input.layingRatePct > 0 && !finitePositive(input.eggWeightG)) return null;
   if (!Number.isFinite(input.eggProteinPct) || input.eggProteinPct < 0 || input.eggProteinPct > 100) return null;
   if (!validEfficiency(input.eggProteinEfficiencyPct)) return null;
 
@@ -191,7 +193,7 @@ export function calculateProteinRequirements(input: ProteinInput): ProteinResult
   const growthDietaryGDay = growthDepositedGDay / fraction(input.growthEfficiencyPct);
   const featherDepositedGDay = input.featherDepositionGDay * fraction(input.featherProteinPct);
   const featherDietaryGDay = featherDepositedGDay / fraction(input.featherEfficiencyPct);
-  const eggDepositedGDay = input.eggWeightG * fraction(input.eggProteinPct) * fraction(input.layingRatePct);
+  const eggDepositedGDay = input.layingRatePct > 0 ? input.eggWeightG * fraction(input.eggProteinPct) * fraction(input.layingRatePct) : 0;
   const eggDietaryGDay = eggDepositedGDay / fraction(input.eggProteinEfficiencyPct);
   return {
     maintenanceGDay,
