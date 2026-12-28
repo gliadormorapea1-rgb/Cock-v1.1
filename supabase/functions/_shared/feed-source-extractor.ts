@@ -29,6 +29,8 @@ const FIELD_MAP: Array<{key:string; label:string; patterns:RegExp[]; expected:"p
  {key:"sid_arginine_pct",label:"أرجينين SID",patterns:[/standardi[sz]ed ileal digestible arginine/i,/^Arginine, ileal standardized, poultry$/i],expected:"pct"},
  {key:"sid_tryptophan_pct",label:"تريبتوفان SID",patterns:[/standardi[sz]ed ileal digestible tryptophan/i,/^Tryptophan, ileal standardized, poultry$/i],expected:"pct"},
  {key:"sid_leucine_pct",label:"ليوسين SID",patterns:[/standardi[sz]ed ileal digestible leucine/i,/^Leucine, ileal standardized, poultry$/i],expected:"pct"},
+ {key:"sid_histidine_pct",label:"هيستيدين SID",patterns:[/standardi[sz]ed ileal digestible histidine/i,/^histidine, ileal standardized, poultry$/i],expected:"pct"},
+ {key:"sid_phenylalanine_pct",label:"فينيل ألانين SID",patterns:[/standardi[sz]ed ileal digestible phenylalanine/i,/^phenylalanine, ileal standardized, poultry$/i],expected:"pct"},
  {key:"total_lysine_pct",label:"لايسين كلي",patterns:[/^lysine$/i],expected:"pct"},
  {key:"total_methionine_pct",label:"ميثيونين كلي",patterns:[/^methionine$/i],expected:"pct"},
  {key:"total_threonine_pct",label:"ثريونين كلي",patterns:[/^threonine$/i],expected:"pct"},
