@@ -11,6 +11,35 @@ type Source = {
 };
 type Run = { id: string; source_id: string | null; started_at: string; status: string; message: string | null };
 type Staged = { id: string; source_id: string; entity_type: string; entity_key: string | null; field_key: string | null; old_value: unknown; proposed_value: { value?: number; relative_delta_pct?: number | null; comparison_status?: string } | null; unit: string | null; publication_date: string | null; source_url: string; detected_at: string; review_status: string; review_note: string | null };
+type ManualFeedTarget={source_id:'feedipedia'|'inrae_feed_tables';ingredient_key:string;source_page_url:string;region:string;feed_name:string};
+const MANUAL_FEED_TARGETS:ManualFeedTarget[]=[
+ {source_id:'feedipedia',ingredient_key:'alfalfa-hay-market',source_page_url:'https://feedipedia.fao.org/feeds/alfalfa-medicago-sativa?tab=nutritional-tables',region:'Alfalfa hay',feed_name:'دريس برسيم حجازي'},
+ {source_id:'feedipedia',ingredient_key:'alfalfa-silage-market',source_page_url:'https://feedipedia.fao.org/feeds/alfalfa-medicago-sativa?tab=nutritional-tables',region:'Alfalfa, silage',feed_name:'سيلاج برسيم حجازي'},
+ {source_id:'feedipedia',ingredient_key:'buffel-grass-hay-market',source_page_url:'https://feedipedia.fao.org/feeds/buffel-grass-cenchrus-ciliaris?tab=nutritional-tables',region:'Buffel grass (Cenchrus ciliaris), hay',feed_name:'دريس بافل'},
+ {source_id:'feedipedia',ingredient_key:'corn-gluten-feed-market',source_page_url:'https://feedipedia.fao.org/feeds/corn-gluten-feed?tab=nutritional-tables',region:'Corn gluten feed',feed_name:'جلوتوفيد'},
+ {source_id:'feedipedia',ingredient_key:'corn-gluten-meal-60-market',source_page_url:'https://feedipedia.fao.org/feeds/corn-gluten-meal?tab=nutritional-tables',region:'Maize gluten meal',feed_name:'جلوتين ذرة 60%'},
+ {source_id:'feedipedia',ingredient_key:'ddgs-market',source_page_url:'https://feedipedia.fao.org/feeds/corn-distillers-grain?tab=nutritional-tables',region:'Maize distillers dried grains and solubles',feed_name:'DDGS ذرة'},
+ {source_id:'feedipedia',ingredient_key:'maize-silage-25-30-market',source_page_url:'https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables',region:'Maize silage, dry matter 25-30%',feed_name:'سيلاج ذرة DM 25–30%'},
+ {source_id:'feedipedia',ingredient_key:'maize-silage-30-35-market',source_page_url:'https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables',region:'Maize silage, dry matter 30-35%',feed_name:'سيلاج ذرة DM 30–35%'},
+ {source_id:'feedipedia',ingredient_key:'maize-silage-35-40-market',source_page_url:'https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables',region:'Maize silage, dry matter 35-40%',feed_name:'سيلاج ذرة DM 35–40%'},
+ {source_id:'feedipedia',ingredient_key:'maize-silage-under25-market',source_page_url:'https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables',region:'Maize silage, dry matter < 25%',feed_name:'سيلاج ذرة DM أقل من 25%'},
+ {source_id:'feedipedia',ingredient_key:'sorghum-hay-market',source_page_url:'https://feedipedia.fao.org/feeds/sorghum-forage?tab=nutritional-tables',region:'Sorghum hay',feed_name:'دريس سورجم'},
+ {source_id:'feedipedia',ingredient_key:'sorghum-silage-market',source_page_url:'https://feedipedia.fao.org/feeds/sorghum-forage?tab=nutritional-tables',region:'Sorghum, aerial part, silage',feed_name:'سيلاج سورجم'},
+ {source_id:'feedipedia',ingredient_key:'soybean-meal-44-46',source_page_url:'https://feedipedia.fao.org/feeds/soybean-meal?tab=nutritional-tables',region:'Soybean meal, low protein, type 44-46 and similar',feed_name:'كسب صويا 44–46%'},
+ {source_id:'feedipedia',ingredient_key:'sunflower-meal-36-market',source_page_url:'https://feedipedia.fao.org/feeds/sunflower-meal?tab=nutritional-tables',region:'Sunflower meal, solvent-extracted, dehulled and partially dehulled',feed_name:'كسب عباد الشمس منزوع القشر'},
+ {source_id:'feedipedia',ingredient_key:'timothy-hay-market',source_page_url:'https://feedipedia.fao.org/feeds/timothy-grass-phleum-pratense?tab=nutritional-tables',region:'Timothy (Phleum pratense), hay',feed_name:'دريس تيموثي'},
+ {source_id:'feedipedia',ingredient_key:'timothy-silage-market',source_page_url:'https://feedipedia.fao.org/feeds/timothy-grass-phleum-pratense?tab=nutritional-tables',region:'Timothy grass (Phleum pratense) silage',feed_name:'سيلاج تيموثي'},
+ {source_id:'feedipedia',ingredient_key:'wheat-bran-market',source_page_url:'https://feedipedia.fao.org/feeds/wheat-bran?tab=nutritional-tables',region:'Wheat bran',feed_name:'ردة القمح'},
+ {source_id:'feedipedia',ingredient_key:'yellow-maize',source_page_url:'https://feedipedia.fao.org/feeds/maize-grain?tab=nutritional-tables',region:'Maize grain, yellow',feed_name:'ذرة صفراء'},
+ {source_id:'inrae_feed_tables',ingredient_key:'corn-gluten-feed-market',source_page_url:'https://www.feedtables.com/content/corn-gluten-feed',region:'global',feed_name:'جلوتوفيد – Feed Tables'},
+ {source_id:'inrae_feed_tables',ingredient_key:'corn-gluten-meal-60-market',source_page_url:'https://www.feedtables.com/content/corn-gluten-meal',region:'global',feed_name:'جلوتين ذرة 60% – Feed Tables'},
+ {source_id:'inrae_feed_tables',ingredient_key:'ddgs-market',source_page_url:'https://www.feedtables.com/content/maize-distillers-grains-solubles-ethanol-production-dried',region:'global',feed_name:'DDGS – Feed Tables'},
+ {source_id:'inrae_feed_tables',ingredient_key:'soybean-meal-46-protein-plus-oil-market',source_page_url:'https://www.feedtables.com/content/soybean-meal-oil-5-46-protein-oil',region:'global',feed_name:'كسب صويا 46% بروتين + زيت – Feed Tables'},
+ {source_id:'inrae_feed_tables',ingredient_key:'sunflower-meal-36-market',source_page_url:'https://www.feedtables.com/content/sunflower-meal-oil-5-dehulled',region:'global',feed_name:'كسب عباد الشمس – Feed Tables'},
+ {source_id:'inrae_feed_tables',ingredient_key:'wheat-bran-market',source_page_url:'https://www.feedtables.com/content/wheat-bran',region:'global',feed_name:'ردة القمح – Feed Tables'},
+ {source_id:'inrae_feed_tables',ingredient_key:'yellow-maize',source_page_url:'https://www.feedtables.com/content/maize',region:'global',feed_name:'ذرة صفراء – Feed Tables'}
+];
+
 
 const categories = [
   { id: 'ingredients', title: 'الخامات العلفية', cadence: 'يدوي عند الطلب', detail: 'Feedipedia وINRAE-CIRAD-AFZ؛ القيم الغذائية وAMEn وSID والمعادن ومخاطر الخامات.' },
@@ -68,6 +97,24 @@ export const ScientificUpdatesPage: React.FC = () => {
       if (prices.error) messages.push('أسعار الخامات: ' + prices.error.message);
       else if (prices.data?.error) messages.push('أسعار الخامات: ' + prices.data.error);
       else messages.push(prices.data?.status === 'updated' ? 'تم تحديث ' + (prices.data.updatedCount ?? 0) + ' سعر من نشرة السوق.' : 'حالة الأسعار: ' + (prices.data?.status ?? 'غير معروفة') + '.');
+
+      let extracted = 0, stagedCount = 0, unchanged = 0, failed = 0, skipped = 0;
+      for (let offset = 0; offset < MANUAL_FEED_TARGETS.length; offset += 3) {
+        const batch = MANUAL_FEED_TARGETS.slice(offset, offset + 3);
+        const outcomes = await Promise.all(batch.map(async (target) => {
+          const ingredient = REFERENCE_INGREDIENTS.find((item) => item.id === target.ingredient_key);
+          if (!ingredient) return { skipped: true, extracted: 0, staged: 0, unchanged: 0, failed: 0 };
+          const currentValues = Object.fromEntries(Object.entries(ingredient.nutrients).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])));
+          const { data, error: invokeError } = await client.functions.invoke('extract-feed-composition', {
+            body: { source_id: target.source_id, ingredient_key: target.ingredient_key, feed_name: target.feed_name, region: target.region, source_page_url: target.source_page_url, current_values: currentValues }
+          });
+          if (invokeError || data?.error) return { skipped: false, extracted: 0, staged: 0, unchanged: 0, failed: 1 };
+          return { skipped: false, extracted: Number(data?.extractedCount ?? 0), staged: Number(data?.stagedCount ?? 0), unchanged: Number(data?.unchangedCount ?? 0), failed: 0 };
+        }));
+        outcomes.forEach(result => { extracted += result.extracted; stagedCount += result.staged; unchanged += result.unchanged; failed += result.failed; if (result.skipped) skipped++; });
+        setExtractionNotice('جارٍ تحديث الخامات يدويًا: ' + Math.min(offset + batch.length, MANUAL_FEED_TARGETS.length) + ' / ' + MANUAL_FEED_TARGETS.length + ' ملفًا...');
+      }
+      messages.push('استخراج الخامات: ' + MANUAL_FEED_TARGETS.length + ' ملفًا؛ ' + extracted + ' قيمة مستخرجة؛ ' + stagedCount + ' اقتراحًا للمراجعة؛ ' + unchanged + ' قيمة مطابقة؛ ' + failed + ' إخفاقات؛ ' + skipped + ' ملفات غير متاحة في المكتبة.');
       setExtractionNotice(messages.join(' '));
       await load();
     } catch (cause) {
