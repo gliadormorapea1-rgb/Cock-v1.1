@@ -1,0 +1,1 @@
+alter function public.scientific_update_source_registry_updated_at() set search_path = public, pg_temp;
