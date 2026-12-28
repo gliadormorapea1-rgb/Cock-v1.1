@@ -166,4 +166,19 @@ const digestibility = calculateProteinBalance({
 });
 near(digestibility!.digestibleProteinGDay!, 9.6);
 near(digestibility!.undigestedProteinGDay!, 2.4);
+const measuredNitrogen = calculateProteinBalance({
+  feedIntakeGDay: 60, crudeProteinPct: 20, dailyGainG: 5, growthProteinPct: 18,
+  growthScope: 'whole_gain_including_feathers', maintenanceDietaryProteinGDay: 2,
+  measuredNitrogenExcretedGDay: 1.2, nitrogenMeasurementSource: 'Total excreta collection + laboratory total nitrogen',
+  nitrogenMeasurementDays: 3, nitrogenMeasurementBirdCount: 12,
+});
+near(measuredNitrogen!.nitrogenRetainedMeasuredGDay!, 12 / 6.25 - 1.2);
+assert.equal(measuredNitrogen!.nitrogenBalanceComplete, true);
+const untraceableNitrogen = calculateProteinBalance({
+  feedIntakeGDay: 60, crudeProteinPct: 20, dailyGainG: 5, growthProteinPct: 18,
+  growthScope: 'whole_gain_including_feathers', maintenanceDietaryProteinGDay: 2,
+  measuredNitrogenExcretedGDay: 1.2, nitrogenMeasurementSource: '',
+  nitrogenMeasurementDays: 3, nitrogenMeasurementBirdCount: 12,
+});
+assert.equal(untraceableNitrogen!.nitrogenRetainedMeasuredGDay, null, 'N excretion without traceable sampling metadata must not produce an N balance');
 console.log('Protein balance tests passed: 12 g intake, 0.9 g growth deposition, 11.1 g arithmetic difference, no false fecal/N excretion, feather scope, digestibility and nitrogen units.');
