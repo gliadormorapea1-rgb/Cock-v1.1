@@ -1,4 +1,4 @@
--- Structured feed-composition extraction: candidates remain staged until human approval.
+-- Structured feed-composition extraction: candidates remain staged until human approval.\nalter table public.scientific_update_runs add column if not exists requested_by uuid references auth.users(id) on delete set null;
 create table if not exists public.scientific_feed_extraction_profiles (
  id text primary key,
  source_id text not null references public.scientific_data_sources(id) on delete cascade,
