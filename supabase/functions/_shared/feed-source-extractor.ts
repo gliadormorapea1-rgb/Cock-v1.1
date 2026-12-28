@@ -87,8 +87,23 @@ function parseRow(cells:string[],source:FeedSource,dmFraction:number|null):Extra
  }
  return {fieldKey:mapping.key,label:mapping.label,value,unit:mapping.expected==="pct"?"%":mapping.expected==="kcal"?"kcal/kg":unit,sourceUnit:unit,basis,sourceValue:raw,sourceBasis:basis==="dry_matter"?"DM":basis==="as_fed"?"as-fed":basis,sampleCount};
 }
-export function extractFeedComposition(input:{source:FeedSource;html:string;sourceUrl:string;headers?:Headers;feedName?:string;extractedAt?:string}):FeedExtraction{
- const {source,html,sourceUrl}=input;const rows=extractRows(html);const warnings:string[]=[];
+export function extractFeedComposition(input:{source:FeedSource;html:string;sourceUrl:string;headers?:Headers;feedName?:string;extractedAt?:string;region?:string}):FeedExtraction{
+ const {source,sourceUrl}=input;let html=input.html;const warnings:string[]=[];
+ if(source==="feedipedia"){
+  const headings=[...html.matchAll(/<h2\\b[^>]*>([\\s\\S]*?)<\\/h2>/gi)];
+  const wanted=(input.region??"North Africa and Middle-east").toLowerCase();
+  const selected=headings.find((h)=>decode(h[1]).toLowerCase().includes(wanted));
+  if(headings.length){
+   if(!selected)warnings.push("لم يتم العثور على القسم الإقليمي المطلوب: "+(input.region??"North Africa and Middle-east")+".");
+   else {const start=(selected.index??0)+selected[0].length;const next=headings.find((h)=>(h.index??0)>=(selected.index??0)+selected[0].length);html=html.slice(start,next?.index??html.length);}
+  }
+ }
+ const rows=extractRows(html);
+ if(source==="feedipedia"&&!rows.length){
+  const flat=decode(html);
+  const re=/(\\d+(?:\\.\\d+)?)\\s+(Dry matter|Crude protein|Crude fibre|Crude fiber|Ether extract|Ash|Calcium|Phosphorus|Sodium|Potassium|Magnesium)\\s+(% as fed|% DM|g\\/kg DM|g\\/kg|mg\\/kg)/gi;
+  let m:RegExpExecArray|null;while((m=re.exec(flat))!==null)rows.push([m[2],m[3],m[1],"","","",""]);
+ }
  const title=decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]??"");
  const h1=decode(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]??"");
  const feedName=input.feedName??h1??title;
