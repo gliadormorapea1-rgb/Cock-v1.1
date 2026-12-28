@@ -174,3 +174,93 @@ export function calculateSupplementAmount(
  if(amount>carrierAvailableKg+1e-9)return{status:'blocked',kg:amount,message:'كمية الإضافة المحسوبة أكبر من كمية الخامة الحاملة المتاحة؛ اختر خامة حاملة أخرى أو راجع التحليل.'};
  return{status:'ready',kg:amount,message:'كمية محسوبة باستبدال نفس الكمية من الخامة الحاملة للحفاظ على وزن الخلطة. ستُعاد جميع الحسابات بعد التطبيق.'};
 }
+
+
+export type FormulaAuditRow = {
+ key:NutrientKey;
+ label:string;
+ unit:string;
+ required:boolean;
+ actual:number|null;
+ target:number;
+ max:number|null;
+ status:'ok'|'low'|'high'|'missing'|'guidance';
+ source?:string;
+};
+export type FormulaAuditResult = {
+ status:'balanced'|'needs_review'|'not_balanced';
+ rows:FormulaAuditRow[];
+ warnings:string[];
+ passed:number;
+ failed:number;
+ missing:number;
+ guidance:number;
+ inclusionViolations:number;
+};
+
+/**
+ * Independently reviews the current hand-built or optimized formula against
+ * every recorded requirement for the selected phase, not only LP constraints.
+ * "balanced" means matching the supplied requirement profile; it is not a
+ * certification for nutrients or product guarantees absent from that profile.
+ */
+export function auditFormula(
+ lines:FormulaLine[],
+ ingredients:Ingredient[],
+ requirements:Requirement[],
+ phaseId?:string,
+ targetBatchKg?:number
+):FormulaAuditResult{
+ const analysis=calculateFormula(lines,ingredients);
+ const rows:FormulaAuditRow[]=requirements.map((req)=>{
+  const actual=analysis.nutrients[req.key]?.value??null;
+  let status:FormulaAuditRow['status']='missing';
+  if(req.kind==='guidance')status=actual===null?'missing':'guidance';
+  else if(actual!==null&&Number.isFinite(actual)){
+   if(actual<req.value-1e-6)status='low';
+   else if(req.kind==='range'&&actual>(req.max??req.value)+1e-6)status='high';
+   else status='ok';
+  }
+  return {key:req.key,label:req.label,unit:req.unit,required:req.kind!=='guidance',actual,target:req.value,max:req.kind==='range'?(req.max??req.value):null,status,source:req.source};
+ });
+ const warnings:string[]=[];
+ const requiredRows=rows.filter((row)=>row.required);
+ const failed=requiredRows.filter((row)=>row.status==='low'||row.status==='high').length;
+ const missing=requiredRows.filter((row)=>row.status==='missing').length;
+ const guidance=rows.filter((row)=>!row.required).length;
+ if(!lines.some((line)=>line.kg>0))warnings.push('أدخل كميات خامات موجبة قبل مراجعة التوازن.');
+ if(targetBatchKg!==undefined&&targetBatchKg>0&&Math.abs(analysis.totalKg-targetBatchKg)>Math.max(0.01,targetBatchKg*1e-6)){
+  warnings.push('وزن الخلطة الحالي لا يساوي الوزن المستهدف؛ لا تعتمد التركيبة قبل تصحيح الوزن.');
+ }
+ if(analysis.warnings.some((warning)=>warning.includes('سعر خامة'))){
+  warnings.push('التكلفة غير مكتملة لغياب سعر خامة واحدة على الأقل؛ لا يمكن تأكيد أقل تكلفة فعلية.');
+ }
+ const ingredientMap=new Map(ingredients.map((item)=>[item.id,item]));
+ const quantities=new Map<string,number>();
+ lines.forEach((line)=>quantities.set(line.ingredientId,(quantities.get(line.ingredientId)||0)+line.kg));
+ let inclusionViolations=0;
+ const checked=new Set<string>([...quantities.keys(),...ingredients.filter((item)=>{
+  const min=phaseId&&item.phaseMinInclusionPct?.[phaseId]!==undefined?(item.phaseMinInclusionPct[phaseId]??0):item.minInclusionPct;
+  return min>0;
+ }).map((item)=>item.id)]);
+ checked.forEach((id)=>{
+  const item=ingredientMap.get(id);
+  if(!item)return;
+  const min=phaseId&&item.phaseMinInclusionPct?.[phaseId]!==undefined?(item.phaseMinInclusionPct[phaseId]??0):item.minInclusionPct;
+  const max=phaseId&&item.phaseMaxInclusionPct?.[phaseId]!==undefined?(item.phaseMaxInclusionPct[phaseId]??0):item.maxInclusionPct;
+  const actualPct=analysis.totalKg>0?(quantities.get(id)||0)/analysis.totalKg*100:0;
+  if(actualPct<min-1e-6||actualPct>max+1e-6){
+   inclusionViolations++;
+   warnings.push(item.name+': نسبة الاستخدام '+actualPct.toFixed(3)+'% خارج الحدود المسموحة '+min+'–'+max+'%.');
+  }
+ });
+ if(failed)warnings.push('هناك '+failed+' احتياج غذائي أقل من الحد المطلوب أو أعلى من النطاق المسموح.');
+ if(missing)warnings.push('هناك '+missing+' احتياج إلزامي لا يمكن تقييمه بسبب نقص بيانات إحدى الخامات المستخدمة.');
+ if(analysis.warnings.some((warning)=>warning.includes('طاقة')||warning.includes('ME')||warning.includes('AMEn'))){
+  warnings.push('راجع أساس الطاقة: يجب أن تكون قيم الطاقة متجانسة على أساس ME أو AMEn، ولا يجوز خلطهما.');
+ }
+ const invalidFormula=analysis.warnings.some((warning)=>warning.includes('أسطر بكميات')||warning.includes('أدخل كميات'));
+ if(invalidFormula&&!warnings.some((warning)=>warning.includes('كميات')))warnings.push('توجد كميات أو خامات غير صالحة في التركيبة.');
+ const status:FormulaAuditResult['status']=failed>0||inclusionViolations>0?'not_balanced':missing>0||warnings.length>0?'needs_review':'balanced';
+ return {status,rows,warnings:Array.from(new Set(warnings)),passed:requiredRows.filter((row)=>row.status==='ok').length,failed,missing,guidance,inclusionViolations};
+}
