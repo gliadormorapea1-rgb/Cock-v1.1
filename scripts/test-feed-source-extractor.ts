@@ -51,4 +51,10 @@ const mixedForageHtml=`<html><body><h2>Maize silage, dry matter 30-35%</h2><tabl
 const mixedForage=extractFeedComposition({source:"feedipedia",html:mixedForageHtml,sourceUrl:"https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables",region:"Maize silage, dry matter 30-35%"});
 assert.ok(Math.abs((mixedForage.values.find(x=>x.fieldKey==="cp_pct")?.value??0)-6.9*.325)<1e-9,"card fallback must fill nutrients missing from a partial HTML table");
 
+
+const lowDmSilageHtml=`<html><body><h2>Maize silage, dry matter &lt; 25%</h2><div>23.5 Dry matter % as fed 8 Crude protein % DM 27 ADF % DM 49.3 NDF % DM</div></body></html>`;
+const lowDmSilage=extractFeedComposition({source:"feedipedia",html:lowDmSilageHtml,sourceUrl:"https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables",region:"Maize silage, dry matter < 25%"});
+assert.equal(lowDmSilage.values.find(x=>x.fieldKey==="dm_pct")?.value,23.5,"escaped less-than signs in Feedipedia section headings must remain searchable");
+assert.ok(Math.abs((lowDmSilage.values.find(x=>x.fieldKey==="cp_pct")?.value??0)-8*.235)<1e-9);
+
 console.log("Feed source extraction adapter tests passed.");
