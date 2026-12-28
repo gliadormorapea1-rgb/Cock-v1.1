@@ -56,7 +56,7 @@ Deno.serve(async(req:Request)=>{
   }
   const finishedAt=new Date().toISOString();
   await admin.from("scientific_update_runs").update({status:"change_detected",finished_at:finishedAt,http_status:response.status,message:"Extracted "+staged.length+" nutrient candidates for human review; active feed matrix was not modified."}).eq("id",run.id);
-  return Response.json({status:"staged_for_review",runId:run.id,source:source,ingredientKey:body.ingredient_key,feedName:extraction.feedName,publicationDate:extraction.publicationDate,publishedDateKind:extraction.publishedDateKind,extractedCount:staged.length,values:staged,warnings:extraction.warnings,activeDataChanged:false},{headers:cors});
+  return Response.json({status:"staged_for_review",runId:run.id,source:source,ingredientKey:body.ingredient_key,feedName:extraction.feedName,publicationDate:extraction.publicationDate,publishedDateKind:extraction.publishedDateKind,extractedCount:extraction.values.length,stagedCount:staged.length,unchangedCount,comparisonComplete:extraction.values.every((item)=>body.current_values&&Object.prototype.hasOwnProperty.call(body.current_values,item.fieldKey)),values:staged,warnings:extraction.warnings,activeDataChanged:false},{headers:cors});
  }catch(error){
   const message=error instanceof Error?error.message:"Unknown extraction error";
   await admin.from("scientific_update_runs").update({status:"failed",finished_at:new Date().toISOString(),message}).eq("id",run.id);
