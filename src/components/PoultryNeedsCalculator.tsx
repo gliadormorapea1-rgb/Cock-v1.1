@@ -32,7 +32,8 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
   const [currentWeightG, setCurrentWeightG] = useState('40');
   const [targetWeightG, setTargetWeightG] = useState('3000');
   const [daysToTarget, setDaysToTarget] = useState('41');
-  const [actualDailyGainG, setActualDailyGainG] = useState('');
+  const [previousWeightG, setPreviousWeightG] = useState('');
+  const [daysBetweenWeights, setDaysBetweenWeights] = useState('7');
   const [gainBasis, setGainBasis] = useState<GainBasis>('target');
   const [projectionDays, setProjectionDays] = useState('7');
   const [feedIntakeG, setFeedIntakeG] = useState('');
@@ -65,7 +66,11 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
   const weightG = numberValue(currentWeightG);
   const targetG = numberValue(targetWeightG);
   const targetDays = numberValue(daysToTarget);
-  const actualGain = numberValue(actualDailyGainG);
+  const previousWeight = numberValue(previousWeightG);
+  const daysBetween = numberValue(daysBetweenWeights);
+  const actualGain = weightG !== null && previousWeight !== null && daysBetween !== null && daysBetween > 0
+    ? (weightG - previousWeight) / daysBetween
+    : null;
   const projection = numberValue(projectionDays);
   const intakeG = numberValue(feedIntakeG);
   const birds = numberValue(birdCount);
@@ -199,13 +204,16 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
           <label style={labelStyle}>الأيام للوصول للوزن المستهدف
             <input style={inputStyle} type="number" min="1" step="1" value={daysToTarget} onChange={(event) => setDaysToTarget(event.target.value)} />
           </label>
-          <label style={labelStyle}>الزيادة الفعلية المسجلة (جرام/يوم)
-            <input style={inputStyle} type="number" min="0" step="any" value={actualDailyGainG} onChange={(event) => setActualDailyGainG(event.target.value)} placeholder="اختياري من وزنات فعلية" />
+          <label style={labelStyle}>الوزن السابق المسجل (جرام)
+            <input style={inputStyle} type="number" min="0" step="any" value={previousWeightG} onChange={(event) => setPreviousWeightG(event.target.value)} placeholder="وزنة سابقة" />
+          </label>
+          <label style={labelStyle}>الفترة بين الوزنتين (يوم)
+            <input style={inputStyle} type="number" min="1" step="1" value={daysBetweenWeights} onChange={(event) => setDaysBetweenWeights(event.target.value)} />
           </label>
           <label style={labelStyle}>أساس معدل النمو المستخدم
             <select style={inputStyle} value={gainBasis} onChange={(event) => setGainBasis(event.target.value as GainBasis)}>
               <option value="target">الزيادة المستهدفة من الوزن والمدة</option>
-              <option value="actual">الزيادة الفعلية المسجلة</option>
+              <option value="actual">الزيادة الفعلية من الوزنتين</option>
             </select>
           </label>
           <label style={labelStyle}>مدة توقع الوزن (يوم)
@@ -224,7 +232,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
         {officialCurveFeedG !== null && rossFeedCurve && <div className="feed-needs-note"><Info size={17}/><span>منحنى استهلاك العلف الرسمي {rossFeedCurve.source} · {rossFeedCurve.label}: اليوم {age} = {fmt(officialCurveFeedG, 1)} g/طائر/يوم. <button type="button" className="feed-secondary-btn" style={{ marginInlineStart: 8 }} onClick={() => setFeedIntakeG(String(officialCurveFeedG))}>استخدم قيمة المنحنى</button></span></div>}
         <div className="feed-needs-note">
           <Info size={17} />
-          <span>الزيادة المستهدفة = (الوزن المستهدف − الوزن الحالي) ÷ الأيام. الزيادة الفعلية لا تُستنتج من منحنى وهمي؛ أدخلها من قياسات الوزن. لا يوجد حاليًا منحنى وزن حي رسمي مدمج لهذه السلالات داخل المشروع.</span>
+          <span>الزيادة المستهدفة = (الوزن المستهدف − الوزن الحالي) ÷ الأيام. الزيادة الفعلية = (الوزن الحالي − الوزن السابق) ÷ الأيام بين الوزنتين. لا تُستنتج من منحنى وهمي. لا يوجد حاليًا منحنى وزن حي رسمي مدمج لهذه السلالات داخل المشروع.</span>
         </div>
       </section>
 
@@ -275,7 +283,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
         </div>
         <p className="feed-reference-note">مراجعة الأمثلة الحسابية: عند زيادة 20 g تكون طاقة النمو 33 kcal/day. وعند زيادة 8 g مع بروتين 18% ودهون 15% وكفاءة 60% يكون الناتج 27.6 kcal/day، وليس 26.4؛ لأن الطاقة المحتجزة = 16.56 kcal ثم 16.56 ÷ 0.60 = 27.6.</p>
         <div className="feed-needs-result-grid">
-          <article className="feed-needs-result"><span>معدل النمو المستخدم</span><strong>{fmt(selectedGain)} g/day</strong><small>{gainBasis === 'actual' ? 'زيادة فعلية مسجلة' : 'زيادة مستهدفة محسوبة'}</small></article>
+          <article className="feed-needs-result"><span>معدل النمو المستخدم</span><strong>{fmt(selectedGain)} g/day</strong><small>{gainBasis === 'actual' ? 'محسوبة من وزنتين فعليتين' : 'زيادة مستهدفة محسوبة'}</small></article>
           <article className="feed-needs-result"><span>بروتين مترسب</span><strong>{fmt(growthEnergy?.proteinDepositedGDay)} g/day</strong><small>الزيادة اليومية × نسبة البروتين</small></article>
           <article className="feed-needs-result"><span>دهون مترسبة</span><strong>{fmt(growthEnergy?.fatDepositedGDay)} g/day</strong><small>الزيادة اليومية × نسبة الدهون</small></article>
           <article className="feed-needs-result"><span>الطاقة المحتجزة</span><strong>{fmt(growthEnergy?.totalRetainedKcalDay)} kcal/day</strong><small>طاقة البروتين + طاقة الدهون</small></article>
