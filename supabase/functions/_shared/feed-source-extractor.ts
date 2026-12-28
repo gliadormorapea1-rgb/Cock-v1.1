@@ -36,6 +36,11 @@ const FIELD_MAP: Array<{key:string; label:string; patterns:RegExp[]; expected:"p
  {key:"total_isoleucine_pct",label:"أيزوليوسين كلي",patterns:[/^isoleucine$/i],expected:"pct"},
  {key:"total_arginine_pct",label:"أرجينين كلي",patterns:[/^arginine$/i],expected:"pct"},
  {key:"total_tryptophan_pct",label:"تريبتوفان كلي",patterns:[/^tryptophan$/i],expected:"pct"},
+ {key:"total_cystine_pct",label:"سيستين كلي",patterns:[/^cystine$/i],expected:"pct"},
+ {key:"total_methionine_cystine_pct",label:"ميثيونين + سيستين كلي",patterns:[/^methionine \\+ cystine$/i],expected:"pct"},
+ {key:"total_leucine_pct",label:"ليوسين كلي",patterns:[/^leucine$/i],expected:"pct"},
+ {key:"total_histidine_pct",label:"هيستيدين كلي",patterns:[/^histidine$/i],expected:"pct"},
+ {key:"total_phenylalanine_pct",label:"فينيل ألانين كلي",patterns:[/^phenylalanine$/i],expected:"pct"},
  {key:"amen_kcal_kg",label:"طاقة AMEn",patterns:[/AMEn.*broiler|AMEn.*poultry|poultry.*AMEn|apparent metabolizable energy.*nitrogen/i],expected:"kcal"},\n {key:"p_available_pct",label:"الفوسفور المتاح للدجاج",patterns:[/^available P broiler$/i],expected:"pct"},
 ];
 function decode(s:string):string{return s.replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();}
@@ -106,7 +111,7 @@ export function extractFeedComposition(input:{source:FeedSource;html:string;sour
  }
  const title=decode(originalHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]??"");
  const h1=decode(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]??"");
- const feedName=input.feedName??h1??title;
+ const feedName=input.feedName||h1||title;
  let dmFraction:number|null=null;
  for(const row of rows){if(/^dry matter$/i.test(row[0])){const n=numeric(row[2]??row[1]??"");const u=row[1]??row[3]??"";if(n!==null&&/%/.test(u))dmFraction=n/100;break;}}
  if(dmFraction===null)warnings.push("لم يتم العثور على المادة الجافة؛ القيم المنشورة على أساس DM لن تتحول إلى as-fed.");
