@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 type Source = {
   id: string; name: string; category: string; url: string; cadence_hours: number;
   etag: string | null; last_modified: string | null; content_fingerprint: string | null;
-  last_checked_at: string | null;
+  last_checked_at: string | null; last_error: string | null;
 };
 
 const cors = {
@@ -47,12 +47,12 @@ Deno.serve(async (request: Request) => {
   if (attemptError) return Response.json({ error: attemptError.message }, { status: 500, headers: cors });
 
   const { data: sources, error } = await admin.from("scientific_data_sources")
-    .select("id,name,category,url,cadence_hours,etag,last_modified,content_fingerprint,last_checked_at")
+    .select("id,name,category,url,cadence_hours,etag,last_modified,content_fingerprint,last_checked_at,last_error")
     .eq("enabled", true).limit(100);
   if (error) return Response.json({ error: error.message }, { status: 500, headers: cors });
 
   const scanOne = async (source: Source): Promise<{ source: string; status: string; message?: string }> => {
-    if (source.last_checked_at && Date.now() - new Date(source.last_checked_at).getTime() < source.cadence_hours * 3600000) {
+    if (source.last_checked_at && !source.last_error && Date.now() - new Date(source.last_checked_at).getTime() < source.cadence_hours * 3600000) {
       return { source: source.id, status: "not_due" };
     }
 
