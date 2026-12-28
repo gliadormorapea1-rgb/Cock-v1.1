@@ -7,7 +7,7 @@ type Company={id:string;name:string;official_url:string|null};
 type Product={
  id:string;company_id:string;company_name:string;product_name:string;phase:string;species:string;
  guaranteed_values:Partial<Record<NutrientKey,number>>;declared_ingredients:string|null;source_url:string;
- verification_status:string;price_egp_ton:number|string|null;price_egp_kg:number|string|null;seller_name:string|null;
+ verification_status:string;confidence:number|null;price_egp_ton:number|string|null;price_egp_kg:number|string|null;seller_name:string|null;
  price_governorate:string|null;price_source_type:string|null;price_source_url:string|null;
  price_published_at:string|null;price_observed_at:string|null;price_confidence:number|null;
 };
@@ -122,7 +122,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
   const fresh=ageDays<=FRESH_DAYS;
   const priceKnown=p.price_egp_kg!==null&&p.price_egp_kg!==undefined;
   const meets=missing.length===0&&failed.length===0;
-  return {...p,correctPhase,missing,failed,meets,fresh,ageDays,priceKnown,comparable:correctPhase&&meets&&fresh&&priceKnown};
+  return {...p,correctPhase,missing,failed,meets,fresh,ageDays,priceKnown,comparable:correctPhase&&meets&&fresh&&priceKnown&&(p.confidence??0)>=0.85};
  }),[products,activeRequirements,currentPhase]);
  const eligible=candidates.filter(p=>p.comparable).sort((a,b)=>Number(a.price_egp_kg||Infinity)-Number(b.price_egp_kg||Infinity));
  const selectedBest=eligible[0];
@@ -170,6 +170,8 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
        {Object.entries(p.guaranteed_values||{}).map(([key,value])=>{const requirement=activeRequirements.find(r=>r.key===key);return <span key={key}>{requirement?.label||key}: <b>{value}</b></span>;})}
        {!Object.keys(p.guaranteed_values||{}).length?<span>لم تُستخرج ضمانات غذائية واضحة من الصفحة.</span>:null}
       </div>
+      {p.declared_ingredients?<p><b>المكونات المعلنة:</b> {p.declared_ingredients}</p>:null}
+      {p.confidence!==null&&p.confidence<0.85?<p>استخراج أولي منخفض الثقة؛ لن يدخل ترتيب أفضل سعر قبل التحقق من البطاقة.</p>:null}
       <p>{p.correctPhase?(p.meets?'القيم المستخرجة تحقق القيود الغذائية المتاحة.':p.missing.length?'المقارنة غير مكتملة؛ بيانات ناقصة: '+p.missing.map(x=>x.label).join('، '):'لا يحقق القيود التالية: '+p.failed.map(x=>x.label).join('، ')):'منتج لمرحلة مختلفة عن العليقة الحالية.'}</p>
       <p>{p.priceKnown?'مصدر السعر: '+(p.seller_name||'غير محدد')+' · '+(p.price_governorate||'المحافظة غير محددة')+' · '+(p.price_observed_at?new Date(p.price_observed_at).toLocaleDateString('ar-EG'):'تاريخ الرصد غير محدد')+(p.fresh?'':' · السعر أقدم من '+FRESH_DAYS+' يوم ويحتاج تحديثًا'):'لا يوجد سعر منشور بوحدة قابلة للمقارنة. أضف مصدر موزع أو سعر طن واضح.'}</p>
       <p className="feed-reference-note"><a href={p.source_url} target="_blank" rel="noreferrer">مصدر بطاقة المنتج</a>{p.price_source_url&&p.price_source_url!==p.source_url?<> · <a href={p.price_source_url} target="_blank" rel="noreferrer">مصدر السعر</a></>:null}</p>
