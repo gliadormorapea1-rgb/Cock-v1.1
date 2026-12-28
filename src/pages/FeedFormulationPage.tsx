@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {useNavigate} from 'react-router-dom';
 import {FarmerFeedMode} from '../components/FarmerFeedMode';
 import {AutomaticBroilerMode} from '../components/AutomaticBroilerMode';
 import {PoultryNeedsCalculator} from '../components/PoultryNeedsCalculator';
@@ -78,7 +79,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const [amenTargetSource,setAmenTargetSource]=useState('');
  const [amenTargetUrl,setAmenTargetUrl]=useState('');
  const [notice,setNotice]=useState('');
- const [manualDataRefreshing,setManualDataRefreshing]=useState(false);
+ const navigate=useNavigate();
  const [loaded,setLoaded]=useState(false);
  const [cloudUser,setCloudUser]=useState<string|null>(null);
  const [cloudLabel,setCloudLabel]=useState('حفظ محلي');
@@ -283,21 +284,6 @@ export const FeedFormulationPage:React.FC=()=>{
   setStockMovements(old=>[...old,{id:makeId(),date:stockDate,kind:stockKind,quantityKg:quantity,note:stockNote.trim()||(stockKind==='opening'?'رصيد افتتاحي':'استلام علف')}]);
   setStockQty('');setStockNote('');setNotice('تم تسجيل حركة المخزون.');
  };
- const refreshScientificData=async()=>{
-  const client=getSupabaseClient();
-  if(!client){setNotice('الاتصال بقاعدة البيانات غير متاح.');return;}
-  const {data:sessionData}=await client.auth.getSession();
-  if(!sessionData.session){setNotice('سجّل الدخول أولًا لتحديث المصادر والأسعار.');return;}
-  setManualDataRefreshing(true);setNotice('جارٍ تحديث المصادر والأسعار بطلب منك فقط...');
-  try{
-   const [scan,prices]=await Promise.all([client.functions.invoke('scan-scientific-sources',{body:{manual:true}}),client.functions.invoke('refresh-feed-market-prices',{body:{manual:true,force:true}})]);
-   const parts:string[]=[];
-   if(scan.error)parts.push('فحص المصادر: '+scan.error.message);else if(scan.data?.error)parts.push('فحص المصادر: '+scan.data.error);else parts.push('فحص '+(scan.data?.checked??0)+' مصدر؛ تغييرات '+(scan.data?.changed??0)+'؛ أخطاء '+(scan.data?.failed??0)+'.');
-   if(prices.error)parts.push('الأسعار: '+prices.error.message);else if(prices.data?.error)parts.push('الأسعار: '+prices.data.error);else parts.push(prices.data?.status==='updated'?'تم تحديث '+(prices.data.updatedCount??0)+' سعر.':'الأسعار: '+(prices.data?.status??'لم يتم التحديث')+'.');
-   setNotice(parts.join(' '));
-  }catch(error){setNotice('فشل التحديث اليدوي: '+(error instanceof Error?error.message:'خطأ غير معروف'));}
-  finally{setManualDataRefreshing(false);}
- };
  const run=()=>{
   if(!constraints.length){setNotice('اختر قيدًا غذائيًا واحدًا على الأقل.');return;}
   if(!Number.isFinite(batchKg)||batchKg<=0){setNotice('احسب احتياج القطيع واعتمد كمية الخلطة أولًا قبل تشغيل التحسين.');return;}
@@ -327,7 +313,7 @@ export const FeedFormulationPage:React.FC=()=>{
    <h2>المراجع</h2><ul>{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return <li key={item.id}>{item.source} — {item.sourceUrl}{item.sidSource?' | '+item.sidSource+' — '+item.sidSourceUrl:''}</li>;})}{amenTarget!==null&&amenTargetSource?<li>{amenTargetSource} — {amenTargetUrl} (AMEn target {amenTarget} kcal/kg)</li>:null}{SOURCE_REFERENCES.map((x)=><li key={x.url}>{x.title} — {x.url}</li>)}</ul>
    <h2>التحذيرات</h2><ul>{formulaWarnings.map((x)=><li key={x}>{x}</li>)}<li>التركيبة لا تعتبر مكتملة التوازن ما لم تكتمل بيانات SID والمضافات الدقيقة والقيود المطلوبة.</li></ul>
   </section>
-  <section className="feed-hero"><div className="feed-kicker"><FlaskConical size={16}/> Broiler Feed Formulation System</div><h1>نظام تركيب علائق بداري التسمين</h1><p>حساب غذائي فعلي من كميات الخامات، قاعدة بيانات قابلة للتعديل، مقارنة بالاحتياجات، وتحسين رياضي للتكلفة.</p><div className="feed-hero-meta"><span>{profile.breed} · {profile.edition}</span><span>Feedipedia</span><span>{cloudLabel}</span></div><div className="feed-hero-actions"><button type="button" className="feed-primary-btn" onClick={()=>setTab('sources')}><BookOpen size={16}/> المصادر والمراجع العلمية</button><button type="button" className="feed-secondary-btn" onClick={()=>void refreshScientificData()} disabled={manualDataRefreshing}><RefreshCw size={16}/>{manualDataRefreshing?'جارٍ التحديث...':'تحديث البيانات يدويًا'}</button></div></section>
+  <section className="feed-hero"><div className="feed-kicker"><FlaskConical size={16}/> Broiler Feed Formulation System</div><h1>نظام تركيب علائق بداري التسمين</h1><p>حساب غذائي فعلي من كميات الخامات، قاعدة بيانات قابلة للتعديل، مقارنة بالاحتياجات، وتحسين رياضي للتكلفة.</p><div className="feed-hero-meta"><span>{profile.breed} · {profile.edition}</span><span>Feedipedia</span><span>{cloudLabel}</span></div><div className="feed-hero-actions"><button type="button" className="feed-primary-btn" onClick={()=>setTab('sources')}><BookOpen size={16}/> المصادر والمراجع العلمية</button><button type="button" className="feed-secondary-btn" onClick={()=>navigate('/admin/scientific-updates')}><RefreshCw size={16}/>مركز التحديث اليدوي</button></div></section>
   <div className="feed-tabs">
    <button className={tab==='automatic'?'active':''} onClick={()=>setTab('automatic')}>التغذية التلقائية</button>
    <button className={tab==='simple'?'active':''} onClick={()=>setTab('simple')}>وضع المزارع البسيط</button>
