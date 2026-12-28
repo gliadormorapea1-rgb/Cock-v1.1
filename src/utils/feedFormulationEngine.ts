@@ -225,7 +225,7 @@ export function auditFormula(
    else status='ok';
   }
   const missingIngredients=lines.filter((line)=>line.kg>0).filter((line)=>{const item=ingredients.find((candidate)=>candidate.id===line.ingredientId);const value=item?.nutrients[req.key];return !Number.isFinite(value);}).map((line)=>ingredients.find((candidate)=>candidate.id===line.ingredientId)?.name||line.ingredientId);
-  const unverifiedIngredients=lines.filter((line)=>line.kg>0).filter((line)=>{const item=ingredients.find((candidate)=>candidate.id===line.ingredientId);const value=item?.nutrients[req.key];return Number.isFinite(value)&&!item?.nutrientMeta?.[req.key]?.sourceUrl&&!item?.sourceUrl;}).map((line)=>ingredients.find((candidate)=>candidate.id===line.ingredientId)?.name||line.ingredientId);
+  const unverifiedIngredients=lines.filter((line)=>line.kg>0).filter((line)=>{const item=ingredients.find((candidate)=>candidate.id===line.ingredientId);const value=item?.nutrients[req.key];const key=String(req.key);const sourceUrl=item?.nutrientMeta?.[req.key]?.sourceUrl||(key.startsWith('sid_')?item?.sidSourceUrl:item?.sourceUrl);return Number.isFinite(value)&&!sourceUrl;}).map((line)=>ingredients.find((candidate)=>candidate.id===line.ingredientId)?.name||line.ingredientId);
   return {key:req.key,label:req.label,unit:req.unit,required:req.kind!=='guidance',actual,target:req.value,max:req.kind==='range'?(req.max??req.value):null,status,source:req.source,sourceUrl:req.sourceUrl,missingIngredients,unverifiedIngredients};
  });
  const warnings:string[]=[];
