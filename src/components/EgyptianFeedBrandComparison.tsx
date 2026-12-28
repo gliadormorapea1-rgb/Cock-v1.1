@@ -93,7 +93,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
    if(!sources.data?.length)throw new Error('لا يوجد مصدر مسجل لهذه الشركة.');
    const results=[];
    for(const source of sources.data){
-    const {data,error:invokeError}=await client.functions.invoke('scan-company-feed-catalog',{body:{mode:'add_source',companyId:company.id,sourceUrl:source.source_url,sourceType:source.source_type,sourceName:source.source_name,governorate:source.governorate}});
+    const {data,error:invokeError}=await client.functions.invoke('scan-company-feed-catalog',{body:{mode:'rescan_source',companyId:company.id,sourceId:source.id}});
     if(invokeError)throw invokeError;
     if(data?.error)throw new Error(data.error);
     results.push(data?.message||'تم الفحص');
