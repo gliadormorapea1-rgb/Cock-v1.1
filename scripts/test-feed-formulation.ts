@@ -382,3 +382,21 @@ const auditWithWrongBatch = auditFormula(
 );
 assert.equal(auditWithWrongBatch.status,'needs_review','formula weight must match the requested batch size');
 assert.ok(auditWithWrongBatch.warnings.some((warning)=>warning.includes('وزن الخلطة')));
+
+
+const ingredientGapAudit = auditFormula(
+ [{ingredientId:'macro-a',kg:50},{ingredientId:'macro-b',kg:50}],
+ [macroTestItems[0],{...macroTestItems[1],nutrients:{...macroTestItems[1].nutrients,sid_threonine_pct:undefined}}],
+ [{key:'sid_threonine_pct',label:'SID Thr',labelEn:'SID Thr',unit:'%',value:0.65,kind:'minimum',source:'Test source',sourceUrl:'https://example.org/source'}],
+ undefined,
+ 100
+);
+assert.equal(ingredientGapAudit.status,'needs_review');
+assert.deepEqual(ingredientGapAudit.rows[0].missingIngredients,['Macro B']);
+assert.equal(ingredientGapAudit.rows[0].sourceUrl,'https://example.org/source');
+
+const unsourcedAudit = auditFormula(
+ [{ingredientId:'macro-a',kg:100}],macroTestItems,
+ [{key:'sid_lysine_pct',label:'SID Lys',labelEn:'SID Lys',unit:'%',value:1,kind:'minimum'}],undefined,100
+);
+assert.ok(unsourcedAudit.warnings.some((warning)=>warning.includes('لا تحمل اسم مصدر')));
