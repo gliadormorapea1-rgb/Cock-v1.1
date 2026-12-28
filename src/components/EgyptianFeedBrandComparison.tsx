@@ -7,7 +7,7 @@ type Company={id:string;name:string;official_url:string|null};
 type Product={
  id:string;company_id:string;company_name:string;product_name:string;phase:string;species:string;
  guaranteed_values:Partial<Record<NutrientKey,number>>;declared_ingredients:string|null;source_url:string;
- verification_status:string;price_egp_ton:number|null;price_egp_kg:number|null;seller_name:string|null;
+ verification_status:string;price_egp_ton:number|string|null;price_egp_kg:number|string|null;seller_name:string|null;
  price_governorate:string|null;price_source_type:string|null;price_source_url:string|null;
  price_published_at:string|null;price_observed_at:string|null;price_confidence:number|null;
 };
@@ -27,7 +27,7 @@ const KNOWN_COMPANIES=[
 ];
 const phaseLabel=(phase:string)=>PHASES.find(x=>x.value===phase)?.label||'مرحلة غير محددة';
 const toPhase=(phase:string)=>/starter|باد[ئىي]/i.test(phase)?'starter':/grower|نام[ىي]/i.test(phase)?'grower':/finisher|ناه[ىي]/i.test(phase)?'finisher':/layer|بياض/i.test(phase)?'layer':'unknown';
-const money=(value:number|null|undefined)=>value==null?'غير متاح':value.toLocaleString('en',{maximumFractionDigits:2})+' ج.م';
+const money=(value:number|string|null|undefined)=>value==null?'غير متاح':Number(value).toLocaleString('en',{maximumFractionDigits:2})+' ج.م';
 const FRESH_DAYS=14;
 
 export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requirements:Requirement[];phaseLabel:string;formulaName:string;onOptimize:()=>void}> = ({analysis,requirements,phaseLabel:currentPhase,formulaName,onOptimize})=>{
@@ -124,7 +124,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
   const meets=missing.length===0&&failed.length===0;
   return {...p,correctPhase,missing,failed,meets,fresh,ageDays,priceKnown,comparable:correctPhase&&meets&&fresh&&priceKnown};
  }),[products,activeRequirements,currentPhase]);
- const eligible=candidates.filter(p=>p.comparable).sort((a,b)=>(a.price_egp_kg||Infinity)-(b.price_egp_kg||Infinity));
+ const eligible=candidates.filter(p=>p.comparable).sort((a,b)=>Number(a.price_egp_kg||Infinity)-Number(b.price_egp_kg||Infinity));
  const selectedBest=eligible[0];
  const totalMissing=products.filter(p=>toPhase(p.phase)===toPhase(currentPhase)).length;
  const recentScan=scans[0];
@@ -175,7 +175,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
       <p>{p.correctPhase?(p.meets?'القيم المستخرجة تحقق القيود الغذائية المتاحة.':p.missing.length?'المقارنة غير مكتملة؛ بيانات ناقصة: '+p.missing.map(x=>x.label).join('، '):'لا يحقق القيود التالية: '+p.failed.map(x=>x.label).join('، ')):'منتج لمرحلة مختلفة عن العليقة الحالية.'}</p>
       <p>{p.priceKnown?'مصدر السعر: '+(p.seller_name||'غير محدد')+' · '+(p.price_governorate||'المحافظة غير محددة')+' · '+(p.price_observed_at?new Date(p.price_observed_at).toLocaleDateString('ar-EG'):'تاريخ الرصد غير محدد')+(p.fresh?'':' · السعر أقدم من '+FRESH_DAYS+' يوم ويحتاج تحديثًا'):'لا يوجد سعر منشور بوحدة قابلة للمقارنة. أضف مصدر موزع أو سعر طن واضح.'}</p>
       <p className="feed-reference-note"><a href={p.source_url} target="_blank" rel="noreferrer">مصدر بطاقة المنتج</a>{p.price_source_url&&p.price_source_url!==p.source_url?<> · <a href={p.price_source_url} target="_blank" rel="noreferrer">مصدر السعر</a></>:null}</p>
-      {formulaCost!==null&&p.priceKnown?<small>{formulaCost>p.price_egp_kg!?'عليقتك أغلى من المنتج التجاري بـ ':'عليقتك أقل من سعر المنتج التجاري بـ '}{Math.abs(formulaCost-p.price_egp_kg!).toFixed(2)} ج.م/كجم؛ هذه مقارنة سعرية وليست حكمًا نهائيًا على الجودة.</small>:null}
+      {formulaCost!==null&&p.priceKnown?<small>{formulaCost>Number(p.price_egp_kg)?'عليقتك أغلى من المنتج التجاري بـ ':'عليقتك أقل من سعر المنتج التجاري بـ '}{Math.abs(formulaCost-Number(p.price_egp_kg)).toFixed(2)} ج.م/كجم؛ هذه مقارنة سعرية وليست حكمًا نهائيًا على الجودة.</small>:null}
      </div>)}
     </article>;
    })}
