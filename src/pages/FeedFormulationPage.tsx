@@ -9,7 +9,7 @@ import {getSupabaseClient} from '../lib/supabase';
 import {NUTRIENT_FIELDS,REFERENCE_INGREDIENTS,REQUIREMENT_PROFILES,ROSS_AA_RATIOS,SOURCE_REFERENCES,POULTRY_NUTRITION_KNOWLEDGE,type Ingredient,type NutrientKey} from '../data/feedFormulationData';
 import {estimateFlockFeed,getPhaseAgeBounds,type FeedCurveSex} from '../data/feedConsumptionData';
 import {calculateFeedStock,dailyFeedPerBirdGrams,cumulativeMortalityPct,calculateLiveweightFcr,validateDailyRecord,type FlockDailyRecord,type FeedStockMovement} from '../utils/flockManagement';
-import {calculateFormula,calculateSupplementAmount,convertFromCanonical,convertToCanonical,fmt,massFromKg,massToKg,optimizeLeastCost,requirementStatus,type FormulaLine,type NutrientInputUnit} from '../utils/feedFormulationEngine';
+import {auditFormula,calculateFormula,calculateSupplementAmount,convertFromCanonical,convertToCanonical,fmt,massFromKg,massToKg,optimizeLeastCost,requirementStatus,type FormulaLine,type NutrientInputUnit} from '../utils/feedFormulationEngine';
 
 type NutrientProvenance={source:string;sourceUrl:string;updatedAt:string;basis:string};
 type RequirementOverride={value?:number;source?:string;sourceUrl?:string;updatedAt?:string;basis?:string};
@@ -100,6 +100,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const energyLabel=energyKey==='amen_kcal_kg'?'AMEn':'ME';
  const displayRequirements=useMemo(()=>{const rows=[...activeRequirements];if(amenTarget!==null&&Number.isFinite(amenTarget)&&amenTarget>0){const existing=rows.findIndex((r)=>r.key==='amen_kcal_kg');const custom={key:'amen_kcal_kg' as NutrientKey,label:'AMEn (هدف المستخدم)',labelEn:'AMEn (user-provided target)',value:amenTarget,unit:'kcal/kg',kind:'minimum' as const,source:amenTargetSource||undefined,sourceUrl:amenTargetUrl||undefined,basis:'User-defined AMEn target'};if(existing>=0)rows[existing]={...rows[existing],...custom};else rows.push(custom);}return rows;},[activeRequirements,amenTarget,amenTargetSource,amenTargetUrl]);
  const analysis=useMemo(()=>calculateFormula(lines,ingredients),[lines,ingredients]);
+ const formulaAudit=useMemo(()=>auditFormula(lines,ingredients,displayRequirements,phaseId,batchKg),[lines,ingredients,displayRequirements,phaseId,batchKg]);
  const formulaWarnings=useMemo(()=>{const warnings=[...analysis.warnings];if(analysis.totalKg>0&&Math.abs(analysis.totalKg-batchKg)>0.01)warnings.push('وزن الخلطة الحالي '+analysis.totalKg.toFixed(2)+' kg لا يساوي الوزن المستهدف '+batchKg+' kg؛ راجع الكميات قبل اعتماد التقرير.');return warnings;},[analysis,batchKg]);
  const included=lines.filter((x)=>x.kg>0);
  const supplementProduct=ingredients.find((x)=>x.id===supplementProductId);
@@ -411,7 +412,20 @@ export const FeedFormulationPage:React.FC=()=>{
    </section>
    <section className="feed-panel"><h2>التوزيع النسبي للخامات</h2><div className="feed-composition-chart">{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId);const pct=analysis.totalKg?line.kg/analysis.totalKg*100:0;return item?<div className="feed-composition-row" key={line.ingredientId}><span>{item.name}</span><div className="feed-composition-track"><div style={{width:Math.min(100,pct)+'%'}}/></div><strong>{pct.toFixed(2)}%</strong></div>:null;})}</div></section>
    <section className="feed-panel"><h2>التحليل الغذائي للعليقة</h2><div className="feed-nutrient-grid">{[['me_kcal_kg','طاقة ME حسب Ross'],['amen_kcal_kg','طاقة AMEn من Feedipedia'],['dm_pct','المادة الجافة DM'],['moisture_pct','الرطوبة'],['cp_pct','البروتين CP'],['ee_pct','الدهون EE'],['cf_pct','الألياف CF'],['ca_pct','الكالسيوم'],['p_total_pct','الفوسفور الكلي'],['p_available_pct','الفوسفور المتاح'],['sid_lysine_pct','لايسين SID'],['sid_methionine_pct','ميثيونين SID'],['sid_threonine_pct','ثريونين SID']].map(([key,label])=><div className="feed-nutrient-card" key={key}><span>{label}</span><strong>{fmt(analysis.nutrients[key]?.value??null,(key==='me_kcal_kg'||key==='amen_kcal_kg')?0:4)}</strong></div>)}</div>{formulaWarnings.map((x)=><p className="feed-warning" key={x}>{x}</p>)}</section>
-   <section className="feed-panel"><div className="feed-panel-heading"><div><h2><TrendingDown size={18}/> Least-Cost Optimization</h2><p>حل برمجة خطية حقيقي باستخدام YALPS.</p></div></div>
+   <section className="feed-panel">
+     <div className="feed-panel-heading"><div><h2>المراجعة الغذائية المستقلة</h2><p>يفحص النظام كل احتياج مسجل للمرحلة الحالية، حتى العناصر التي لم تُفعّل كقيود داخل محسن أقل تكلفة.</p></div></div>
+     <div className={formulaAudit.status==='balanced'?'feed-optimal-result':formulaAudit.status==='not_balanced'?'feed-error-result':'feed-warning'}>
+      <strong>{formulaAudit.status==='balanced'?'مطابقة للاحتياجات المسجلة':formulaAudit.status==='not_balanced'?'التركيبة غير متوازنة':'المراجعة غير مكتملة'}</strong>
+      <p>{formulaAudit.passed} احتياج مطابق · {formulaAudit.failed} غير مطابق · {formulaAudit.missing} لا يمكن تقييمه · {formulaAudit.guidance} بند إرشادي.</p>
+      <p>مخالفات حدود استخدام الخامات: {formulaAudit.inclusionViolations}.</p>
+     </div>
+     {formulaAudit.warnings.map((warning)=><p className="feed-warning" key={warning}>{warning}</p>)}
+     <div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العنصر الغذائي</th><th>المطلوب</th><th>الموجود</th><th>الحالة</th><th>المصدر</th></tr></thead><tbody>
+      {formulaAudit.rows.map((row)=>{const label=row.status==='ok'?'مطابق':row.status==='low'?'ناقص':row.status==='high'?'أعلى من الحد':row.status==='guidance'?'إرشادي':'بيانات غير كافية';return <tr key={row.key}><td>{row.label}</td><td>{row.target}{row.max!==null?'–'+row.max:''} {row.unit}</td><td>{fmt(row.actual,4)}</td><td><span className={'feed-state feed-state-'+(row.status==='guidance'?'ok':row.status)}>{label}</span></td><td>{row.source||'غير محدد'}</td></tr>;})}
+     </tbody></table></div>
+     <p className="feed-reference-note">هذه مراجعة مستقلة لكل الاحتياجات المسجلة في ملف السلالة والمرحلة، وليست شهادة اعتماد علف. لا يمكن تأكيد اكتمال التوازن لأي عنصر غير موجود في ملف الاحتياجات أو لا تتوفر له بيانات موثوقة في الخامات أو البريمكس.</p>
+    </section>
+    <section className="feed-panel"><div className="feed-panel-heading"><div><h2><TrendingDown size={18}/> Least-Cost Optimization</h2><p>حل برمجة خطية حقيقي باستخدام YALPS.</p></div></div>
    <div className="feed-subpanel">
     <h3>{energyKey==='amen_kcal_kg'?'تعديل هدف AMEn للملف الحالي':'قيد طاقة AMEn اختياري'}</h3>
     <p>{energyKey==='amen_kcal_kg'?'الملف الحالي يحدد الطاقة على أساس AMEn. اترك الحقل فارغًا لاستخدام القيمة الرسمية، أو أدخل هدفًا بديلًا مع مصدره ورابطه.':'الملف الحالي يحدد الطاقة على أساس ME. يمكنك إضافة قيد AMEn منفصل فقط إذا كانت بيانات الخامات موثقة على أساس AMEn؛ لا تستبدل ME بـ AMEn.'}</p>
