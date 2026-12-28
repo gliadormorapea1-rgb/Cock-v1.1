@@ -111,7 +111,7 @@ export function extractFeedComposition(input:{source:FeedSource;html:string;sour
   }
  }
  const rows=extractRows(html);
- if(source==="feedipedia"&&!rows.length){
+ if(source==="feedipedia"){
   const flat=decode(html);
   const re=/(\d+(?:\.\d+)?)\s+(Dry matter|Crude protein|Crude fibre|Crude fiber|Crude fat|Ether extract|ADF|NDF|Ash|Calcium|Phosphorus|Sodium|Potassium|Magnesium)\s+(% as fed|% DM|g\/kg DM|g\/kg|mg\/kg)/gi;
   let m:RegExpExecArray|null;while((m=re.exec(flat))!==null)rows.push([m[2],m[3],m[1],"","","",""]);
