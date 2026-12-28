@@ -11,7 +11,7 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-scan-token",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-const REQUEST_TIMEOUT_MS = 15000;
+const REQUEST_TIMEOUT_MS = 20000;
 const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 const CONCURRENCY = 4;
 
