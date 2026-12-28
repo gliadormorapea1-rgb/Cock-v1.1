@@ -314,6 +314,8 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
           <Info size={17} />
           <span>الزيادة المستهدفة = (الوزن المستهدف − الوزن الحالي) ÷ الأيام. الزيادة الفعلية = (الوزن الحالي − الوزن السابق) ÷ الأيام بين الوزنتين. لا تُستنتج من منحنى وهمي. لا يوجد حاليًا منحنى وزن حي رسمي مدمج لهذه السلالات داخل المشروع.</span>
         </div>
+        {age === 1 && <div className="feed-warning">عمر يوم: لا نطبق Kleiber أو Scott تلقائيًا. لم نعتمد معادلة بديلة للكتكوت حديث الفقس لعدم توثيق الدراسة الأصلية ومجال صلاحيتها.</div>}
+        <p className="feed-reference-note">لا يُستخدم معامل تصحيح درجة الحرارة أو البيئة تلقائيًا؛ لا توجد حاليًا علاقة موثقة مرتبطة بالسلالة والعمر في قاعدة النظام. يمكن تسجيل الظروف للمراجعة دون اختراع تصحيح عددي.</p>
       </section>
 
       <section className="feed-panel">
@@ -338,9 +340,6 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
           </label>
           {energyModel === 'scott_1976' && <label style={labelStyle}>كفاءة NE إلى ME (%)
             <input style={inputStyle} type="number" min="1" max="100" step="any" value={scottEfficiencyPct} onChange={(event) => setScottEfficiencyPct(event.target.value)} />
-          </label>}
-          {energyModel === 'chick_linear' && <label style={labelStyle}>معامل معادلة الكتكوت
-            <input style={inputStyle} type="number" min="0" step="any" value={chickCoefficient} onChange={(event) => setChickCoefficient(event.target.value)} />
           </label>}
         </div>
         <div className="feed-needs-result-grid">
@@ -431,7 +430,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
         <div className="feed-needs-result-grid">
           <article className="feed-needs-result"><span>بروتين الصيانة</span><strong>{fmt(protein?.maintenanceGDay)} g/day</strong><small>3.216 × W^0.75 (أو المعامل المعدّل)</small></article>
           <article className="feed-needs-result"><span>بروتين النمو الغذائي</span><strong>{fmt(protein?.growthDietaryGDay)} g/day</strong><small>البروتين المترسب ÷ كفاءة الاستخدام</small></article>
-          <article className="feed-needs-result"><span>بروتين الريش الغذائي</span><strong>{fmt(protein?.featherDietaryGDay)} g/day</strong><small>{growthProteinScope === 'whole_gain_including_feathers' ? 'الريش داخل في نسبة البروتين للزيادة؛ لا يضاف مرة ثانية' : 'يحسب فقط عند توفر معدل تكوين الريش اليومي'}</small></article>
+          <article className="feed-needs-result"><span>بروتين الريش الغذائي</span><strong>{growthProteinScope === 'whole_gain_including_feathers' ? 'داخل النمو' : growthProteinScope === 'unknown' || numberValue(featherDepositionG) === null ? 'غير محسوب' : fmt(protein?.featherDietaryGDay)+' g/day'}</strong><small>{growthProteinScope === 'whole_gain_including_feathers' ? 'الريش داخل في نسبة البروتين للزيادة؛ لا يضاف مرة ثانية' : 'يحسب فقط عند توفر معدل تكوين الريش اليومي'}</small></article>
           <article className="feed-needs-result"><span>بروتين البيض الغذائي</span><strong>{fmt(protein?.eggDietaryGDay)} g/day</strong><small>وزن البيضة × نسبة البروتين × الإنتاج ÷ الكفاءة</small></article>
           <article className="feed-needs-result"><span>إجمالي البروتين اليومي</span><strong>{fmt(protein?.totalGDay)} g/day</strong><small>{growthProteinScope === 'unknown' ? 'غير مكتمل: حدد نطاق النمو' : growthProteinScope === 'non_feather_tissue' && numberValue(featherDepositionG) === null ? 'غير مكتمل: أدخل معدل تكوين الريش' : 'صيانة + نمو + مكونات إضافية دون ازدواج'}</small></article>
         </div>
@@ -543,7 +542,6 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
             <code>Metabolic weight = W(kg)^0.75</code>
             <code>Kleiber BMR = 70 × W^0.75 kcal/day</code>
             <code>Scott NE = 83 × W^0.75; ME = NE / 0.82</code>
-            <code>Chick BMR = 0.0055 × W(g) × 24</code>
             <code>Growth retained energy = (gain × protein% × 4) + (gain × fat% × 9)</code>
             <code>Dietary growth energy = retained energy / deposition efficiency</code>
             <code>Egg energy/day = (86 × egg weight / reference weight) × laying rate / efficiency</code>
