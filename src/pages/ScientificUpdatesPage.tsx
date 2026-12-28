@@ -97,13 +97,13 @@ export const ScientificUpdatesPage: React.FC = () => {
       <div className="scientific-updates-grid">
         {[
           { title: 'الخامات المركزة', items: [
-            ['soybean-meal-44-46','كسب صويا 44–46%','https://feedipedia.fao.org/feeds/soybean-meal?tab=nutritional-tables','Soybean meal, low protein, type 44-46 and similar','https://www.feedtables.com/content/soybean-meal-oil-5-46-protein-oil'],
+            ['soybean-meal-44-46','كسب صويا 44–46%','https://feedipedia.fao.org/feeds/soybean-meal?tab=nutritional-tables','Soybean meal, low protein, type 44-46 and similar'],
             ['soybean-meal-46-market','كسب صويا 46% – متوسط Feedipedia','https://feedipedia.fao.org/feeds/soybean-meal?tab=nutritional-tables','Soybean meal, low protein, type 44-46 and similar'],
-            ['sunflower-meal-36-market','كسب عباد الشمس','https://feedipedia.fao.org/feeds/sunflower-meal?tab=nutritional-tables','Sunflower meal, solvent-extracted, non-dehulled','https://www.feedtables.com/content/sunflower-meal-oil-5-non-dehulled'],
+            ['sunflower-meal-36-market','كسب عباد الشمس منزوع القشر (~36% CP)','https://feedipedia.fao.org/feeds/sunflower-meal?tab=nutritional-tables','Sunflower meal, solvent-extracted, dehulled and partially dehulled','https://www.feedtables.com/content/sunflower-meal-oil-5-dehulled'],
             ['wheat-bran-market','ردة القمح','https://feedipedia.fao.org/feeds/wheat-bran?tab=nutritional-tables','Wheat bran','https://www.feedtables.com/content/wheat-bran'],
             ['corn-gluten-feed-market','جلوتوفيد / Corn Gluten Feed','https://feedipedia.fao.org/feeds/corn-gluten-feed?tab=nutritional-tables','Corn gluten feed','https://www.feedtables.com/content/corn-gluten-feed'],
             ['corn-gluten-meal-60-market','جلوتين ذرة 60%','https://feedipedia.fao.org/feeds/corn-gluten-meal?tab=nutritional-tables','Maize gluten meal','https://www.feedtables.com/content/corn-gluten-meal'],
-            ['ddgs-market','DDGS ذرة','https://feedipedia.fao.org/feeds/corn-distillers-grain?tab=nutritional-tables','Maize distillers dried grains and solubles','https://www.feedtables.com/content/maize-distillers-grains-and-solubles-oil-6-dried'],
+            ['ddgs-market','DDGS ذرة (متوسط عام)','https://feedipedia.fao.org/feeds/corn-distillers-grain?tab=nutritional-tables','Maize distillers dried grains and solubles','https://www.feedtables.com/content/maize-distillers-grains-solubles-ethanol-production-dried'],
           ] },
           { title: 'الدريس (Hay)', items: [
             ['alfalfa-hay-market','دريس برسيم حجازي','https://feedipedia.fao.org/feeds/alfalfa-medicago-sativa?tab=nutritional-tables','Alfalfa hay'],
