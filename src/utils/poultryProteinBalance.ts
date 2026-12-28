@@ -14,6 +14,10 @@ export type ProteinBalanceInput = {
   eggProteinDepositedGDay?: number | null;
   eggProteinEfficiencyPct?: number;
   proteinDigestibilityPct?: number | null;
+  measuredNitrogenExcretedGDay?: number | null;
+  nitrogenMeasurementSource?: string;
+  nitrogenMeasurementDays?: number | null;
+  nitrogenMeasurementBirdCount?: number | null;
 };
 
 export type ProteinBalanceResult = {
@@ -30,9 +34,9 @@ export type ProteinBalanceResult = {
   nitrogenIntakeGDay: number;
   digestibleProteinGDay: number | null;
   undigestedProteinGDay: number | null;
-  nitrogenRetainedMeasuredGDay: null;
-  nitrogenExcretedMeasuredGDay: null;
-  nitrogenBalanceComplete: false;
+  nitrogenRetainedMeasuredGDay: number | null;
+  nitrogenExcretedMeasuredGDay: number | null;
+  nitrogenBalanceComplete: boolean;
   warnings: string[];
 };
 
@@ -50,7 +54,6 @@ export function calculateProteinBalance(input: ProteinBalanceInput): ProteinBala
   const nitrogenIntakeGDay = cpIntakeGDay / 6.25;
   const warnings: string[] = [
     'الفرق الحسابي ليس بروتينًا مطروحًا في الزرق؛ فهو لا يفصل الصيانة والهضم والتمثيل الغذائي.',
-    'النيتروجين المطروح والمحتجز فعليًا غير متاحين دون قياس مدخلات ومخرجات النيتروجين خلال فترة محددة.',
   ];
 
   let featherProteinRetainedGDay: number | null = null;
@@ -108,6 +111,15 @@ export function calculateProteinBalance(input: ProteinBalanceInput): ProteinBala
     warnings.push('البروتين غير المهضوم غير محسوب لعدم إدخال معامل هضم موثق مناسب للعليقة والعمر.');
   }
 
+  const excretionKnown = input.measuredNitrogenExcretedGDay !== null && input.measuredNitrogenExcretedGDay !== undefined &&
+    Number.isFinite(input.measuredNitrogenExcretedGDay) && input.measuredNitrogenExcretedGDay >= 0 &&
+    !!input.nitrogenMeasurementSource?.trim() && Number.isInteger(input.nitrogenMeasurementDays) && (input.nitrogenMeasurementDays ?? 0) > 0 &&
+    Number.isInteger(input.nitrogenMeasurementBirdCount) && (input.nitrogenMeasurementBirdCount ?? 0) > 0;
+  const nitrogenExcretedMeasuredGDay = excretionKnown ? input.measuredNitrogenExcretedGDay! : null;
+  const nitrogenRetainedMeasuredGDay = excretionKnown ? nitrogenIntakeGDay - nitrogenExcretedMeasuredGDay! : null;
+  if (!excretionKnown) warnings.push('ميزان النيتروجين غير مكتمل: يلزم قياس N في الزرق/الفضلات المختلطة مع مصدر وطريقة ومدة القياس وعدد الطيور.');
+  if (nitrogenRetainedMeasuredGDay !== null && nitrogenRetainedMeasuredGDay < 0) warnings.push('النيتروجين المقاس في الفضلات أكبر من المدخول المحسوب؛ راجع وحدات القياس وفترة جمع العينات ومطابقة العلف والطيور.');
+
   return {
     cpIntakeGDay,
     growthProteinRetainedGDay,
@@ -122,9 +134,9 @@ export function calculateProteinBalance(input: ProteinBalanceInput): ProteinBala
     nitrogenIntakeGDay,
     digestibleProteinGDay,
     undigestedProteinGDay,
-    nitrogenRetainedMeasuredGDay: null,
-    nitrogenExcretedMeasuredGDay: null,
-    nitrogenBalanceComplete: false,
+    nitrogenRetainedMeasuredGDay,
+    nitrogenExcretedMeasuredGDay,
+    nitrogenBalanceComplete: excretionKnown,
     warnings,
   };
 }
