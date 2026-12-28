@@ -52,14 +52,11 @@ export const ScientificUpdatesPage: React.FC = () => {
   };
   useEffect(() => { void load(); }, []);
 
-  const runFeedExtraction = async (sourceId: 'feedipedia' | 'inrae_feed_tables') => {
+  const runFeedExtraction = async (sourceId: 'feedipedia' | 'inrae_feed_tables', profile: { ingredientKey: string; url: string; region: string; name: string }) => {
     if (!client || !authenticated) { setExtractionNotice('سجّل الدخول أولًا لتشغيل الاستخراج.'); return; }
-    const ingredient = REFERENCE_INGREDIENTS.find((item) => item.id === 'yellow-maize');
+    const ingredient = REFERENCE_INGREDIENTS.find((item) => item.id === profile.ingredientKey);
     if (!ingredient) { setExtractionNotice('لم يتم العثور على مصفوفة الذرة الصفراء الحالية للمقارنة.'); return; }
-    const profile = sourceId === 'feedipedia'
-      ? { url: 'https://feedipedia.fao.org/feeds/maize-grain?tab=nutritional-tables', region: 'Maize grain, yellow', name: 'Maize grain – yellow maize' }
-      : { url: 'https://www.feedtables.com/content/maize', region: 'Poultry tables', name: 'Maize – INRAE Feed Tables' };
-    setExtracting(sourceId); setExtractionNotice('');
+    setExtracting(profile.ingredientKey); setExtractionNotice('');
     const currentValues = Object.fromEntries(Object.entries(ingredient.nutrients).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])));
     const { data, error: invokeError } = await client.functions.invoke('extract-feed-composition', {
       body: { source_id: sourceId, ingredient_key: ingredient.id, feed_name: profile.name, region: profile.region, source_page_url: profile.url, current_values: currentValues }
@@ -96,9 +93,35 @@ export const ScientificUpdatesPage: React.FC = () => {
     <section className="scientific-updates-review">
       <h2>استخراج فعلي لقيم الخامات</h2>
       <p>اختبار المحولات على الذرة الصفراء أولًا. تتم مقارنة القيم المستخرجة بمصفوفة المرجع الافتراضية المدمجة بالموقع، ثم تُسجل الفروق للمراجعة فقط.</p>
+      <p>اختر الخامة ونوع المنتج كما هو موصوف في المصدر. القيم تُقارن بمصفوفة Cock وتُسجل للمراجعة فقط؛ لا يتم تعديل العليقة تلقائيًا. في الدريس والسيلاج، تُعرض القيم بعد تحويل DM إلى as-fed فقط عند وجود نسبة المادة الجافة المنشورة.</p>
       <div className="scientific-updates-grid">
-        <article><h3>Feedipedia</h3><p>قسم الذرة الصفراء؛ القيم على أساس DM تتحول إلى as-fed فقط عند توفر المادة الجافة.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('feedipedia')}>{extracting === 'feedipedia' ? 'جارٍ الاستخراج...' : 'استخراج من Feedipedia'}</button></article>
-        <article><h3>INRAE-CIRAD-AFZ Feed Tables</h3><p>جدول الذرة؛ يشمل AMEn للدجاج اللاحم وSID والفوسفور المتاح فقط عندما تكون مسماة صراحةً في صفوف الدواجن.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('inrae_feed_tables')}>{extracting === 'inrae_feed_tables' ? 'جارٍ الاستخراج...' : 'استخراج من Feed Tables'}</button></article>
+        {[
+          { title: 'الخامات المركزة', items: [
+            ['soybean-meal-44-46','كسب صويا 44–46%','https://feedipedia.fao.org/feeds/soybean-meal?tab=nutritional-tables','Soybean meal, low protein, type 44-46 and similar','https://www.feedtables.com/content/soybean-meal-oil-5-46-protein-oil'],
+            ['soybean-meal-46-market','كسب صويا 46% – متوسط Feedipedia','https://feedipedia.fao.org/feeds/soybean-meal?tab=nutritional-tables','Soybean meal, low protein, type 44-46 and similar'],
+            ['sunflower-meal-36-market','كسب عباد الشمس','https://feedipedia.fao.org/feeds/sunflower-meal?tab=nutritional-tables','Sunflower meal, solvent-extracted, non-dehulled','https://www.feedtables.com/content/sunflower-meal-oil-5-non-dehulled'],
+            ['wheat-bran-market','ردة القمح','https://feedipedia.fao.org/feeds/wheat-bran?tab=nutritional-tables','Wheat bran','https://www.feedtables.com/content/wheat-bran'],
+            ['corn-gluten-feed-market','جلوتوفيد / Corn Gluten Feed','https://feedipedia.fao.org/feeds/corn-gluten-feed?tab=nutritional-tables','Corn gluten feed','https://www.feedtables.com/content/corn-gluten-feed'],
+            ['corn-gluten-meal-60-market','جلوتين ذرة 60%','https://feedipedia.fao.org/feeds/corn-gluten-meal?tab=nutritional-tables','Maize gluten meal','https://www.feedtables.com/content/corn-gluten-meal'],
+            ['ddgs-market','DDGS ذرة','https://feedipedia.fao.org/feeds/corn-distillers-grain?tab=nutritional-tables','Maize distillers dried grains and solubles','https://www.feedtables.com/content/maize-distillers-grains-and-solubles-oil-6-dried'],
+          ] },
+          { title: 'الدريس (Hay)', items: [
+            ['alfalfa-hay-market','دريس برسيم حجازي','https://feedipedia.fao.org/feeds/alfalfa-medicago-sativa?tab=nutritional-tables','Alfalfa hay'],
+            ['timothy-hay-market','دريس تيموثي','https://feedipedia.fao.org/feeds/timothy-grass-phleum-pratense?tab=nutritional-tables','Timothy (Phleum pratense), hay'],
+            ['sorghum-hay-market','دريس سورجم','https://feedipedia.fao.org/feeds/sorghum-forage?tab=nutritional-tables','Sorghum hay'],
+            ['buffel-grass-hay-market','دريس بافل','https://feedipedia.fao.org/feeds/buffel-grass-cenchrus-ciliaris?tab=nutritional-tables','Buffel grass (Cenchrus ciliaris), hay'],
+          ] },
+          { title: 'السيلاج (Silage)', items: [
+            ['maize-silage-under25-market','سيلاج ذرة – DM أقل من 25%','https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables','Maize silage, dry matter < 25%'],
+            ['maize-silage-25-30-market','سيلاج ذرة – DM 25–30%','https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables','Maize silage, dry matter 25-30%'],
+            ['maize-silage-30-35-market','سيلاج ذرة – DM 30–35%','https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables','Maize silage, dry matter 30-35%'],
+            ['maize-silage-35-40-market','سيلاج ذرة – DM 35–40%','https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables','Maize silage, dry matter 35-40%'],
+            ['alfalfa-silage-market','سيلاج برسيم حجازي','https://feedipedia.fao.org/feeds/alfalfa-medicago-sativa?tab=nutritional-tables','Alfalfa, silage'],
+            ['sorghum-silage-market','سيلاج سورجم','https://feedipedia.fao.org/feeds/sorghum-forage?tab=nutritional-tables','Sorghum, aerial part, silage'],
+            ['timothy-silage-market','سيلاج تيموثي','https://feedipedia.fao.org/feeds/timothy-grass-phleum-pratense?tab=nutritional-tables','Timothy grass (Phleum pratense) silage'],
+          ] },
+        ].map((group) => <article key={group.title}><h3>{group.title}</h3><div className="scientific-feed-profile-list">{group.items.map(([ingredientKey,label,url,region,feedTablesUrl]) => <div className="scientific-feed-profile-row" key={ingredientKey}><span>{label}</span><div><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('feedipedia',{ingredientKey,url,region,name:label})}>{extracting === ingredientKey ? 'جارٍ...' : 'Feedipedia'}</button>{feedTablesUrl ? <button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('inrae_feed_tables',{ingredientKey,url:feedTablesUrl,region:'Poultry tables',name:label+' – Feed Tables'})}>{extracting === ingredientKey ? 'جارٍ...' : 'Feed Tables'}</button> : null}</div></div>)}</div></article>)}
+        <article><h3>INRAE-CIRAD-AFZ Feed Tables</h3><p>المحولات نفسها تدعم AMEn للّاحم وSID والفوسفور المتاح عندما تكون منشورة صراحةً؛ صفحة الذرة هي ملف Feed Tables المعتمد حاليًا.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('inrae_feed_tables',{ingredientKey:'yellow-maize',url:'https://www.feedtables.com/content/maize',region:'Poultry tables',name:'Maize – INRAE Feed Tables'})}>{extracting === 'yellow-maize' ? 'جارٍ الاستخراج...' : 'استخراج الذرة من Feed Tables'}</button></article>
       </div>
       {!authenticated ? <p>يلزم تسجيل الدخول لتشغيل الاستخراج.</p> : null}
       {extractionNotice ? <div className="scientific-updates-notice">{extractionNotice}</div> : null}

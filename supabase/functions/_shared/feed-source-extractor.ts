@@ -13,6 +13,8 @@ const FIELD_MAP: Array<{key:string; label:string; patterns:RegExp[]; expected:"p
  {key:"dm_pct",label:"المادة الجافة",patterns:[/^dry matter$/i],expected:"pct"},
  {key:"cp_pct",label:"البروتين الخام",patterns:[/^crude protein$/i],expected:"pct"},
  {key:"cf_pct",label:"الألياف الخام",patterns:[/^crude fibre$|^crude fiber$/i],expected:"pct"},
+ {key:"adf_pct",label:"ADF",patterns:[/^ADF$|^acid detergent fibre$|^acid detergent fiber$/i],expected:"pct"},
+ {key:"ndf_pct",label:"NDF",patterns:[/^NDF$|^neutral detergent fibre$|^neutral detergent fiber$/i],expected:"pct"},
  {key:"ee_pct",label:"الدهن الخام",patterns:[/^ether extract$|^crude fat$/i],expected:"pct"},
  {key:"ash_pct",label:"الرماد",patterns:[/^ash$/i],expected:"pct"},
  {key:"ca_pct",label:"الكالسيوم",patterns:[/^calcium$/i],expected:"pct"},
@@ -57,6 +59,8 @@ function dateFromHtml(html:string,headers?:Headers):{date:string|null;kind:"publ
   {re:/<meta[^>]+(?:property|name)=["']article:modified_time["'][^>]+content=["']([^"']+)/i,kind:"modified" as const},
  ];
  for(const p of patterns){const m=html.match(p.re);if(m){const d=new Date(m[1]);if(!Number.isNaN(d.getTime()))return {date:d.toISOString().slice(0,10),kind:p.kind};}}
+ const visibleUpdate=html.match(/last\s+updated\s+on\s+([A-Za-z]+\s+\d{1,2},\s+\d{4}(?:,\s+\d{1,2}:\d{2})?)/i);
+ if(visibleUpdate){const d=new Date(visibleUpdate[1]);if(!Number.isNaN(d.getTime()))return {date:d.toISOString().slice(0,10),kind:"modified"};}
  const lm=headers?.get("last-modified");if(lm){const d=new Date(lm);if(!Number.isNaN(d.getTime()))return {date:d.toISOString().slice(0,10),kind:"modified"};}
  return {date:null,kind:"not_found"};
 }
