@@ -211,7 +211,7 @@ assert.deepEqual(missingSid.nutrients.sid_lysine_pct?.missingIngredients,['كس�
 
 const synthetic=(id:string,name:string,price:number,energy:number,lys:number,max=100):Ingredient=>({
  id,name,nameEn:name,category:'test',priceEgpKg:price,minInclusionPct:0,maxInclusionPct:max,
- nutrients:{me_kcal_kg:energy,sid_lysine_pct:lys},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false
+ nutrients:{me_kcal_kg:energy,sid_lysine_pct:lys},source:'test',sourceUrl:'https://example.org/test-nutrient-matrix',sourceBasis:'test',notes:'',isReference:false
 });
 const phaseBoundItem={...synthetic('phase','Phase bound',1,3000,1),phaseMaxInclusionPct:{starter:20,finisher:60}};
 const phaseBoundResult=optimizeLeastCost([phaseBoundItem,synthetic('phase2','Other',2,4000,1)],100,[{key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:2800,kind:'minimum'}],['me_kcal_kg'],'starter');
