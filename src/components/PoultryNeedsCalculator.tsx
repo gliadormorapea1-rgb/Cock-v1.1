@@ -12,6 +12,7 @@ import {
 } from '../utils/poultryNeedsModels';
 
 type Props = {
+  currentFormulaCostPerKg: number | null;
   onApplyOfficialPhase: (profileId: string, phaseId: string, dailyBatchKg: number | null, destination?: 'formula' | 'requirements') => void;
 };
 
@@ -25,7 +26,7 @@ const inputStyle: React.CSSProperties = { width: '100%', minWidth: 0, padding: '
 const labelStyle: React.CSSProperties = { display: 'grid', gap: 6, color: 'var(--text)', fontSize: 13, fontWeight: 700 };
 const sourceTitle = 'حساب احتياجات الطيور من الطاقة والبروتين · د. إبراهيم عبد التواب';
 
-export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }) => {
+export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerKg, onApplyOfficialPhase }) => {
   const [birdType, setBirdType] = useState<BirdType>('broiler');
   const [profileId, setProfileId] = useState('ross_2_3_5kg');
   const [ageDays, setAgeDays] = useState('1');
@@ -147,6 +148,10 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
   const dailyBatchKg = intakeG !== null && intakeG > 0 && birds !== null && birds > 0
     ? intakeG * birds / 1000
     : null;
+  const feedCostPerBirdDay = intakeG !== null && intakeG > 0 && currentFormulaCostPerKg !== null && Number.isFinite(currentFormulaCostPerKg)
+    ? currentFormulaCostPerKg * intakeG / 1000
+    : null;
+  const flockFeedCostDay = feedCostPerBirdDay !== null && birds !== null && birds > 0 ? feedCostPerBirdDay * birds : null;
   const rossFeedCurve = profile?.breed === 'Ross 308' && age !== null && Number.isInteger(age) && age >= 1 && age <= 56
     ? FEED_CONSUMPTION_CURVES.find((curve) => curve.sex === curveSex) ?? null
     : null;
@@ -358,6 +363,8 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
           <article className="feed-needs-result"><span>إجمالي البروتين الخام المحسوب</span><strong>{fmt(protein?.totalGDay)} g/day</strong><small>صيانة + نمو + ريش + بيض</small></article>
           <article className="feed-needs-result"><span>تركيز البروتين الخام المحسوب</span><strong>{fmt(density.crudeProteinPct)}%</strong><small>جرام CP/day ÷ جرام العلف/day × 100</small></article>
           <article className="feed-needs-result"><span>كمية العلف اليومية للقطيع</span><strong>{fmt(dailyBatchKg, 2)} kg/day</strong><small>استهلاك الطائر × عدد الطيور</small></article>
+          <article className="feed-needs-result"><span>تكلفة العلف للطائر يوميًا حسب الخلطة الحالية</span><strong>{feedCostPerBirdDay === null ? '—' : fmt(feedCostPerBirdDay, 3) + ' ج.م'}</strong><small>{currentFormulaCostPerKg === null ? 'أكمل أسعار وكميات الخامات في المُركّب' : 'تكلفة kg الحالية × استهلاك الطائر اليومي'}</small></article>
+          <article className="feed-needs-result"><span>تكلفة علف القطيع يوميًا</span><strong>{flockFeedCostDay === null ? '—' : fmt(flockFeedCostDay, 2) + ' ج.م'}</strong><small>تكلفة الطائر يوميًا × عدد الطيور</small></article>
         </div>
         <div className="feed-needs-note"><Info size={17} /><span>التركيز الناتج من النموذج التعليمي ليس بديلًا عن مواصفة السلالة. لا تستخدمه لتجاوز أهداف AMEn أو SID أو المعادن والفيتامينات الرسمية.</span></div>
       </section>
