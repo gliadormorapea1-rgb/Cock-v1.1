@@ -20,7 +20,7 @@ grant all on public.scientific_feed_extraction_profiles to service_role;
 
 insert into public.scientific_feed_extraction_profiles(id,source_id,ingredient_key,feed_name,source_page_url,region) values
  ('feedipedia_maize_grain','feedipedia','yellow-maize','Maize grain','https://feedipedia.fao.org/feeds/maize-grain?tab=nutritional-tables','Maize grain, yellow'),
- ('feedtables_maize','inrae_feed_tables','maize_grain','Maize','https://www.feedtables.com/content/maize','global')
+ ('feedtables_maize','inrae_feed_tables','yellow-maize','Maize','https://www.feedtables.com/content/maize','global')
 on conflict(source_id,ingredient_key,source_page_url) do update set feed_name=excluded.feed_name,region=excluded.region;
 
 comment on table public.scientific_feed_extraction_profiles is 'Approved source-specific feed pages used by the structured extraction adapter; profiles do not authorize automatic production-data changes.';
