@@ -13,11 +13,11 @@ type Run = { id: string; source_id: string | null; started_at: string; status: s
 type Staged = { id: string; source_id: string; entity_type: string; entity_key: string | null; field_key: string | null; old_value: unknown; proposed_value: { value?: number; relative_delta_pct?: number | null; comparison_status?: string } | null; unit: string | null; publication_date: string | null; source_url: string; detected_at: string; review_status: string; review_note: string | null };
 
 const categories = [
-  { id: 'ingredients', title: 'الخامات العلفية', cadence: 'أسبوعي', detail: 'Feedipedia وINRAE-CIRAD-AFZ؛ القيم الغذائية وAMEn وSID والمعادن ومخاطر الخامات.' },
-  { id: 'requirements', title: 'احتياجات السلالات', cadence: 'أسبوعي', detail: 'أدلة Ross وCobb وأي إصدار رسمي جديد حسب السلالة والعمر.' },
-  { id: 'prices', title: 'أسعار السوق المصري', cadence: 'يومي / أسبوعي', detail: 'نشرات حكومية وعروض سوقية منفصلة مع تاريخ السعر والمصدر والمنشأ.' },
-  { id: 'premix_medicines', title: 'البريمكس والإضافات والأدوية', cadence: 'أسبوعي', detail: 'نشرات الشركات وTDS وCOA ومعدلات الاستخدام وفترات السحب.' },
-  { id: 'diseases', title: 'الأمراض والتشخيص', cadence: 'أسبوعي', detail: 'WOAH وFAO والجهات الرسمية والأبحاث؛ أي تغيير علاجي أو تشخيصي يحتاج مراجعة.' },
+  { id: 'ingredients', title: 'الخامات العلفية', cadence: 'يدوي عند الطلب', detail: 'Feedipedia وINRAE-CIRAD-AFZ؛ القيم الغذائية وAMEn وSID والمعادن ومخاطر الخامات.' },
+  { id: 'requirements', title: 'احتياجات السلالات', cadence: 'يدوي عند الطلب', detail: 'أدلة Ross وCobb وأي إصدار رسمي جديد حسب السلالة والعمر.' },
+  { id: 'prices', title: 'أسعار السوق المصري', cadence: 'يدوي عند الطلب', detail: 'نشرات حكومية وعروض سوقية منفصلة مع تاريخ السعر والمصدر والمنشأ.' },
+  { id: 'premix_medicines', title: 'البريمكس والإضافات والأدوية', cadence: 'يدوي عند الطلب', detail: 'نشرات الشركات وTDS وCOA ومعدلات الاستخدام وفترات السحب.' },
+  { id: 'diseases', title: 'الأمراض والتشخيص', cadence: 'يدوي عند الطلب', detail: 'WOAH وFAO والجهات الرسمية والأبحاث؛ أي تغيير علاجي أو تشخيصي يحتاج مراجعة.' },
   { id: 'performance', title: 'النمو والأداء الإنتاجي', cadence: 'أسبوعي', detail: 'أوزان العمر واستهلاك العلف وFCR والنفوق وأدلة البياض الرسمية.' },
 ];
 const categoryLabel = (id: string) => categories.find((x) => x.id === id)?.title ?? id;
@@ -32,6 +32,7 @@ export const ScientificUpdatesPage: React.FC = () => {
   const [error, setError] = useState('');
   const [authenticated, setAuthenticated] = useState(false);
   const [extracting, setExtracting] = useState<string | null>(null);
+  const [manualRefreshing, setManualRefreshing] = useState(false);
   const [extractionNotice, setExtractionNotice] = useState('');
 
   const load = async () => {
@@ -51,6 +52,28 @@ export const ScientificUpdatesPage: React.FC = () => {
     setLoading(false);
   };
   useEffect(() => { void load(); }, []);
+
+  const runManualRefresh = async () => {
+    if (!client || !authenticated) { setExtractionNotice('سجّل الدخول أولًا لتحديث البيانات.'); return; }
+    setManualRefreshing(true); setExtractionNotice('بدأ التحديث اليدوي للمصادر وأسعار السوق. لن يعمل أي تحديث في الخلفية.');
+    try {
+      const [scan, prices] = await Promise.all([
+        client.functions.invoke('scan-scientific-sources', { body: { manual: true } }),
+        client.functions.invoke('refresh-feed-market-prices', { body: { manual: true, force: true } }),
+      ]);
+      const messages: string[] = [];
+      if (scan.error) messages.push('فحص المصادر: ' + scan.error.message);
+      else if (scan.data?.error) messages.push('فحص المصادر: ' + scan.data.error);
+      else messages.push('فحص المصادر: ' + (scan.data?.checked ?? 0) + ' مصدر؛ تغييرات ' + (scan.data?.changed ?? 0) + '؛ دون تغيير ' + (scan.data?.unchanged ?? 0) + '؛ أخطاء ' + (scan.data?.failed ?? 0) + '.');
+      if (prices.error) messages.push('أسعار الخامات: ' + prices.error.message);
+      else if (prices.data?.error) messages.push('أسعار الخامات: ' + prices.data.error);
+      else messages.push(prices.data?.status === 'updated' ? 'تم تحديث ' + (prices.data.updatedCount ?? 0) + ' سعر من نشرة السوق.' : 'حالة الأسعار: ' + (prices.data?.status ?? 'غير معروفة') + '.');
+      setExtractionNotice(messages.join(' '));
+      await load();
+    } catch (cause) {
+      setExtractionNotice('تعذر إكمال التحديث اليدوي: ' + (cause instanceof Error ? cause.message : 'خطأ غير معروف'));
+    } finally { setManualRefreshing(false); }
+  };
 
   const runFeedExtraction = async (sourceId: 'feedipedia' | 'inrae_feed_tables', profile: { ingredientKey: string; url: string; region: string; name: string }) => {
     if (!client || !authenticated) { setExtractionNotice('سجّل الدخول أولًا لتشغيل الاستخراج.'); return; }
@@ -78,8 +101,8 @@ export const ScientificUpdatesPage: React.FC = () => {
     <Link to="/" className="admin-back-link"><ArrowRight size={16}/> العودة للرئيسية</Link>
     <header className="scientific-updates-header">
       <div><span className="admin-eyebrow">إدارة البيانات والمراجع</span><h1>مركز التحديثات العلمية</h1>
-        <p>متابعة المصادر المتغيرة، ورصد الإصدارات الجديدة، وتجهيز التعديلات للمراجعة قبل اعتمادها في قواعد Cock.</p></div>
-      <button className="feed-secondary-btn" onClick={() => void load()} disabled={loading}><RefreshCw size={16}/> تحديث الحالة</button>
+        <p>التحديث لا يعمل تلقائيًا. اضغط «تحديث البيانات الآن» فقط عندما تريد فحص المصادر وأسعار السوق؛ ثم راجع النتائج قبل اعتماد أي تغيير في قواعد Cock.</p></div>
+      <div className="scientific-update-actions"><button className="feed-primary-btn" onClick={() => void runManualRefresh()} disabled={manualRefreshing || loading || !authenticated}><RefreshCw size={16}/>{manualRefreshing ? 'جارٍ التحديث...' : 'تحديث البيانات الآن'}</button><button className="feed-secondary-btn" onClick={() => void load()} disabled={loading}>تحديث حالة العرض</button></div>
     </header>
     <div className="scientific-updates-stats">
       <article><Database/><strong>{counts.enabled}</strong><span>مصدر مفعّل</span></article>
@@ -92,7 +115,7 @@ export const ScientificUpdatesPage: React.FC = () => {
     </div></section>
     <section className="scientific-updates-review">
       <h2>استخراج فعلي لقيم الخامات</h2>
-      <p>اختبار المحولات على الذرة الصفراء أولًا. تتم مقارنة القيم المستخرجة بمصفوفة المرجع الافتراضية المدمجة بالموقع، ثم تُسجل الفروق للمراجعة فقط.</p>
+      <p>يمكنك استخراج خامة بعينها يدويًا من الأزرار أدناه، أو استخدام زر التحديث العام بالأعلى. لا يوجد فحص مجدول أو تشغيل تلقائي عند فتح الصفحة.</p>
       <p>اختر الخامة ونوع المنتج كما هو موصوف في المصدر. القيم تُقارن بمصفوفة Cock وتُسجل للمراجعة فقط؛ لا يتم تعديل العليقة تلقائيًا. في الدريس والسيلاج، تُعرض القيم بعد تحويل DM إلى as-fed فقط عند وجود نسبة المادة الجافة المنشورة.</p>
       <div className="scientific-updates-grid">
         {[
@@ -130,7 +153,7 @@ export const ScientificUpdatesPage: React.FC = () => {
     <section className="scientific-updates-sources"><h2>سجل المصادر الخارجية</h2>
       {loading ? <p>جارٍ تحميل المصادر...</p> : sources.length === 0 ? <p>لا توجد مصادر متاحة حتى الآن.</p> :
         <div className="scientific-updates-table-wrap"><table><thead><tr><th>المصدر</th><th>النظام</th><th>المنطقة</th><th>الثقة</th><th>دورية الفحص</th><th>آخر فحص</th><th>الحالة</th></tr></thead><tbody>
-          {sources.map((source) => <tr key={source.id}><td><a href={source.url} target="_blank" rel="noreferrer">{source.name}<ExternalLink size={12}/></a></td><td>{categoryLabel(source.category)}</td><td>{source.region}</td><td>{source.trust_level === 'high' ? 'موثوق' : source.trust_level === 'medium' ? 'متوسط' : 'استرشادي'}</td><td>{source.cadence_hours < 48 ? 'كل ' + source.cadence_hours + ' ساعة' : 'كل ' + Math.round(source.cadence_hours / 24) + ' يوم'}</td><td>{dateLabel(source.last_checked_at)}</td><td>{source.last_error ? <span className="scientific-status-error">{source.last_error}</span> : source.last_http_status ? 'متاح · HTTP ' + source.last_http_status : 'بانتظار أول فحص'}</td></tr>)}
+          {sources.map((source) => <tr key={source.id}><td><a href={source.url} target="_blank" rel="noreferrer">{source.name}<ExternalLink size={12}/></a></td><td>{categoryLabel(source.category)}</td><td>{source.region}</td><td>{source.trust_level === 'high' ? 'موثوق' : source.trust_level === 'medium' ? 'متوسط' : 'استرشادي'}</td><td>يدوي فقط</td><td>{dateLabel(source.last_checked_at)}</td><td>{source.last_error ? <span className="scientific-status-error">{source.last_error}</span> : source.last_http_status ? 'متاح · HTTP ' + source.last_http_status : 'بانتظار أول فحص'}</td></tr>)}
         </tbody></table></div>}
     </section>
     <section className="scientific-updates-review"><h2><FileClock size={20}/> التحديثات المكتشفة</h2>
@@ -139,6 +162,6 @@ export const ScientificUpdatesPage: React.FC = () => {
         <div className="scientific-updates-table-wrap"><table><thead><tr><th>المصدر</th><th>الخامة</th><th>العنصر الغذائي</th><th>القيمة الحالية</th><th>القيمة المستخرجة</th><th>الفرق النسبي</th><th>الوحدة</th><th>تاريخ النشر</th><th>حالة المراجعة</th><th>ملاحظة</th></tr></thead><tbody>{staged.map((item) => <tr key={item.id}><td><a href={item.source_url} target="_blank" rel="noreferrer">{sources.find((s) => s.id === item.source_id)?.name ?? item.source_id}</a></td><td>{item.entity_key ?? item.entity_type}</td><td>{item.field_key ?? '—'}</td><td>{typeof item.old_value === 'number' ? item.old_value.toFixed(4) : 'غير متاح'}</td><td>{typeof item.proposed_value?.value === 'number' ? item.proposed_value.value.toFixed(4) : '—'}</td><td>{typeof item.proposed_value?.relative_delta_pct === 'number' ? item.proposed_value.relative_delta_pct.toFixed(2) + '%' : '—'}</td><td>{item.unit ?? '—'}</td><td>{item.publication_date ?? 'غير منشور'}</td><td>{item.review_status === 'pending' ? 'بانتظار المراجعة' : item.review_status}</td><td>{item.review_note}</td></tr>)}</tbody></table></div>}
     </section>
     <section className="scientific-updates-runs"><h2><Clock3 size={20}/> آخر عمليات الفحص</h2>{runs.length ? runs.map((run) => <article key={run.id}><strong>{sources.find((s) => s.id === run.source_id)?.name ?? run.source_id ?? 'مصدر غير معروف'}</strong><span>{dateLabel(run.started_at)}</span><span>{run.status}</span><p>{run.message}</p></article>) : <p>لا توجد عمليات فحص مسجلة.</p>}</section>
-    <div className="scientific-updates-safety"><ShieldCheck/><p><strong>قاعدة الأمان العلمي:</strong> الفحص التلقائي يرصد تغيّر صفحات المصدر فقط. لا يغيّر أي قيمة غذائية أو سعر أو جرعة أو توصية علاجية تلقائيًا. يلزم استخراج القيمة الجديدة ومقارنتها بالمصدر الأصلي ومراجعتها واعتمادها؛ ثم يُحفظ الإصدار السابق والجديد في سجل تاريخي.</p></div>
+    <div className="scientific-updates-safety"><ShieldCheck/><p><strong>قاعدة الأمان العلمي:</strong> الفحص اليدوي يرصد تغيّر صفحات المصدر فقط. لا يغيّر أي قيمة غذائية أو سعر أو جرعة أو توصية علاجية تلقائيًا. يلزم استخراج القيمة الجديدة ومقارنتها بالمصدر الأصلي ومراجعتها واعتمادها؛ ثم يُحفظ الإصدار السابق والجديد في سجل تاريخي.</p></div>
   </div>;
 };
