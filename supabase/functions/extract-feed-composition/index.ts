@@ -35,10 +35,12 @@ Deno.serve(async(req:Request)=>{
   const extraction=extractFeedComposition({source,html,sourceUrl:finalUrl,headers:response.headers,feedName:body.feed_name,region:body.region});
   if(!extraction.values.length)throw new Error(extraction.warnings.join(" "));
   const staged=[];
+  let unchangedCount=0;
   for(const item of extraction.values){
    const hasCurrent=body.current_values&&Object.prototype.hasOwnProperty.call(body.current_values,item.fieldKey);
    const current=hasCurrent?body.current_values![item.fieldKey]:null;
    const delta=typeof current==="number"?item.value-current:null;
+   if(typeof current==="number"&&Math.abs(delta!)<=0.000001){unchangedCount++;continue;}
    const relative=typeof current==="number"&&current!==0?Math.abs(delta!/current)*100:null;
    const note=[
     "استخراج آلي من جدول المصدر؛ لا تُعتمد القيمة قبل المراجعة.",
