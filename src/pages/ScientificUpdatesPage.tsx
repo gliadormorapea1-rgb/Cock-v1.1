@@ -66,7 +66,7 @@ export const ScientificUpdatesPage: React.FC = () => {
     });
     if (invokeError) setExtractionNotice('فشل الاستخراج: ' + invokeError.message);
     else if (data?.error) setExtractionNotice('فشل الاستخراج: ' + data.error);
-    else setExtractionNotice('تم فحص ' + (data?.extractedCount ?? 0) + ' قيمة؛ ' + (data?.stagedCount ?? 0) + ' اختلافات تنتظر الاعتماد، و' + (data?.unchangedCount ?? 0) + ' قيمة مطابقة. ' + (data?.comparisonComplete ? 'المقارنة مكتملة مع مصفوفة المرجع.' : 'بعض القيم لم يتوفر لها مقابل حالي. ') + 'لم تتغير المصفوفة النشطة.');
+    else setExtractionNotice('تم فحص ' + (data?.extractedCount ?? 0) + ' قيمة؛ ' + (data?.stagedCount ?? 0) + ' اختلافات تنتظر الاعتماد، و' + (data?.unchangedCount ?? 0) + ' قيمة مطابقة. ' + (data?.comparisonComplete ? 'المقارنة مكتملة مع المصفوفة المرجعية الافتراضية.' : 'بعض القيم لم يتوفر لها مقابل حالي. ') + 'لم تتغير المصفوفة النشطة.');
     setExtracting(null);
     await load();
   };
@@ -95,7 +95,7 @@ export const ScientificUpdatesPage: React.FC = () => {
     </div></section>
     <section className="scientific-updates-review">
       <h2>استخراج فعلي لقيم الخامات</h2>
-      <p>اختبار المحولات على الذرة الصفراء أولًا. تتم مقارنة القيم المستخرجة بمصفوفة المرجع الحالية، ثم تُسجل الفروق للمراجعة فقط.</p>
+      <p>اختبار المحولات على الذرة الصفراء أولًا. تتم مقارنة القيم المستخرجة بمصفوفة المرجع الافتراضية المدمجة بالموقع، ثم تُسجل الفروق للمراجعة فقط.</p>
       <div className="scientific-updates-grid">
         <article><h3>Feedipedia</h3><p>قسم الذرة الصفراء؛ القيم على أساس DM تتحول إلى as-fed فقط عند توفر المادة الجافة.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('feedipedia')}>{extracting === 'feedipedia' ? 'جارٍ الاستخراج...' : 'استخراج من Feedipedia'}</button></article>
         <article><h3>INRAE-CIRAD-AFZ Feed Tables</h3><p>جدول الذرة؛ يشمل AMEn للدجاج اللاحم وSID والفوسفور المتاح فقط عندما تكون مسماة صراحةً في صفوف الدواجن.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('inrae_feed_tables')}>{extracting === 'inrae_feed_tables' ? 'جارٍ الاستخراج...' : 'استخراج من Feed Tables'}</button></article>
