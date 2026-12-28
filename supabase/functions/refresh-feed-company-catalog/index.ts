@@ -24,7 +24,7 @@ Deno.serve(async (request: Request) => {
   const { data: sources, error: sourcesError } = await admin.from("feed_company_sources")
     .select("id,company_id,source_name").eq("enabled", true).order("created_at").limit(24);
   if (sourcesError) return Response.json({ error: sourcesError.message }, { status: 500, headers: cors });
-  const results: Array<{ sourceId: string; status: string; message?: string }> = [];
+  const results: Array<{ sourceId: string; status: string; productsFound?: number; pricesFound?: number; message?: string }> = [];
   const scanOne = async (source: { id: string; company_id: string; source_name: string }) => {
     try {
       const response = await fetch(url + "/functions/v1/scan-company-feed-catalog", {
@@ -40,7 +40,7 @@ Deno.serve(async (request: Request) => {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error ?? "Scan returned HTTP " + response.status);
-      return { sourceId: source.id, status: data.status ?? "completed", message: data.message };
+      return { sourceId: source.id, status: data.status ?? "completed", productsFound: Number(data.productsFound ?? 0), pricesFound: Number(data.pricesFound ?? 0), message: data.message };
     } catch (error) {
       return { sourceId: source.id, status: "failed", message: error instanceof Error ? error.message : "Unknown scan failure" };
     }
@@ -54,7 +54,8 @@ Deno.serve(async (request: Request) => {
   return Response.json({
     status: failed ? "partial" : "completed",
     sourcesScanned: results.length,
-    productsUpdated: results.reduce((sum, item) => sum, 0),
+    productsUpdated: results.reduce((sum, item) => sum + (item.productsFound ?? 0), 0),
+    pricesUpdated: results.reduce((sum, item) => sum + (item.pricesFound ?? 0), 0),
     failed,
     results,
   }, { headers: cors });
