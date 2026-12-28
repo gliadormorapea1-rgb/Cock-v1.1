@@ -48,7 +48,7 @@ const FIELD_MAP: Array<{key:string; label:string; patterns:RegExp[]; expected:"p
  {key:"amen_kcal_kg",label:"طاقة AMEn",patterns:[/AMEn.*broiler|AMEn.*poultry|poultry.*AMEn|apparent metabolizable energy.*nitrogen/i],expected:"kcal"},
  {key:"p_available_pct",label:"الفوسفور المتاح للدجاج",patterns:[/^available P broiler$/i],expected:"pct"},
 ];
-function decode(s:string):string{return s.replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();}
+function decode(s:string):string{return s.replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\s+/g," ").trim();}
 function numeric(s:string):number|null{const v=s.replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);return v?Number(v[0]):null;}
 function dateFromHtml(html:string,headers?:Headers):{date:string|null;kind:"published"|"modified"|"not_found"}{
  const patterns=[
@@ -111,9 +111,9 @@ export function extractFeedComposition(input:{source:FeedSource;html:string;sour
   }
  }
  const rows=extractRows(html);
- if(source==="feedipedia"&&!rows.length){
+ if(source==="feedipedia"){
   const flat=decode(html);
-  const re=/(\d+(?:\.\d+)?)\s+(Dry matter|Crude protein|Crude fibre|Crude fiber|Ether extract|Ash|Calcium|Phosphorus|Sodium|Potassium|Magnesium)\s+(% as fed|% DM|g\/kg DM|g\/kg|mg\/kg)/gi;
+  const re=/(\d+(?:\.\d+)?)\s+(Dry matter|Crude protein|Crude fibre|Crude fiber|Crude fat|Ether extract|ADF|NDF|Ash|Calcium|Phosphorus|Sodium|Potassium|Magnesium)\s+(% as fed|% DM|g\/kg DM|g\/kg|mg\/kg)/gi;
   let m:RegExpExecArray|null;while((m=re.exec(flat))!==null)rows.push([m[2],m[3],m[1],"","","",""]);
  }
  const title=decode(originalHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]??"");

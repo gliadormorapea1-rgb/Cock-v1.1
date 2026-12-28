@@ -38,4 +38,23 @@ const visibleDate=extractFeedComposition({source:"feedipedia",html:"<html><body>
 assert.equal(visibleDate.publicationDate,"2019-09-25");
 assert.equal(visibleDate.publishedDateKind,"modified");
 
+
+const forageCardHtml=`<html><body><h2>Maize silage, dry matter 25-30%</h2><div>28.2 Dry matter % as fed 7.2 Crude protein % DM 24.6 ADF % DM 46.1 NDF % DM 3.9 Ash % DM</div><h2>Maize silage, dry matter 30-35%</h2><div>32.5 Dry matter % as fed 6.9 Crude protein % DM 23.3 ADF % DM 44.3 NDF % DM 3.7 Ash % DM</div></body></html>`;
+const forageCards=extractFeedComposition({source:"feedipedia",html:forageCardHtml,sourceUrl:"https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables",region:"Maize silage, dry matter 30-35%"});
+assert.equal(forageCards.values.find(x=>x.fieldKey==="dm_pct")?.value,32.5);
+assert.ok(Math.abs((forageCards.values.find(x=>x.fieldKey==="cp_pct")?.value??0)-6.9*.325)<1e-9,"Feedipedia card-layout CP must convert from DM to as-fed");
+assert.ok(Math.abs((forageCards.values.find(x=>x.fieldKey==="adf_pct")?.value??0)-23.3*.325)<1e-9,"Feedipedia card-layout ADF must be extracted");
+assert.ok(Math.abs((forageCards.values.find(x=>x.fieldKey==="ndf_pct")?.value??0)-44.3*.325)<1e-9,"Feedipedia card-layout NDF must be extracted");
+
+
+const mixedForageHtml=`<html><body><h2>Maize silage, dry matter 30-35%</h2><table><tr><td>Dry matter</td><td>% as fed</td><td>32.5</td></tr></table><div>6.9 Crude protein % DM 23.3 ADF % DM 44.3 NDF % DM</div></body></html>`;
+const mixedForage=extractFeedComposition({source:"feedipedia",html:mixedForageHtml,sourceUrl:"https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables",region:"Maize silage, dry matter 30-35%"});
+assert.ok(Math.abs((mixedForage.values.find(x=>x.fieldKey==="cp_pct")?.value??0)-6.9*.325)<1e-9,"card fallback must fill nutrients missing from a partial HTML table");
+
+
+const lowDmSilageHtml=`<html><body><h2>Maize silage, dry matter &lt; 25%</h2><div>23.5 Dry matter % as fed 8 Crude protein % DM 27 ADF % DM 49.3 NDF % DM</div></body></html>`;
+const lowDmSilage=extractFeedComposition({source:"feedipedia",html:lowDmSilageHtml,sourceUrl:"https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables",region:"Maize silage, dry matter < 25%"});
+assert.equal(lowDmSilage.values.find(x=>x.fieldKey==="dm_pct")?.value,23.5,"escaped less-than signs in Feedipedia section headings must remain searchable");
+assert.ok(Math.abs((lowDmSilage.values.find(x=>x.fieldKey==="cp_pct")?.value??0)-8*.235)<1e-9);
+
 console.log("Feed source extraction adapter tests passed.");
