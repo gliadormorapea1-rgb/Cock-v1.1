@@ -113,8 +113,8 @@ const addedNutrientRequirements: Requirement[] = [
  {key:'amen_kcal_kg',label:'AMEn',labelEn:'AMEn',unit:'kcal/kg',value:100,kind:'minimum'},
  {key:'vitamin_a_iu_kg',label:'Vitamin A added',labelEn:'Vitamin A added',unit:'IU/kg',value:2,kind:'added'}
 ];
-const baseForAdded: Ingredient = {id:'base-added',name:'Base',nameEn:'Base',category:'grain',priceEgpKg:1,minInclusionPct:0,maxInclusionPct:100,nutrients:{amen_kcal_kg:200,vitamin_a_iu_kg:0},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false};
-const premixForAdded: Ingredient = {id:'premix-added',name:'Premix',nameEn:'Premix',category:'بريمكس',priceEgpKg:5,minInclusionPct:0,maxInclusionPct:100,phaseMinInclusionPct:{starter:0.1,grower:0.2},phaseMaxInclusionPct:{starter:0.1,grower:0.2},nutrients:{amen_kcal_kg:0,vitamin_a_iu_kg:2000},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false};
+const baseForAdded: Ingredient = {id:'base-added',name:'Base',nameEn:'Base',category:'grain',priceEgpKg:1,minInclusionPct:0,maxInclusionPct:100,nutrients:{amen_kcal_kg:200,vitamin_a_iu_kg:0},source:'test',sourceUrl:'https://example.org/test-nutrient-matrix',sourceBasis:'test',notes:'',isReference:false};
+const premixForAdded: Ingredient = {id:'premix-added',name:'Premix',nameEn:'Premix',category:'بريمكس',priceEgpKg:5,minInclusionPct:0,maxInclusionPct:100,phaseMinInclusionPct:{starter:0.1,grower:0.2},phaseMaxInclusionPct:{starter:0.1,grower:0.2},nutrients:{amen_kcal_kg:0,vitamin_a_iu_kg:2000},source:'test',sourceUrl:'https://example.org/test-nutrient-matrix',sourceBasis:'test',notes:'',isReference:false};
 const addedSolve=optimizeLeastCost([baseForAdded,premixForAdded],1000,addedNutrientRequirements,['amen_kcal_kg','vitamin_a_iu_kg'],'starter');
 assert.equal(addedSolve.status,'optimal','added micronutrient requirement should be included in LP constraints');
 assert.ok(Math.abs((addedSolve.lines.find((x)=>x.ingredientId==='premix-added')?.kg??0)-1)<1e-5,'phase-specific fixed premix rate must be enforced');
@@ -211,7 +211,7 @@ assert.deepEqual(missingSid.nutrients.sid_lysine_pct?.missingIngredients,['كس�
 
 const synthetic=(id:string,name:string,price:number,energy:number,lys:number,max=100):Ingredient=>({
  id,name,nameEn:name,category:'test',priceEgpKg:price,minInclusionPct:0,maxInclusionPct:max,
- nutrients:{me_kcal_kg:energy,sid_lysine_pct:lys},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false
+ nutrients:{me_kcal_kg:energy,sid_lysine_pct:lys},source:'test',sourceUrl:'https://example.org/test-nutrient-matrix',sourceBasis:'test',notes:'',isReference:false
 });
 const phaseBoundItem={...synthetic('phase','Phase bound',1,3000,1),phaseMaxInclusionPct:{starter:20,finisher:60}};
 const phaseBoundResult=optimizeLeastCost([phaseBoundItem,synthetic('phase2','Other',2,4000,1)],100,[{key:'me_kcal_kg',label:'ME',labelEn:'ME',unit:'kcal/kg',value:2800,kind:'minimum'}],['me_kcal_kg'],'starter');
@@ -308,9 +308,10 @@ const macroRequirements:Requirement[]=[
  {key:'choline_mg_kg',label:'Choline',labelEn:'Choline',unit:'mg/kg',value:1700,kind:'minimum'},
  {key:'linoleic_acid_pct',label:'Linoleic acid',labelEn:'Linoleic acid',unit:'%',value:1.25,kind:'minimum'}
 ];
+macroRequirements.forEach((requirement)=>{requirement.source='Test requirement profile';requirement.sourceUrl='https://example.org/test-requirements';});
 const macroNutrients={amen_kcal_kg:3000,sid_lysine_pct:1,ca_pct:0.95,p_available_pct:0.5,na_pct:0.18,cl_pct:0.18,k_pct:0.6,magnesium_pct:0.05,choline_mg_kg:1700,linoleic_acid_pct:1.25};
 const macroTestItems:Ingredient[]=[
- {...synthetic('macro-a','Macro A',10,3000,1),nutrients:{...macroNutrients}},
+ {...synthetic('macro-a','Macro A',10,3000,1),nutrients:{...macroNutrients,sid_threonine_pct:0.7}},
  {...synthetic('macro-b','Macro B',20,3000,1),nutrients:{...macroNutrients}}
 ];
 const macroBalanced=optimizeLeastCost(macroTestItems,100,macroRequirements,macroRequirements.map((x)=>x.key));
@@ -382,3 +383,30 @@ const auditWithWrongBatch = auditFormula(
 );
 assert.equal(auditWithWrongBatch.status,'needs_review','formula weight must match the requested batch size');
 assert.ok(auditWithWrongBatch.warnings.some((warning)=>warning.includes('وزن الخلطة')));
+
+
+const ingredientGapAudit = auditFormula(
+ [{ingredientId:'macro-a',kg:50},{ingredientId:'macro-b',kg:50}],
+ [macroTestItems[0],{...macroTestItems[1],nutrients:{...macroTestItems[1].nutrients,sid_threonine_pct:undefined}}],
+ [{key:'sid_threonine_pct',label:'SID Thr',labelEn:'SID Thr',unit:'%',value:0.65,kind:'minimum',source:'Test source',sourceUrl:'https://example.org/source'}],
+ undefined,
+ 100
+);
+assert.equal(ingredientGapAudit.status,'needs_review');
+assert.deepEqual(ingredientGapAudit.rows[0].missingIngredients,['Macro B']);
+assert.equal(ingredientGapAudit.rows[0].sourceUrl,'https://example.org/source');
+
+const unsourcedAudit = auditFormula(
+ [{ingredientId:'macro-a',kg:100}],macroTestItems,
+ [{key:'sid_lysine_pct',label:'SID Lys',labelEn:'SID Lys',unit:'%',value:1,kind:'minimum'}],undefined,100
+);
+assert.ok(unsourcedAudit.warnings.some((warning)=>warning.includes('لا تحمل اسم مصدر')));
+
+
+const unverifiedIngredientAudit = auditFormula(
+ [{ingredientId:'macro-a',kg:100}],
+ [{...macroTestItems[0],sourceUrl:'',nutrientMeta:undefined}],
+ [{key:'sid_lysine_pct',label:'SID Lys',labelEn:'SID Lys',unit:'%',value:1,kind:'minimum',source:'Test source',sourceUrl:'https://example.org/source'}],undefined,100
+);
+assert.deepEqual(unverifiedIngredientAudit.rows[0].unverifiedIngredients,['Macro A']);
+assert.ok(unverifiedIngredientAudit.warnings.some((warning)=>warning.includes('بلا رابط مصدر')));

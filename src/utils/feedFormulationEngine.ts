@@ -186,6 +186,9 @@ export type FormulaAuditRow = {
  max:number|null;
  status:'ok'|'low'|'high'|'missing'|'guidance';
  source?:string;
+ sourceUrl?:string;
+ missingIngredients:string[];
+ unverifiedIngredients:string[];
 };
 export type FormulaAuditResult = {
  status:'balanced'|'needs_review'|'not_balanced';
@@ -221,7 +224,9 @@ export function auditFormula(
    else if(req.kind==='range'&&actual>(req.max??req.value)+1e-6)status='high';
    else status='ok';
   }
-  return {key:req.key,label:req.label,unit:req.unit,required:req.kind!=='guidance',actual,target:req.value,max:req.kind==='range'?(req.max??req.value):null,status,source:req.source};
+  const missingIngredients=lines.filter((line)=>line.kg>0).filter((line)=>{const item=ingredients.find((candidate)=>candidate.id===line.ingredientId);const value=item?.nutrients[req.key];return !Number.isFinite(value);}).map((line)=>ingredients.find((candidate)=>candidate.id===line.ingredientId)?.name||line.ingredientId);
+  const unverifiedIngredients=lines.filter((line)=>line.kg>0).filter((line)=>{const item=ingredients.find((candidate)=>candidate.id===line.ingredientId);const value=item?.nutrients[req.key];return Number.isFinite(value)&&!item?.nutrientMeta?.[req.key]?.sourceUrl&&!item?.sourceUrl;}).map((line)=>ingredients.find((candidate)=>candidate.id===line.ingredientId)?.name||line.ingredientId);
+  return {key:req.key,label:req.label,unit:req.unit,required:req.kind!=='guidance',actual,target:req.value,max:req.kind==='range'?(req.max??req.value):null,status,source:req.source,sourceUrl:req.sourceUrl,missingIngredients,unverifiedIngredients};
  });
  const warnings:string[]=[];
  const requiredRows=rows.filter((row)=>row.required);
@@ -255,7 +260,11 @@ export function auditFormula(
   }
  });
  if(failed)warnings.push('هناك '+failed+' احتياج غذائي أقل من الحد المطلوب أو أعلى من النطاق المسموح.');
- if(missing)warnings.push('هناك '+missing+' احتياج إلزامي لا يمكن تقييمه بسبب نقص بيانات إحدى الخامات المستخدمة.');
+ if(missing)warnings.push('هناك '+missing+' احتياج إلزامي لا يمكن تقييمه بسبب نقص بيانات إحدى الخامات المستخدمة. راجع أسماء الخامات الناقصة بجوار كل عنصر في الجدول.');
+ const unsourced=requirements.filter((req)=>req.kind!=='guidance'&&(!req.source||!req.sourceUrl));
+ if(unsourced.length)warnings.push('بعض الاحتياجات الإلزامية لا تحمل اسم مصدر ورابطًا يمكن مراجعته: '+unsourced.map((req)=>req.label).join('، ')+'.');
+ const unverifiedCount=rows.reduce((sum,row)=>sum+row.unverifiedIngredients.length,0);
+ if(unverifiedCount)warnings.push('هناك '+unverifiedCount+' حالة مساهمة غذائية رقمية بلا رابط مصدر خاص بالعنصر الغذائي؛ راجع بطاقة الخامة قبل اعتماد النتيجة.');
  if(analysis.warnings.some((warning)=>warning.includes('طاقة')||warning.includes('ME')||warning.includes('AMEn'))){
   warnings.push('راجع أساس الطاقة: يجب أن تكون قيم الطاقة متجانسة على أساس ME أو AMEn، ولا يجوز خلطهما.');
  }
