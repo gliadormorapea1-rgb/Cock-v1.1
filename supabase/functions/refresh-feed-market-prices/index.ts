@@ -54,7 +54,7 @@ Deno.serve(async (request: Request) => {
   if (guardError || !guard) return Response.json({ error: "Refresh guard is not configured." }, { status: 503 });
   const bearer = request.headers.get("Authorization") ?? "";
   const accessToken = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   if (!accessToken || !anonKey) return Response.json({ error: "Sign-in is required for manual refresh." }, { status: 401 });
   const authClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: "Bearer " + accessToken } }, auth: { persistSession: false } });
   const { data: authData, error: authError } = await authClient.auth.getUser();
