@@ -311,7 +311,7 @@ const macroRequirements:Requirement[]=[
 macroRequirements.forEach((requirement)=>{requirement.source='Test requirement profile';requirement.sourceUrl='https://example.org/test-requirements';});
 const macroNutrients={amen_kcal_kg:3000,sid_lysine_pct:1,ca_pct:0.95,p_available_pct:0.5,na_pct:0.18,cl_pct:0.18,k_pct:0.6,magnesium_pct:0.05,choline_mg_kg:1700,linoleic_acid_pct:1.25};
 const macroTestItems:Ingredient[]=[
- {...synthetic('macro-a','Macro A',10,3000,1),nutrients:{...macroNutrients}},
+ {...synthetic('macro-a','Macro A',10,3000,1),nutrients:{...macroNutrients,sid_threonine_pct:0.7}},
  {...synthetic('macro-b','Macro B',20,3000,1),nutrients:{...macroNutrients}}
 ];
 const macroBalanced=optimizeLeastCost(macroTestItems,100,macroRequirements,macroRequirements.map((x)=>x.key));
