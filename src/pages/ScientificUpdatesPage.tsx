@@ -98,7 +98,7 @@ export const ScientificUpdatesPage: React.FC = () => {
       else if (prices.data?.error) messages.push('أسعار الخامات: ' + prices.data.error);
       else messages.push(prices.data?.status === 'updated' ? 'تم تحديث ' + (prices.data.updatedCount ?? 0) + ' سعر من نشرة السوق.' : 'حالة الأسعار: ' + (prices.data?.status ?? 'غير معروفة') + '.');
 
-      let extracted = 0, stagedCount = 0, unchanged = 0, failed = 0, skipped = 0;
+      let extracted = 0, stagedCount = 0, unchanged = 0, duplicateCount = 0, failed = 0, skipped = 0;
       for (let offset = 0; offset < MANUAL_FEED_TARGETS.length; offset += 3) {
         const batch = MANUAL_FEED_TARGETS.slice(offset, offset + 3);
         const outcomes = await Promise.all(batch.map(async (target) => {
@@ -109,12 +109,12 @@ export const ScientificUpdatesPage: React.FC = () => {
             body: { source_id: target.source_id, ingredient_key: target.ingredient_key, feed_name: target.feed_name, region: target.region, source_page_url: target.source_page_url, current_values: currentValues }
           });
           if (invokeError || data?.error) return { skipped: false, extracted: 0, staged: 0, unchanged: 0, failed: 1 };
-          return { skipped: false, extracted: Number(data?.extractedCount ?? 0), staged: Number(data?.stagedCount ?? 0), unchanged: Number(data?.unchangedCount ?? 0), failed: 0 };
+          return { skipped: false, extracted: Number(data?.extractedCount ?? 0), staged: Number(data?.stagedCount ?? 0), unchanged: Number(data?.unchangedCount ?? 0), duplicates: Number(data?.duplicateCount ?? 0), failed: 0 };
         }));
-        outcomes.forEach(result => { extracted += result.extracted; stagedCount += result.staged; unchanged += result.unchanged; failed += result.failed; if (result.skipped) skipped++; });
+        outcomes.forEach(result => { extracted += result.extracted; stagedCount += result.staged; unchanged += result.unchanged; duplicateCount += Number(result.duplicates ?? 0); failed += result.failed; if (result.skipped) skipped++; });
         setExtractionNotice('جارٍ تحديث الخامات يدويًا: ' + Math.min(offset + batch.length, MANUAL_FEED_TARGETS.length) + ' / ' + MANUAL_FEED_TARGETS.length + ' ملفًا...');
       }
-      messages.push('استخراج الخامات: ' + MANUAL_FEED_TARGETS.length + ' ملفًا؛ ' + extracted + ' قيمة مستخرجة؛ ' + stagedCount + ' اقتراحًا للمراجعة؛ ' + unchanged + ' قيمة مطابقة؛ ' + failed + ' إخفاقات؛ ' + skipped + ' ملفات غير متاحة في المكتبة.');
+      messages.push('استخراج الخامات: ' + MANUAL_FEED_TARGETS.length + ' ملفًا؛ ' + extracted + ' قيمة مستخرجة؛ ' + stagedCount + ' اقتراحًا للمراجعة؛ ' + unchanged + ' قيمة مطابقة؛ ' + duplicateCount + ' اقتراحًا مكررًا تم تجاهلها؛ ' + failed + ' إخفاقات؛ ' + skipped + ' ملفات غير متاحة في المكتبة.');
       setExtractionNotice(messages.join(' '));
       await load();
     } catch (cause) {
