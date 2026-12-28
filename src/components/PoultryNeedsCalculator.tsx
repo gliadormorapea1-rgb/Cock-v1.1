@@ -15,6 +15,7 @@ import {
 type Props = {
   currentFormulaCostPerKg: number | null;
   currentFormulaCrudeProteinPct: number | null;
+  onApplyCalculatedTargets: (energyKcalKg: number | null, crudeProteinPct: number | null, profileId: string, phaseId: string, dailyBatchKg: number | null) => void;
   onApplyOfficialPhase: (profileId: string, phaseId: string, dailyBatchKg: number | null, destination?: 'formula' | 'requirements') => void;
 };
 
@@ -28,7 +29,7 @@ const inputStyle: React.CSSProperties = { width: '100%', minWidth: 0, padding: '
 const labelStyle: React.CSSProperties = { display: 'grid', gap: 6, color: 'var(--text)', fontSize: 13, fontWeight: 700 };
 const sourceTitle = 'حساب احتياجات الطيور من الطاقة والبروتين · د. إبراهيم عبد التواب';
 
-export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerKg, currentFormulaCrudeProteinPct, onApplyOfficialPhase }) => {
+export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerKg, currentFormulaCrudeProteinPct, onApplyOfficialPhase, onApplyCalculatedTargets }) => {
   const [birdType, setBirdType] = useState<BirdType>('broiler');
   const [profileId, setProfileId] = useState('ross_2_3_5kg');
   const [ageDays, setAgeDays] = useState('1');
@@ -41,6 +42,8 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
   const [projectionDays, setProjectionDays] = useState('7');
   const [feedIntakeG, setFeedIntakeG] = useState('');
   const [feedCrudeProteinPct, setFeedCrudeProteinPct] = useState('20');
+  const [proteinDigestibilityPct, setProteinDigestibilityPct] = useState('');
+  const [proteinDigestibilitySource, setProteinDigestibilitySource] = useState('');
   const [curveSex, setCurveSex] = useState<FeedCurveSex>('as_hatched');
   const [birdCount, setBirdCount] = useState('1000');
   const [energyModel, setEnergyModel] = useState<EnergyModel>('kleiber');
@@ -94,7 +97,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
   }, [profile, age]);
 
   const bmr = useMemo(() => {
-    if (weightG === null || weightG <= 0) return null;
+    if (weightG === null || weightG <= 0 || age === 1) return null;
     return calculateBmr({
       model: energyModel,
       bodyWeightKg: weightG / 1000,
@@ -103,7 +106,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
       scottEfficiencyPct: Number(scottEfficiencyPct),
       chickCoefficient: Number(chickCoefficient),
     });
-  }, [energyModel, weightG, activityFactor, scottEfficiencyPct, chickCoefficient]);
+  }, [energyModel, weightG, age, activityFactor, scottEfficiencyPct, chickCoefficient]);
 
   const growthEnergy = useMemo(() => selectedGain === null ? null : calculateGrowthEnergy({
     dailyGainG: selectedGain,
@@ -155,6 +158,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
         featherEfficiencyPct: Number(featherEfficiencyPct),
         eggProteinDepositedGDay: birdType === 'layer' ? protein?.eggDepositedGDay ?? null : null,
         eggProteinEfficiencyPct: Number(eggProteinEfficiencyPct),
+        proteinDigestibilityPct: proteinDigestibilitySource.trim() ? numberValue(proteinDigestibilityPct) : null,
       }) : null;
   const targetGain = weightG !== null && targetG !== null && targetDays !== null && targetDays > 0
     ? (targetG - weightG) / targetDays
@@ -378,6 +382,12 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
 
       <section className="feed-panel">
         <div className="feed-panel-heading"><div><h2><Scale size={19} style={{ verticalAlign: 'middle', marginInlineEnd: 7 }} />من الاحتياج اليومي إلى تركيز العليقة</h2><p>التحويل لا يصح إلا إذا أدخلت استهلاك العلف اليومي للطائر بنفس الفترة.</p></div></div>
+        <div className="feed-actions-inline" style={{ marginBottom: 12 }}>
+          <button type="button" className="feed-primary-btn" disabled={density.energyKcalKg === null || density.crudeProteinPct === null || !phaseInfo} onClick={() => phaseInfo && onApplyCalculatedTargets(density.energyKcalKg, density.crudeProteinPct, profileId, phaseInfo.phase.id, dailyBatchKg)}>
+            انقل أهداف الطاقة والبروتين المحسوبة إلى مُركّب العلائق
+          </button>
+        </div>
+        <p className="feed-reference-note">سيتم تسجيل تركيز الطاقة والبروتين المحسوبين كقيود مخصصة تعليمية في المُركّب؛ ويمكن مراجعتها قبل تشغيل التحسين. لا يحلان محل أهداف SID والمعادن والفيتامينات الرسمية.</p>
         <div className="feed-needs-result-grid">
           <article className="feed-needs-result"><span>إجمالي الطاقة التعليمية</span><strong>{fmt(totalEnergyKcalDay)} kcal/day</strong><small>طاقة الصيانة التقديرية + النمو + البيض</small></article>
           <article className="feed-needs-result"><span>تركيز الطاقة المحسوب</span><strong>{fmt(density.energyKcalKg, 0)} kcal/kg</strong><small>إجمالي kcal/day ÷ kg علف/day</small></article>
@@ -392,6 +402,14 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ currentFormulaCostPerK
 
             <section className="feed-panel">
         <div className="feed-panel-heading"><div><h2><Scale size={19} style={{ verticalAlign: 'middle', marginInlineEnd: 7 }} />ميزان البروتين ومصيره – Protein Balance</h2><p>فصل البروتين المتناول عن المترسب والاحتياجات والقياسات غير المتاحة.</p></div></div>
+        <div className="feed-needs-grid">
+          <label style={labelStyle}>معامل هضم البروتين الخام (%) – اختياري
+            <input style={inputStyle} type="number" min="0" max="100" step="any" value={proteinDigestibilityPct} onChange={(event) => setProteinDigestibilityPct(event.target.value)} placeholder="لا تدخل قيمة دون مرجع" />
+          </label>
+          <label style={labelStyle}>مصدر معامل الهضم / رقم التحليل
+            <input style={inputStyle} value={proteinDigestibilitySource} onChange={(event) => setProteinDigestibilitySource(event.target.value)} placeholder="المصدر أو رقم تقرير المعمل" />
+          </label>
+        </div>
         {currentFormulaCrudeProteinPct === null && <label style={labelStyle}>نسبة CP في العلف (%) – إدخال يدوي
           <input style={inputStyle} type="number" min="0" max="100" step="any" value={feedCrudeProteinPct} onChange={(event) => setFeedCrudeProteinPct(event.target.value)} />
         </label>}
