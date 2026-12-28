@@ -23,6 +23,8 @@ import { LearningStudioPage } from './pages/LearningStudioPage';
 import { FeedFormulationPage } from './pages/FeedFormulationPage';
 import { SpecialtySelectorPage } from './pages/SpecialtySelectorPage';
 import { LivestockPage } from './pages/LivestockPage';
+import { ScientificUpdatesPage } from './pages/ScientificUpdatesPage';
+import './styles/scientific-updates.css';
 
 const AppShell: React.FC = () => {
   const { toast } = useApp();
@@ -126,6 +128,7 @@ const AppShell: React.FC = () => {
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/admin/images" element={<AdminImagesPage />} />
+            <Route path="/admin/scientific-updates" element={<ScientificUpdatesPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
           <Footer />
