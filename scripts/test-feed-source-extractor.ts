@@ -46,4 +46,9 @@ assert.ok(Math.abs((forageCards.values.find(x=>x.fieldKey==="cp_pct")?.value??0)
 assert.ok(Math.abs((forageCards.values.find(x=>x.fieldKey==="adf_pct")?.value??0)-23.3*.325)<1e-9,"Feedipedia card-layout ADF must be extracted");
 assert.ok(Math.abs((forageCards.values.find(x=>x.fieldKey==="ndf_pct")?.value??0)-44.3*.325)<1e-9,"Feedipedia card-layout NDF must be extracted");
 
+
+const mixedForageHtml=`<html><body><h2>Maize silage, dry matter 30-35%</h2><table><tr><td>Dry matter</td><td>% as fed</td><td>32.5</td></tr></table><div>6.9 Crude protein % DM 23.3 ADF % DM 44.3 NDF % DM</div></body></html>`;
+const mixedForage=extractFeedComposition({source:"feedipedia",html:mixedForageHtml,sourceUrl:"https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables",region:"Maize silage, dry matter 30-35%"});
+assert.ok(Math.abs((mixedForage.values.find(x=>x.fieldKey==="cp_pct")?.value??0)-6.9*.325)<1e-9,"card fallback must fill nutrients missing from a partial HTML table");
+
 console.log("Feed source extraction adapter tests passed.");
