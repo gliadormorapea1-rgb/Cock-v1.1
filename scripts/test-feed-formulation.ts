@@ -113,7 +113,7 @@ const addedNutrientRequirements: Requirement[] = [
  {key:'amen_kcal_kg',label:'AMEn',labelEn:'AMEn',unit:'kcal/kg',value:100,kind:'minimum'},
  {key:'vitamin_a_iu_kg',label:'Vitamin A added',labelEn:'Vitamin A added',unit:'IU/kg',value:2,kind:'added'}
 ];
-const baseForAdded: Ingredient = {id:'base-added',name:'Base',nameEn:'Base',category:'grain',priceEgpKg:1,minInclusionPct:0,maxInclusionPct:100,nutrients:{amen_kcal_kg:200,vitamin_a_iu_kg:0},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false};
+const baseForAdded: Ingredient = {id:'base-added',name:'Base',nameEn:'Base',category:'grain',priceEgpKg:1,minInclusionPct:0,maxInclusionPct:100,nutrients:{amen_kcal_kg:200,vitamin_a_iu_kg:0},source:'test',sourceUrl:'https://example.org/test-nutrient-matrix',sourceBasis:'test',notes:'',isReference:false};
 const premixForAdded: Ingredient = {id:'premix-added',name:'Premix',nameEn:'Premix',category:'بريمكس',priceEgpKg:5,minInclusionPct:0,maxInclusionPct:100,phaseMinInclusionPct:{starter:0.1,grower:0.2},phaseMaxInclusionPct:{starter:0.1,grower:0.2},nutrients:{amen_kcal_kg:0,vitamin_a_iu_kg:2000},source:'test',sourceUrl:'',sourceBasis:'test',notes:'',isReference:false};
 const addedSolve=optimizeLeastCost([baseForAdded,premixForAdded],1000,addedNutrientRequirements,['amen_kcal_kg','vitamin_a_iu_kg'],'starter');
 assert.equal(addedSolve.status,'optimal','added micronutrient requirement should be included in LP constraints');
@@ -308,6 +308,7 @@ const macroRequirements:Requirement[]=[
  {key:'choline_mg_kg',label:'Choline',labelEn:'Choline',unit:'mg/kg',value:1700,kind:'minimum'},
  {key:'linoleic_acid_pct',label:'Linoleic acid',labelEn:'Linoleic acid',unit:'%',value:1.25,kind:'minimum'}
 ];
+macroRequirements.forEach((requirement)=>{requirement.source='Test requirement profile';requirement.sourceUrl='https://example.org/test-requirements';});
 const macroNutrients={amen_kcal_kg:3000,sid_lysine_pct:1,ca_pct:0.95,p_available_pct:0.5,na_pct:0.18,cl_pct:0.18,k_pct:0.6,magnesium_pct:0.05,choline_mg_kg:1700,linoleic_acid_pct:1.25};
 const macroTestItems:Ingredient[]=[
  {...synthetic('macro-a','Macro A',10,3000,1),nutrients:{...macroNutrients}},
