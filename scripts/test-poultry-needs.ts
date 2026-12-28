@@ -97,6 +97,9 @@ near(feather.featherDietaryGDay, 0.82);
 const density = convertDailyNeedsToDensity(100, 20, 100);
 near(density.energyKcalKg!, 1000);
 near(density.crudeProteinPct!, 20);
+const requestedDensityExample = convertDailyNeedsToDensity(150, 12, 60);
+near(requestedDensityExample.energyKcalKg!, 2500);
+near(requestedDensityExample.crudeProteinPct!, 20);
 assert.deepEqual(convertDailyNeedsToDensity(100, 20, 0), { energyKcalKg: null, crudeProteinPct: null });
 
 assert.equal(calculateBmr({
