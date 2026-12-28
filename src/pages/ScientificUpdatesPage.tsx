@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpenCheck, Clock3, Database, ExternalLink, FileClock, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { getSupabaseClient } from '../lib/supabase';\nimport { REFERENCE_INGREDIENTS } from '../data/feedFormulationData';
+import { getSupabaseClient } from '../lib/supabase';
+import { REFERENCE_INGREDIENTS } from '../data/feedFormulationData';
 
 type Source = {
   id: string; name: string; category: string; source_type: string; url: string;
@@ -29,7 +30,9 @@ export const ScientificUpdatesPage: React.FC = () => {
   const [staged, setStaged] = useState<Staged[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [authenticated, setAuthenticated] = useState(false);\n  const [extracting, setExtracting] = useState<string | null>(null);\n  const [extractionNotice, setExtractionNotice] = useState('');
+  const [authenticated, setAuthenticated] = useState(false);
+  const [extracting, setExtracting] = useState<string | null>(null);
+  const [extractionNotice, setExtractionNotice] = useState('');
 
   const load = async () => {
     if (!client) { setError('الاتصال بقاعدة البيانات السحابية غير مضبوط في هذه النسخة.'); setLoading(false); return; }
