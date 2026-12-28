@@ -10,7 +10,7 @@ type Source = {
   last_checked_at: string | null; last_changed_at: string | null; last_http_status: number | null; last_error: string | null;
 };
 type Run = { id: string; source_id: string | null; started_at: string; status: string; message: string | null };
-type Staged = { id: string; source_id: string; entity_type: string; detected_at: string; review_status: string; review_note: string | null };
+type Staged = { id: string; source_id: string; entity_type: string; entity_key: string | null; field_key: string | null; old_value: unknown; proposed_value: { value?: number; relative_delta_pct?: number | null; comparison_status?: string } | null; unit: string | null; publication_date: string | null; source_url: string; detected_at: string; review_status: string; review_note: string | null };
 
 const categories = [
   { id: 'ingredients', title: 'الخامات العلفية', cadence: 'أسبوعي', detail: 'Feedipedia وINRAE-CIRAD-AFZ؛ القيم الغذائية وAMEn وSID والمعادن ومخاطر الخامات.' },
@@ -40,7 +40,7 @@ export const ScientificUpdatesPage: React.FC = () => {
     const [sourceResult, runResult, stagedResult, session] = await Promise.all([
       client.from('scientific_data_sources').select('*').order('category').order('name'),
       client.from('scientific_update_runs').select('id,source_id,started_at,status,message').order('started_at', { ascending: false }).limit(12),
-      client.from('scientific_staged_updates').select('id,source_id,entity_type,detected_at,review_status,review_note').order('detected_at', { ascending: false }).limit(30),
+      client.from('scientific_staged_updates').select('id,source_id,entity_type,entity_key,field_key,old_value,proposed_value,unit,publication_date,source_url,detected_at,review_status,review_note').order('detected_at', { ascending: false }).limit(30),
       client.auth.getSession(),
     ]);
     setAuthenticated(Boolean(session.data.session));
@@ -112,7 +112,7 @@ export const ScientificUpdatesPage: React.FC = () => {
     <section className="scientific-updates-review"><h2><FileClock size={20}/> التحديثات المكتشفة</h2>
       {!authenticated ? <p>سجّل الدخول لعرض تفاصيل سجل الفحوصات والتحديثات المقترحة؛ قائمة المصادر العامة تظل ظاهرة.</p> :
         staged.length === 0 ? <p>لا توجد تغييرات مرصودة حتى الآن. أول فحص يبني بصمة مرجعية، وبعدها تُسجل أي تغييرات جديدة للمراجعة.</p> :
-        <div className="scientific-updates-table-wrap"><table><thead><tr><th>المصدر</th><th>نوع البيانات</th><th>تاريخ الرصد</th><th>حالة المراجعة</th><th>ملاحظة</th></tr></thead><tbody>{staged.map((item) => <tr key={item.id}><td>{sources.find((s) => s.id === item.source_id)?.name ?? item.source_id}</td><td>{item.entity_type}</td><td>{dateLabel(item.detected_at)}</td><td>{item.review_status === 'pending' ? 'بانتظار المراجعة' : item.review_status}</td><td>{item.review_note}</td></tr>)}</tbody></table></div>}
+        <div className="scientific-updates-table-wrap"><table><thead><tr><th>المصدر</th><th>الخامة</th><th>العنصر الغذائي</th><th>القيمة الحالية</th><th>القيمة المستخرجة</th><th>الفرق النسبي</th><th>الوحدة</th><th>تاريخ النشر</th><th>حالة المراجعة</th><th>ملاحظة</th></tr></thead><tbody>{staged.map((item) => <tr key={item.id}><td><a href={item.source_url} target="_blank" rel="noreferrer">{sources.find((s) => s.id === item.source_id)?.name ?? item.source_id}</a></td><td>{item.entity_key ?? item.entity_type}</td><td>{item.field_key ?? '—'}</td><td>{typeof item.old_value === 'number' ? item.old_value.toFixed(4) : 'غير متاح'}</td><td>{typeof item.proposed_value?.value === 'number' ? item.proposed_value.value.toFixed(4) : '—'}</td><td>{typeof item.proposed_value?.relative_delta_pct === 'number' ? item.proposed_value.relative_delta_pct.toFixed(2) + '%' : '—'}</td><td>{item.unit ?? '—'}</td><td>{item.publication_date ?? 'غير منشور'}</td><td>{item.review_status === 'pending' ? 'بانتظار المراجعة' : item.review_status}</td><td>{item.review_note}</td></tr>)}</tbody></table></div>}
     </section>
     <section className="scientific-updates-runs"><h2><Clock3 size={20}/> آخر عمليات الفحص</h2>{runs.length ? runs.map((run) => <article key={run.id}><strong>{sources.find((s) => s.id === run.source_id)?.name ?? run.source_id ?? 'مصدر غير معروف'}</strong><span>{dateLabel(run.started_at)}</span><span>{run.status}</span><p>{run.message}</p></article>) : <p>لا توجد عمليات فحص مسجلة.</p>}</section>
     <div className="scientific-updates-safety"><ShieldCheck/><p><strong>قاعدة الأمان العلمي:</strong> الفحص التلقائي يرصد تغيّر صفحات المصدر فقط. لا يغيّر أي قيمة غذائية أو سعر أو جرعة أو توصية علاجية تلقائيًا. يلزم استخراج القيمة الجديدة ومقارنتها بالمصدر الأصلي ومراجعتها واعتمادها؛ ثم يُحفظ الإصدار السابق والجديد في سجل تاريخي.</p></div>
