@@ -52,10 +52,16 @@ Deno.serve(async (request: Request) => {
   const { data: guard, error: guardError } = await admin.from("feed_market_refresh_guard")
     .select("refresh_token,last_attempt_at").eq("id", true).maybeSingle();
   if (guardError || !guard) return Response.json({ error: "Refresh guard is not configured." }, { status: 503 });
-  if (request.headers.get("x-refresh-token") !== guard.refresh_token) {
-    return Response.json({ error: "Unauthorized refresh request." }, { status: 401 });
-  }
-  if (guard.last_attempt_at && Date.now() - new Date(guard.last_attempt_at).getTime() < MIN_REFRESH_HOURS * 3600000) {
+  const bearer = request.headers.get("Authorization") ?? "";
+  const accessToken = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  if (!accessToken || !anonKey) return Response.json({ error: "Sign-in is required for manual refresh." }, { status: 401 });
+  const authClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: "Bearer " + accessToken } }, auth: { persistSession: false } });
+  const { data: authData, error: authError } = await authClient.auth.getUser();
+  if (authError || !authData.user) return Response.json({ error: "Sign-in is required for manual refresh." }, { status: 401 });
+  const body = await request.json().catch(() => ({}));
+  const forceManual = body?.manual === true && body?.force === true;
+  if (!forceManual && guard.last_attempt_at && Date.now() - new Date(guard.last_attempt_at).getTime() < MIN_REFRESH_HOURS * 3600000) {
     return Response.json({ status: "skipped_recent_refresh", lastAttemptAt: guard.last_attempt_at });
   }
   const attemptAt = new Date().toISOString();

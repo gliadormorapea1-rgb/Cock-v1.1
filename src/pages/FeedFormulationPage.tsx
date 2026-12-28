@@ -1,8 +1,10 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {useNavigate} from 'react-router-dom';
 import {FarmerFeedMode} from '../components/FarmerFeedMode';
 import {AutomaticBroilerMode} from '../components/AutomaticBroilerMode';
 import {PoultryNeedsCalculator} from '../components/PoultryNeedsCalculator';
-import {Activity,BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,Trash2,TrendingDown,Upload,AlertTriangle} from 'lucide-react';
+import {EgyptianFeedBrandComparison} from '../components/EgyptianFeedBrandComparison';
+import {Activity,BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,Trash2,TrendingDown,Upload,AlertTriangle,RefreshCw} from 'lucide-react';
 import '../styles/feed-formulation.css';
 import {createXlsxWorkbook} from '../utils/xlsxExport';
 import {getSupabaseClient} from '../lib/supabase';
@@ -77,6 +79,7 @@ export const FeedFormulationPage:React.FC=()=>{
  const [amenTargetSource,setAmenTargetSource]=useState('');
  const [amenTargetUrl,setAmenTargetUrl]=useState('');
  const [notice,setNotice]=useState('');
+ const navigate=useNavigate();
  const [loaded,setLoaded]=useState(false);
  const [cloudUser,setCloudUser]=useState<string|null>(null);
  const [cloudLabel,setCloudLabel]=useState('حفظ محلي');
@@ -290,6 +293,15 @@ export const FeedFormulationPage:React.FC=()=>{
   if(res.status==='optimal'){setLines(res.lines);setNotice('تم إيجاد حل أمثل للقيود المفعّلة فقط؛ راجع اكتمال بقية الاحتياجات.');}
   else setNotice(res.message);
  };
+ const runQualityPreserving=()=>{
+  if(!Number.isFinite(batchKg)||batchKg<=0){setNotice('حدد وزن خلطة صحيح قبل إعادة التحسين.');return;}
+  if(amenTarget!==null&&displayRequirements.some(r=>r.key==='amen_kcal_kg')&&(!amenTargetSource.trim()||!amenTargetUrl.trim())){setNotice('أدخل مصدرًا ورابطًا موثقًا لهدف AMEn أولًا.');return;}
+  const allQualityConstraints=displayRequirements.filter(r=>r.kind==='minimum'||r.kind==='range').map(r=>r.key);
+  const optimizerIngredients=farmerSelectedIngredientIds?.length?ingredients.filter(item=>farmerSelectedIngredientIds.includes(item.id)):ingredients;
+  const res=optimizeLeastCost(optimizerIngredients,batchKg,displayRequirements,allQualityConstraints,phaseId);setResult(res);
+  if(res.status==='optimal'){setLines(res.lines);setNotice('تمت إعادة تحسين العليقة بأقل تكلفة مع فرض جميع الاحتياجات الغذائية المسجلة وحدود الخامات. راجع التحليل المستقل قبل الاعتماد.');}
+  else setNotice('لم يتم خفض التكلفة؛ لم يكتمل حل يحقق كل الاحتياجات: '+res.message);
+ };
  const toggle=(key:NutrientKey,checked:boolean)=>setConstraints((old)=>checked?[...old,key]:old.filter((x)=>x!==key));
 
  return <div className="page-container feed-page" dir="rtl">
@@ -301,7 +313,7 @@ export const FeedFormulationPage:React.FC=()=>{
    <h2>المراجع</h2><ul>{included.map((line)=>{const item=ingredients.find((x)=>x.id===line.ingredientId)!;return <li key={item.id}>{item.source} — {item.sourceUrl}{item.sidSource?' | '+item.sidSource+' — '+item.sidSourceUrl:''}</li>;})}{amenTarget!==null&&amenTargetSource?<li>{amenTargetSource} — {amenTargetUrl} (AMEn target {amenTarget} kcal/kg)</li>:null}{SOURCE_REFERENCES.map((x)=><li key={x.url}>{x.title} — {x.url}</li>)}</ul>
    <h2>التحذيرات</h2><ul>{formulaWarnings.map((x)=><li key={x}>{x}</li>)}<li>التركيبة لا تعتبر مكتملة التوازن ما لم تكتمل بيانات SID والمضافات الدقيقة والقيود المطلوبة.</li></ul>
   </section>
-  <section className="feed-hero"><div className="feed-kicker"><FlaskConical size={16}/> Broiler Feed Formulation System</div><h1>نظام تركيب علائق بداري التسمين</h1><p>حساب غذائي فعلي من كميات الخامات، قاعدة بيانات قابلة للتعديل، مقارنة بالاحتياجات، وتحسين رياضي للتكلفة.</p><div className="feed-hero-meta"><span>{profile.breed} · {profile.edition}</span><span>Feedipedia</span><span>{cloudLabel}</span></div><div className="feed-hero-actions"><button type="button" className="feed-primary-btn" onClick={()=>setTab('sources')}><BookOpen size={16}/> المصادر والمراجع العلمية</button></div></section>
+  <section className="feed-hero"><div className="feed-kicker"><FlaskConical size={16}/> Broiler Feed Formulation System</div><h1>نظام تركيب علائق بداري التسمين</h1><p>حساب غذائي فعلي من كميات الخامات، قاعدة بيانات قابلة للتعديل، مقارنة بالاحتياجات، وتحسين رياضي للتكلفة.</p><div className="feed-hero-meta"><span>{profile.breed} · {profile.edition}</span><span>Feedipedia</span><span>{cloudLabel}</span></div><div className="feed-hero-actions"><button type="button" className="feed-primary-btn" onClick={()=>setTab('sources')}><BookOpen size={16}/> المصادر والمراجع العلمية</button><button type="button" className="feed-secondary-btn" onClick={()=>navigate('/admin/scientific-updates')}><RefreshCw size={16}/>مركز التحديث اليدوي</button></div></section>
   <div className="feed-tabs">
    <button className={tab==='automatic'?'active':''} onClick={()=>setTab('automatic')}>التغذية التلقائية</button>
    <button className={tab==='simple'?'active':''} onClick={()=>setTab('simple')}>وضع المزارع البسيط</button>
@@ -437,6 +449,7 @@ export const FeedFormulationPage:React.FC=()=>{
     <p className="feed-reference-note">عند إدخال هدف AMEn، يُستخدم مع مصدره ورابطه. عند تغيير السلالة، يبدّل النظام قيد الطاقة الافتراضي تلقائيًا بين ME وAMEn حسب المواصفة المختارة. لا تفعّل الأساسين معًا إلا إذا كانت بيانات كل الخامات موثقة على الأساسين.</p>
    </div>
    <div className="feed-constraints"><strong>القيود المطلوب فرضها:</strong>{displayRequirements.filter((x)=>x.kind==='minimum'||x.kind==='range').map((r)=><label key={r.key}><input type="checkbox" checked={constraints.includes(r.key)} onChange={(e)=>toggle(r.key,e.target.checked)}/>{r.label} · {r.value}{r.max?'–'+r.max:''} {r.unit}</label>)}</div><p className="feed-warning">إذا كانت قيمة قيد غذائي مفقودة في خامة مسعّرة، سيوقف النظام التحسين بدل افتراض صفر. أساس الطاقة المختار هنا هو {energyLabel} وفق مواصفة {profile.breed}. يجب أن تتوافر قيم {energyLabel} موثقة لكل خامة مسعّرة قبل التحسين؛ لا يستخدم المحرك ME بدل AMEn أو العكس. لا تلغِ قيد الطاقة لمجرد تجاوز نقص البيانات. كما أن اكتمال الحل يتطلب بيانات الأحماض الأمينية على الأساس الذي تحدده السلالة (SID أو Digestible) وبقية العناصر المطلوبة.</p><button className="feed-optimize-btn" onClick={run}><TrendingDown size={16}/> تشغيل التحسين</button>{result&&<div className={result.status==='optimal'?'feed-optimal-result':'feed-error-result'}><strong>{result.status==='optimal'?'حل أمثل':'لم يتم اعتماد حل'}</strong><p>{result.message}</p>{result.details.map((x)=><small key={x}>{x}؛ </small>)}</div>}</section>
+   <EgyptianFeedBrandComparison analysis={analysis} requirements={displayRequirements} phaseLabel={phase.label} formulaName={formulaName} onOptimize={runQualityPreserving}/>
   </>}
   {tab==='ingredients'&&<section className="feed-panel feed-ingredients-panel">
    <div className="feed-panel-heading feed-ingredients-heading">
