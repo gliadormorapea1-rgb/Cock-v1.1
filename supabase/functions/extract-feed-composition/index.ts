@@ -32,7 +32,7 @@ Deno.serve(async(req:Request)=>{
   const {count, error:rateError}=await admin.from("scientific_update_runs").select("id",{count:"exact",head:true})
    .eq("requested_by",authData.user.id).gte("started_at",since);
   if(rateError)return Response.json({error:rateError.message},{status:500,headers:cors});
-  if((count??0)>=5)return Response.json({error:"Extraction rate limit reached. Try again in 10 minutes."},{status:429,headers:cors});
+  if((count??0)>=30)return Response.json({error:"Manual extraction rate limit reached. Try again in 10 minutes."},{status:429,headers:cors});
  }
  const startedAt=new Date().toISOString();
  const {data:run,error:runError}=await admin.from("scientific_update_runs").insert({source_id:source,requested_by:authData?.user?.id??null,status:"running",started_at:startedAt,message:"Structured feed nutrient extraction"}).select("id").single();
@@ -47,11 +47,17 @@ Deno.serve(async(req:Request)=>{
   if(!extraction.values.length)throw new Error(extraction.warnings.join(" "));
   const staged=[];
   let unchangedCount=0;
+  let duplicateCount=0;
+  const {data:existingPending,error:pendingError}=await admin.from("scientific_staged_updates")
+   .select("field_key,proposed_value").eq("source_id",source).eq("entity_key",body.ingredient_key).eq("review_status","pending");
+  if(pendingError)throw pendingError;
   for(const item of extraction.values){
    const hasCurrent=body.current_values&&Object.prototype.hasOwnProperty.call(body.current_values,item.fieldKey);
    const current=hasCurrent?body.current_values![item.fieldKey]:null;
    const delta=typeof current==="number"?item.value-current:null;
    if(typeof current==="number"&&Math.abs(delta!)<=0.000001){unchangedCount++;continue;}
+   const alreadyPending=(existingPending??[]).some((row)=>row.field_key===item.fieldKey&&Number((row.proposed_value as Record<string,unknown>|null)?.value)===item.value);
+   if(alreadyPending){duplicateCount++;continue;}
    const relative=typeof current==="number"&&current!==0?Math.abs(delta!/current)*100:null;
    const note=[
     "استخراج آلي من جدول المصدر؛ لا تُعتمد القيمة قبل المراجعة.",
@@ -69,7 +75,7 @@ Deno.serve(async(req:Request)=>{
   }
   const finishedAt=new Date().toISOString();
   await admin.from("scientific_update_runs").update({status:staged.length?"change_detected":"unchanged",finished_at:finishedAt,http_status:response.status,message:staged.length?"Extracted "+staged.length+" changed nutrient candidates for human review; active feed matrix was not modified.":"All extracted nutrient values match the supplied reference matrix; no review candidates were created."}).eq("id",run.id);
-  return Response.json({status:staged.length?"staged_for_review":"no_changes",runId:run.id,source:source,ingredientKey:body.ingredient_key,feedName:extraction.feedName,publicationDate:extraction.publicationDate,publishedDateKind:extraction.publishedDateKind,extractedCount:extraction.values.length,stagedCount:staged.length,unchangedCount,comparisonComplete:extraction.values.every((item)=>body.current_values&&Object.prototype.hasOwnProperty.call(body.current_values,item.fieldKey)),values:staged,warnings:extraction.warnings,activeDataChanged:false},{headers:cors});
+  return Response.json({status:staged.length?"staged_for_review":"no_changes",runId:run.id,source:source,ingredientKey:body.ingredient_key,feedName:extraction.feedName,publicationDate:extraction.publicationDate,publishedDateKind:extraction.publishedDateKind,extractedCount:extraction.values.length,stagedCount:staged.length,unchangedCount,duplicateCount,comparisonComplete:extraction.values.every((item)=>body.current_values&&Object.prototype.hasOwnProperty.call(body.current_values,item.fieldKey)),values:staged,warnings:extraction.warnings,activeDataChanged:false},{headers:cors});
  }catch(error){
   const message=error instanceof Error?error.message:"Unknown extraction error";
   await admin.from("scientific_update_runs").update({status:"failed",finished_at:new Date().toISOString(),message}).eq("id",run.id);
