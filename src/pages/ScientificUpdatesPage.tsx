@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpenCheck, Clock3, Database, ExternalLink, FileClock, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { getSupabaseClient } from '../lib/supabase';
+import { getSupabaseClient } from '../lib/supabase';\nimport { REFERENCE_INGREDIENTS } from '../data/feedFormulationData';
 
 type Source = {
   id: string; name: string; category: string; source_type: string; url: string;
@@ -29,7 +29,7 @@ export const ScientificUpdatesPage: React.FC = () => {
   const [staged, setStaged] = useState<Staged[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [authenticated, setAuthenticated] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);\n  const [extracting, setExtracting] = useState<string | null>(null);\n  const [extractionNotice, setExtractionNotice] = useState('');
 
   const load = async () => {
     if (!client) { setError('الاتصال بقاعدة البيانات السحابية غير مضبوط في هذه النسخة.'); setLoading(false); return; }
@@ -48,6 +48,25 @@ export const ScientificUpdatesPage: React.FC = () => {
     setLoading(false);
   };
   useEffect(() => { void load(); }, []);
+
+  const runFeedExtraction = async (sourceId: 'feedipedia' | 'inrae_feed_tables') => {
+    if (!client || !authenticated) { setExtractionNotice('سجّل الدخول أولًا لتشغيل الاستخراج.'); return; }
+    const ingredient = REFERENCE_INGREDIENTS.find((item) => item.id === 'yellow-maize');
+    if (!ingredient) { setExtractionNotice('لم يتم العثور على مصفوفة الذرة الصفراء الحالية للمقارنة.'); return; }
+    const profile = sourceId === 'feedipedia'
+      ? { url: 'https://feedipedia.fao.org/feeds/maize-grain?tab=nutritional-tables', region: 'North Africa and Middle-east', name: 'Maize grain – North Africa and Middle-east' }
+      : { url: 'https://www.feedtables.com/content/maize', region: 'Poultry tables', name: 'Maize – INRAE Feed Tables' };
+    setExtracting(sourceId); setExtractionNotice('');
+    const currentValues = Object.fromEntries(Object.entries(ingredient.nutrients).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])));
+    const { data, error: invokeError } = await client.functions.invoke('extract-feed-composition', {
+      body: { source_id: sourceId, ingredient_key: ingredient.id, feed_name: profile.name, region: profile.region, source_page_url: profile.url, current_values: currentValues }
+    });
+    if (invokeError) setExtractionNotice('فشل الاستخراج: ' + invokeError.message);
+    else if (data?.error) setExtractionNotice('فشل الاستخراج: ' + data.error);
+    else setExtractionNotice('تم استخراج ' + (data?.extractedCount ?? 0) + ' قيمة مرشحة. لم تتغير المصفوفة النشطة؛ راجع القيم في قائمة التحديثات المنتظرة.');
+    setExtracting(null);
+    await load();
+  };
 
   const counts = useMemo(() => ({
     enabled: sources.filter((x) => x.enabled).length,
@@ -71,6 +90,16 @@ export const ScientificUpdatesPage: React.FC = () => {
     <section className="scientific-updates-categories"><h2>أنظمة المتابعة الستة</h2><div className="scientific-updates-grid">
       {categories.map((item) => <article key={item.id}><div><h3>{item.title}</h3><span>{item.cadence}</span></div><p>{item.detail}</p><small>{sources.filter((s) => s.category === item.id).length} مصدر مسجل</small></article>)}
     </div></section>
+    <section className="scientific-updates-review">
+      <h2>استخراج فعلي لقيم الخامات</h2>
+      <p>اختبار المحولات على الذرة الصفراء أولًا. تتم مقارنة القيم المستخرجة بمصفوفة المرجع الحالية، ثم تُسجل الفروق للمراجعة فقط.</p>
+      <div className="scientific-updates-grid">
+        <article><h3>Feedipedia</h3><p>لوحة شمال أفريقيا والشرق الأوسط؛ القيم على أساس DM تتحول إلى as-fed فقط عند توفر المادة الجافة.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('feedipedia')}>{extracting === 'feedipedia' ? 'جارٍ الاستخراج...' : 'استخراج من Feedipedia'}</button></article>
+        <article><h3>INRAE-CIRAD-AFZ Feed Tables</h3><p>جدول الذرة؛ يشمل AMEn للدجاج اللاحم وSID والفوسفور المتاح فقط عندما تكون مسماة صراحةً في صفوف الدواجن.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('inrae_feed_tables')}>{extracting === 'inrae_feed_tables' ? 'جارٍ الاستخراج...' : 'استخراج من Feed Tables'}</button></article>
+      </div>
+      {!authenticated ? <p>يلزم تسجيل الدخول لتشغيل الاستخراج.</p> : null}
+      {extractionNotice ? <div className="scientific-updates-notice">{extractionNotice}</div> : null}
+    </section>
     <section className="scientific-updates-sources"><h2>سجل المصادر الخارجية</h2>
       {loading ? <p>جارٍ تحميل المصادر...</p> : sources.length === 0 ? <p>لا توجد مصادر متاحة حتى الآن.</p> :
         <div className="scientific-updates-table-wrap"><table><thead><tr><th>المصدر</th><th>النظام</th><th>المنطقة</th><th>الثقة</th><th>دورية الفحص</th><th>آخر فحص</th><th>الحالة</th></tr></thead><tbody>
