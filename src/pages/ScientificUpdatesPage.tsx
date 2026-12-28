@@ -103,12 +103,12 @@ export const ScientificUpdatesPage: React.FC = () => {
         const batch = MANUAL_FEED_TARGETS.slice(offset, offset + 3);
         const outcomes = await Promise.all(batch.map(async (target) => {
           const ingredient = REFERENCE_INGREDIENTS.find((item) => item.id === target.ingredient_key);
-          if (!ingredient) return { skipped: true, extracted: 0, staged: 0, unchanged: 0, failed: 0 };
+          if (!ingredient) return { skipped: true, extracted: 0, staged: 0, unchanged: 0, duplicates: 0, failed: 0 };
           const currentValues = Object.fromEntries(Object.entries(ingredient.nutrients).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])));
           const { data, error: invokeError } = await client.functions.invoke('extract-feed-composition', {
             body: { source_id: target.source_id, ingredient_key: target.ingredient_key, feed_name: target.feed_name, region: target.region, source_page_url: target.source_page_url, current_values: currentValues }
           });
-          if (invokeError || data?.error) return { skipped: false, extracted: 0, staged: 0, unchanged: 0, failed: 1 };
+          if (invokeError || data?.error) return { skipped: false, extracted: 0, staged: 0, unchanged: 0, duplicates: 0, failed: 1 };
           return { skipped: false, extracted: Number(data?.extractedCount ?? 0), staged: Number(data?.stagedCount ?? 0), unchanged: Number(data?.unchangedCount ?? 0), duplicates: Number(data?.duplicateCount ?? 0), failed: 0 };
         }));
         outcomes.forEach(result => { extracted += result.extracted; stagedCount += result.staged; unchanged += result.unchanged; duplicateCount += Number(result.duplicates ?? 0); failed += result.failed; if (result.skipped) skipped++; });
