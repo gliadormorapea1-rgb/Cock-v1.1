@@ -34,6 +34,10 @@ jobs:
         run: npm run test:smart-suite
       - name: Test cloud backend security
         run: npm run test:smart-cloud
+      - name: Test AI diagnosis and image analysis contracts
+        run: npm run test:ai-diagnosis && npm run test:ai-ui && npm run test:openai-vision
+      - name: Test assistant and learning studio integrations
+        run: npm run test:ai-integrations
       - name: Test feed formulation calculations and LP solver
         run: npm run test:feed-formulation
       - name: Test poultry daily needs and growth models

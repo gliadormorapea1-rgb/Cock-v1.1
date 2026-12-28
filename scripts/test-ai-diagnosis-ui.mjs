@@ -7,7 +7,7 @@ for (const token of [
   "finding.kind === 'clinical'",
   "finding.kind === 'gross'",
   'grossFindings:', 'absent:', 'rankedDifferentials', 'mixedInfection',
-  'missingObservations', 'diagnosisResult.abstain', 'PCR أو الزرع أو ELISA',
+  'missingObservations', 'diagnosisResult.abstain', 'GEMINI_API_KEY',
 ]) assert.ok(source.includes(token), 'Missing AI UI integration contract: ' + token);
 assert.ok(!source.includes('input.candidates'), 'The browser must not send a disease candidate catalog.');
 console.log('AI diagnosis UI integration checks passed.');
