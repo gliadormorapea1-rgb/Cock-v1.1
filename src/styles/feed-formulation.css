@@ -258,3 +258,21 @@
 .feed-brand-ingredients-field{grid-column:1/-1}.feed-brand-ingredients-field textarea{width:100%;min-height:62px;resize:vertical;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}.feed-brand-ingredient-list{padding:9px 12px;border-radius:8px;background:var(--surface-2);line-height:1.7}
 
 .feed-brand-directory>.feed-brand-public-products{display:grid}
+
+/* Shared Egyptian commercial-feed catalog */
+.feed-brand-sync-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0;padding:12px;border:1px solid var(--border-color,#d8dee8);border-radius:12px}
+.feed-brand-sync-actions span{font-size:12px;opacity:.78}
+.feed-brand-sync .feed-brand-entry{display:grid;gap:12px;padding:16px;margin:14px 0;border:1px solid var(--border-color,#d8dee8);border-radius:14px;background:var(--surface-secondary,rgba(127,127,127,.04))}
+.feed-brand-sync .feed-brand-entry>label,.feed-brand-sync .feed-settings-grid label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.feed-brand-sync input,.feed-brand-sync select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border-color,#cbd2dc);border-radius:9px;background:var(--surface-primary,#fff);color:inherit}
+.feed-brand-sync .feed-brand-directory>div{display:flex;flex-wrap:wrap;gap:8px}
+.feed-brand-sync .feed-brand-directory button{padding:7px 10px;border:1px solid var(--border-color,#d8dee8);border-radius:999px;background:transparent;color:inherit;cursor:pointer}
+.feed-brand-sync .feed-brand-product-row{padding:12px 0;border-top:1px solid var(--border-color,#d8dee8)}
+.feed-brand-sync .feed-brand-product-row>p{margin:7px 0;font-size:13px}
+.feed-brand-sync .feed-brand-product-row .feed-brand-values{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.feed-brand-sync .feed-brand-product-row .feed-brand-values span{padding:5px 8px;border-radius:8px;background:var(--surface-secondary,rgba(127,127,127,.07));font-size:12px}
+.feed-brand-sync .feed-brand-product-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.feed-brand-sync .feed-brand-product-head small{display:block;margin-top:4px;opacity:.72}
+.feed-brand-sync .feed-brand-summary{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.feed-brand-sync .feed-brand-entry .feed-warning{font-size:12px;line-height:1.7}
+@media(max-width:700px){.feed-brand-sync-actions{align-items:stretch}.feed-brand-sync-actions button{width:100%}.feed-brand-sync .feed-brand-product-head{align-items:flex-start}}
