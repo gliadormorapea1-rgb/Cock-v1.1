@@ -129,14 +129,14 @@ function jsonLdIngredient(product: any): string | null {
   return null;
 }
 function fallbackProduct(html: string, pageUrl: string, text: string): any | null {
-  const titleMatch = html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i) ?? html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);
+  const titleMatch = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) ?? html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const name = titleMatch ? plain(titleMatch[1]).split(/[|–—]/)[0].trim() : "";
   if (!name || name.length < 4 || name.length > 180) return null;
   const pathAndTitle = name + " " + new URL(pageUrl).pathname;
   if (!/(باد[ئىي]|نام[ىي]|ناه[ىي]|علف|أعلاف|feed|broiler|starter|grower|finisher|poultry)/i.test(pathAndTitle)) return null;
-  if (!/(بروتين|protein|طاقة|energy|كالسيوم|calcium|ج\\.?م|جنيه|EGP)/i.test(text)) return null;
-  const priceMatch = text.match(/(?:السعر|price)\\s*[:：]?\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)\\s*(?:ج\\.?م|جنيه|EGP)/i);
-  const tonUnit = /(?:ل|لكل|per|\\/)\\s*(?:طن|ton|tonne)/i.test(text.slice(Math.max(0, priceMatch?.index ?? 0), (priceMatch?.index ?? 0) + 100));
+  if (!/(بروتين|protein|طاقة|energy|كالسيوم|calcium|ج\.?م|جنيه|EGP)/i.test(text)) return null;
+  const priceMatch = text.match(/(?:السعر|price)\s*[:：]?\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:ج\.?م|جنيه|EGP)/i);
+  const tonUnit = /(?:ل|لكل|per|\/)\s*(?:طن|ton|tonne)/i.test(text.slice(Math.max(0, priceMatch?.index ?? 0), (priceMatch?.index ?? 0) + 100));
   return {
     name,
     description: text.slice(0, 16000),
