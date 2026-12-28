@@ -24,4 +24,12 @@ assert.equal(regional.values.find(x=>x.fieldKey==="cp_pct")?.value,8.8*.862,"the
 assert.equal(regional.values.find(x=>x.fieldKey==="ca_pct")?.value,.18*.862,"g/kg DM must be normalized to percent as-fed");
 const missingRegion=extractFeedComposition({source:"feedipedia",html:regionalHtml,sourceUrl:"https://feedipedia.fao.org/feeds/maize-grain",region:"Mars"});
 assert.equal(missingRegion.values.length,0,"unknown regional panel must fail closed rather than mixing regional averages");
-console.log("Feed source extraction adapter tests passed.");
+
+const forageHtml=`<html><head><title>Maize silage | Feedipedia</title></head><body><h2>Maize silage, dry matter 25-30%</h2><table><tr><td>Dry matter</td><td>% as fed</td><td>28.2</td></tr><tr><td>Crude protein</td><td>% DM</td><td>7.2</td></tr><tr><td>ADF</td><td>% DM</td><td>24.6</td></tr><tr><td>NDF</td><td>% DM</td><td>46.1</td></tr><tr><td>Ash</td><td>% DM</td><td>3.9</td></tr></table><h2>Maize silage, dry matter 30-35%</h2><table><tr><td>Dry matter</td><td>% as fed</td><td>32.5</td></tr><tr><td>Crude protein</td><td>% DM</td><td>6.9</td></tr><tr><td>ADF</td><td>% DM</td><td>23.3</td></tr><tr><td>NDF</td><td>% DM</td><td>44.3</td></tr></table></body></html>`;
+const forage=extractFeedComposition({source:"feedipedia",html:forageHtml,sourceUrl:"https://feedipedia.fao.org/feeds/maize-silage?tab=nutritional-tables",region:"Maize silage, dry matter 30-35%"});
+assert.equal(forage.values.find(x=>x.fieldKey==="dm_pct")?.value,32.5);
+assert.ok(Math.abs((forage.values.find(x=>x.fieldKey==="cp_pct")?.value??0)-6.9*.325)<1e-9,"silage CP must be converted from DM to as-fed using the selected silage DM");
+assert.ok(Math.abs((forage.values.find(x=>x.fieldKey==="adf_pct")?.value??0)-23.3*.325)<1e-9);
+assert.ok(Math.abs((forage.values.find(x=>x.fieldKey==="ndf_pct")?.value??0)-44.3*.325)<1e-9);
+assert.equal(forage.values.find(x=>x.fieldKey==="cp_pct")?.basis,"dry_matter");
+\nconsole.log("Feed source extraction adapter tests passed.");
