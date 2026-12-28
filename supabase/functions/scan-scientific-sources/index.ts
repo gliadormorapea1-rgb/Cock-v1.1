@@ -35,7 +35,7 @@ Deno.serve(async (request: Request) => {
 
   const bearer = request.headers.get("Authorization") ?? "";
   const accessToken = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   if (!accessToken || !anonKey) return Response.json({ error: "Sign-in is required for manual refresh." }, { status: 401, headers: cors });
   const authClient = createClient(url, anonKey, { global: { headers: { Authorization: "Bearer " + accessToken } }, auth: { persistSession: false } });
   const { data: authData, error: authError } = await authClient.auth.getUser();
