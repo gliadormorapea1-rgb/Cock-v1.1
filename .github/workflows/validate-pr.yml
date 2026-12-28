@@ -29,6 +29,8 @@ jobs:
       - name: Test assistant and learning studio integrations
         run: npm run test:ai-integrations
       - run: npm run test:feed-formulation
+      - name: Test Feedipedia and INRAE Feed Tables extraction adapters
+        run: npm run test:feed-source-extractor
       - run: npm run test:livestock
       - run: npm run typecheck
       - run: npm run build
