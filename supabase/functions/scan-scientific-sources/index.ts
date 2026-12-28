@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 type Source = {
   id: string; name: string; category: string; url: string; cadence_hours: number;
   etag: string | null; last_modified: string | null; content_fingerprint: string | null;
-  last_checked_at: string | null;
+  last_checked_at: string | null; last_error: string | null;
 };
 
 const cors = {
@@ -11,9 +11,15 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-scan-token",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+const REQUEST_TIMEOUT_MS = 20000;
+const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
+const CONCURRENCY = 4;
 
 async function fingerprint(response: Response): Promise<string> {
+  const declaredLength = Number(response.headers.get("content-length") ?? 0);
+  if (declaredLength > MAX_SOURCE_BYTES) throw new Error("Source document exceeds the 20 MB scan limit.");
   const body = await response.arrayBuffer();
+  if (body.byteLength > MAX_SOURCE_BYTES) throw new Error("Source document exceeds the 20 MB scan limit.");
   const digest = await crypto.subtle.digest("SHA-256", body);
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -28,26 +34,28 @@ Deno.serve(async (request: Request) => {
   const admin = createClient(url, key, { auth: { persistSession: false } });
 
   const suppliedToken = request.headers.get("x-scan-token");
-  const { data: guard, error: guardError } = await admin.from("scientific_source_scan_guard").select("scan_token").eq("id", true).maybeSingle();
+  const { data: guard, error: guardError } = await admin.from("scientific_source_scan_guard")
+    .select("scan_token").eq("id", true).maybeSingle();
   if (guardError || !guard) return Response.json({ error: "Scientific scan guard is not configured." }, { status: 503, headers: cors });
   if (!suppliedToken || suppliedToken !== guard.scan_token) {
     return Response.json({ error: "Unauthorized scheduled scan." }, { status: 401, headers: cors });
   }
+
   const attemptAt = new Date().toISOString();
-  const { error: attemptError } = await admin.from("scientific_source_scan_guard").update({ last_attempt_at: attemptAt }).eq("id", true);
+  const { error: attemptError } = await admin.from("scientific_source_scan_guard")
+    .update({ last_attempt_at: attemptAt }).eq("id", true);
   if (attemptError) return Response.json({ error: attemptError.message }, { status: 500, headers: cors });
+
   const { data: sources, error } = await admin.from("scientific_data_sources")
-    .select("id,name,category,url,cadence_hours,etag,last_modified,content_fingerprint,last_checked_at")
+    .select("id,name,category,url,cadence_hours,etag,last_modified,content_fingerprint,last_checked_at,last_error")
     .eq("enabled", true).limit(100);
   if (error) return Response.json({ error: error.message }, { status: 500, headers: cors });
 
-  const now = Date.now();
-  const results: Array<{ source: string; status: string; message?: string }> = [];
-  for (const source of (sources ?? []) as Source[]) {
-    if (source.last_checked_at && now - new Date(source.last_checked_at).getTime() < source.cadence_hours * 3600000) {
-      results.push({ source: source.id, status: "not_due" });
-      continue;
+  const scanOne = async (source: Source): Promise<{ source: string; status: string; message?: string }> => {
+    if (source.last_checked_at && !source.last_error && Date.now() - new Date(source.last_checked_at).getTime() < source.cadence_hours * 3600000) {
+      return { source: source.id, status: "not_due" };
     }
+
     const startedAt = new Date().toISOString();
     let runId: string | null = null;
     try {
@@ -56,32 +64,43 @@ Deno.serve(async (request: Request) => {
       if (runError) throw runError;
       runId = run.id;
 
-      const headers = new Headers({ "User-Agent": "CockScientificSourceMonitor/1.0", "Accept": "text/html,application/pdf,application/rss+xml,application/xml;q=0.9,*/*;q=0.8" });
+      const headers = new Headers({
+        "User-Agent": "CockScientificSourceMonitor/1.0",
+        "Accept": "text/html,application/pdf,application/rss+xml,application/xml;q=0.9,*/*;q=0.8",
+      });
       if (source.etag) headers.set("If-None-Match", source.etag);
       if (source.last_modified) headers.set("If-Modified-Since", source.last_modified);
-      const response = await fetch(source.url, { headers, redirect: "follow", signal: AbortSignal.timeout(25000) });
+      const response = await fetch(source.url, {
+        headers, redirect: "follow", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
       const checkedAt = new Date().toISOString();
 
       if (response.status === 304) {
-        await admin.from("scientific_data_sources").update({ last_checked_at: checkedAt, last_http_status: 304, last_error: null }).eq("id", source.id);
-        await admin.from("scientific_update_runs").update({ status: "unchanged", finished_at: checkedAt, http_status: 304, message: "HTTP validators report no change." }).eq("id", runId);
-        results.push({ source: source.id, status: "unchanged" });
-        continue;
+        const { error: sourceError } = await admin.from("scientific_data_sources")
+          .update({ last_checked_at: checkedAt, last_http_status: 304, last_error: null }).eq("id", source.id);
+        if (sourceError) throw sourceError;
+        const { error: runUpdateError } = await admin.from("scientific_update_runs")
+          .update({ status: "unchanged", finished_at: checkedAt, http_status: 304, message: "HTTP validators report no change." }).eq("id", runId);
+        if (runUpdateError) throw runUpdateError;
+        return { source: source.id, status: "unchanged" };
       }
       if (!response.ok) throw new Error("HTTP " + response.status);
+
       const nextFingerprint = await fingerprint(response.clone());
       const changed = Boolean(source.content_fingerprint && source.content_fingerprint !== nextFingerprint);
       const etag = response.headers.get("etag");
       const lastModified = response.headers.get("last-modified");
-      await admin.from("scientific_data_sources").update({
+      const { error: sourceError } = await admin.from("scientific_data_sources").update({
         last_checked_at: checkedAt, last_http_status: response.status, etag: etag ?? source.etag,
         last_modified: lastModified ?? source.last_modified, content_fingerprint: nextFingerprint,
         last_changed_at: changed ? checkedAt : undefined, last_error: null,
       }).eq("id", source.id);
+      if (sourceError) throw sourceError;
 
       if (changed) {
-        await admin.from("scientific_staged_updates").insert({
-          source_id: source.id, run_id: runId, entity_type: source.category === "ingredients" ? "ingredient" :
+        const { error: stagedError } = await admin.from("scientific_staged_updates").insert({
+          source_id: source.id, run_id: runId,
+          entity_type: source.category === "ingredients" ? "ingredient" :
             source.category === "requirements" ? "requirement_profile" : source.category === "prices" ? "market_price" :
             source.category === "premix_medicines" ? "premix" : source.category === "diseases" ? "disease" : "growth_guide",
           entity_key: null, field_key: null, old_value: null, proposed_value: null,
@@ -89,21 +108,33 @@ Deno.serve(async (request: Request) => {
           review_status: "pending",
           review_note: "تم رصد تغير في محتوى المصدر. يلزم استخراج التغييرات العلمية والتحقق منها قبل تعديل بيانات Cock.",
         });
+        if (stagedError) throw stagedError;
       }
-      await admin.from("scientific_update_runs").update({
+
+      const { error: runUpdateError } = await admin.from("scientific_update_runs").update({
         status: changed ? "change_detected" : "unchanged", finished_at: checkedAt,
         http_status: response.status, fingerprint: nextFingerprint,
         message: changed ? "Content changed; staged for human review. No production data was modified." : "No content change detected.",
       }).eq("id", runId);
-      results.push({ source: source.id, status: changed ? "change_detected" : "unchanged" });
+      if (runUpdateError) throw runUpdateError;
+      return { source: source.id, status: changed ? "change_detected" : "unchanged" };
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Unknown source monitor error";
       const checkedAt = new Date().toISOString();
       await admin.from("scientific_data_sources").update({ last_checked_at: checkedAt, last_error: message }).eq("id", source.id);
-      if (runId) await admin.from("scientific_update_runs").update({ status: "failed", finished_at: checkedAt, message }).eq("id", runId);
-      results.push({ source: source.id, status: "failed", message });
+      if (runId) await admin.from("scientific_update_runs")
+        .update({ status: "failed", finished_at: checkedAt, message }).eq("id", runId);
+      return { source: source.id, status: "failed", message };
     }
+  };
+
+  const sourceList = (sources ?? []) as Source[];
+  const results: Array<{ source: string; status: string; message?: string }> = [];
+  for (let index = 0; index < sourceList.length; index += CONCURRENCY) {
+    const batch = sourceList.slice(index, index + CONCURRENCY);
+    results.push(...await Promise.all(batch.map(scanOne)));
   }
+
   if (results.every((item) => item.status !== "failed")) {
     await admin.from("scientific_source_scan_guard")
       .update({ last_success_at: new Date().toISOString() }).eq("id", true);
