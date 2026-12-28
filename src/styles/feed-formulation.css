@@ -254,3 +254,5 @@
 .feed-brand-best{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);margin:10px 0 16px;line-height:1.7}
 
 .feed-brand-directory h4{font-size:.9rem;margin:14px 0 8px}.feed-brand-public-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.feed-brand-public-products button{display:grid;gap:5px;text-align:right;border:1px solid var(--border);border-radius:9px;padding:10px;background:var(--surface);color:var(--text);cursor:pointer}.feed-brand-public-products span{font-size:.84rem}.feed-brand-public-products small{font-size:.75rem;color:var(--text-muted)}
+
+.feed-brand-ingredients-field{grid-column:1/-1}.feed-brand-ingredients-field textarea{width:100%;min-height:62px;resize:vertical;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}.feed-brand-ingredient-list{padding:9px 12px;border-radius:8px;background:var(--surface-2);line-height:1.7}
