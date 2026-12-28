@@ -90,7 +90,7 @@ function parseRow(cells:string[],source:FeedSource,dmFraction:number|null):Extra
 export function extractFeedComposition(input:{source:FeedSource;html:string;sourceUrl:string;headers?:Headers;feedName?:string;extractedAt?:string;region?:string}):FeedExtraction{
  const {source,sourceUrl}=input;let html=input.html;const warnings:string[]=[];
  if(source==="feedipedia"){
-  const headings=[...html.matchAll(/<h2\\b[^>]*>([\\s\\S]*?)<\\/h2>/gi)];
+  const headings=[...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)];
   const wanted=(input.region??"North Africa and Middle-east").toLowerCase();
   const selected=headings.find((h)=>decode(h[1]).toLowerCase().includes(wanted));
   if(headings.length){
@@ -101,7 +101,7 @@ export function extractFeedComposition(input:{source:FeedSource;html:string;sour
  const rows=extractRows(html);
  if(source==="feedipedia"&&!rows.length){
   const flat=decode(html);
-  const re=/(\\d+(?:\\.\\d+)?)\\s+(Dry matter|Crude protein|Crude fibre|Crude fiber|Ether extract|Ash|Calcium|Phosphorus|Sodium|Potassium|Magnesium)\\s+(% as fed|% DM|g\\/kg DM|g\\/kg|mg\\/kg)/gi;
+  const re=/(\d+(?:\.\d+)?)\s+(Dry matter|Crude protein|Crude fibre|Crude fiber|Ether extract|Ash|Calcium|Phosphorus|Sodium|Potassium|Magnesium)\s+(% as fed|% DM|g\/kg DM|g\/kg|mg\/kg)/gi;
   let m:RegExpExecArray|null;while((m=re.exec(flat))!==null)rows.push([m[2],m[3],m[1],"","","",""]);
  }
  const title=decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]??"");
