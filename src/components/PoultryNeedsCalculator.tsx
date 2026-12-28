@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Calculator, ChevronDown, ChevronUp, Info, ArrowRight, Activity, Egg, Scale } from 'lucide-react';
+import { BookOpen, Calculator, ChevronDown, ChevronUp, Info, ArrowRight, Activity, Scale } from 'lucide-react';
 import { REQUIREMENT_PROFILES, SOURCE_REFERENCES } from '../data/feedFormulationData';
 import { getPhaseAgeBounds } from '../data/feedConsumptionData';
 import {
@@ -262,6 +262,7 @@ export const PoultryNeedsCalculator: React.FC<Props> = ({ onApplyOfficialPhase }
             <input style={inputStyle} type="number" min="1" max="100" step="any" value={growthEfficiencyPct} onChange={(event) => setGrowthEfficiencyPct(event.target.value)} />
           </label>
         </div>
+        <p className="feed-reference-note">مراجعة الأمثلة الحسابية: عند زيادة 20 g تكون طاقة النمو 33 kcal/day. وعند زيادة 8 g مع بروتين 18% ودهون 15% وكفاءة 60% يكون الناتج 27.6 kcal/day، وليس 26.4؛ لأن الطاقة المحتجزة = 16.56 kcal ثم 16.56 ÷ 0.60 = 27.6.</p>
         <div className="feed-needs-result-grid">
           <article className="feed-needs-result"><span>معدل النمو المستخدم</span><strong>{fmt(selectedGain)} g/day</strong><small>{gainBasis === 'actual' ? 'زيادة فعلية مسجلة' : 'زيادة مستهدفة محسوبة'}</small></article>
           <article className="feed-needs-result"><span>بروتين مترسب</span><strong>{fmt(growthEnergy?.proteinDepositedGDay)} g/day</strong><small>الزيادة اليومية × نسبة البروتين</small></article>
