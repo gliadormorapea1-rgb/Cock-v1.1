@@ -1,14 +1,23 @@
-import React,{useEffect,useMemo,useState} from 'react';
+import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import type {FormulaAnalysis} from '../utils/feedFormulationEngine';
 import type {Requirement,NutrientKey} from '../data/feedFormulationData';
+import {getSupabaseClient} from '../lib/supabase';
 
-type BrandProduct={id:string;company:string;product:string;phase:string;price:number;priceDate:string;source:string;ingredientsText:string;values:Partial<Record<NutrientKey,number>>};
-const STORAGE_KEY='cock-egyptian-feed-brand-products-v1';
-const BRAND_SOURCES=[
- {name:'أعلاف الوادي – Wadi Group',url:'https://www.wadigroup.com/'},
+type Company={id:string;name:string;official_url:string|null};
+type Product={
+ id:string;company_id:string;company_name:string;product_name:string;phase:string;species:string;
+ guaranteed_values:Partial<Record<NutrientKey,number>>;declared_ingredients:string|null;source_url:string;
+ verification_status:string;price_egp_ton:number|null;price_egp_kg:number|null;seller_name:string|null;
+ price_governorate:string|null;price_source_type:string|null;price_source_url:string|null;
+ price_published_at:string|null;price_observed_at:string|null;price_confidence:number|null;
+};
+type Scan={id:string;company_id:string;status:string;pages_scanned:number;products_found:number;prices_found:number;message:string|null;started_at:string};
+const PHASES=[{value:'starter',label:'بادئ'},{value:'grower',label:'نامي'},{value:'finisher',label:'ناهي'},{value:'layer',label:'بياض'}];
+const KNOWN_COMPANIES=[
+ {name:'دلتا مصر للأعلاف',url:'https://deltamasrgroup.com/ar/home-ar/'},
  {name:'الدقهلية للدواجن',url:'https://dakahliapoultry.com/ar'},
  {name:'Five Star Feed Mills',url:'https://www.fivestar.com.eg/feeds/products.php'},
- {name:'دلتا مصر للأعلاف',url:'https://deltamasrgroup.com/ar/home-ar/'},
+ {name:'أعلاف الوادي – Wadi Group',url:'https://www.wadigroup.com/'},
  {name:'مجموعة سامي عايد',url:'https://samyayedgroup.com/'},
  {name:'القائد للأعلاف',url:'https://alqaed.net/whoWe'},
  {name:'الإيمان للأعلاف',url:'https://alemanfoundation.com/about'},
@@ -16,102 +25,164 @@ const BRAND_SOURCES=[
  {name:'العادل للأعلاف',url:'https://aladel-feed.com/'},
  {name:'الدكتور سيد زكريا للأعلاف',url:'https://www.doctorsayedzakaria.com/ar/من-نحن/'},
 ];
-const fields:{key:NutrientKey;label:string;unit:string}[]=[
- {key:'amen_kcal_kg',label:'AMEn',unit:'kcal/kg'},
- {key:'me_kcal_kg',label:'ME',unit:'kcal/kg'},
- {key:'cp_pct',label:'بروتين خام',unit:'%'},
- {key:'total_lysine_pct',label:'لايسين كلي',unit:'%'},
- {key:'total_methionine_pct',label:'ميثيونين كلي',unit:'%'},
- {key:'total_methionine_cystine_pct',label:'ميثيونين + سيستين كلي',unit:'%'},
- {key:'total_threonine_pct',label:'ثريونين كلي',unit:'%'},
- {key:'sid_lysine_pct',label:'لايسين SID',unit:'%'},
- {key:'digestible_lysine_pct',label:'لايسين مهضوم',unit:'%'},
- {key:'sid_methionine_cystine_pct',label:'ميثيونين + سيستين SID',unit:'%'},
- {key:'digestible_methionine_cystine_pct',label:'ميثيونين + سيستين مهضوم',unit:'%'},
- {key:'digestible_methionine_pct',label:'ميثيونين مهضوم',unit:'%'},
- {key:'sid_threonine_pct',label:'ثريونين SID',unit:'%'},
- {key:'digestible_threonine_pct',label:'ثريونين مهضوم',unit:'%'},
- {key:'digestible_valine_pct',label:'فالين مهضوم',unit:'%'},
- {key:'digestible_isoleucine_pct',label:'أيزوليوسين مهضوم',unit:'%'},
- {key:'digestible_arginine_pct',label:'أرجينين مهضوم',unit:'%'},
- {key:'digestible_tryptophan_pct',label:'تريبتوفان مهضوم',unit:'%'},
- {key:'digestible_leucine_pct',label:'ليوسين مهضوم',unit:'%'},
- {key:'ca_pct',label:'كالسيوم',unit:'%'},
- {key:'p_available_pct',label:'فوسفور متاح',unit:'%'},
- {key:'na_pct',label:'صوديوم',unit:'%'},
- {key:'cf_pct',label:'ألياف خام',unit:'%'},
- {key:'ee_pct',label:'دهن خام',unit:'%'},
- {key:'ash_pct',label:'رماد',unit:'%'},
- {key:'dm_pct',label:'مادة جافة',unit:'%'},
-];
-const blankValues=()=>Object.fromEntries(fields.map(x=>[x.key,''])) as Record<NutrientKey,string>;
-const PUBLIC_PRODUCTS=[
- {company:'دلتا مصر للأعلاف – Delta Pro',product:'بادي دلتا برو',phase:'بادئ',cp:23,source:'https://deltamasrgroup.com/ar/home-ar/'},
- {company:'دلتا مصر للأعلاف – Delta Pro',product:'نامي دلتا برو',phase:'نامي',cp:21,source:'https://deltamasrgroup.com/ar/home-ar/'},
- {company:'دلتا مصر للأعلاف – Delta Pro',product:'ناهي دلتا برو',phase:'ناهي',cp:19,source:'https://deltamasrgroup.com/ar/home-ar/'},
- {company:'الدقهلية للدواجن',product:'بادئ سوبر محبب',phase:'بادئ',cp:24,source:'https://dakahliapoultry.com/ar'},
-];
-const phaseKey=(value:string)=>/starter|باد[ئىي]/i.test(value)?'starter':/grower|نام[ىي]/i.test(value)?'grower':/finisher|ناهي/i.test(value)?'finisher':value.toLowerCase();
-export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requirements:Requirement[];phaseLabel:string;formulaName:string;onOptimize:()=>void}> = ({analysis,requirements,phaseLabel,formulaName,onOptimize})=>{
- const [products,setProducts]=useState<BrandProduct[]>([]);
- const [company,setCompany]=useState('');
- const [product,setProduct]=useState('');
- const [phase,setPhase]=useState(phaseLabel);
- const [price,setPrice]=useState('');
- const [priceDate,setPriceDate]=useState(new Date().toISOString().slice(0,10));
- const [source,setSource]=useState('');
- const [ingredientsText,setIngredientsText]=useState('');
- const [values,setValues]=useState<Record<NutrientKey,string>>(blankValues);
- const [showForm,setShowForm]=useState(false);
- useEffect(()=>{try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setProducts(parsed);}}catch{}},[]);
- useEffect(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(products));}catch{}},[products]);
- const currentDeficits=useMemo(()=>requirements.filter(r=>r.kind==='minimum'||r.kind==='range').map(r=>{const actual=analysis.nutrients[r.key]?.value??null;const short=actual===null?null:r.value-actual;const high=actual!==null&&r.max!==undefined?actual-r.max:null;return {...r,actual,short,high,status:actual===null?'missing':short!==null&&short>0.0001?'low':high!==null&&high>0.0001?'high':'ok'};}),[requirements,analysis]);
- const requiredForPhase=requirements.filter(r=>r.kind==='minimum'||r.kind==='range');
- const bestValueProduct=products.filter(p=>phaseKey(p.phase)===phaseKey(phaseLabel)&&requiredForPhase.every(r=>{const v=p.values[r.key];return v!==undefined&&v>=r.value-0.0001&&(r.max===undefined||v<=r.max+0.0001);})).sort((a,b)=>a.price-b.price)[0]??null;
- const add=()=>{
-  const p=Number(price);if(!company.trim()||!product.trim()||!Number.isFinite(p)||p<=0||!source.trim()){return;}
-  const numeric:Partial<Record<NutrientKey,number>>={};
-  fields.forEach(f=>{const raw=values[f.key];if(raw!==''&&Number.isFinite(Number(raw)))numeric[f.key]=Number(raw);});
-  setProducts(old=>[{id:globalThis.crypto?.randomUUID?.()||String(Date.now()),company:company.trim(),product:product.trim(),phase,price:p,priceDate,source:source.trim(),ingredientsText:ingredientsText.trim(),values:numeric},...old]);
-  setCompany('');setProduct('');setPrice('');setSource('');setIngredientsText('');setValues(blankValues());setShowForm(false);
+const phaseLabel=(phase:string)=>PHASES.find(x=>x.value===phase)?.label||'مرحلة غير محددة';
+const toPhase=(phase:string)=>/starter|باد[ئىي]/i.test(phase)?'starter':/grower|نام[ىي]/i.test(phase)?'grower':/finisher|ناه[ىي]/i.test(phase)?'finisher':/layer|بياض/i.test(phase)?'layer':'unknown';
+const money=(value:number|null|undefined)=>value==null?'غير متاح':value.toLocaleString('en',{maximumFractionDigits:2})+' ج.م';
+const FRESH_DAYS=14;
+
+export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requirements:Requirement[];phaseLabel:string;formulaName:string;onOptimize:()=>void}> = ({analysis,requirements,phaseLabel:currentPhase,formulaName,onOptimize})=>{
+ const [companies,setCompanies]=useState<Company[]>([]);
+ const [products,setProducts]=useState<Product[]>([]);
+ const [scans,setScans]=useState<Scan[]>([]);
+ const [companyName,setCompanyName]=useState('');
+ const [officialUrl,setOfficialUrl]=useState('');
+ const [sourceUrl,setSourceUrl]=useState('');
+ const [sourceType,setSourceType]=useState<'manufacturer'|'distributor'|'marketplace'|'other'>('manufacturer');
+ const [sourceName,setSourceName]=useState('');
+ const [governorate,setGovernorate]=useState('الفيوم');
+ const [selectedCompany,setSelectedCompany]=useState('');
+ const [formMode,setFormMode]=useState<'company'|'source'>('company');
+ const [loading,setLoading]=useState(false);
+ const [refreshing,setRefreshing]=useState(false);
+ const [message,setMessage]=useState('');
+ const [error,setError]=useState('');
+ const [signedIn,setSignedIn]=useState(false);
+ const [lastLoaded,setLastLoaded]=useState<string|null>(null);
+ const client=getSupabaseClient();
+
+ const load=useCallback(async()=>{
+  if(!client){setError('اتصال Supabase غير مهيأ في هذه النسخة.');return;}
+  const [c,p,s,auth]=await Promise.all([
+   client.from('feed_companies').select('id,name,official_url').order('name'),
+   client.from('feed_company_products_with_latest_price').select('*').order('company_name').order('product_name'),
+   client.from('feed_company_scan_runs').select('id,company_id,status,pages_scanned,products_found,prices_found,message,started_at').order('started_at',{ascending:false}).limit(15),
+   client.auth.getUser(),
+  ]);
+  if(c.error||p.error){setError(c.error?.message||p.error?.message||'تعذر تحميل كتالوج الشركات.');return;}
+  setCompanies((c.data||[]) as Company[]);setProducts((p.data||[]) as Product[]);
+  setScans((s.data||[]) as Scan[]);setSignedIn(Boolean(auth.data.user));
+  setLastLoaded(new Date().toISOString());setError('');
+ },[client]);
+
+ useEffect(()=>{void load();},[load]);
+
+ const submitScan=async()=>{
+  if(!client)return;
+  setLoading(true);setError('');setMessage('');
+  try{
+   const body=formMode==='company'
+    ?{mode:'register_company',companyName,officialUrl:officialUrl||sourceUrl,sourceUrl:sourceUrl||officialUrl,sourceType,sourceName:sourceName||companyName,governorate}
+    :{mode:'add_source',companyId:selectedCompany,sourceUrl,sourceType,sourceName:sourceName||'مصدر أسعار/منتجات',governorate};
+   const {data,error:invokeError}=await client.functions.invoke('scan-company-feed-catalog',{body});
+   if(invokeError)throw invokeError;
+   if(data?.error)throw new Error(data.error);
+   setMessage(data?.message||'اكتمل فحص المصدر.');
+   if(formMode==='company'){setCompanyName('');setOfficialUrl('');}
+   setSourceUrl('');setSourceName('');
+   await load();
+  }catch(e){setError(e instanceof Error?e.message:'فشل فحص المصدر.');}
+  finally{setLoading(false);}
  };
- const remove=(id:string)=>setProducts(old=>old.filter(x=>x.id!==id));
- return <section className="feed-panel feed-brand-compare">
-  <div className="feed-panel-heading"><div><h2>مقارنة عليقتك بالأعلاف التجارية المصرية</h2><p>أدخل بيانات بطاقة العلف أو شهادة التحليل وسعر الطن لنفس المرحلة؛ المقارنة لا تفترض تركيبات أو أسعارًا غير موثقة.</p></div><button className="feed-secondary-btn" onClick={()=>setShowForm(x=>!x)}>{showForm?'إغلاق':'إضافة منتج شركة'}</button></div>
-  <div className="feed-brand-summary"><div><span>عليقتك الحالية</span><strong>{analysis.costPerKg===null?'التكلفة غير مكتملة':analysis.costPerKg.toFixed(2)+' ج.م/كجم'}</strong><small>{formulaName} · {phaseLabel}</small></div><div><span>نقاط النقص أو عدم اكتمال البيانات</span><strong>{currentDeficits.filter(x=>x.status!=='ok').length}</strong><small>من {currentDeficits.length} قيدًا غذائيًا</small></div><div><span>منتجات شركات مسجلة</span><strong>{products.length}</strong><small>بيانات مدخلة يدويًا وموثقة بالمصدر</small></div></div>
-  <div className="feed-brand-best"><strong>أفضل قيمة بين المنتجات المسجلة المطابقة لكل الاحتياجات:</strong> {bestValueProduct?bestValueProduct.company+' — '+bestValueProduct.product+' · '+bestValueProduct.price.toLocaleString('en')+' ج.م/طن':'لا يمكن تحديد فائز بعد؛ أضف بيانات كاملة لمنتج من نفس المرحلة، ولن نعتبر البيانات الناقصة مطابقة.'}</div>
-  {showForm?<div className="feed-brand-entry">
+
+ const refreshCompany=async(company:Company)=>{
+  if(!client)return;
+  setRefreshing(true);setError('');setMessage('');
+  try{
+   const sources=await client.from('feed_company_sources').select('id,source_url,source_type,source_name,governorate').eq('company_id',company.id).eq('enabled',true);
+   if(sources.error)throw sources.error;
+   if(!sources.data?.length)throw new Error('لا يوجد مصدر مسجل لهذه الشركة.');
+   const results=[];
+   for(const source of sources.data){
+    const {data,error:invokeError}=await client.functions.invoke('scan-company-feed-catalog',{body:{mode:'add_source',companyId:company.id,sourceUrl:source.source_url,sourceType:source.source_type,sourceName:source.source_name,governorate:source.governorate}});
+    if(invokeError)throw invokeError;
+    if(data?.error)throw new Error(data.error);
+    results.push(data?.message||'تم الفحص');
+   }
+   setMessage(results.join(' '));await load();
+  }catch(e){setError(e instanceof Error?e.message:'فشل تحديث الشركة.');}
+  finally{setRefreshing(false);}
+ };
+
+ const activeRequirements=useMemo(()=>requirements.filter(r=>r.kind==='minimum'||r.kind==='range'),[requirements]);
+ const formulaGaps=useMemo(()=>activeRequirements.map(r=>{
+  const actual=analysis.nutrients[r.key]?.value??null;
+  const missing=actual===null;
+  const low=actual!==null&&actual<r.value-0.0001;
+  const high=actual!==null&&r.max!==undefined&&actual>r.max+0.0001;
+  return {key:r.key,label:r.label,unit:r.unit,target:r.value,max:r.max,actual,status:missing?'missing':low?'low':high?'high':'ok',missingIngredients:analysis.nutrients[r.key]?.missingIngredients||[]};
+ }),[activeRequirements,analysis]);
+ const formulaCost=analysis.costPerKg;
+ const candidates=useMemo(()=>products.map(p=>{
+  const correctPhase=toPhase(p.phase)===toPhase(currentPhase);
+  const values=p.guaranteed_values||{};
+  const missing=activeRequirements.filter(r=>values[r.key]===undefined||values[r.key]===null);
+  const failed=activeRequirements.filter(r=>{const v=values[r.key];return v!==undefined&&v!==null&&(v<r.value-0.0001||(r.max!==undefined&&v>r.max+0.0001));});
+  const priceDate=p.price_observed_at||p.price_published_at;
+  const ageDays=priceDate?(Date.now()-new Date(priceDate).getTime())/86400000:Infinity;
+  const fresh=ageDays<=FRESH_DAYS;
+  const priceKnown=p.price_egp_kg!==null&&p.price_egp_kg!==undefined;
+  const meets=missing.length===0&&failed.length===0;
+  return {...p,correctPhase,missing,failed,meets,fresh,ageDays,priceKnown,comparable:correctPhase&&meets&&fresh&&priceKnown};
+ }),[products,activeRequirements,currentPhase]);
+ const eligible=candidates.filter(p=>p.comparable).sort((a,b)=>(a.price_egp_kg||Infinity)-(b.price_egp_kg||Infinity));
+ const selectedBest=eligible[0];
+ const totalMissing=products.filter(p=>toPhase(p.phase)===toPhase(currentPhase)).length;
+ const recentScan=scans[0];
+
+ return <section className="feed-panel feed-brand-compare feed-brand-sync">
+  <div className="feed-panel-heading"><div><h2>مقارنة العليقة بشركات الأعلاف المصرية</h2><p>كتالوج مركزي على Supabase: يكتشف المنتجات والضمانات والأسعار المنشورة من مواقع الشركات والموزعين، ثم يحدث المقارنة تلقائيًا بعد كل فحص ناجح.</p></div><button className="feed-secondary-btn" onClick={()=>void load()} disabled={loading||refreshing}>تحديث عرض البيانات</button></div>
+  <div className="feed-brand-summary">
+   <div><span>تكلفة عليقتك</span><strong>{formulaCost===null?'غير مكتملة':money(formulaCost)+'/كجم'}</strong><small>{formulaName} · {currentPhase}</small></div>
+   <div><span>شركات مسجلة</span><strong>{companies.length}</strong><small>قاعدة مشتركة على Supabase</small></div>
+   <div><span>منتجات مكتشفة</span><strong>{products.length}</strong><small>من صفحات ومصادر المنتجات</small></div>
+   <div><span>مطابقة قابلة للمقارنة</span><strong>{eligible.length}</strong><small>بيانات غذائية مكتملة وسعر حديث</small></div>
+  </div>
+  {selectedBest?<div className="feed-brand-best"><strong>أقل سعر لمنتج مطابق غذائيًا وحديث السعر في مرحلة {currentPhase}:</strong> {selectedBest.company_name} — {selectedBest.product_name} · {money(selectedBest.price_egp_kg)}/كجم. {selectedBest.price_governorate||'المحافظة غير محددة'}.</div>:<div className="feed-source-notice"><strong>لا توجد مقارنة مكتملة حتى الآن</strong><p>لا نعلن منتجًا أفضل قيمة إلا عند اكتمال كل قيود المرحلة ووجود سعر حديث موثق. السعر غير المنشور أو غير واضح الوحدة يظل «غير متاح» بدل تخمينه.</p></div>}
+  <div className="feed-brand-sync-actions">
+   <button className="feed-secondary-btn" onClick={()=>{setFormMode('company');setMessage('');setError('');}} type="button">إضافة شركة وموقعها</button>
+   <button className="feed-secondary-btn" onClick={()=>{setFormMode('source');setMessage('');setError('');}} type="button" disabled={!companies.length}>إضافة مصدر أسعار لشركة</button>
+   <span>{signedIn?'الحساب متصل ويمكنك تسجيل مصدر جديد.':'يجب تسجيل الدخول لإضافة الشركات وتشغيل الفحص؛ عرض الكتالوج متاح للقراءة.'}</span>
+  </div>
+  <div className="feed-brand-entry">
+   <h3>{formMode==='company'?'تسجيل شركة جديدة وفحص موقعها تلقائيًا':'ربط مصدر إضافي لأسعار أو منتجات شركة مسجلة'}</h3>
+   {formMode==='company'?<label>اسم الشركة<input list="cock-feed-companies" value={companyName} onChange={e=>setCompanyName(e.target.value)} placeholder="مثال: شركة أعلاف مصرية"/><datalist id="cock-feed-companies">{KNOWN_COMPANIES.map(c=><option key={c.name} value={c.name}/>)}</datalist></label>:<label>الشركة<select value={selectedCompany} onChange={e=>setSelectedCompany(e.target.value)}><option value="">اختر الشركة</option>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
    <div className="feed-settings-grid">
-    <label>اسم الشركة<input list="egypt-feed-brand-options" value={company} onChange={e=>setCompany(e.target.value)} placeholder="اختر أو اكتب اسم الشركة"/><datalist id="egypt-feed-brand-options">{BRAND_SOURCES.map(b=><option key={b.name} value={b.name}/>)}</datalist></label>
-    <label>اسم المنتج / الكود<input value={product} onChange={e=>setProduct(e.target.value)} placeholder="مثال: بادئ 23%"/></label>
-    <label>المرحلة<select value={phase} onChange={e=>setPhase(e.target.value)}><option>{phaseLabel}</option><option>بادئ</option><option>نامي</option><option>ناهي</option></select></label>
-    <label>السعر ج.م/طن<input type="number" min="1" value={price} onChange={e=>setPrice(e.target.value)} placeholder="سعر عرض الشركة"/></label>
-    <label>تاريخ السعر<input type="date" value={priceDate} onChange={e=>setPriceDate(e.target.value)}/></label>
-    <label>مصدر البيانات / رابط البطاقة<input value={source} onChange={e=>setSource(e.target.value)} placeholder="رابط رسمي أو رقم شهادة التحليل / COA"/></label>
-    <label className="feed-brand-ingredients-field">المكونات المعلنة على البطاقة (من غير نسب غير منشورة)<textarea rows={2} value={ingredientsText} onChange={e=>setIngredientsText(e.target.value)} placeholder="مثال: ذرة صفراء، كسب فول صويا، زيت نباتي..."/></label>
+    {formMode==='company'?<label>الموقع الرسمي للشركة<input value={officialUrl} onChange={e=>setOfficialUrl(e.target.value)} placeholder="https://company.com"/></label>:null}
+    <label>رابط صفحة المنتجات أو الأسعار<input value={sourceUrl} onChange={e=>setSourceUrl(e.target.value)} placeholder="https://..."/></label>
+    <label>نوع المصدر<select value={sourceType} onChange={e=>setSourceType(e.target.value as typeof sourceType)}><option value="manufacturer">الشركة المصنعة</option><option value="distributor">موزع معتمد</option><option value="marketplace">منصة بيع</option><option value="other">مصدر آخر</option></select></label>
+    <label>اسم المصدر / الموزع<input value={sourceName} onChange={e=>setSourceName(e.target.value)} placeholder="اسم الشركة أو الموزع"/></label>
+    <label>المحافظة<input value={governorate} onChange={e=>setGovernorate(e.target.value)} placeholder="الفيوم"/></label>
    </div>
-   <h3>الضمانات الغذائية المنشورة على البطاقة</h3><div className="feed-settings-grid">{fields.map(f=><label key={f.key}>{f.label} ({f.unit})<input type="number" step="any" value={values[f.key]||''} onChange={e=>setValues(old=>({...old,[f.key]:e.target.value}))}/></label>)}</div>
-   <p className="feed-warning">اكتب القيم بنفس أساس البطاقة (as-fed أو DM) وسجّل المصدر. لا تدخل الأحماض الأمينية الكلية في حقول SID، ولا تعتبر قيمة غير منشورة صفرًا. أسماء الشركات هنا دليل بحث فقط، وليست ترتيب جودة أو توصية شراء.</p>
-   <button className="feed-primary-btn" onClick={add} disabled={!company.trim()||!product.trim()||!(Number(price)>0)||!source.trim()}>حفظ بيانات المنتج للمقارنة</button>
-  </div>:null}
-  <div className="feed-brand-directory"><h3>شركات ومصانع أعلاف مصرية للبحث والمقارنة</h3><p>قائمة تعريفية بمصادر الشركات التي تنشر نشاط تصنيع الأعلاف؛ لا تعني أنها مرتبة حسب الجودة. المنتجات أدناه أُضيفت فقط بالضمانات المنشورة رسميًا، والسعر وباقي العناصر غير المنشورة يظلان فارغين.</p><div>{BRAND_SOURCES.map(b=><a key={b.name} href={b.url} target="_blank" rel="noreferrer">{b.name}</a>)}</div><h4>منتجات منشورة يمكن بدء المقارنة منها</h4><div className="feed-brand-public-products">{PUBLIC_PRODUCTS.map(p=><button type="button" key={p.product} onClick={()=>{setCompany(p.company);setProduct(p.product);setPhase(p.phase);setValues({...blankValues(),cp_pct:String(p.cp)});setSource(p.source);setIngredientsText('');setPrice('');setShowForm(true);}}><strong>{p.company}</strong><span>{p.product} · {p.cp}% بروتين</span><small>أضف سعر العرض وباقي بيانات البطاقة</small></button>)}</div></div>
-  {products.length===0?<div className="feed-source-notice"><strong>قاعدة الشركات جاهزة للإضافة</strong><p>لم تُدخل بعد بطاقات منتجات شركات الأعلاف. أضف اسم الشركة والمرحلة والسعر والضمانات من كيس العلف أو النشرة الفنية أو COA؛ بعدها ستظهر مقارنة فعلية بدل ترتيب شركات بناءً على بيانات تخمينية.</p></div>:<div className="feed-brand-products">{products.map(p=>{
-   const priceKg=p.price/1000;const priceDiff=analysis.costPerKg===null?null:analysis.costPerKg-priceKg;
-   const required=requirements.filter(r=>r.kind==='minimum'||r.kind==='range');
-   const missing=required.filter(r=>p.values[r.key]===undefined);
-   const failed=required.filter(r=>{const v=p.values[r.key];return v!==undefined&&(v<r.value-0.0001||(r.max!==undefined&&v>r.max+0.0001));});
-   const meets=missing.length===0&&failed.length===0;
-   return <article key={p.id}><div className="feed-brand-product-head"><div><strong>{p.company} — {p.product}</strong><small>{p.phase} · {p.price.toLocaleString('en')} ج.م/طن · {p.priceDate}</small></div><button className="feed-danger-text" onClick={()=>remove(p.id)}>حذف</button></div>
-    <p className="feed-reference-note">المصدر: {p.source.startsWith('https://')||p.source.startsWith('http://')?<a href={p.source} target="_blank" rel="noreferrer">{p.source}</a>:p.source}</p>
-    {p.ingredientsText?<p className="feed-brand-ingredient-list"><b>المكونات المعلنة:</b> {p.ingredientsText}</p>:null}
-    <div className="feed-brand-values">{fields.filter(f=>p.values[f.key]!==undefined).map(f=>{const our=analysis.nutrients[f.key]?.value??null;const delta=our===null?null:(p.values[f.key] as number)-our;return <span key={f.key}>{f.label}: الشركة <b>{p.values[f.key]} {f.unit}</b> · عليقتك <b>{our===null?'غير محسوب':our+' '+f.unit}</b>{delta===null?'':' · الفرق '+(delta>0?'+':'')+delta.toFixed(3)}</span>;})}</div>
-    <p><b>{meets?'محقق لكل القيود الغذائية المسجلة':missing.length?'المقارنة غير مكتملة: بيانات '+missing.length+' عنصر ناقصة':'لا يحقق '+failed.length+' من القيود المسجلة'}</b>{failed.length?' · العناصر غير المطابقة: '+failed.map(x=>x.label).join('، '):''}</p>
-    <p>{priceDiff===null?'أدخل أسعار جميع خامات عليقتك لاستكمال مقارنة السعر.':priceDiff>0.001?'عليقتك أغلى بحوالي '+priceDiff.toFixed(2)+' ج.م/كجم من سعر هذا المنتج.':priceDiff< -0.001?'عليقتك أقل تكلفة بحوالي '+Math.abs(priceDiff).toFixed(2)+' ج.م/كجم.':'التكلفة متقاربة.'}</p>
-    <small>تنبيه: سعر العلف التجاري يقارن بسعر الكيلو فقط؛ لا تحسم الأفضلية قبل مقارنة العناصر الغذائية المتاحة، التحويل الغذائي، جودة التصنيع، الضمانات وشروط التسليم.</small>
-   </article>;
-  })}</div>}
-  <div className="feed-brand-gaps"><h3>إيه الناقص أو الزائد في عليقتك؟</h3><div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الحالة</th><th>البيانات الناقصة</th></tr></thead><tbody>{currentDeficits.map(r=><tr key={r.key}><td>{r.label}</td><td>{r.value}{r.max!==undefined?'–'+r.max:''} {r.unit}</td><td>{r.actual===null?'غير محسوب':r.actual.toFixed(4)}</td><td>{r.status==='ok'?'محقق':r.status==='low'?'ناقص':r.status==='high'?'أعلى من الحد':'بيانات غير كافية'}</td><td>{analysis.nutrients[r.key]?.missingIngredients.join('، ')||'—'}</td></tr>)}</tbody></table></div></div>
-  <div className="feed-brand-optimization"><div><h3>تقليل التكلفة مع الحفاظ على الجودة</h3><p>سيعيد المحرك تركيب العليقة بأقل تكلفة مع فرض جميع الاحتياجات الغذائية المسجلة للمرحلة (وليس القيود المختارة فقط)، وحدود الإضافة، والأسعار، والبيانات الموثقة. إذا نقصت بيانات عنصر أساسي سيتوقف بدل خفض الجودة.</p></div><button className="feed-optimize-btn" onClick={onOptimize}>إعادة التحسين مع كل الاحتياجات</button></div>
-  <p className="feed-reference-note">المقارنة العادلة تحتاج نفس السلالة والمرحلة ونفس أساس التحليل. لا نعلن منتجًا «أفضل قيمة» إلا إذا اكتملت بيانات القيود الغذائية المطلوبة وكان مطابقًا لها؛ ثم نقارن تكلفة الكيلو. بيانات بطاقة المنتج تحفظ في هذا المتصفح فقط حاليًا.</p>
+   <p className="feed-warning">الفحص يقرأ بيانات المنتجات المنظمة والضمانات التي تظهر بوضوح في الموقع. لا يمكن ضمان استخراج السعر إذا كانت الشركة لا تنشره أو تعرضه بعد تسجيل دخول/طلب عرض سعر؛ في هذه الحالة أضف رابط موزع ينشر السعر. لا يتم توليد أسعار تقديرية.</p>
+   <button className="feed-primary-btn" onClick={()=>void submitScan()} disabled={!signedIn||loading||(formMode==='company'?(!companyName.trim()||!(officialUrl||sourceUrl).trim()):(!selectedCompany||!sourceUrl.trim()))}>{loading?'جاري الفحص والاستخراج...':formMode==='company'?'حفظ الشركة وفحص منتجاتها تلقائيًا':'حفظ المصدر وفحصه تلقائيًا'}</button>
+  </div>
+  {message?<div className="feed-optimal-result"><strong>نتيجة الفحص</strong><p>{message}</p></div>:null}
+  {error?<div className="feed-error-result"><strong>تعذر إكمال العملية</strong><p>{error}</p></div>:null}
+  <div className="feed-brand-directory"><h3>الشركات المصرية المعروفة – روابط بداية للبحث</h3><p>اختيار الاسم يملأ نموذج الشركة فقط؛ لا يعني أن الموقع نشر سعرًا أو بطاقة غذائية. يلزم حفظ الشركة ثم فحص المصدر.</p><div>{KNOWN_COMPANIES.map(c=><button key={c.name} type="button" onClick={()=>{setFormMode('company');setCompanyName(c.name);setOfficialUrl(c.url);setSourceUrl(c.url);}}>{c.name}</button>)}</div></div>
+  <div className="feed-brand-products">
+   {companies.map(company=>{
+    const rows=candidates.filter(p=>p.company_id===company.id);
+    const last=scans.find(s=>s.company_id===company.id);
+    return <article key={company.id}>
+     <div className="feed-brand-product-head"><div><strong>{company.name}</strong><small>{rows.length} منتج مسجل · {last?new Date(last.started_at).toLocaleString('ar-EG'):'لم يُفحص بعد'}</small></div><button className="feed-secondary-btn" onClick={()=>void refreshCompany(company)} disabled={refreshing||loading}>{refreshing?'جاري الفحص...':'فحص وتحديث الشركة'}</button></div>
+     {company.official_url?<p className="feed-reference-note"><a href={company.official_url} target="_blank" rel="noreferrer">الموقع الرسمي</a></p>:null}
+     {rows.length===0?<p>لم تُكتشف منتجات منظمة بعد. أضف صفحة المنتجات أو رابط موزع ثم أعد الفحص.</p>:rows.map(p=><div className="feed-brand-product-row" key={p.id}>
+      <div className="feed-brand-product-head"><div><strong>{p.product_name}</strong><small>{phaseLabel(p.phase)} · {p.verification_status==='reviewed'?'تمت المراجعة':'مكتشف آليًا – يحتاج مراجعة'}</small></div><strong>{p.priceKnown?money(p.price_egp_kg)+'/كجم':'السعر غير منشور/غير واضح'}</strong></div>
+      <div className="feed-brand-values">
+       {Object.entries(p.guaranteed_values||{}).map(([key,value])=>{const requirement=activeRequirements.find(r=>r.key===key);return <span key={key}>{requirement?.label||key}: <b>{value}</b></span>;})}
+       {!Object.keys(p.guaranteed_values||{}).length?<span>لم تُستخرج ضمانات غذائية واضحة من الصفحة.</span>:null}
+      </div>
+      <p>{p.correctPhase?(p.meets?'القيم المستخرجة تحقق القيود الغذائية المتاحة.':p.missing.length?'المقارنة غير مكتملة؛ بيانات ناقصة: '+p.missing.map(x=>x.label).join('، '):'لا يحقق القيود التالية: '+p.failed.map(x=>x.label).join('، ')):'منتج لمرحلة مختلفة عن العليقة الحالية.'}</p>
+      <p>{p.priceKnown?'مصدر السعر: '+(p.seller_name||'غير محدد')+' · '+(p.price_governorate||'المحافظة غير محددة')+' · '+(p.price_observed_at?new Date(p.price_observed_at).toLocaleDateString('ar-EG'):'تاريخ الرصد غير محدد')+(p.fresh?'':' · السعر أقدم من '+FRESH_DAYS+' يوم ويحتاج تحديثًا'):'لا يوجد سعر منشور بوحدة قابلة للمقارنة. أضف مصدر موزع أو سعر طن واضح.'}</p>
+      <p className="feed-reference-note"><a href={p.source_url} target="_blank" rel="noreferrer">مصدر بطاقة المنتج</a>{p.price_source_url&&p.price_source_url!==p.source_url?<> · <a href={p.price_source_url} target="_blank" rel="noreferrer">مصدر السعر</a></>:null}</p>
+      {formulaCost!==null&&p.priceKnown?<small>{formulaCost>p.price_egp_kg!?'عليقتك أغلى من المنتج التجاري بـ ':'عليقتك أقل من سعر المنتج التجاري بـ '}{Math.abs(formulaCost-p.price_egp_kg!).toFixed(2)} ج.م/كجم؛ هذه مقارنة سعرية وليست حكمًا نهائيًا على الجودة.</small>:null}
+     </div>)}
+    </article>;
+   })}
+   {!companies.length?<div className="feed-source-notice"><strong>لا توجد شركات مسجلة بعد</strong><p>ابدأ بإضافة شركة من النموذج أعلاه. سيتم حفظ بياناتها مركزيًا وتظهر لكل مستخدمي الكتالوج.</p></div>:null}
+  </div>
+  <div className="feed-brand-gaps"><h3>نواقص العليقة الحالية</h3><div className="feed-table-wrap"><table className="feed-table"><thead><tr><th>العنصر</th><th>المطلوب</th><th>الموجود</th><th>الحالة</th><th>الخامات التي ينقصها التحليل</th></tr></thead><tbody>{formulaGaps.map(r=><tr key={r.key}><td>{r.label}</td><td>{r.target}{r.max!==undefined?'–'+r.max:''} {r.unit}</td><td>{r.actual===null?'غير محسوب':r.actual.toFixed(4)}</td><td>{r.status==='ok'?'محقق':r.status==='low'?'ناقص':r.status==='high'?'أعلى من الحد':'بيانات غير كافية'}</td><td>{r.missingIngredients.join('، ')||'—'}</td></tr>)}</tbody></table></div></div>
+  <div className="feed-brand-optimization"><div><h3>تقليل التكلفة دون الإخلال بالاحتياجات</h3><p>يشغّل المحرك تحسين العليقة مع قيود المرحلة وحدود الإضافة والبيانات الموثقة. لن نعتمد منتجًا أو بديلًا عند غياب قيمة غذائية أساسية.</p></div><button className="feed-optimize-btn" onClick={onOptimize}>إعادة التحسين مع كل الاحتياجات</button></div>
+  <p className="feed-reference-note">آخر تحميل للكتالوج: {lastLoaded?new Date(lastLoaded).toLocaleString('ar-EG'):'—'} · الأسعار الأقدم من {FRESH_DAYS} يومًا لا تدخل في اختيار أفضل سعر. المقارنة لا تستبدل تحليل العلف المعملي أو تقييم الأداء الفعلي (FCR).</p>
  </section>;
 };
