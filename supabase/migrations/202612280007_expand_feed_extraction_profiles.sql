@@ -22,7 +22,7 @@ values
  ('feedipedia_alfalfa_silage','feedipedia','alfalfa-silage-market','Alfalfa silage','https://feedipedia.fao.org/feeds/alfalfa-medicago-sativa?tab=nutritional-tables','Alfalfa, silage',true),
  ('feedipedia_sorghum_silage','feedipedia','sorghum-silage-market','Sorghum silage','https://feedipedia.fao.org/feeds/sorghum-forage?tab=nutritional-tables','Sorghum, aerial part, silage',true),
  ('feedipedia_timothy_silage','feedipedia','timothy-silage-market','Timothy silage','https://feedipedia.fao.org/feeds/timothy-grass-phleum-pratense?tab=nutritional-tables','Timothy grass (Phleum pratense) silage',true),
- ('feedtables_soybean_46','inrae_feed_tables','soybean-meal-46-market','Soybean meal 46% – INRAE Feed Tables','https://www.feedtables.com/content/soybean-meal-oil-5-46-protein-oil','global',true),
+ ('feedtables_soybean_46','inrae_feed_tables','soybean-meal-44-46','Soybean meal 46% – INRAE Feed Tables','https://www.feedtables.com/content/soybean-meal-oil-5-46-protein-oil','global',true),
  ('feedtables_sunflower_meal','inrae_feed_tables','sunflower-meal-36-market','Sunflower meal, oil below 5%, non-dehulled','https://www.feedtables.com/content/sunflower-meal-oil-5-non-dehulled','global',true),
  ('feedtables_wheat_bran','inrae_feed_tables','wheat-bran-market','Wheat bran – INRAE Feed Tables','https://www.feedtables.com/content/wheat-bran','global',true),
  ('feedtables_corn_gluten_feed','inrae_feed_tables','corn-gluten-feed-market','Corn gluten feed – INRAE Feed Tables','https://www.feedtables.com/content/corn-gluten-feed','global',true),
