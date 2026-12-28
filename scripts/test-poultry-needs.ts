@@ -31,11 +31,8 @@ assert.ok(Math.abs(scott.activityAdjustedKcalDay - (83 * metabolicWeight / 0.82)
 const chick = calculateBmr({
   model: 'chick_linear', bodyWeightKg: 0.04, bodyWeightG: 40,
   activityFactor: 1.5, scottEfficiencyPct: 82, chickCoefficient: 0.0055,
-})!;
-near(chick.baseEnergyKcalDay, 5.28);
-near(chick.activityAdjustedKcalDay, 7.92);
-// The supplied lecture transcription's 9.9 kcal arithmetic does not follow 0.0055 × 40 × 24 × 1.5.
-assert.notEqual(chick.activityAdjustedKcalDay, 9.9);
+});
+assert.equal(chick, null, 'unverified chick coefficient must not be used without primary source and validity range');
 
 const broilerGrowth = calculateGrowthEnergy({
   dailyGainG: 20, proteinFractionPct: 18, fatFractionPct: 3, depositionEfficiencyPct: 60,
@@ -122,3 +119,66 @@ assert.equal(calculateEggEnergy({
 }), null);
 
 console.log('Poultry needs tests passed: Kleiber, Scott 1976, chick BMR units, growth energy, egg energy, protein components, density conversion, and invalid inputs.');
+
+import { calculateProteinBalance, calculateDailyGrowth } from '../src/utils/poultryProteinBalance.ts';
+near(calculateDailyGrowth(40, 45, 1)!, 5);
+assert.equal(calculateDailyGrowth(45, 40, 1), null);
+const balanceExample = calculateProteinBalance({
+  feedIntakeGDay: 60, crudeProteinPct: 20, dailyGainG: 5, growthProteinPct: 18,
+  growthScope: 'whole_gain_including_feathers', maintenanceDietaryProteinGDay: 2,
+});
+near(balanceExample!.cpIntakeGDay, 12);
+near(balanceExample!.growthProteinRetainedGDay, 0.9);
+near(balanceExample!.arithmeticDifferenceGDay, 11.1);
+near(balanceExample!.nitrogenIntakeGDay, 12 / 6.25);
+assert.equal(balanceExample!.undigestedProteinGDay, null);
+assert.equal(balanceExample!.nitrogenExcretedMeasuredGDay, null);
+assert.equal(balanceExample!.nitrogenRetainedMeasuredGDay, null);
+assert.equal(balanceExample!.totalDietaryProteinNeedGDay, 2 + 0.9 / 0.6);
+const wholeGain = calculateProteinBalance({
+  feedIntakeGDay: 60, crudeProteinPct: 20, dailyGainG: 5, growthProteinPct: 18,
+  growthScope: 'whole_gain_including_feathers', maintenanceDietaryProteinGDay: 2,
+  featherDepositionGDay: 1, featherProteinPct: 82,
+});
+near(wholeGain!.totalDietaryProteinNeedGDay!, 3.5);
+assert.equal(wholeGain!.featherDietaryProteinGDay, null, 'feather protein must not be added again when whole gain includes feathers');
+const nonFeatherGain = calculateProteinBalance({
+  feedIntakeGDay: 60, crudeProteinPct: 20, dailyGainG: 5, growthProteinPct: 18,
+  growthScope: 'non_feather_tissue', maintenanceDietaryProteinGDay: 2,
+  featherDepositionGDay: 1, featherProteinPct: 82, featherEfficiencyPct: 100,
+});
+near(nonFeatherGain!.featherProteinRetainedGDay!, 0.82);
+near(nonFeatherGain!.totalDietaryProteinNeedGDay!, 2 + 0.9 / 0.6 + 0.82);
+const missingFeather = calculateProteinBalance({
+  feedIntakeGDay: 60, crudeProteinPct: 20, dailyGainG: 5, growthProteinPct: 18,
+  growthScope: 'non_feather_tissue', maintenanceDietaryProteinGDay: 2,
+});
+assert.equal(missingFeather!.totalDietaryProteinNeedGDay, null);
+const unknownScope = calculateProteinBalance({
+  feedIntakeGDay: 60, crudeProteinPct: 20, dailyGainG: 5, growthProteinPct: 18,
+  growthScope: 'unknown', maintenanceDietaryProteinGDay: 2,
+});
+assert.equal(unknownScope!.totalDietaryProteinNeedGDay, null);
+const digestibility = calculateProteinBalance({
+  feedIntakeGDay: 60, crudeProteinPct: 20, dailyGainG: 5, growthProteinPct: 18,
+  growthScope: 'whole_gain_including_feathers', maintenanceDietaryProteinGDay: 2,
+  proteinDigestibilityPct: 80,
+});
+near(digestibility!.digestibleProteinGDay!, 9.6);
+near(digestibility!.undigestedProteinGDay!, 2.4);
+const measuredNitrogen = calculateProteinBalance({
+  feedIntakeGDay: 60, crudeProteinPct: 20, dailyGainG: 5, growthProteinPct: 18,
+  growthScope: 'whole_gain_including_feathers', maintenanceDietaryProteinGDay: 2,
+  measuredNitrogenExcretedGDay: 1.2, nitrogenMeasurementSource: 'Total excreta collection + laboratory total nitrogen',
+  nitrogenMeasurementDays: 3, nitrogenMeasurementBirdCount: 12,
+});
+near(measuredNitrogen!.nitrogenRetainedMeasuredGDay!, 12 / 6.25 - 1.2);
+assert.equal(measuredNitrogen!.nitrogenBalanceComplete, true);
+const untraceableNitrogen = calculateProteinBalance({
+  feedIntakeGDay: 60, crudeProteinPct: 20, dailyGainG: 5, growthProteinPct: 18,
+  growthScope: 'whole_gain_including_feathers', maintenanceDietaryProteinGDay: 2,
+  measuredNitrogenExcretedGDay: 1.2, nitrogenMeasurementSource: '',
+  nitrogenMeasurementDays: 3, nitrogenMeasurementBirdCount: 12,
+});
+assert.equal(untraceableNitrogen!.nitrogenRetainedMeasuredGDay, null, 'N excretion without traceable sampling metadata must not produce an N balance');
+console.log('Protein balance tests passed: 12 g intake, 0.9 g growth deposition, 11.1 g arithmetic difference, no false fecal/N excretion, feather scope, digestibility and nitrogen units.');

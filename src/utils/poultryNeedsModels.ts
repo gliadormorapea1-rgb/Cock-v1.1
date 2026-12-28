@@ -50,13 +50,16 @@ export type EggEnergyResult = {
   dietaryEnergyKcalDay: number;
 };
 
+export type GrowthProteinScope = 'whole_gain_including_feathers' | 'non_feather_tissue' | 'unknown';
+
 export type ProteinInput = {
   bodyWeightKg: number;
   dailyGainG: number;
   maintenanceCoefficient: number;
   growthProteinFractionPct: number;
   growthEfficiencyPct: number;
-  featherDepositionGDay: number;
+  featherDepositionGDay: number | null;
+  growthProteinScope?: GrowthProteinScope;
   featherProteinPct: number;
   featherEfficiencyPct: number;
   eggWeightG: number;
@@ -73,7 +76,7 @@ export type ProteinResult = {
   featherDietaryGDay: number;
   eggDepositedGDay: number;
   eggDietaryGDay: number;
-  totalGDay: number;
+  totalGDay: number | null;
 };
 
 export type DailyDensityResult = {
@@ -88,20 +91,9 @@ const validEfficiency = (pct: number) => Number.isFinite(pct) && pct > 0 && pct 
 export function calculateBmr(input: BmrInput): BmrResult | null {
   if (!finitePositive(input.activityFactor)) return null;
 
-  if (input.model === 'chick_linear') {
-    if (!finitePositive(input.bodyWeightG) || !finitePositive(input.chickCoefficient)) return null;
-    const baseEnergyKcalDay = input.chickCoefficient * input.bodyWeightG * 24;
-    return {
-      model: input.model,
-      exponentWeight: null,
-      netEnergyKcalDay: null,
-      baseEnergyKcalDay,
-      baseEnergyLabel: 'BMR للكتكوت قبل معامل النشاط',
-      activityAdjustedKcalDay: baseEnergyKcalDay * input.activityFactor,
-      activityFactor: input.activityFactor,
-      formula: 'BMR = coefficient × body weight (g) × 24؛ ثم × activity factor',
-    };
-  }
+  // No verified primary source and validity range are registered for the historical chick coefficient.
+  // Never extrapolate Kleiber/Scott or substitute a guessed linear coefficient for day-old chicks.
+  if (input.model === 'chick_linear') return null;
 
   if (!finitePositive(input.bodyWeightKg)) return null;
   const exponentWeight = Math.pow(input.bodyWeightKg, 0.75);
@@ -180,7 +172,7 @@ export function calculateProteinRequirements(input: ProteinInput): ProteinResult
   if (!Number.isFinite(input.maintenanceCoefficient) || input.maintenanceCoefficient < 0) return null;
   if (!Number.isFinite(input.growthProteinFractionPct) || input.growthProteinFractionPct < 0 || input.growthProteinFractionPct > 100) return null;
   if (!validEfficiency(input.growthEfficiencyPct)) return null;
-  if (!Number.isFinite(input.featherDepositionGDay) || input.featherDepositionGDay < 0) return null;
+  if (input.featherDepositionGDay !== null && (!Number.isFinite(input.featherDepositionGDay) || input.featherDepositionGDay < 0)) return null;
   if (!Number.isFinite(input.featherProteinPct) || input.featherProteinPct < 0 || input.featherProteinPct > 100) return null;
   if (!validEfficiency(input.featherEfficiencyPct)) return null;
   if (!Number.isFinite(input.layingRatePct) || input.layingRatePct < 0 || input.layingRatePct > 100) return null;
@@ -191,8 +183,10 @@ export function calculateProteinRequirements(input: ProteinInput): ProteinResult
   const maintenanceGDay = input.maintenanceCoefficient * Math.pow(input.bodyWeightKg, 0.75);
   const growthDepositedGDay = input.dailyGainG * fraction(input.growthProteinFractionPct);
   const growthDietaryGDay = growthDepositedGDay / fraction(input.growthEfficiencyPct);
-  const featherDepositedGDay = input.featherDepositionGDay * fraction(input.featherProteinPct);
-  const featherDietaryGDay = featherDepositedGDay / fraction(input.featherEfficiencyPct);
+  const scope = input.growthProteinScope ?? 'non_feather_tissue';
+  const featherIncludedInGrowth = scope === 'whole_gain_including_feathers';
+  const featherDepositedGDay = featherIncludedInGrowth ? 0 : input.featherDepositionGDay === null ? 0 : input.featherDepositionGDay * fraction(input.featherProteinPct);
+  const featherDietaryGDay = featherIncludedInGrowth ? 0 : input.featherDepositionGDay === null ? 0 : featherDepositedGDay / fraction(input.featherEfficiencyPct);
   const eggDepositedGDay = input.layingRatePct > 0 ? input.eggWeightG * fraction(input.eggProteinPct) * fraction(input.layingRatePct) : 0;
   const eggDietaryGDay = eggDepositedGDay / fraction(input.eggProteinEfficiencyPct);
   return {
@@ -203,7 +197,9 @@ export function calculateProteinRequirements(input: ProteinInput): ProteinResult
     featherDietaryGDay,
     eggDepositedGDay,
     eggDietaryGDay,
-    totalGDay: maintenanceGDay + growthDietaryGDay + featherDietaryGDay + eggDietaryGDay,
+    totalGDay: scope === 'unknown' || (!featherIncludedInGrowth && input.featherDepositionGDay === null)
+      ? null
+      : maintenanceGDay + growthDietaryGDay + featherDietaryGDay + eggDietaryGDay,
   };
 }
 
