@@ -1,7 +1,8 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {FarmerFeedMode} from '../components/FarmerFeedMode';
 import {AutomaticBroilerMode} from '../components/AutomaticBroilerMode';
-import {BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,Trash2,TrendingDown,Upload,AlertTriangle} from 'lucide-react';
+import {PoultryNeedsCalculator} from '../components/PoultryNeedsCalculator';
+import {Activity,BookOpen,Calculator,Download,FlaskConical,Plus,Printer,RotateCcw,Scale,Trash2,TrendingDown,Upload,AlertTriangle} from 'lucide-react';
 import '../styles/feed-formulation.css';
 import {createXlsxWorkbook} from '../utils/xlsxExport';
 import {getSupabaseClient} from '../lib/supabase';
@@ -13,7 +14,7 @@ import {calculateFormula,calculateSupplementAmount,convertFromCanonical,convertT
 type NutrientProvenance={source:string;sourceUrl:string;updatedAt:string;basis:string};
 type RequirementOverride={value?:number;source?:string;sourceUrl?:string;updatedAt?:string;basis?:string};
 type LabAnalysis={id:string;ingredientId:string;sampleDate:string;labName:string;reportNumber:string;method:string;notes:string;values:Partial<Record<NutrientKey,number>>;createdAt:string};
-type Tab='automatic'|'simple'|'farm'|'formula'|'ingredients'|'requirements'|'amino'|'additives'|'lab'|'sources';
+type Tab='automatic'|'simple'|'farm'|'needs'|'formula'|'ingredients'|'requirements'|'amino'|'additives'|'lab'|'sources';
 type Workspace={ingredients:Ingredient[];lines:FormulaLine[];batchKg:number;formulaName:string;profileId:string;phaseId:string;massUnit?:'kg'|'g';amenTarget?:number|null;amenTargetSource?:string;amenTargetUrl?:string;labAnalyses?:LabAnalysis[];requirementOverrides?:Record<string,Partial<Record<NutrientKey,RequirementOverride>>>;flock?:{liveBirds:number;currentAgeDays:number;daysToFeed:number;sex:FeedCurveSex;expectedMortalityPct:number;wastePct:number;placedBirds?:number;placementDate?:string;placementWeightG?:number};dailyRecords?:FlockDailyRecord[];stockMovements?:FeedStockMovement[];houseName?:string};
 const KEY='cock-broiler-feed-v1';
 const LIBRARY_UPDATED='2026-12-24';
@@ -304,6 +305,7 @@ export const FeedFormulationPage:React.FC=()=>{
    <button className={tab==='automatic'?'active':''} onClick={()=>setTab('automatic')}>التغذية التلقائية</button>
    <button className={tab==='simple'?'active':''} onClick={()=>setTab('simple')}>وضع المزارع البسيط</button>
    <button className={tab==='farm'?'active':''} onClick={()=>setTab('farm')}>إدارة المزرعة</button>
+   <button className={tab==='needs'?'active':''} onClick={()=>setTab('needs')}><Activity size={16}/> الاحتياجات ومعدل النمو</button>
    <button className={tab==='formula'?'active':''} onClick={()=>setTab('formula')}><Calculator size={16}/> تركيب العليقة</button>
    <button className={tab==='ingredients'?'active':''} onClick={()=>setTab('ingredients')}><FlaskConical size={16}/> قاعدة الخامات</button>
    <button className={tab==='requirements'?'active':''} onClick={()=>setTab('requirements')}><Scale size={16}/> الاحتياجات والنقص</button>
@@ -314,6 +316,7 @@ export const FeedFormulationPage:React.FC=()=>{
   </div>
   {notice&&<div className="feed-notice"><AlertTriangle size={16}/><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
   {tab==='automatic'&&<AutomaticBroilerMode ingredients={ingredients} onUpdateIngredient={(id,patch)=>setIngredients(old=>old.map(item=>item.id===id?{...item,...patch}:item))} onOpenAdvanced={()=>setTab('formula')}/>}
+  {tab==='needs'&&<PoultryNeedsCalculator currentFormulaCostPerKg={analysis.costPerKg} onApplyOfficialPhase={(nextProfileId,nextPhaseId,dailyBatchKg,destination='formula')=>{setProfileId(nextProfileId);setPhaseId(nextPhaseId);if(dailyBatchKg!==null&&Number.isFinite(dailyBatchKg)&&dailyBatchKg>0)setBatchKg(Number(dailyBatchKg.toFixed(3)));setTab(destination);setNotice(destination==='requirements'?'تم تحديث السلالة والمرحلة. راجع مقارنة التركيبة الحالية بالاحتياجات الرسمية، بما في ذلك SID والمعادن والإضافات.':'تم نقل السلالة والمرحلة الرسمية إلى مُركّب العلائق. تم ضبط وزن الخلطة على احتياج يوم واحد إذا أدخلت عدد الطيور واستهلاكها؛ راجع الخامات والأسعار والقيود قبل اعتماد أي تركيبة.');}}/>}
   {tab==='simple'&&<FarmerFeedMode mode="poultry" feeds={REFERENCE_INGREDIENTS.filter(x=>!['بريمكس','بريمكس فيتامينات','بريمكس عناصر نادرة','كلوريد الكولين','أحماض أمينية صناعية','إضافات أعلاف'].includes(x.category)).map(x=>({id:x.id,name:x.name,category:x.category,source:x.source,sourceUrl:x.sourceUrl,note:x.notes}))} onAdvanced={(selected,details)=>{if(!selected.length){setNotice('اختار خامة واحدة على الأقل قبل الانتقال للحساب.');return;}setFarmerSelectedIngredientIds(selected.map(item=>item.id));setIngredients(old=>old.map(item=>{const picked=selected.find(x=>x.id===item.id);return picked?{...item,priceEgpKg:picked.priceEgpKg??item.priceEgpKg}:item;}));setLines(old=>{const next=[...old];selected.forEach(item=>{if(!next.some(line=>line.ingredientId===item.id))next.push({ingredientId:item.id,kg:0});});return next;});if(details){setLiveBirds(details.count);setCurrentAgeDays(details.ageDays);setDaysToFeed(details.days);setFlockSex('as_hatched');setProfileId('ross_2_3_5kg');setPhaseId(details.ageDays<10?'starter':details.ageDays<24?'grower':details.ageDays<39?'finisher1':'finisher2');}setTab('formula');setNotice('تم نقل الخامات وبيانات القطيع. راجع المرحلة والعمر، ثم أدخل كميات الخامات أو شغّل التحسين بعد مراجعة توافر القيود الغذائية.');}}/>}
   {tab==='farm'&&<section className="feed-panel">
    <div className="feed-panel-heading"><div><h2>إدارة دورة التربية والقطيع</h2><p>سجل التسكين والمتابعة اليومية وحركة العلف للعنبر. البيانات تحفظ مع مساحة العمل.</p></div></div>

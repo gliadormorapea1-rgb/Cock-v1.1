@@ -1,0 +1,34 @@
+name: Validate Poultry Needs and Feed Formulation
+
+on:
+  pull_request:
+    branches: ["main", "master"]
+  push:
+    branches: ["feature/poultry-needs-growth-models"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        run: npm install
+      - name: Test poultry daily needs models
+        run: npm run test:poultry-needs
+      - name: Test feed formulation and existing flock calculations
+        run: npm run test:feed-formulation
+      - name: Test livestock calculations
+        run: npm run test:livestock
+      - name: Build and type-check
+        env:
+          VITE_SUPABASE_URL: https://psmhgpkgjjmltswwlyvj.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_NdzcBlWDvNZyn2LJX4VFLQ_s3gK01cx
+        run: npm run build
