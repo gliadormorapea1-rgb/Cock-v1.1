@@ -307,6 +307,15 @@ export const FeedFormulationPage:React.FC=()=>{
   if(res.status==='optimal'){setLines(res.lines);setNotice('تم إيجاد حل أمثل للقيود المفعّلة فقط؛ راجع اكتمال بقية الاحتياجات.');}
   else setNotice(res.message);
  };
+ const runQualityPreserving=()=>{
+  if(!Number.isFinite(batchKg)||batchKg<=0){setNotice('حدد وزن خلطة صحيح قبل إعادة التحسين.');return;}
+  if(amenTarget!==null&&displayRequirements.some(r=>r.key==='amen_kcal_kg')&&(!amenTargetSource.trim()||!amenTargetUrl.trim())){setNotice('أدخل مصدرًا ورابطًا موثقًا لهدف AMEn أولًا.');return;}
+  const allQualityConstraints=displayRequirements.filter(r=>r.kind==='minimum'||r.kind==='range').map(r=>r.key);
+  const optimizerIngredients=farmerSelectedIngredientIds?.length?ingredients.filter(item=>farmerSelectedIngredientIds.includes(item.id)):ingredients;
+  const res=optimizeLeastCost(optimizerIngredients,batchKg,displayRequirements,allQualityConstraints,phaseId);setResult(res);
+  if(res.status==='optimal'){setLines(res.lines);setNotice('تمت إعادة تحسين العليقة بأقل تكلفة مع فرض جميع الاحتياجات الغذائية المسجلة وحدود الخامات. راجع التحليل المستقل قبل الاعتماد.');}
+  else setNotice('لم يتم خفض التكلفة؛ لم يكتمل حل يحقق كل الاحتياجات: '+res.message);
+ };
  const toggle=(key:NutrientKey,checked:boolean)=>setConstraints((old)=>checked?[...old,key]:old.filter((x)=>x!==key));
 
  return <div className="page-container feed-page" dir="rtl">
@@ -454,7 +463,7 @@ export const FeedFormulationPage:React.FC=()=>{
     <p className="feed-reference-note">عند إدخال هدف AMEn، يُستخدم مع مصدره ورابطه. عند تغيير السلالة، يبدّل النظام قيد الطاقة الافتراضي تلقائيًا بين ME وAMEn حسب المواصفة المختارة. لا تفعّل الأساسين معًا إلا إذا كانت بيانات كل الخامات موثقة على الأساسين.</p>
    </div>
    <div className="feed-constraints"><strong>القيود المطلوب فرضها:</strong>{displayRequirements.filter((x)=>x.kind==='minimum'||x.kind==='range').map((r)=><label key={r.key}><input type="checkbox" checked={constraints.includes(r.key)} onChange={(e)=>toggle(r.key,e.target.checked)}/>{r.label} · {r.value}{r.max?'–'+r.max:''} {r.unit}</label>)}</div><p className="feed-warning">إذا كانت قيمة قيد غذائي مفقودة في خامة مسعّرة، سيوقف النظام التحسين بدل افتراض صفر. أساس الطاقة المختار هنا هو {energyLabel} وفق مواصفة {profile.breed}. يجب أن تتوافر قيم {energyLabel} موثقة لكل خامة مسعّرة قبل التحسين؛ لا يستخدم المحرك ME بدل AMEn أو العكس. لا تلغِ قيد الطاقة لمجرد تجاوز نقص البيانات. كما أن اكتمال الحل يتطلب بيانات الأحماض الأمينية على الأساس الذي تحدده السلالة (SID أو Digestible) وبقية العناصر المطلوبة.</p><button className="feed-optimize-btn" onClick={run}><TrendingDown size={16}/> تشغيل التحسين</button>{result&&<div className={result.status==='optimal'?'feed-optimal-result':'feed-error-result'}><strong>{result.status==='optimal'?'حل أمثل':'لم يتم اعتماد حل'}</strong><p>{result.message}</p>{result.details.map((x)=><small key={x}>{x}؛ </small>)}</div>}</section>
-   <EgyptianFeedBrandComparison analysis={analysis} requirements={displayRequirements} phaseLabel={phase.label} formulaName={formulaName} onOptimize={run}/>
+   <EgyptianFeedBrandComparison analysis={analysis} requirements={displayRequirements} phaseLabel={phase.label} formulaName={formulaName} onOptimize={runQualityPreserving}/>
   </>}
   {tab==='ingredients'&&<section className="feed-panel feed-ingredients-panel">
    <div className="feed-panel-heading feed-ingredients-heading">
