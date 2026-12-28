@@ -57,7 +57,7 @@ export const ScientificUpdatesPage: React.FC = () => {
     const ingredient = REFERENCE_INGREDIENTS.find((item) => item.id === 'yellow-maize');
     if (!ingredient) { setExtractionNotice('لم يتم العثور على مصفوفة الذرة الصفراء الحالية للمقارنة.'); return; }
     const profile = sourceId === 'feedipedia'
-      ? { url: 'https://feedipedia.fao.org/feeds/maize-grain?tab=nutritional-tables', region: 'North Africa and Middle-east', name: 'Maize grain – North Africa and Middle-east' }
+      ? { url: 'https://feedipedia.fao.org/feeds/maize-grain?tab=nutritional-tables', region: 'Maize grain, yellow', name: 'Maize grain – yellow maize' }
       : { url: 'https://www.feedtables.com/content/maize', region: 'Poultry tables', name: 'Maize – INRAE Feed Tables' };
     setExtracting(sourceId); setExtractionNotice('');
     const currentValues = Object.fromEntries(Object.entries(ingredient.nutrients).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])));
@@ -97,7 +97,7 @@ export const ScientificUpdatesPage: React.FC = () => {
       <h2>استخراج فعلي لقيم الخامات</h2>
       <p>اختبار المحولات على الذرة الصفراء أولًا. تتم مقارنة القيم المستخرجة بمصفوفة المرجع الحالية، ثم تُسجل الفروق للمراجعة فقط.</p>
       <div className="scientific-updates-grid">
-        <article><h3>Feedipedia</h3><p>لوحة شمال أفريقيا والشرق الأوسط؛ القيم على أساس DM تتحول إلى as-fed فقط عند توفر المادة الجافة.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('feedipedia')}>{extracting === 'feedipedia' ? 'جارٍ الاستخراج...' : 'استخراج من Feedipedia'}</button></article>
+        <article><h3>Feedipedia</h3><p>قسم الذرة الصفراء؛ القيم على أساس DM تتحول إلى as-fed فقط عند توفر المادة الجافة.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('feedipedia')}>{extracting === 'feedipedia' ? 'جارٍ الاستخراج...' : 'استخراج من Feedipedia'}</button></article>
         <article><h3>INRAE-CIRAD-AFZ Feed Tables</h3><p>جدول الذرة؛ يشمل AMEn للدجاج اللاحم وSID والفوسفور المتاح فقط عندما تكون مسماة صراحةً في صفوف الدواجن.</p><button className="feed-secondary-btn" disabled={!authenticated || extracting !== null} onClick={() => void runFeedExtraction('inrae_feed_tables')}>{extracting === 'inrae_feed_tables' ? 'جارٍ الاستخراج...' : 'استخراج من Feed Tables'}</button></article>
       </div>
       {!authenticated ? <p>يلزم تسجيل الدخول لتشغيل الاستخراج.</p> : null}
