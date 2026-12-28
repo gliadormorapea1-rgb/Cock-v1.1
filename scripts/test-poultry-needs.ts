@@ -60,6 +60,12 @@ const eggEnergy = calculateEggEnergy({
 near(eggEnergy.netEnergyPerEggKcal, 86);
 near(eggEnergy.dietaryEnergyKcalDay, 86 / 0.65);
 
+const noEggEnergy = calculateEggEnergy({
+  eggWeightG: 0, layingRatePct: 0, referenceEggWeightG: 0,
+  netEnergyAtReferenceKcal: 86, utilizationEfficiencyPct: 65,
+})!;
+assert.deepEqual(noEggEnergy, { netEnergyPerEggKcal: 0, netEnergyRetainedKcalDay: 0, dietaryEnergyKcalDay: 0 });
+
 const protein = calculateProteinRequirements({
   bodyWeightKg: 1.75, dailyGainG: 20, maintenanceCoefficient: 3.216,
   growthProteinFractionPct: 18, growthEfficiencyPct: 60,
@@ -73,6 +79,14 @@ assert.equal(protein.featherDietaryGDay, 0);
 near(protein.eggDepositedGDay, 6.72);
 near(protein.eggDietaryGDay, 13.44);
 assert.ok(Math.abs(protein.totalGDay - (3.216 * metabolicWeight + 6 + 13.44)) < 1e-10);
+
+const noEggProtein = calculateProteinRequirements({
+  bodyWeightKg: 1, dailyGainG: 0, maintenanceCoefficient: 3.216,
+  growthProteinFractionPct: 18, growthEfficiencyPct: 60,
+  featherDepositionGDay: 0, featherProteinPct: 82, featherEfficiencyPct: 100,
+  eggWeightG: 0, layingRatePct: 0, eggProteinPct: 12, eggProteinEfficiencyPct: 50,
+})!;
+assert.equal(noEggProtein.eggDietaryGDay, 0);
 
 const feather = calculateProteinRequirements({
   bodyWeightKg: 1, dailyGainG: 0, maintenanceCoefficient: 3.216,
