@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import type {FormulaAnalysis} from '../utils/feedFormulationEngine';
 import type {Requirement,NutrientKey} from '../data/feedFormulationData';
 
-type BrandProduct={id:string;company:string;product:string;phase:string;price:number;priceDate:string;source:string;values:Partial<Record<NutrientKey,number>>};
+type BrandProduct={id:string;company:string;product:string;phase:string;price:number;priceDate:string;source:string;ingredientsText:string;values:Partial<Record<NutrientKey,number>>};
 const STORAGE_KEY='cock-egyptian-feed-brand-products-v1';
 const BRAND_SOURCES=[
  {name:'أعلاف الوادي – Wadi Group',url:'https://www.wadigroup.com/'},
@@ -43,6 +43,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
  const [price,setPrice]=useState('');
  const [priceDate,setPriceDate]=useState(new Date().toISOString().slice(0,10));
  const [source,setSource]=useState('');
+ const [ingredientsText,setIngredientsText]=useState('');
  const [values,setValues]=useState<Record<NutrientKey,string>>(blankValues);
  const [showForm,setShowForm]=useState(false);
  useEffect(()=>{try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setProducts(parsed);}}catch{}},[]);
@@ -54,8 +55,8 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
   const p=Number(price);if(!company.trim()||!product.trim()||!Number.isFinite(p)||p<=0||!source.trim()){return;}
   const numeric:Partial<Record<NutrientKey,number>>={};
   fields.forEach(f=>{const raw=values[f.key];if(raw!==''&&Number.isFinite(Number(raw)))numeric[f.key]=Number(raw);});
-  setProducts(old=>[{id:globalThis.crypto?.randomUUID?.()||String(Date.now()),company:company.trim(),product:product.trim(),phase,price:p,priceDate,source:source.trim(),values:numeric},...old]);
-  setCompany('');setProduct('');setPrice('');setSource('');setValues(blankValues());setShowForm(false);
+  setProducts(old=>[{id:globalThis.crypto?.randomUUID?.()||String(Date.now()),company:company.trim(),product:product.trim(),phase,price:p,priceDate,source:source.trim(),ingredientsText:ingredientsText.trim(),values:numeric},...old]);
+  setCompany('');setProduct('');setPrice('');setSource('');setIngredientsText('');setValues(blankValues());setShowForm(false);
  };
  const remove=(id:string)=>setProducts(old=>old.filter(x=>x.id!==id));
  return <section className="feed-panel feed-brand-compare">
@@ -69,7 +70,8 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
     <label>المرحلة<select value={phase} onChange={e=>setPhase(e.target.value)}><option>{phaseLabel}</option><option>بادئ</option><option>نامي</option><option>ناهي</option></select></label>
     <label>السعر ج.م/طن<input type="number" min="1" value={price} onChange={e=>setPrice(e.target.value)} placeholder="سعر عرض الشركة"/></label>
     <label>تاريخ السعر<input type="date" value={priceDate} onChange={e=>setPriceDate(e.target.value)}/></label>
-    <label>مصدر البيانات / رابط البطاقة<input value={source} onChange={e=>setSource(e.target.value)} placeholder="رابط رسمي أو صورة بطاقة المنتج / COA"/></label>
+    <label>مصدر البيانات / رابط البطاقة<input value={source} onChange={e=>setSource(e.target.value)} placeholder="رابط رسمي أو رقم شهادة التحليل / COA"/></label>
+    <label className="feed-brand-ingredients-field">المكونات المعلنة على البطاقة (من غير نسب غير منشورة)<textarea rows={2} value={ingredientsText} onChange={e=>setIngredientsText(e.target.value)} placeholder="مثال: ذرة صفراء، كسب فول صويا، زيت نباتي..."/></label>
    </div>
    <h3>الضمانات الغذائية المنشورة على البطاقة</h3><div className="feed-settings-grid">{fields.map(f=><label key={f.key}>{f.label} ({f.unit})<input type="number" step="any" value={values[f.key]||''} onChange={e=>setValues(old=>({...old,[f.key]:e.target.value}))}/></label>)}</div>
    <p className="feed-warning">اكتب القيم بنفس أساس البطاقة (as-fed أو DM) وسجّل المصدر. لا تدخل الأحماض الأمينية الكلية في حقول SID، ولا تعتبر قيمة غير منشورة صفرًا. أسماء الشركات هنا دليل بحث فقط، وليست ترتيب جودة أو توصية شراء.</p>
@@ -84,6 +86,7 @@ export const EgyptianFeedBrandComparison:React.FC<{analysis:FormulaAnalysis;requ
    const meets=missing.length===0&&failed.length===0;
    return <article key={p.id}><div className="feed-brand-product-head"><div><strong>{p.company} — {p.product}</strong><small>{p.phase} · {p.price.toLocaleString('en')} ج.م/طن · {p.priceDate}</small></div><button className="feed-danger-text" onClick={()=>remove(p.id)}>حذف</button></div>
     <p className="feed-reference-note">المصدر: {p.source.startsWith('https://')||p.source.startsWith('http://')?<a href={p.source} target="_blank" rel="noreferrer">{p.source}</a>:p.source}</p>
+    {p.ingredientsText?<p className="feed-brand-ingredient-list"><b>المكونات المعلنة:</b> {p.ingredientsText}</p>:null}
     <div className="feed-brand-values">{fields.filter(f=>p.values[f.key]!==undefined).map(f=>{const our=analysis.nutrients[f.key]?.value??null;const delta=our===null?null:(p.values[f.key] as number)-our;return <span key={f.key}>{f.label}: الشركة <b>{p.values[f.key]} {f.unit}</b> · عليقتك <b>{our===null?'غير محسوب':our+' '+f.unit}</b>{delta===null?'':' · الفرق '+(delta>0?'+':'')+delta.toFixed(3)}</span>;})}</div>
     <p><b>{meets?'محقق لكل القيود الغذائية المسجلة':missing.length?'المقارنة غير مكتملة: بيانات '+missing.length+' عنصر ناقصة':'لا يحقق '+failed.length+' من القيود المسجلة'}</b>{failed.length?' · العناصر غير المطابقة: '+failed.map(x=>x.label).join('، '):''}</p>
     <p>{priceDiff===null?'أدخل أسعار جميع خامات عليقتك لاستكمال مقارنة السعر.':priceDiff>0.001?'عليقتك أغلى بحوالي '+priceDiff.toFixed(2)+' ج.م/كجم من سعر هذا المنتج.':priceDiff< -0.001?'عليقتك أقل تكلفة بحوالي '+Math.abs(priceDiff).toFixed(2)+' ج.م/كجم.':'التكلفة متقاربة.'}</p>
