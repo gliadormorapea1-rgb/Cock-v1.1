@@ -112,6 +112,7 @@ export type AtlasImageRecord = {
   reviewedBy?: string;
   reviewedAt?: string;
   licenseVersion?: string;
+  licenseUrl?: string;
   caption: string;
   alt: string;
 };
@@ -138,6 +139,7 @@ export const DISEASE_ATLAS_IMAGES: (AtlasImageRecord & {imageUrl:string})[] = [
     "creator": "Lucyin",
     "license": "CC-BY-SA",
     "licenseVersion": "3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
     "diagnosticConfidence": "reference-image",
     "caption": "صورة مرجعية منشورة بعنوان كوكسيديا أعورية في دجاج التسمين. ليست حالة من مزرعة Cock.",
     "alt": "آفة كوكسيديا أعورية في دجاج التسمين",
@@ -163,6 +165,7 @@ export const DISEASE_ATLAS_IMAGES: (AtlasImageRecord & {imageUrl:string})[] = [
     "creator": "CDC / Dr. William Kaplan",
     "license": "public-domain",
     "licenseVersion": "CDC PHIL public-domain terms",
+    "licenseUrl": "https://wwwn.cdc.gov/phil/Details.aspx?pid=24046",
     "diagnosticConfidence": "reference-image",
     "caption": "صورة CDC رقم 24046: تشريح ضرع مصاب بالتهاب ضرع نوكارديا؛ للاستخدام التعليمي مع ذكر CDC والمصور والمصدر.",
     "alt": "مقطع تشريحي لضرع بقرة مصاب بالتهاب الضرع مع مناطق تليف وصديد",
@@ -187,6 +190,7 @@ export const DISEASE_ATLAS_IMAGES: (AtlasImageRecord & {imageUrl:string})[] = [
     "creator": "Pavanaja",
     "license": "CC-BY-SA",
     "licenseVersion": "4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
     "diagnosticConfidence": "reference-image",
     "caption": "صورة ميدانية منشورة لحيوانات مصابة بالجلد العقدي؛ مرخصة CC BY-SA 4.0 مع الإسناد ومشاركة المشتقات بالمثل.",
     "alt": "أبقار تظهر عليها إصابات مرتبطة بمرض الجلد العقدي",
