@@ -18,6 +18,7 @@ import {
   Sparkles,
   Stethoscope,
   Table2,
+  Wheat,
   Wind,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -220,6 +221,10 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
         <div className="home-library-actions">
+          <Link to="/poultry/diseases" className="btn-primary home-library-cta">
+            <ImageIcon size={17} />
+            <span>أطلس الأمراض والصور</span>
+          </Link>
           <Link to="/diagnosis" className="btn-primary home-library-cta">
             <Stethoscope size={17} />
             <span>برنامج التشخيص التفريقي</span>
@@ -227,6 +232,18 @@ export const HomePage: React.FC = () => {
           <Link to="/programs" className="btn-primary home-library-cta">
             <ShieldCheck size={17} />
             <span>التحصين والتطهير والطوارئ</span>
+          </Link>
+          <Link to="/feed-formulation" className="btn-primary home-library-cta">
+            <Wheat size={17} />
+            <span>التغذية وتركيب العلائق</span>
+          </Link>
+          <Link to="/smart" className="btn-outline home-library-cta">
+            <Brain size={17} />
+            <span>القسم الذكي وتحليل الحالات</span>
+          </Link>
+          <Link to="/studio" className="btn-outline home-library-cta">
+            <Sparkles size={17} />
+            <span>استوديو المحتوى التعليمي</span>
           </Link>
           <Link to="/archive" className="btn-outline home-library-cta">
             <BookOpenText size={17} />

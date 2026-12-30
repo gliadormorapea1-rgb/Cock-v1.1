@@ -2,9 +2,11 @@ import React, { useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   Search, Image as ImageIcon, Microscope, ShieldCheck, Filter, ArrowRight,
-  AlertTriangle, ExternalLink,
+  AlertTriangle, ExternalLink, BookOpen, Stethoscope,
 } from 'lucide-react';
 import { DISEASE_ATLAS_SOURCES, DISEASE_ATLAS_IMAGES } from '../data/diseaseAtlasSources';
+import { LIVESTOCK_DISEASES, type LivestockDisease } from '../data/livestockDiseasesData';
+import { LIVESTOCK_SPECIES } from '../data/livestockData';
 
 type Domain = 'poultry' | 'livestock';
 type Disease = {
@@ -21,6 +23,69 @@ type Disease = {
   lesions: string[];
   differentials: string[];
   tests: string[];
+  agent?: string;
+  transmission?: string[];
+  prevention?: string[];
+  vaccination?: string;
+  zoonotic?: string;
+  urgency?: LivestockDisease['urgency'];
+  limitations?: string;
+  sourceLinks?: { label: string; url: string }[];
+  chapterSlug?: string;
+};
+
+const POULTRY_CHAPTER_LINKS: Record<string, string> = {
+  newcastle: 'newcastle-disease',
+  'avian-influenza': 'avian-influenza',
+  ib: 'infectious-bronchitis',
+  gumboro: 'gumboro-ibd',
+  coccidiosis: 'coccidiosis',
+  mycoplasmosis: 'mycoplasma-respiratory',
+  colibacillosis: 'colibacillosis-respiratory',
+  clostridiosis: 'necrotic-enteritis',
+  histomoniasis: 'blackhead-histomoniasis',
+  campylobacteriosis: 'campylobacter-infection',
+  'fowl-cholera': 'fowl-cholera',
+  ilt: 'infectious-laryngotracheitis',
+  mareks: 'mareks-disease',
+};
+
+const LIVESTOCK_TO_ATLAS_ID: Record<string, string> = {
+  fmd: 'foot-and-mouth',
+  lsd: 'lumpy-skin',
+  'mastitis-cattle': 'mastitis',
+  'bovine-anaplasmosis': 'anaplasmosis',
+};
+
+const CATEGORY_TO_GROUP: Record<LivestockDisease['category'], string> = {
+  viral: 'فيروسي',
+  bacterial_toxin: 'بكتيري/سموم',
+  metabolic: 'أيضي',
+  parasitic: 'طفيلي',
+  other: 'أخرى',
+};
+
+const URGENCY_LABEL: Record<LivestockDisease['urgency'], string> = {
+  emergency: 'اشتباه طارئ',
+  high: 'يحتاج تدخلًا سريعًا',
+  routine: 'متابعة بيطرية',
+};
+
+const formatSpecies = (ids: LivestockDisease['speciesIds']) =>
+  ids.map((sid) => LIVESTOCK_SPECIES.find((s) => s.id === sid)?.name ?? sid).join(' و');
+
+const AtlasPhoto: React.FC<{ imageUrl: string; alt: string; title: string }> = ({ imageUrl, alt, title }) => {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div style={{ ...photo, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 14, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>
+        <ImageIcon size={24} opacity={0.6} />
+        <span>تعذّر تحميل المعاينة الخارجية حاليًا</span>
+        <span style={{ fontSize: 11 }}>{title}</span>
+      </div>
+    );
+  }
+  return <img src={imageUrl} alt={alt} loading="lazy" referrerPolicy="no-referrer" style={photo} onError={() => setFailed(true)} />;
 };
 
 const poultry: Disease[] = [
@@ -74,24 +139,85 @@ const licenseLabel: Record<string, string> = {
   pending: 'قيد التحقق',
 };
 
+const enrichedLivestock: Disease[] = (() => {
+  const byAtlasId = new Map<string, LivestockDisease>();
+  for (const d of LIVESTOCK_DISEASES) {
+    byAtlasId.set(LIVESTOCK_TO_ATLAS_ID[d.id] ?? d.id, d);
+  }
+  const merged = livestock.map((item) => {
+    const ref = byAtlasId.get(item.id);
+    if (!ref) return item;
+    byAtlasId.delete(item.id);
+    return {
+      ...item,
+      agent: ref.agent,
+      transmission: ref.transmission,
+      prevention: ref.prevention,
+      vaccination: ref.vaccination,
+      zoonotic: ref.zoonotic,
+      urgency: ref.urgency,
+      limitations: ref.limitations,
+      sourceLinks: ref.sourceLinks,
+    };
+  });
+  for (const [atlasId, ref] of byAtlasId.entries()) {
+    merged.push({
+      id: atlasId,
+      name: ref.nameAr,
+      en: ref.nameEn,
+      group: CATEGORY_TO_GROUP[ref.category],
+      species: formatSpecies(ref.speciesIds),
+      summary: ref.summary,
+      tags: [CATEGORY_TO_GROUP[ref.category], URGENCY_LABEL[ref.urgency]],
+      status: 'review',
+      signs: ref.clinicalSigns,
+      lesions: ref.lesions,
+      differentials: ref.differentials,
+      tests: ref.diagnostics,
+      agent: ref.agent,
+      transmission: ref.transmission,
+      prevention: ref.prevention,
+      vaccination: ref.vaccination,
+      zoonotic: ref.zoonotic,
+      urgency: ref.urgency,
+      limitations: ref.limitations,
+      sourceLinks: ref.sourceLinks,
+    });
+  }
+  return merged;
+})();
+
+const enrichedPoultry: Disease[] = poultry.map((item) => ({
+  ...item,
+  chapterSlug: POULTRY_CHAPTER_LINKS[item.id],
+}));
+
 export const DiseaseAtlasPage: React.FC = () => {
   const location = useLocation();
   const { id } = useParams<{ id?: string }>();
   const domain: Domain = location.pathname.startsWith('/livestock') ? 'livestock' : 'poultry';
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('الكل');
-  const [tab, setTab] = useState<'diseases' | 'cases'>('diseases');
-  const records = domain === 'poultry' ? poultry : livestock;
+  const [tab, setTab] = useState<'gallery' | 'diseases' | 'cases'>('gallery');
+  const records = domain === 'poultry' ? enrichedPoultry : enrichedLivestock;
   const selected = records.find((item) => item.id === id);
   const groups = ['الكل', ...Array.from(new Set(records.map((item) => item.group)))];
 
   const filtered = useMemo(() => records.filter((item) => {
     const imageTerms = DISEASE_ATLAS_IMAGES.filter((image) => image.domain === domain && image.diseaseIds.includes(item.id)).flatMap((image) => [image.organ, ...image.lesionTags]);
-    const searchable = [item.name, item.en, item.summary, item.species, ...item.tags, ...(item.organs ?? []), ...item.signs, ...item.lesions, ...item.differentials, ...imageTerms].join(' ').toLocaleLowerCase();
+    const searchable = [item.name, item.en, item.summary, item.species, item.agent ?? '', ...item.tags, ...(item.organs ?? []), ...item.signs, ...item.lesions, ...item.differentials, ...imageTerms].join(' ').toLocaleLowerCase();
     return (group === 'الكل' || item.group === group) && searchable.includes(query.trim().toLocaleLowerCase());
-  }), [records, group, query]);
+  }), [records, domain, group, query]);
 
   const domainImages = DISEASE_ATLAS_IMAGES.filter((image) => image.domain === domain);
+  const filteredImages = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase();
+    if (!q) return domainImages;
+    return domainImages.filter((img) => {
+      const diseaseNames = img.diseaseIds.map((did) => records.find((r) => r.id === did)?.name ?? '').join(' ');
+      return [img.title, img.caption, img.organ, img.species, img.creator ?? '', diseaseNames, ...img.lesionTags].join(' ').toLocaleLowerCase().includes(q);
+    });
+  }, [domainImages, query, records]);
   const diseaseImages = selected ? domainImages.filter((image) => image.diseaseIds.includes(selected.id)) : [];
   const cases = mixed.filter((item) => item.domain === domain);
 
@@ -104,15 +230,16 @@ export const DiseaseAtlasPage: React.FC = () => {
       <header style={{ padding: '28px 24px', marginTop: 16, borderRadius: 22, background: 'linear-gradient(125deg,#123b32,#176b57)', color: '#fff' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9, fontWeight: 800, opacity: .85 }}><Microscope size={19} /> COCK · ATLAS</div>
         <h1 style={{ fontSize: 'clamp(1.7rem,4vw,2.5rem)', margin: '12px 0 8px' }}>{domain === 'poultry' ? 'أطلس أمراض وصور الدواجن' : 'أطلس أمراض وصور الإنتاج الحيواني'}</h1>
-        <p style={{ maxWidth: 760, lineHeight: 1.9, margin: 0 }}>موسوعة منظمة حسب المرض والعضو والآفة، مع مساحة للمقارنة بين الحالات متعددة العلامات. الصور المرجعية لا تُعامل كتشخيص نهائي ولا تُنسب إلى مزرعة دون توثيق.</p>
+        <p style={{ maxWidth: 760, lineHeight: 1.9, margin: 0 }}>تُعرض الصور السريرية والتشريحية مفتوحة الترخيص مباشرة مع رابط المصدر والترخيص أسفل كل صورة، إلى جانب ملفات الأمراض والمقارنة التفريقية. الصور المرجعية لا تُعامل كتشخيص نهائي.</p>
         <div style={{ display: 'flex', gap: 9, flexWrap: 'wrap', marginTop: 18 }}>
-          <span style={heroPill}>ملفات مرضية مستقلة</span><span style={heroPill}>بحث بالآفات والأعضاء</span><span style={heroPill}>توثيق مصدر وترخيص الصور</span>
+          <span style={heroPill}>{domainImages.length} صورة معروضة مباشرة</span><span style={heroPill}>{records.length} ملف مرضي</span><span style={heroPill}>رابط المصدر أسفل كل صورة</span>
         </div>
       </header>
 
       {!id && (
         <div style={{ display: 'flex', gap: 8, margin: '22px 0 14px', flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => setTab('diseases')} style={tabStyle(tab === 'diseases')}>الأمراض حسب التصنيف</button>
+          <button type="button" onClick={() => setTab('gallery')} style={tabStyle(tab === 'gallery')}>معرض الصور الموثقة ({domainImages.length})</button>
+          <button type="button" onClick={() => setTab('diseases')} style={tabStyle(tab === 'diseases')}>الأمراض حسب التصنيف ({records.length})</button>
           <button type="button" onClick={() => setTab('cases')} style={tabStyle(tab === 'cases')}>حالات ومجموعات متعددة الآفات</button>
         </div>
       )}
@@ -120,15 +247,55 @@ export const DiseaseAtlasPage: React.FC = () => {
       {id && selected ? (
         <section style={{ marginTop: 22 }}>
           <div style={card}>
-            <span style={tag}>{selected.group} · {selected.species}</span>
-            <h2>{selected.name}</h2>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span style={tag}>{selected.group} · {selected.species}</span>
+              {selected.urgency && <span style={{ ...tag, borderColor: selected.urgency === 'emergency' ? 'var(--warning)' : 'var(--border)', fontWeight: 800 }}>{URGENCY_LABEL[selected.urgency]}</span>}
+            </div>
+            <h2 style={{ marginBottom: 4 }}>{selected.name}</h2>
+            <div style={smallText}>{selected.en}</div>
             <p>{selected.summary}</p>
+            {selected.agent && <p style={{ fontSize: 13 }}><strong>المسبب:</strong> {selected.agent}</p>}
+            {(selected.chapterSlug || domain === 'poultry') && (
+              <div style={{ display: 'flex', gap: 9, flexWrap: 'wrap', margin: '12px 0 18px' }}>
+                {selected.chapterSlug && (
+                  <Link to={`/chapter/${selected.chapterSlug}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 13px', borderRadius: 10, background: 'var(--primary)', color: 'var(--primary-contrast)', textDecoration: 'none', fontWeight: 800, fontSize: 13 }}>
+                    <BookOpen size={15} /> قراءة الفصل العلمي الكامل
+                  </Link>
+                )}
+                {domain === 'poultry' && (
+                  <Link to="/diagnosis" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 13px', borderRadius: 10, background: 'var(--primary-soft)', color: 'var(--primary)', border: '1px solid var(--primary)', textDecoration: 'none', fontWeight: 800, fontSize: 13 }}>
+                    <Stethoscope size={15} /> مقارنة في التشخيص التفريقي
+                  </Link>
+                )}
+              </div>
+            )}
             <div style={grid}>
               <section><h3>العلامات الإكلينيكية</h3><ul>{selected.signs.map((item) => <li key={item}>{item}</li>)}</ul></section>
               <section><h3>الآفات التشريحية المحتملة</h3><ul>{selected.lesions.map((item) => <li key={item}>{item}</li>)}</ul></section>
               <section><h3>التشخيصات التفريقية</h3><ul>{selected.differentials.map((item) => <li key={item}>{item}</li>)}</ul></section>
               <section><h3>الفحوصات والتأكيد</h3><ul>{selected.tests.map((item) => <li key={item}>{item}</li>)}</ul></section>
+              {selected.transmission && <section><h3>طرق الانتقال أو عوامل الحدوث</h3><ul>{selected.transmission.map((item) => <li key={item}>{item}</li>)}</ul></section>}
+              {selected.prevention && <section><h3>الوقاية والسيطرة</h3><ul>{selected.prevention.map((item) => <li key={item}>{item}</li>)}</ul></section>}
             </div>
+            {(selected.vaccination || selected.zoonotic || selected.limitations) && (
+              <div style={{ ...grid, marginTop: 14 }}>
+                {selected.vaccination && <div style={mutedBox}><strong>التحصين:</strong> {selected.vaccination}</div>}
+                {selected.zoonotic && <div style={mutedBox}><strong>العدوى المشتركة مع الإنسان:</strong> {selected.zoonotic}</div>}
+                {selected.limitations && <div style={mutedBox}><strong>حدود الاستخدام:</strong> {selected.limitations}</div>}
+              </div>
+            )}
+            {selected.sourceLinks && selected.sourceLinks.length > 0 && (
+              <section style={{ marginTop: 16 }}>
+                <h3>المصادر العلمية المرجعية</h3>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  {selected.sourceLinks.map((src) => (
+                    <a key={src.url} href={src.url} target="_blank" rel="noreferrer" style={{ ...tag, color: 'var(--accent)', textDecoration: 'none', alignItems: 'center', gap: 5 }}>
+                      {src.label} <ExternalLink size={12} />
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <section style={{ marginTop: 24 }}>
               <h3 style={{ display: 'flex', gap: 8, alignItems: 'center' }}><ImageIcon size={19} /> معرض الصور الموثقة لهذا المرض ({diseaseImages.length})</h3>
@@ -137,7 +304,7 @@ export const DiseaseAtlasPage: React.FC = () => {
                   {diseaseImages.map((image) => (
                     <article key={image.id} style={imageCard}>
                       <a href={image.imageUrl} target="_blank" rel="noreferrer" aria-label={'فتح الصورة الأصلية: ' + image.title}>
-                        <img src={image.imageUrl} alt={image.alt} loading="lazy" style={photo} />
+                        <AtlasPhoto imageUrl={image.imageUrl} alt={image.alt} title={image.title} />
                       </a>
                       <div style={{ padding: 13 }}>
                         <strong>{image.title}</strong>
@@ -161,6 +328,43 @@ export const DiseaseAtlasPage: React.FC = () => {
         </section>
       ) : id ? (
         <div style={{ ...card, marginTop: 22 }}><h2>المرض غير موجود في هذا الفهرس</h2><Link to={domain === 'poultry' ? '/poultry/diseases' : '/livestock/diseases'}>العودة إلى فهرس الأمراض</Link></div>
+      ) : tab === 'gallery' ? (
+        <>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+            <label style={searchLabel}><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث في الصور بالمرض أو العضو أو الآفة أو المصور..." style={searchInput} /></label>
+          </div>
+          <div style={imageGrid}>
+            {filteredImages.map((image) => {
+              const linkedDiseases = image.diseaseIds.map((did) => records.find((r) => r.id === did)).filter((x): x is Disease => Boolean(x));
+              return (
+                <article key={image.id} style={imageCard}>
+                  <a href={image.imageUrl} target="_blank" rel="noreferrer" aria-label={'فتح الصورة الأصلية: ' + image.title}>
+                    <AtlasPhoto imageUrl={image.imageUrl} alt={image.alt} title={image.title} />
+                  </a>
+                  <div style={{ padding: 13 }}>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 7 }}>
+                      {linkedDiseases.map((d) => (
+                        <Link key={d.id} to={domain === 'poultry' ? `/poultry/diseases/${d.id}` : `/livestock/diseases/${d.id}`} style={{ ...tag, color: 'var(--primary)', borderColor: 'var(--primary)', background: 'var(--primary-soft)', textDecoration: 'none', fontWeight: 800 }}>
+                          {d.name}
+                        </Link>
+                      ))}
+                      <span style={tag}>{image.organ}</span>
+                    </div>
+                    <strong style={{ display: 'block', fontSize: 13 }}>{image.title}</strong>
+                    <p style={{ ...smallText, margin: '6px 0' }}>{image.caption}</p>
+                    <div style={smallText}>المصدر/المصور: {image.creator || 'غير محدد'}</div>
+                    <div style={smallText}>الترخيص: {licenseLabel[image.license] || image.license} {image.licenseVersion ? `(${image.licenseVersion})` : ''}</div>
+                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 6 }}>
+                      <a href={image.sourceUrl} target="_blank" rel="noreferrer" style={{ ...sourceLink, marginTop: 0 }}>رابط المصدر الأصلي <ExternalLink size={13} /></a>
+                      {image.licenseUrl && <a href={image.licenseUrl} target="_blank" rel="noreferrer" style={{ ...sourceLink, marginTop: 0, color: 'var(--text-muted)' }}>الترخيص <ExternalLink size={12} /></a>}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          {!filteredImages.length && <p style={mutedBox}>لا توجد صور مطابقة للبحث الحالي.</p>}
+        </>
       ) : tab === 'diseases' ? (
         <>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
@@ -169,16 +373,31 @@ export const DiseaseAtlasPage: React.FC = () => {
           </div>
           <div style={diseaseGrid}>
             {filtered.map((disease) => {
-              const count = domainImages.filter((image) => image.diseaseIds.includes(disease.id)).length;
+              const matchedImages = domainImages.filter((image) => image.diseaseIds.includes(disease.id));
+              const cover = matchedImages[0];
+              const count = matchedImages.length;
               return (
-                <Link key={disease.id} to={domain === 'poultry' ? `/poultry/diseases/${disease.id}` : `/livestock/diseases/${disease.id}`} style={{ ...card, textDecoration: 'none', color: 'var(--text)', display: 'block' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}><span style={tag}>{disease.group}</span><span style={smallText}>{disease.status === 'review' ? 'مراجعة أولية · تحتاج توثيقًا سريريًا' : 'ملف تأسيسي · قيد التوثيق'}</span></div>
-                  <h2 style={{ fontSize: '1.15rem', margin: '14px 0 3px' }}>{disease.name}</h2>
-                  <div style={smallText}>{disease.en} · {disease.species}</div>
-                  <p style={{ lineHeight: 1.8, fontSize: '.92rem' }}>{disease.summary}</p>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{disease.tags.map((item) => <span key={item} style={tag}>{item}</span>)}</div>
-                  <div style={{ marginTop: 15, paddingTop: 12, borderTop: '1px solid var(--border)', display: 'flex', gap: 7, alignItems: 'center', fontSize: 12, color: 'var(--text-muted)' }}><ImageIcon size={15} /> {count} صورة مرجعية مرتبطة · فتح الملف</div>
-                </Link>
+                <article key={disease.id} style={{ ...card, padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                  {cover && (
+                    <div style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-subtle)' }}>
+                      <Link to={domain === 'poultry' ? `/poultry/diseases/${disease.id}` : `/livestock/diseases/${disease.id}`} style={{ display: 'block' }}>
+                        <AtlasPhoto imageUrl={cover.imageUrl} alt={cover.alt} title={cover.title} />
+                      </Link>
+                      <div style={{ padding: '7px 13px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 11, color: 'var(--text-muted)', background: 'var(--bg-elevated)', borderTop: '1px solid var(--border)' }}>
+                        <span>{cover.creator || 'مصدر مفتوح'} · {licenseLabel[cover.license] || cover.license}</span>
+                        <a href={cover.sourceUrl} target="_blank" rel="noreferrer" style={{ ...sourceLink, marginTop: 0, fontSize: 11 }}>رابط المصدر <ExternalLink size={11} /></a>
+                      </div>
+                    </div>
+                  )}
+                  <Link to={domain === 'poultry' ? `/poultry/diseases/${disease.id}` : `/livestock/diseases/${disease.id}`} style={{ padding: 17, textDecoration: 'none', color: 'var(--text)', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}><span style={tag}>{disease.group}</span><span style={smallText}>{disease.urgency ? URGENCY_LABEL[disease.urgency] : (disease.status === 'review' ? 'مراجعة أولية' : 'ملف تأسيسي')}</span></div>
+                    <h2 style={{ fontSize: '1.15rem', margin: '14px 0 3px' }}>{disease.name}</h2>
+                    <div style={smallText}>{disease.en} · {disease.species}</div>
+                    <p style={{ lineHeight: 1.8, fontSize: '.92rem', flex: 1 }}>{disease.summary}</p>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{disease.tags.map((item) => <span key={item} style={tag}>{item}</span>)}</div>
+                    <div style={{ marginTop: 15, paddingTop: 12, borderTop: '1px solid var(--border)', display: 'flex', gap: 7, alignItems: 'center', fontSize: 12, color: 'var(--text-muted)' }}><ImageIcon size={15} /> {count} صورة مرجعية معروضة · فتح الملف</div>
+                  </Link>
+                </article>
               );
             })}
           </div>
@@ -198,7 +417,7 @@ export const DiseaseAtlasPage: React.FC = () => {
                   <div style={imageGrid}>
                     {relatedImages.map((image) => (
                       <div key={image.id} style={imageCard}>
-                        <a href={image.imageUrl} target="_blank" rel="noreferrer"><img src={image.imageUrl} alt={image.alt} loading="lazy" style={photo} /></a>
+                        <a href={image.imageUrl} target="_blank" rel="noreferrer"><AtlasPhoto imageUrl={image.imageUrl} alt={image.alt} title={image.title} /></a>
                         <div style={{ padding: 10 }}>
                           <strong style={{ fontSize: 13 }}>{image.title}</strong>
                           <div style={smallText}>{image.caption}</div>
@@ -224,8 +443,8 @@ export const DiseaseAtlasPage: React.FC = () => {
       </section>
 
       <section style={{ marginTop: 18, padding: 18, border: '1px solid var(--border)', borderRadius: 16, background: 'var(--bg-elevated)' }}>
-        <h2 style={{ fontSize: '1.1rem', marginTop: 0 }}>مكتبة المصادر المصورة</h2>
-        <p style={{ lineHeight: 1.8 }}>عدد الصور المرتبطة بهذا القسم: <strong>{domainImages.length}</strong>. الروابط التالية مراجع للمراجعة؛ وجود المصدر في القائمة لا يعني امتلاك حق نسخ كل صوره.</p>
+        <h2 style={{ fontSize: '1.1rem', marginTop: 0 }}>روابط مراجع وأطالس خارجية إضافية</h2>
+        <p style={{ lineHeight: 1.8 }}>الصور المفتوحة الترخيص ({domainImages.length} صورة) معروضة مباشرة في المعرض أعلاه مع رابط المصدر أسفل كل صورة. الروابط التالية هي مراجع إضافية خارجية (بعضها محمي بحقوق نشر مثل MSD وMerck وAAAP) وتبقى كروابط للمراجعة فقط دون نسخ صورها.</p>
         <div style={grid}>
           {DISEASE_ATLAS_SOURCES.filter((source) => source.scope === domain || source.scope === 'both').map((source) => (
             <a key={source.id} href={source.url} target="_blank" rel="noreferrer" style={{ ...card, color: 'var(--text)', textDecoration: 'none' }}>

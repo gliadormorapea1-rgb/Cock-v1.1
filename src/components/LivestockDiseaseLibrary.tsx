@@ -1,12 +1,11 @@
 import React,{useMemo,useState} from 'react';
+import {Link} from 'react-router-dom';
 import {LIVESTOCK_DISEASES,type LivestockDiseaseCategory} from '../data/livestockDiseasesData';
 import {LIVESTOCK_SPECIES,type LivestockSpeciesId} from '../data/livestockData';
-
+const ATLAS_ID_MAP:Record<string,string>={fmd:'foot-and-mouth',lsd:'lumpy-skin','mastitis-cattle':'mastitis','bovine-anaplasmosis':'anaplasmosis'};
 const box:React.CSSProperties={border:'1px solid var(--border)',borderRadius:14,padding:16,background:'var(--bg-elevated)'};
 const input:React.CSSProperties={width:'100%',minWidth:0,padding:'10px 11px',border:'1px solid var(--border)',borderRadius:9,background:'var(--bg)',color:'var(--text)',fontFamily:'inherit'};
-const categories:{id:'all'|LivestockDiseaseCategory;label:string}[]=[
-{id:'all',label:'كل التصنيفات'},{id:'viral',label:'فيروسية'},{id:'bacterial_toxin',label:'بكتيرية/سموم'},{id:'metabolic',label:'أيضية'},{id:'parasitic',label:'طفيلية'},{id:'other',label:'أخرى'}
-];
+const categories:{id:'all'|LivestockDiseaseCategory;label:string}[]=[{id:'all',label:'كل التصنيفات'},{id:'viral',label:'فيروسية'},{id:'bacterial_toxin',label:'بكتيرية/سموم'},{id:'metabolic',label:'أيضية'},{id:'parasitic',label:'طفيلية'},{id:'other',label:'أخرى'}];
 const DISEASE_SPECIES=LIVESTOCK_SPECIES.filter(s=>s.id==='cattle'||s.id==='buffalo');
 const urgencyLabel={emergency:'اشتباه طارئ',high:'يحتاج تدخلًا سريعًا',routine:'متابعة بيطرية'};
 export const LivestockDiseaseLibrary:React.FC=()=>{
@@ -33,7 +32,10 @@ export const LivestockDiseaseLibrary:React.FC=()=>{
     <p style={{margin:'10px 0'}}>{d.summary}</p>
     <small><b>الأنواع:</b> {speciesNames(d.speciesIds)}</small>
     <p style={{margin:'8px 0',fontSize:13}}><b>المسبب:</b> {d.agent}</p>
-    <button type="button" style={{border:'1px solid var(--border)',borderRadius:9,padding:'8px 12px',background:'var(--bg-subtle)',color:'var(--text)',fontFamily:'inherit',fontWeight:700,cursor:'pointer'}} aria-expanded={expanded===d.id} onClick={()=>setExpanded(expanded===d.id?null:d.id)}>{expanded===d.id?'إخفاء التفاصيل':'عرض التفاصيل العلمية'}</button>
+    <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
+     <button type="button" style={{border:'1px solid var(--border)',borderRadius:9,padding:'8px 12px',background:'var(--bg-subtle)',color:'var(--text)',fontFamily:'inherit',fontWeight:700,cursor:'pointer'}} aria-expanded={expanded===d.id} onClick={()=>setExpanded(expanded===d.id?null:d.id)}>{expanded===d.id?'إخفاء التفاصيل':'عرض التفاصيل العلمية'}</button>
+     <Link to={`/livestock/diseases/${ATLAS_ID_MAP[d.id]??d.id}`} style={{border:'1px solid var(--primary)',borderRadius:9,padding:'8px 12px',background:'var(--primary-soft)',color:'var(--primary)',textDecoration:'none',fontWeight:700,fontSize:13}}>عرض في الأطلس المصوّر</Link>
+    </div>
     {expanded===d.id&&<div style={{marginTop:14,display:'grid',gap:12}}>
      {([
       ['العلامات الإكلينيكية',d.clinicalSigns],['الآفات والتغيرات التشريحية',d.lesions],['التشخيص والفحوص',d.diagnostics],['التشخيص التفريقي',d.differentials],['طرق الانتقال أو عوامل الحدوث',d.transmission],['الوقاية والسيطرة',d.prevention]
