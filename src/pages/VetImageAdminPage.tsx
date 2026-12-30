@@ -20,6 +20,8 @@ import {
   EXPANSION_STAGES,
   exportDatasetFormat,
   fetchVetCatalog,
+  fetchVetCloudStats,
+  type VetCloudStats,
   loadAuditLog,
   saveOverride,
   triggerTextDownload,
@@ -47,6 +49,8 @@ export const VetImageAdminPage: React.FC = () => {
   const [tab, setTab] = useState<AdminTab>('review');
   const [reviewerName, setReviewerName] = useState('طبيب بيطري مراجع');
   const [notice, setNotice] = useState('');
+  const [cloudStats, setCloudStats] = useState<VetCloudStats | null>(null);
+  const [cloudError, setCloudError] = useState('');
 
   // Quick annotation draft
   const [annotatingId, setAnnotatingId] = useState<string | null>(null);
@@ -63,6 +67,9 @@ export const VetImageAdminPage: React.FC = () => {
 
   useEffect(() => {
     reload().catch(() => setNotice('تعذر قراءة ملف catalog.json.'));
+    fetchVetCloudStats()
+      .then(setCloudStats)
+      .catch((error) => setCloudError(error instanceof Error ? error.message : 'تعذر الاتصال بقاعدة Supabase.'));
   }, []);
 
   const stats = useMemo(() => {
@@ -72,9 +79,15 @@ export const VetImageAdminPage: React.FC = () => {
     const rejected = images.filter((i) => i.confidenceLevel === 'Rejected').length;
     const training = images.filter(
       (i) =>
-        (i.confidenceLevel === 'Verified' || i.confidenceLevel === 'Supported') &&
+        i.confidenceLevel === 'Verified' &&
         i.trainingEligible &&
-        i.allowAiTraining,
+        i.allowAiTraining &&
+        i.allowStorage &&
+        i.diagnosisVerified === true &&
+        i.licenseVerified === true &&
+        i.trainingApprovalStatus === 'approved' &&
+        i.aiGeneratedRisk === 'none' &&
+        !i.isTamperedSuspect,
     ).length;
     const splits = {
       train: images.filter((i) => i.datasetSplit === 'train').length,
@@ -101,19 +114,6 @@ export const VetImageAdminPage: React.FC = () => {
     setAudit((prev) => [entry, ...prev]);
     if (catalog) setImages(applyOverrides(catalog.images));
     setNotice(`تم حفظ حالة «${img.titleAr}» كـ ${VET_CONFIDENCE_META[level].labelAr} (محليًا في المتصفح).`);
-  };
-
-  const toggleTrainingGate = (img: VetImageRecord) => {
-    const next = !img.trainingEligible;
-    saveOverride(img.id, { trainingEligible: next });
-    const entry = appendAuditLog({
-      actor: reviewerName.trim() || 'مراجع',
-      action: 'training_gate',
-      imageId: img.id,
-      summary: `${next ? 'تفعيل' : 'إيقاف'} أهلية التدريب للصورة ${img.id}`,
-    });
-    setAudit((prev) => [entry, ...prev]);
-    if (catalog) setImages(applyOverrides(catalog.images));
   };
 
   const saveAnnotation = (img: VetImageRecord) => {
@@ -183,7 +183,7 @@ export const VetImageAdminPage: React.FC = () => {
             <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.9, marginBottom: 6 }}>DATA GOVERNANCE & AI TRAINING READINESS</div>
             <h1 style={{ margin: '0 0 8px', fontSize: 'clamp(1.4rem,3vw,2rem)' }}>لوحة إدارة قاعدة الصور البيطرية</h1>
             <p style={{ margin: 0, maxWidth: 780, fontSize: 13.5, lineHeight: 1.8, opacity: 0.94 }}>
-              تُحفظ قرارات المراجعة والتعليقات وسجل التدقيق حاليًا في المتصفح (Local Mode) لتجربة سير العمل مباشرة، وتعمل على بنية 17 جدولًا في Supabase PostgreSQL (`supabase/migrations/202612300001_veterinary_image_database.sql`) عند ربط قاعدة البيانات.
+              قرارات المراجعة المحلية لا تمنح صلاحية تدريب. اعتماد التدريب لا يتم إلا من قاعدة البيانات بعد تأكيد التشخيص والترخيص ومراجعة مخوّل. قاعدة Supabase أُنشئت، وربط واجهة الإدارة بها ما زال قيد الاستكمال.
             </p>
           </div>
           <Link to="/image-database" style={heroBtn}><Database size={15} /> مستودع الصور العام</Link>
@@ -199,6 +199,27 @@ export const VetImageAdminPage: React.FC = () => {
           <div style={statBox}><strong>{catalog?.duplicateGroups.length ?? 0}</strong><span>مجموعات تكرار/زوايا</span></div>
           <div style={statBox}><strong>{stats.splits.train}/{stats.splits.val}/{stats.splits.test}</strong><span>Train / Val / Test</span></div>
         </div>
+      </section>
+
+      <section style={{ ...card, marginTop: 14, display: 'grid', gap: 8 }}>
+        <strong style={{ fontSize: 14 }}>حالة قاعدة البيانات السحابية (Supabase)</strong>
+        {cloudStats ? (
+          <>
+            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 12.5 }}>
+              <span>السجلات السحابية: <b>{cloudStats.total_images}</b></span>
+              <span>الحالات: <b>{cloudStats.total_cases}</b></span>
+              <span>صور مرجعية منشورة: <b>{cloudStats.public_reference_images}</b></span>
+              <span>صور مؤهلة للتدريب: <b>{cloudStats.training_approved_images}</b></span>
+              <span>ملفات Storage مرتبطة: <b>{cloudStats.storage_objects_linked}</b></span>
+            </div>
+            <div style={small}>مراجعة تراخيص معلقة: {cloudStats.pending_license_reviews} · مصادر معلقة: {cloudStats.pending_source_reviews} · مراجعات تدريب معلقة: {cloudStats.pending_training_reviews}</div>
+            <div style={{ color: 'var(--success)', fontSize: 12, fontWeight: 800 }}>اتصال Supabase ناجح — قراءة إحصاءات قاعدة البيانات مباشرة.</div>
+          </>
+        ) : (
+          <div style={{ color: cloudError ? 'var(--warning)' : 'var(--text-muted)', fontSize: 12.5 }}>
+            {cloudError || 'جارٍ التحقق من الاتصال بقاعدة Supabase...'}
+          </div>
+        )}
       </section>
 
       {notice && (
@@ -248,8 +269,8 @@ export const VetImageAdminPage: React.FC = () => {
                         <button type="button" onClick={() => updateStatus(img, 'Supported')} style={actBtn('var(--primary)')}>Supported</button>
                         <button type="button" onClick={() => updateStatus(img, 'Unverified')} style={actBtn('var(--warning)')}>Unverified</button>
                         <button type="button" onClick={() => updateStatus(img, 'Rejected')} style={actBtn('var(--danger)')}><XCircle size={13} /> Reject</button>
-                        <button type="button" onClick={() => toggleTrainingGate(img)} style={ghostBtn}>
-                          التدريب: {img.trainingEligible ? 'مسموح ✅' : 'محجوب ⛔'}
+                        <button type="button" disabled style={{ ...ghostBtn, opacity: 0.65, cursor: 'not-allowed' }} title="لا يمكن منح أهلية التدريب من المتصفح">
+                          التدريب: {img.trainingEligible && img.diagnosisVerified && img.licenseVerified && img.trainingApprovalStatus === 'approved' ? 'معتمد من قاعدة البيانات' : 'محجوب حتى التحقق العلمي والترخيص'}
                         </button>
                         <button type="button" onClick={() => setAnnotatingId(annotatingId === img.id ? null : img.id)} style={ghostBtn}>
                           + إضافة Annotation ({img.annotations.length})

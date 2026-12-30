@@ -1,3 +1,5 @@
+import { getSupabaseClient } from '../lib/supabase';
+
 export type VetDomain = 'poultry' | 'livestock';
 
 export type VetImageType =
@@ -83,6 +85,10 @@ export type VetImageRecord = {
   allowRedistribution: boolean;
   allowAiTraining: boolean;
   trainingEligible: boolean;
+  diagnosisVerified?: boolean;
+  licenseVerified?: boolean;
+  trainingApprovalStatus?: 'pending' | 'approved' | 'revoked';
+  trainingApprovedBy?: string | null;
   storageTier: VetStorageTier;
   datasetSplit: VetDatasetSplit;
   sha256: string;
@@ -271,12 +277,18 @@ export function applyOverrides(images: VetImageRecord[]): VetImageRecord[] {
     const ov = overrides[img.id];
     if (!ov) return img;
     const confidence = ov.confidenceLevel ?? img.confidenceLevel;
-    const eligible =
-      ov.trainingEligible !== undefined
-        ? ov.trainingEligible
-        : confidence === 'Verified' || confidence === 'Supported'
-          ? img.allowAiTraining
-          : false;
+    // Browser-local edits can never grant training eligibility. Approval is server-side only.
+    const eligible = Boolean(
+      img.trainingEligible &&
+      img.allowAiTraining &&
+      img.allowStorage &&
+      confidence === 'Verified' &&
+      img.diagnosisVerified === true &&
+      img.licenseVerified === true &&
+      img.trainingApprovalStatus === 'approved' &&
+      img.aiGeneratedRisk === 'none' &&
+      !img.isTamperedSuspect
+    );
     return {
       ...img,
       confidenceLevel: confidence,
@@ -338,10 +350,15 @@ export function exportDatasetFormat(
 ): { count: number; filename: string; content: string; mime: string } {
   const approved = images.filter(
     (img) =>
-      (img.confidenceLevel === 'Verified' || img.confidenceLevel === 'Supported') &&
+      img.confidenceLevel === 'Verified' &&
       img.trainingEligible &&
       img.allowAiTraining &&
-      (img.aiGeneratedRisk === 'none' || img.aiGeneratedRisk === 'low'),
+      img.allowStorage &&
+      img.diagnosisVerified === true &&
+      img.licenseVerified === true &&
+      img.trainingApprovalStatus === 'approved' &&
+      img.aiGeneratedRisk === 'none' &&
+      !img.isTamperedSuspect,
   );
   const classes = [...new Set(approved.flatMap((i) => i.diseaseIds))].sort();
   const classMap = new Map(classes.map((c, idx) => [c, idx]));
@@ -439,4 +456,26 @@ export function exportDatasetFormat(
   }
 
   return { count: approved.length, filename: 'cock-vet-classification.json', content: JSON.stringify(approved, null, 2), mime: 'application/json' };
+}
+
+export type VetCloudStats = {
+  total_images: number;
+  total_cases: number;
+  public_reference_images: number;
+  training_approved_images: number;
+  storage_objects_linked: number;
+  pending_training_reviews: number;
+  pending_license_reviews: number;
+  pending_source_reviews: number;
+};
+
+export async function fetchVetCloudStats(): Promise<VetCloudStats> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Supabase is not configured in this deployment.');
+  const { data, error } = await client
+    .from('vet_image_repository_stats')
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data as VetCloudStats;
 }
