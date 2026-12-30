@@ -72,9 +72,15 @@ export const VetImageAdminPage: React.FC = () => {
     const rejected = images.filter((i) => i.confidenceLevel === 'Rejected').length;
     const training = images.filter(
       (i) =>
-        (i.confidenceLevel === 'Verified' || i.confidenceLevel === 'Supported') &&
+        i.confidenceLevel === 'Verified' &&
         i.trainingEligible &&
-        i.allowAiTraining,
+        i.allowAiTraining &&
+        i.allowStorage &&
+        i.diagnosisVerified === true &&
+        i.licenseVerified === true &&
+        i.trainingApprovalStatus === 'approved' &&
+        i.aiGeneratedRisk === 'none' &&
+        !i.isTamperedSuspect,
     ).length;
     const splits = {
       train: images.filter((i) => i.datasetSplit === 'train').length,
@@ -183,7 +189,7 @@ export const VetImageAdminPage: React.FC = () => {
             <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.9, marginBottom: 6 }}>DATA GOVERNANCE & AI TRAINING READINESS</div>
             <h1 style={{ margin: '0 0 8px', fontSize: 'clamp(1.4rem,3vw,2rem)' }}>لوحة إدارة قاعدة الصور البيطرية</h1>
             <p style={{ margin: 0, maxWidth: 780, fontSize: 13.5, lineHeight: 1.8, opacity: 0.94 }}>
-              تُحفظ قرارات المراجعة والتعليقات وسجل التدقيق حاليًا في المتصفح (Local Mode) لتجربة سير العمل مباشرة، وتعمل على بنية 17 جدولًا في Supabase PostgreSQL (`supabase/migrations/202612300001_veterinary_image_database.sql`) عند ربط قاعدة البيانات.
+              قرارات المراجعة المحلية لا تمنح صلاحية تدريب. اعتماد التدريب لا يتم إلا من قاعدة البيانات بعد تأكيد التشخيص والترخيص ومراجعة مخوّل. قاعدة Supabase أُنشئت، وربط واجهة الإدارة بها ما زال قيد الاستكمال.
             </p>
           </div>
           <Link to="/image-database" style={heroBtn}><Database size={15} /> مستودع الصور العام</Link>
@@ -248,8 +254,8 @@ export const VetImageAdminPage: React.FC = () => {
                         <button type="button" onClick={() => updateStatus(img, 'Supported')} style={actBtn('var(--primary)')}>Supported</button>
                         <button type="button" onClick={() => updateStatus(img, 'Unverified')} style={actBtn('var(--warning)')}>Unverified</button>
                         <button type="button" onClick={() => updateStatus(img, 'Rejected')} style={actBtn('var(--danger)')}><XCircle size={13} /> Reject</button>
-                        <button type="button" onClick={() => toggleTrainingGate(img)} style={ghostBtn}>
-                          التدريب: {img.trainingEligible ? 'مسموح ✅' : 'محجوب ⛔'}
+                        <button type="button" disabled style={{ ...ghostBtn, opacity: 0.65, cursor: 'not-allowed' }} title="لا يمكن منح أهلية التدريب من المتصفح">
+                          التدريب: {img.trainingEligible && img.diagnosisVerified && img.licenseVerified && img.trainingApprovalStatus === 'approved' ? 'معتمد من قاعدة البيانات' : 'محجوب حتى التحقق العلمي والترخيص'}
                         </button>
                         <button type="button" onClick={() => setAnnotatingId(annotatingId === img.id ? null : img.id)} style={ghostBtn}>
                           + إضافة Annotation ({img.annotations.length})
