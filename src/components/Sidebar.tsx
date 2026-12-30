@@ -83,6 +83,7 @@ export const Sidebar: React.FC = () => {
           <div className="site-nav-group">
             <div className="site-nav-group-title">قسم الدواجن</div>
             <Link to="/poultry" onClick={closeOnMobile} className={navClass('/poultry')}><Bird size={17}/><span>رئيسية الدواجن</span></Link>
+            <Link to="/poultry/diseases" onClick={closeOnMobile} className={navClass('/poultry/diseases')}><Stethoscope size={17}/><span>أطلس أمراض وصور الدواجن</span></Link>
           </div>
           <div className="site-nav-group">
             <div className="site-nav-group-title">إدارة وصحة الدواجن</div>
@@ -138,6 +139,7 @@ export const Sidebar: React.FC = () => {
           <div className="site-nav-group">
             <div className="site-nav-group-title">قسم الإنتاج الحيواني</div>
             <Link to="/livestock" onClick={closeOnMobile} className={`sidebar-home-link ${isLivestockMain ? 'active' : ''}`}><Beef size={17}/><span>لوحة الإنتاج الحيواني</span></Link>
+            <Link to="/livestock/diseases" onClick={closeOnMobile} className={navClass('/livestock/diseases')}><Stethoscope size={17}/><span>أطلس أمراض وصور الإنتاج الحيواني</span></Link>
             <Link to="/livestock?tab=library" onClick={closeOnMobile} className={`sidebar-home-link ${isLivestockLibrary ? 'active' : ''}`}><FileText size={17}/><span>مكتبة ملفات الإنتاج الحيواني PDF</span></Link>
             <Link to="/livestock/archive" onClick={closeOnMobile} className={navClass('/livestock/archive')}><BookOpenText size={17}/><span>أرشيف التفريغ والبحث</span></Link>
             <Link to="/livestock/favorites" onClick={closeOnMobile} className={navClass('/livestock/favorites')}><Bookmark size={17}/><span>مفضلة الإنتاج الحيواني</span></Link>
