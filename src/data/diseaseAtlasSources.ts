@@ -61,6 +61,16 @@ export const DISEASE_ATLAS_SOURCES: AtlasSource[] = [
     note: 'CC BY-SA 3.0؛ يلزم الإسناد ورابط الترخيص، وتخضع المشتقات للمشاركة بالمثل.',
   },
   {
+    id: 'wikimedia-coccidiosis-lucyin-2012',
+    title: 'Cecal coccidiosis in broilers · Wikimedia Commons (2012)',
+    organization: 'Lucyin / Wikimedia Commons',
+    url: 'https://commons.wikimedia.org/wiki/File:Cocsidi%C3%B4ze_boigne_boyea1.jpg',
+    scope: 'poultry',
+    material: 'صورة تشريحية مستقلة أخرى للكوكسيديا الأعورية في دجاج التسمين، مع توثيق Eimeria tenella.',
+    reuse: 'license-to-check',
+    note: 'CC BY-SA 3.0؛ يلزم إسناد Lucyin ورابط الترخيص ومشاركة المشتقات بالمثل.',
+  },
+  {
     id: 'cdc-phil-mastitis',
     title: 'CDC PHIL 24046 · Nocardial mastitis in a cow',
     organization: 'CDC / Dr. William Kaplan',
@@ -206,4 +216,24 @@ export const DISEASE_ATLAS_IMAGES: (AtlasImageRecord & {imageUrl:string})[] = [
     "alt": "أبقار تظهر عليها إصابات مرتبطة بمرض الجلد العقدي",
     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Lumpy_Skin_Disease_02.jpg"
   }
+  {
+    "id": "poultry-cecal-coccidiosis-lucyin-2012",
+    "domain": "poultry",
+    "diseaseIds": ["coccidiosis"],
+    "title": "Cecal coccidiosis in broilers (2012)",
+    "species": "دجاج تسمين",
+    "organ": "الأعور",
+    "lesionTags": ["كوكسيديا أعورية", "نزف أعوري", "Eimeria tenella"],
+    "imageType": "gross-lesion",
+    "sourceId": "wikimedia-coccidiosis-lucyin-2012",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cocsidi%C3%B4ze_boigne_boyea1.jpg",
+    "creator": "Lucyin",
+    "license": "CC-BY-SA",
+    "licenseVersion": "3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "diagnosticConfidence": "reference-image",
+    "caption": "صورة مستقلة ثانية للكوكسيديا الأعورية في دجاج التسمين، منشورة بواسطة Lucyin بتاريخ 20 يونيو 2012؛ ليست حالة من مزرعة Cock.",
+    "alt": "آفة كوكسيديا الأعور في دجاج التسمين",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/61/Cocsidi%C3%B4ze_boigne_boyea1.jpg"
+  },
 ];
