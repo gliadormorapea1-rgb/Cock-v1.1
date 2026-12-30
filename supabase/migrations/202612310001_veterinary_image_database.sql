@@ -351,7 +351,7 @@ begin
 end $$;
 
 -- Public views expose only safe, explicitly displayable records.
-create or replace view public.vet_images_public_reference with (security_invoker=true) as
+create or replace view public.vet_images_public_reference as
 select i.id, i.image_key, i.domain, i.case_id, i.species_id, i.source_url, i.creator,
        i.external_image_url, i.storage_path, i.image_type, i.organ_id, i.lesion_description,
        i.lesion_tags, i.confidence_level, i.quality_score, i.sha256, i.dhash,
@@ -364,7 +364,7 @@ select i.id, i.image_key, i.domain, i.case_id, i.species_id, i.source_url, i.cre
    and s.source_status='verified' and i.tampering_suspected=false
    and i.ai_generated_risk in ('none','low');
 
-create or replace view public.vet_images_training_approved with (security_invoker=true) as
+create or replace view public.vet_images_training_approved as
 select i.id, i.image_key, i.case_id, c.dataset_split, i.domain, i.species_id,
        i.storage_path, i.sha256, i.dhash, i.image_type, i.organ_id,
        d.disease_id, i.confirmation_method, te.approved_at, te.approved_by,
