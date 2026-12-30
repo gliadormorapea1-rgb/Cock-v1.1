@@ -145,6 +145,8 @@ export const CLINICAL_SIGNS: ClinicalSign[] = [
   { id: 'resp_foam_eye', label: 'رغوة في العين وإفرازات أنفية مزمنة برائحة أو بدونها', category: 'respiratory' },
   { id: 'resp_silent_gasp', label: 'لهاث سريع وصعوبة تنفس بدون صوت خشن في كتاكيت صغيرة', category: 'respiratory' },
   { id: 'resp_eye_close', label: 'وقوف الطائر مغمض العين («تقليص حجم العين») وخمول', category: 'respiratory' },
+  { id: 'pox_cutaneous_scabs', label: 'عقيدات ثؤلولية وقشور سميكة داكنة على العرف والدلايات والجفون (جدري جاف)', category: 'respiratory', hallmark: true },
+  { id: 'pox_diphtheritic_mouth', label: 'لويحات وأغشية كاذبة صفراء جبنية ملتصقة بالفم والحنجرة (جدري رطب)', category: 'respiratory', hallmark: true },
 
   // Digestive & Droppings
   { id: 'drop_green_oily', label: 'إسهال مائي أخضر زيتي ملتصق بريش الذيل', category: 'digestive_droppings' },
@@ -1362,6 +1364,7 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
       protocol: 'إفراغ وتجفيف الصوامع ورشها بـ Imaverol (0.7%) قبل إدخال علف جديد.',
     },
     links: [
+      { chapterSlug: 'mycotoxicosis', label: 'فصل السموم الفطرية الكامل (بالصور التشريحية)' },
       { chapterSlug: 'digestive-fungal-summary', label: 'الفطريات والسموم الفطرية' },
       { archiveDocId: 'disinfection-program', archivePage: 14, label: 'تطهير صوامع العلف' },
     ],
@@ -1441,6 +1444,49 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
       protocol: 'تصريف وتنظيف الخزانات بـ Quatovet أو الكلور ثم شطف تام وإزالة أي مواد متحللة.',
     },
     links: [{ chapterSlug: 'botulism', label: 'فصل البوتيوليزم' }],
+  },
+  {
+    id: 'fowl_pox',
+    name: 'جدري الطيور (Fowl Pox)',
+    nameEn: 'Fowl Pox (Avipoxvirus — Dry & Wet/Diphtheritic Forms)',
+    type: 'viral',
+    typeLabel: 'فيروسي',
+    agent: 'Fowlpox virus (Avipoxvirus)',
+    incubation: '4 إلى 10 أيام',
+    flockTypes: ['broiler', 'layer', 'breeder', 'turkey_duck'],
+    ages: ['w2_4', 'w5_8', 'adult'],
+    mortality: ['low', 'moderate'],
+    summary: 'مرض فيروسي بطيء الانتشار يظهر بصورة جلدية جافة (عقد وقشور داكنة على العرف والدلايات والجفون) وصورة دفتيرية رطبة (لويحات جبنية بالفم والحنجرة والقصبة الهوائية) وقد تجتمع الصورتان معاً.',
+    signs: {
+      pox_cutaneous_scabs: 4,
+      pox_diphtheritic_mouth: 4,
+      resp_conjunctivitis: 2,
+      resp_facial_edema: 1,
+      resp_rattling: 1,
+      pm_trachea_caseous_plug: 2,
+      prod_egg_drop_severe: 1,
+    },
+    contradicts: {
+      pm_trachea_blood_cast: 2,
+    },
+    matrix: {
+      respiratory: 'صعوبة تنفس ولهاث في الشكل الدفتيري عند إصابة الحنجرة والقصبة',
+      droppings: 'طبيعي غالباً',
+      keyLesions: 'قشور وعقد جلدية داكنة على العرف والدلايات أو لويحات جبنية صفراء بالفم والقصبة',
+      synovialOrEgg: 'انخفاض إنتاج البيض والخصوبة خلال التفشي',
+    },
+    labTests: ['الفحص النسيجي للكشف عن أجسام بولينجر (Bollinger bodies)', 'اختبار PCR لجين fpv167 للتفريق عن ILT'],
+    actionPlan: [
+      'عزل الطيور المصابة شديداً ومكافحة البعوض والحشرات الماصة للدم.',
+      'التحصين الوقائي بلقاح جدري الطيور بوخز غشاء الجناح (Wing-web) والتحقق من أخذ اللقاح بعد 7–10 أيام.',
+      'دعم القطيع بفيتامين A وتقليل العدوى البكتيرية الثانوية تحت إشراف الطبيب البيطري.',
+    ],
+    warnings: ['يجب التفريق بدقة بين الشكل الدفتيري للجدري وبين ILT والكانديدا ونقص فيتامين A.'],
+    disinfection: {
+      label: 'تطهير العنابر وإزالة القشور الجافة',
+      protocol: 'إزالة الفرشة والقشور الملوثة وغسل العنبر جيداً ومكافحة البعوض قبل التسكين الجديد.',
+    },
+    links: [{ chapterSlug: 'fowl-pox', label: 'فصل مرض الجدري الكامل (بالصور التشريحية)' }],
   },
   {
     id: 'biosecurity_stress',
