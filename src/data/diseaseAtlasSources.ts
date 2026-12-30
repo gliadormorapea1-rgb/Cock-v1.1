@@ -86,4 +86,76 @@ export type AtlasImageRecord = {
 };
 
 // Intentionally empty: no image is admitted until provenance, reuse rights and veterinary review are recorded.
-export const DISEASE_ATLAS_IMAGES: AtlasImageRecord[] = [];
+export const DISEASE_ATLAS_IMAGES: (AtlasImageRecord & {imageUrl:string})[] = [
+  {
+    "id": "poultry-cecal-coccidiosis-lucyin-2006",
+    "domain": "poultry",
+    "diseaseIds": [
+      "coccidiosis"
+    ],
+    "title": "Cecal coccidiosis in broilers",
+    "species": "دجاج تسمين",
+    "organ": "الأعور",
+    "lesionTags": [
+      "كوكسيديا أعورية",
+      "محتوى دموي",
+      "Eimeria tenella"
+    ],
+    "imageType": "gross-lesion",
+    "sourceId": "wikimedia-coccidiosis-lucyin",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cocsidiooze_boigne_boyea_poye_drovou.jpg",
+    "creator": "Lucyin",
+    "license": "CC-BY-SA",
+    "diagnosticConfidence": "reference-image",
+    "caption": "صورة مرجعية منشورة بعنوان كوكسيديا أعورية في دجاج التسمين. ليست حالة من مزرعة Cock.",
+    "alt": "آفة كوكسيديا أعورية في دجاج التسمين",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/96/Cocsidiooze_boigne_boyea_poye_drovou.jpg"
+  },
+  {
+    "id": "bovine-mastitis-cdc-24046",
+    "domain": "livestock",
+    "diseaseIds": [
+      "mastitis"
+    ],
+    "title": "Bovine mastitis, udder dissection",
+    "species": "أبقار",
+    "organ": "الضرع",
+    "lesionTags": [
+      "التهاب الضرع",
+      "تليف",
+      "مادة صديدية"
+    ],
+    "imageType": "gross-lesion",
+    "sourceId": "cdc-phil-mastitis",
+    "sourceUrl": "https://wwwn.cdc.gov/phil/Details.aspx?pid=24046",
+    "creator": "CDC / Dr. William Kaplan",
+    "license": "public-domain",
+    "diagnosticConfidence": "reference-image",
+    "caption": "صورة CDC رقم 24046: تشريح ضرع مصاب بالتهاب ضرع نوكارديا؛ للاستخدام التعليمي مع ذكر CDC والمصور والمصدر.",
+    "alt": "مقطع تشريحي لضرع بقرة مصاب بالتهاب الضرع مع مناطق تليف وصديد",
+    "imageUrl": "https://wwwn.cdc.gov/phil/PHIL_Images/24046/24046_lores.jpg"
+  },
+  {
+    "id": "bovine-lumpy-skin-pavanaja-2023",
+    "domain": "livestock",
+    "diseaseIds": [
+      "lumpy-skin"
+    ],
+    "title": "Cattle affected by lumpy skin disease",
+    "species": "أبقار",
+    "organ": "الجلد",
+    "lesionTags": [
+      "عقيدات جلدية",
+      "مرض الجلد العقدي"
+    ],
+    "imageType": "clinical-farm",
+    "sourceId": "wikimedia-lumpy-skin-pavanaja",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lumpy_Skin_Disease_02.jpg",
+    "creator": "Pavanaja",
+    "license": "CC-BY-SA",
+    "diagnosticConfidence": "reference-image",
+    "caption": "صورة ميدانية منشورة لحيوانات مصابة بالجلد العقدي؛ مرخصة CC BY-SA 4.0 مع الإسناد ومشاركة المشتقات بالمثل.",
+    "alt": "أبقار تظهر عليها إصابات مرتبطة بمرض الجلد العقدي",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Lumpy_Skin_Disease_02.jpg"
+  }
+];
