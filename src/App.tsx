@@ -26,6 +26,7 @@ import { LivestockPage } from './pages/LivestockPage';
 import LivestockArchivePage from './pages/LivestockArchivePage';
 import LivestockArchiveDocPage from './pages/LivestockArchiveDocPage';
 import { ScientificUpdatesPage } from './pages/ScientificUpdatesPage';
+import { DiseaseAtlasPage } from './pages/DiseaseAtlasPage';
 import './styles/scientific-updates.css';
 
 const AppShell: React.FC = () => {
@@ -118,6 +119,8 @@ const AppShell: React.FC = () => {
             <Route path="/" element={<SpecialtySelectorPage />} />
             <Route path="/poultry" element={<HomePage />} />
             <Route path="/livestock" element={<LivestockPage />} />
+            <Route path="/poultry/diseases" element={<DiseaseAtlasPage />} />
+            <Route path="/livestock/diseases" element={<DiseaseAtlasPage />} />
             <Route path="/livestock/library" element={<LivestockPage initialTab="library" />} />
             <Route path="/livestock/archive" element={<LivestockArchivePage />} />
             <Route path="/livestock/archive/:docId" element={<LivestockArchiveDocPage />} />
