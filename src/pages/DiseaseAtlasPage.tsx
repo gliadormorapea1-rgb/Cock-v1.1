@@ -129,7 +129,8 @@ export const DiseaseAtlasPage: React.FC = () => {
                         <p style={smallText}>{image.caption}</p>
                         <div style={smallText}>النوع: {image.imageType === 'gross-lesion' ? 'آفة تشريحية' : image.imageType === 'clinical-farm' ? 'صورة سريرية ميدانية' : image.imageType}</div>
                         <div style={smallText}>المصدر/المصور: {image.creator || 'غير محدد'}</div>
-                        <div style={smallText}>الترخيص: {licenseLabel[image.license] || image.license}</div>
+                        <div style={smallText}>الترخيص: {licenseLabel[image.license] || image.license} {image.licenseVersion ? `(${image.licenseVersion})` : ''}</div>
+                        {image.licenseUrl && <a href={image.licenseUrl} target="_blank" rel="noreferrer" style={sourceLink}>نص الترخيص <ExternalLink size={13} /></a>}
                         <a href={image.sourceUrl} target="_blank" rel="noreferrer" style={sourceLink}>صفحة المصدر والتحقق من الحقوق <ExternalLink size={13} /></a>
                         <div style={{ ...smallText, marginTop: 7 }}>التصنيف: {image.diagnosticConfidence === 'reference-image' ? 'صورة مرجعية وليست حالة مؤكدة' : image.diagnosticConfidence}</div>
                       </div>
@@ -186,7 +187,9 @@ export const DiseaseAtlasPage: React.FC = () => {
                         <div style={{ padding: 10 }}>
                           <strong style={{ fontSize: 13 }}>{image.title}</strong>
                           <div style={smallText}>{image.caption}</div>
-                          <a href={image.sourceUrl} target="_blank" rel="noreferrer" style={sourceLink}>المصدر والترخيص <ExternalLink size={13} /></a>
+                          <div style={smallText}>الترخيص: {licenseLabel[image.license] || image.license} {image.licenseVersion ? `(${image.licenseVersion})` : ''}</div>
+                          {image.licenseUrl && <a href={image.licenseUrl} target="_blank" rel="noreferrer" style={sourceLink}>نص الترخيص <ExternalLink size={13} /></a>}
+                          <a href={image.sourceUrl} target="_blank" rel="noreferrer" style={sourceLink}>صفحة المصدر <ExternalLink size={13} /></a>
                           <div style={{ ...smallText, marginTop: 5 }}>صورة مرجعية لمرض ضمن المقارنة، وليست صورة لحالة مركبة مؤكدة.</div>
                         </div>
                       </div>
