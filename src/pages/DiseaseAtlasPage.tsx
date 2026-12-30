@@ -1,6 +1,7 @@
 import React,{useMemo,useState} from 'react';
 import {Link,useLocation,useParams} from 'react-router-dom';
-import {Search,Image as ImageIcon,Microscope,ShieldCheck,Filter,ArrowRight,BookOpen,AlertTriangle} from 'lucide-react';
+import {Search,Image as ImageIcon,Microscope,ShieldCheck,Filter,ArrowRight,BookOpen,AlertTriangle,ExternalLink} from 'lucide-react';
+import {DISEASE_ATLAS_SOURCES,DISEASE_ATLAS_IMAGES} from '../data/diseaseAtlasSources';
 
 type Domain='poultry'|'livestock';
 type Disease={id:string;name:string;en:string;group:string;species:string;summary:string;tags:string[];status:'seed'|'review';signs:string[];lesions:string[];differentials:string[];tests:string[]};
@@ -65,6 +66,11 @@ export const DiseaseAtlasPage:React.FC=()=>{
    {cases.map(c=><article key={c.id} style={card}><div style={{height:150,borderRadius:13,background:'linear-gradient(135deg,#e7eee9,#cbd9d0)',display:'grid',placeItems:'center',color:'#315b4d'}}><ImageIcon size={42}/></div><h2 style={{fontSize:'1.12rem'}}>{c.title}</h2><div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{c.tags.map(t=><span key={t} style={tag}>{t}</span>)}</div><p style={{fontSize:'.9rem',lineHeight:1.8}}>{c.note}</p><div style={{display:'flex',gap:7,alignItems:'flex-start',fontSize:12,color:'var(--text-muted)'}}><AlertTriangle size={16}/> سجل حالة وصفي مبدئي؛ الصورة المرجعية والتحقق العلمي مطلوبان قبل اعتمادها كحالة موثقة.</div></article>)}
   </div>}
   <section style={{marginTop:24,padding:18,border:'1px solid var(--border)',borderRadius:16,background:'var(--bg-elevated)'}}><div style={{display:'flex',gap:9,alignItems:'center',fontWeight:900}}><ShieldCheck size={20}/> معيار اعتماد الصور</div><p style={{lineHeight:1.9,marginBottom:0}}>لن تُوسم أي صورة بأنها مؤكدة إلا بعد تسجيل المصدر وحقوق الاستخدام، والنوع والعمر والعضو والآفة، ومراجعة الوصف. الصور التي تجمع عدة آفات ستُربط بكل آفة على حدة، مع قائمة تشخيصات تفريقية ودرجة توثيق واضحة. لا تُستخدم الصور وحدها لتأكيد الأمراض الوبائية أو المعدية.</p></section>
+ <section style={{marginTop:18,padding:18,border:'1px solid var(--border)',borderRadius:16,background:'var(--bg-elevated)'}}>
+  <h2 style={{fontSize:'1.1rem',marginTop:0}}>مكتبة المصادر المصورة المعتمدة للمراجعة</h2>
+  <p style={{lineHeight:1.8}}>عدد الصور التي اجتازت مراجعة المصدر والترخيص داخل قاعدة Cock حاليًا: <strong>{DISEASE_ATLAS_IMAGES.length}</strong>. الروابط التالية مراجع خارجية؛ لا تعني امتلاك حق نسخ صورها.</p>
+  <div style={grid}>{DISEASE_ATLAS_SOURCES.filter(s=>s.scope===domain||s.scope==='both').map(s=><a key={s.id} href={s.url} target="_blank" rel="noreferrer" style={{...card,color:'var(--text)',textDecoration:'none'}}><strong>{s.title}</strong><div style={{fontSize:12,color:'var(--text-muted)',margin:'5px 0'}}>{s.organization}</div><p style={{fontSize:13,lineHeight:1.7}}>{s.material}</p><span style={{fontSize:12,display:'inline-flex',gap:5,alignItems:'center',color:'var(--accent)'}}>{s.note} <ExternalLink size={13}/></span></a>)}</div>
+ </section>
  </main>;
 };
 const grid:React.CSSProperties={display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,240px),1fr))',gap:14};
