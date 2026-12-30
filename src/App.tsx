@@ -120,7 +120,9 @@ const AppShell: React.FC = () => {
             <Route path="/poultry" element={<HomePage />} />
             <Route path="/livestock" element={<LivestockPage />} />
             <Route path="/poultry/diseases" element={<DiseaseAtlasPage />} />
+            <Route path="/poultry/diseases/:id" element={<DiseaseAtlasPage />} />
             <Route path="/livestock/diseases" element={<DiseaseAtlasPage />} />
+            <Route path="/livestock/diseases/:id" element={<DiseaseAtlasPage />} />
             <Route path="/livestock/library" element={<LivestockPage initialTab="library" />} />
             <Route path="/livestock/archive" element={<LivestockArchivePage />} />
             <Route path="/livestock/archive/:docId" element={<LivestockArchiveDocPage />} />
