@@ -27,6 +27,9 @@ import LivestockArchivePage from './pages/LivestockArchivePage';
 import LivestockArchiveDocPage from './pages/LivestockArchiveDocPage';
 import { ScientificUpdatesPage } from './pages/ScientificUpdatesPage';
 import { DiseaseAtlasPage } from './pages/DiseaseAtlasPage';
+import { VetImageRepositoryPage } from './pages/VetImageRepositoryPage';
+import { VetImageCasePage } from './pages/VetImageCasePage';
+import { VetImageAdminPage } from './pages/VetImageAdminPage';
 import './styles/scientific-updates.css';
 
 const AppShell: React.FC = () => {
@@ -139,6 +142,9 @@ const AppShell: React.FC = () => {
             <Route path="/programs" element={<ProgramsPage />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/search" element={<SearchPage />} />
+            <Route path="/image-database" element={<VetImageRepositoryPage />} />
+            <Route path="/image-database/case/:caseId" element={<VetImageCasePage />} />
+            <Route path="/admin/image-database" element={<VetImageAdminPage />} />
             <Route path="/admin/images" element={<AdminImagesPage />} />
             <Route path="/admin/scientific-updates" element={<ScientificUpdatesPage />} />
             <Route path="*" element={<HomePage />} />
