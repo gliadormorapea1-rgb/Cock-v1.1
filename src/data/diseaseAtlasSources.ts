@@ -81,6 +81,16 @@ export const DISEASE_ATLAS_SOURCES: AtlasSource[] = [
     note: 'CC BY-SA 4.0؛ يلزم الإسناد ورابط الترخيص ومشاركة المشتقات بالمثل.',
   },
   {
+    id: 'woah-animal-disease-portal',
+    title: 'WOAH Animal Diseases Portal and Technical Disease Cards',
+    organization: 'World Organisation for Animal Health (WOAH)',
+    url: 'https://www.woah.org/en/what-we-do/animal-health-and-welfare/animal-diseases/',
+    scope: 'both',
+    material: 'بطاقات مرضية ومعايير دولية للأمراض المدرجة، ومنها أمراض الدواجن والحمى القلاعية والبابيزيا والتسمم الدموي النزفي والجلد العقدي.',
+    reuse: 'reference-only',
+    note: 'مصدر علمي وإرشادي؛ لا يعني إدراج المرض أو البطاقة السماح بنسخ الصور أو المحتوى المحمي.',
+  },
+  {
     id: 'bovine-pathology-atlas',
     title: 'Bovine Pathology: A Text and Color Atlas',
     organization: 'CAB International',
