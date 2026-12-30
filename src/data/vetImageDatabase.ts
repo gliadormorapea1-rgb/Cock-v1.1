@@ -1,3 +1,5 @@
+import { getSupabaseClient } from '../lib/supabase';
+
 export type VetDomain = 'poultry' | 'livestock';
 
 export type VetImageType =
@@ -454,4 +456,26 @@ export function exportDatasetFormat(
   }
 
   return { count: approved.length, filename: 'cock-vet-classification.json', content: JSON.stringify(approved, null, 2), mime: 'application/json' };
+}
+
+export type VetCloudStats = {
+  total_images: number;
+  total_cases: number;
+  public_reference_images: number;
+  training_approved_images: number;
+  storage_objects_linked: number;
+  pending_training_reviews: number;
+  pending_license_reviews: number;
+  pending_source_reviews: number;
+};
+
+export async function fetchVetCloudStats(): Promise<VetCloudStats> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Supabase is not configured in this deployment.');
+  const { data, error } = await client
+    .from('vet_image_repository_stats')
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data as VetCloudStats;
 }
