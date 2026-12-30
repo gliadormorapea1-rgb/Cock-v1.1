@@ -172,7 +172,7 @@ export const DiseaseAtlasPage: React.FC = () => {
               const count = domainImages.filter((image) => image.diseaseIds.includes(disease.id)).length;
               return (
                 <Link key={disease.id} to={domain === 'poultry' ? `/poultry/diseases/${disease.id}` : `/livestock/diseases/${disease.id}`} style={{ ...card, textDecoration: 'none', color: 'var(--text)', display: 'block' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}><span style={tag}>{disease.group}</span><span style={smallText}>ملف تأسيسي · قيد التوثيق</span></div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}><span style={tag}>{disease.group}</span><span style={smallText}>{disease.status === 'review' ? 'مراجعة أولية · تحتاج توثيقًا سريريًا' : 'ملف تأسيسي · قيد التوثيق'}</span></div>
                   <h2 style={{ fontSize: '1.15rem', margin: '14px 0 3px' }}>{disease.name}</h2>
                   <div style={smallText}>{disease.en} · {disease.species}</div>
                   <p style={{ lineHeight: 1.8, fontSize: '.92rem' }}>{disease.summary}</p>
