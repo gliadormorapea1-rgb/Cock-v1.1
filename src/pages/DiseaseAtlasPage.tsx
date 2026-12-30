@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   Search, Image as ImageIcon, Microscope, ShieldCheck, Filter, ArrowRight,
-  BookOpen, AlertTriangle, ExternalLink,
+  AlertTriangle, ExternalLink,
 } from 'lucide-react';
 import { DISEASE_ATLAS_SOURCES, DISEASE_ATLAS_IMAGES } from '../data/diseaseAtlasSources';
 
