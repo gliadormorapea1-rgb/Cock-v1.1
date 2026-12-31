@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0.0",
+  "domain": "poultry",
+  "principles": [
+    "Record only what is visibly supported by the image.",
+    "Keep anatomy, lesion morphology, disease diagnosis, and confirmatory test results in separate fields.",
+    "Allow multiple organs, multiple lesions, multiple diseases, and uncertain labels.",
+    "Use unknown or not_assessable instead of guessing.",
+    "Keep gross pathology separate from histopathology and microscopy."
+  ],
+  "image_types": [
+    "clinical_signs",
+    "gross_pathology",
+    "normal_organ_ref",
+    "affected_organ",
+    "focal_diffuse_lesion",
+    "histopathology",
+    "microscopy",
+    "parasite_stages",
+    "microbial_fungal",
+    "radiology_imaging",
+    "lab_specimen",
+    "mixed_case",
+    "normal_negative_control",
+    "progression_post_tx"
+  ],
+  "anatomy_systems": [
+    "integumentary",
+    "respiratory",
+    "cardiovascular",
+    "digestive",
+    "hepatobiliary",
+    "urinary",
+    "reproductive",
+    "lymphoid_immune",
+    "musculoskeletal",
+    "nervous",
+    "whole_bird"
+  ],
+  "lesion_morphology": [
+    "hemorrhage",
+    "congestion",
+    "cyanosis",
+    "edema",
+    "necrosis",
+    "ulceration",
+    "fibrinous_exudate",
+    "caseous_exudate",
+    "serous_exudate",
+    "mucus",
+    " petechiae",
+    "ecchymosis",
+    "enlargement",
+    "atrophy",
+    "pallor",
+    "discoloration",
+    "erosion",
+    "thickening",
+    "adhesion",
+    "fluid_accumulation",
+    "parasite_visible",
+    "nodule",
+    "mass",
+    "fracture",
+    "deformity",
+    "other"
+  ],
+  "distribution": [
+    "focal",
+    "multifocal",
+    "coalescing",
+    "diffuse",
+    "segmental",
+    "bilateral",
+    "systemic",
+    "unknown"
+  ],
+  "visibility": [
+    "clear",
+    "partial",
+    "unclear",
+    "not_visible"
+  ],
+  "assessment": [
+    "lesion_present",
+    "no_visible_lesion",
+    "not_assessable"
+  ],
+  "diagnosis_status": [
+    "confirmed",
+    "supported",
+    "suspected",
+    "differential_only",
+    "unknown",
+    "rejected"
+  ],
+  "evidence_types": [
+    "gross_pathology",
+    "histopathology",
+    "microscopy",
+    "culture",
+    "pcr",
+    "serology",
+    "toxin_analysis",
+    "clinical_history",
+    "other"
+  ],
+  "license_gate": {
+    "required_fields": [
+      "source_url",
+      "license_code",
+      "license_url",
+      "allow_ai_training",
+      "permission_evidence"
+    ],
+    "training_allowed_only_when": true,
+    "required_diagnosis_confidence": [
+      "Verified",
+      "Supported"
+    ],
+    "generated_image_risk_allowed": [
+      "none",
+      "low"
+    ],
+    "blocked_license_states": [
+      "unknown",
+      "view_only",
+      "permission_pending",
+      "NC",
+      "ND",
+      "all_rights_reserved"
+    ]
+  },
+  "annotation_record": {
+    "image_id": "string",
+    "case_id": "string",
+    "image_type": "enum:image_types",
+    "organ_id": "string|null",
+    "organ_visibility": "enum:visibility",
+    "assessment": "enum:assessment",
+    "lesions": [
+      {
+        "lesion_id": "string",
+        "morphology": "enum:lesion_morphology",
+        "distribution": "enum:distribution",
+        "bbox_normalized": "[x,y,width,height] in 0..1 | null",
+        "segmentation_mask": "relative_path|null",
+        "annotator_id": "string",
+        "reviewed_by": "string|null",
+        "review_status": "pending|approved|rejected"
+      }
+    ],
+    "disease_labels": [
+      {
+        "disease_id": "string",
+        "status": "enum:diagnosis_status",
+        "evidence_types": [
+          "enum:evidence_types"
+        ],
+        "reviewer_id": "string|null"
+      }
+    ],
+    "case_split": "train|val|test|unassigned",
+    "source_url": "string",
+    "license_code": "string",
+    "allow_ai_training": "boolean",
+    "confidence_level": "Verified|Supported|Unverified|Rejected",
+    "ai_generated_risk": "none|low|medium|high|unknown"
+  }
+}
