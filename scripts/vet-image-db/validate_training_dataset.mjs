@@ -93,7 +93,28 @@ for (const img of images) {
 }
 
 const splitCounts = { train: 0, val: 0, test: 0 };
-for (const img of candidates) splitCounts[img.datasetSplit]++;
+const detectionClassCounts = new Map();
+let detectionBoxes = 0;
+for (const img of candidates) {
+  splitCounts[img.datasetSplit]++;
+  for (const ann of (img.annotations || [])) {
+    if (!ann?.bbox) continue;
+    detectionBoxes++;
+    const label = String(ann.lesionId || ann.label || ann.kind || '').trim();
+    if (label) detectionClassCounts.set(label, (detectionClassCounts.get(label) || 0) + 1);
+  }
+}
+
+const classificationReady =
+  candidates.length >= 100 &&
+  splitCounts.train >= 70 &&
+  splitCounts.val >= 15 &&
+  splitCounts.test >= 15;
+
+const detectionReady =
+  detectionBoxes >= 200 &&
+  detectionClassCounts.size >= 2 &&
+  [...detectionClassCounts.values()].every((n) => n >= 30);
 
 const summary = {
   catalog: catalogPath,
@@ -102,12 +123,17 @@ const summary = {
   eligibleCandidates: candidates.length,
   excludedImages: images.length - candidates.length,
   splitCounts,
+  detectionBoxes,
+  detectionClasses: Object.fromEntries(detectionClassCounts),
+  readiness: {
+    classification: classificationReady,
+    grossLesionDetection: detectionReady,
+  },
   issueCounts: {
     error: issues.filter((i) => i.severity === 'error').length,
     warning: issues.filter((i) => i.severity === 'warning').length,
   },
-  readyForTraining: candidates.length > 0 &&
-    splitCounts.train > 0 && splitCounts.val > 0 &&
+  readyForTraining: (classificationReady || detectionReady) &&
     !issues.some((i) => i.severity === 'error'),
 };
 
